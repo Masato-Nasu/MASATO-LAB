@@ -4,7 +4,10 @@ const destinations = new Map(Object.entries({
   "https://personal-jet-flight-nasu.sunny-seed-0354.chatgpt.site": "https://masato-lab.pages.dev/apps/fighter-jet/",
   "https://dub-siren.sunny-seed-0354.chatgpt.site": "https://masato-lab.pages.dev/apps/dub-riddim/",
   "https://double-qr-pwa.sunny-seed-0354.chatgpt.site": "https://masato-lab.pages.dev/apps/double-qr/",
-  "https://grammar-studio-nasu.sunny-seed-0354.chatgpt.site": "https://masato-lab.pages.dev/apps/grammar-studio/"
+  "https://grammar-studio-nasu.sunny-seed-0354.chatgpt.site": "https://masato-lab.pages.dev/apps/grammar-studio/",
+  "https://tsukumogami-monologue.sunny-seed-0354.chatgpt.site": "https://masato-tsukumogami.pages.dev/",
+  "https://mirror-metacognitive-ai.sunny-seed-0354.chatgpt.site": "https://masato-mirror.pages.dev/",
+  "https://kusudama.sunny-seed-0354.chatgpt.site": "https://masato-kusudama.pages.dev/"
 }));
 
 export function migratedTool(tool) {
