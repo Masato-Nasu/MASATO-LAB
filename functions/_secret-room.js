@@ -1,3 +1,4 @@
+import {ensureUnnecessaryBeing} from './_unnecessary-being.js';
 import {migratedTool} from './_migrated-tool.js';
 import {ensureSanaRadio} from './_sana-radio.js';
 import {ensureTotoNippo} from './_toto-nippo.js';
@@ -51,7 +52,7 @@ const isDubRiddimTool = tool => {
   return title.startsWith('dubriddim') || slug === 'dub-riddim' || repo.includes('/dub-riddim');
 };
 export function projectData(data, mode = 'public') {
-  data = ensureFeaturedMemory(ensureSanaRadio(ensureTotoNippo(data)));
+  data = ensureFeaturedMemory(ensureSanaRadio(ensureUnnecessaryBeing(ensureTotoNippo(data))));
   const items = Array.isArray(data.portfolio) ? data.portfolio : [];
   const paths = slugs(items);
   const tools = Array.isArray(data.tools) ? data.tools : [];

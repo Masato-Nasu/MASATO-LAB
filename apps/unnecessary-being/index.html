@@ -1,0 +1,870 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><meta name="theme-color" content="#f6f6f3"><title>UNNECESSARY BEING | 無用生成</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f3;color:#242423;font:14px Helvetica,Arial,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif}header,footer,nav,.record{display:flex;align-items:center;justify-content:space-between}header,footer{margin:0 5vw;padding:19px 0;border-bottom:1px solid #babab4}header strong{font-size:clamp(15px,2vw,20px);letter-spacing:-.045em}header small{margin-left:12px;color:#585855}button{font:inherit;color:inherit;cursor:pointer;background:transparent;border:0;padding:10px}button:hover{background:#e8e8e3}button:focus-visible{outline:2px solid #555;outline-offset:2px}main{width:min(88vw,66svh,650px);margin:clamp(20px,4vh,48px) auto}#card{width:100%;aspect-ratio:1;position:relative;display:block;padding:0;perspective:1400px;touch-action:pan-y;background:transparent}.turn{display:block;width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .65s cubic-bezier(.2,.7,.2,1)}.flipped .turn{transform:rotateY(180deg)}.side{position:absolute;inset:0;backface-visibility:hidden;background:#fff;border:1px solid #d3d3ce;display:flex;flex-direction:column;align-items:stretch;text-align:left;overflow:hidden}.front{justify-content:center}.front img{width:100%;height:82%;object-fit:contain}.front.square img{height:100%}.front.square .serial{background:#fff;color:#222;padding:3px 5px}.note{overflow:auto}.back:has(.verse) .note{line-height:1.55;font-size:clamp(12px,2vw,18px)}.serial{position:absolute;bottom:3%;left:5%;font:11px monospace;letter-spacing:.12em}.back{transform:rotateY(180deg);padding:8%;justify-content:space-between}.record,.meta,footer{font-size:10px;letter-spacing:.1em}.record{border-bottom:1px solid;padding-bottom:12px}.category{display:block;font-size:clamp(15px,2.4vw,26px);letter-spacing:.04em}.note{display:block;white-space:pre-line;line-height:1.9;margin-top:1em;font-size:clamp(13px,2vw,19px)}.meta{line-height:1.8;border-top:1px solid #ccc;padding-top:8px}.tools{display:flex;align-items:center;justify-content:space-between;padding:12px 0}.tools span{color:#666;font-size:12px}nav{gap:5px}nav button{border:1px solid #babab4;min-width:42px}footer{border-top:1px solid #babab4;border-bottom:0;color:#5a5a55}dialog{width:min(90vw,430px);border:1px solid #aaa;padding:32px}dialog p{line-height:1.8}dialog::backdrop{background:#2226}@media(max-width:550px){main{width:92vw;margin:9vh auto}header small{display:none}.back{padding:6%}}@media(prefers-reduced-motion:reduce){.turn{transition:none}}
+</style>
+<header><div><strong>UNNECESSARY BEING</strong><small>無用生成</small></div><button id="lang"></button></header>
+<main><button id="card"><span class="turn"><span class="side front"><img id="art" alt=""><span class="serial"></span></span><span class="side back"><span class="record"><span>MASATO LAB</span><span class="num"></span></span><span><span class="category"></span><span class="note"></span></span><span class="meta"></span></span></span></button><div class="tools"><span id="hint"></span><nav><button id="prev">←</button><button id="next">→</button></nav></div></main><footer><span>MASATO LAB</span><div><button id="browse"></button><button id="save"></button><button id="about">ABOUT</button></div></footer><dialog><strong>UNNECESSARY BEING</strong><p></p><button id="close"></button></dialog>
+<dialog id="archive"><form method="dialog"><strong id="archive-title"></strong><button id="dismiss"></button></form><div id="grid"></div></dialog>
+<style>#archive{width:min(92vw,840px);max-height:82svh;padding:18px}#archive form{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-18px;z-index:1;background:white}#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px}#grid button{padding:0;text-align:left;font:11px monospace}#grid img{width:100%;aspect-ratio:1;object-fit:contain;background:#f5f5f3;display:block;margin-bottom:4px}footer button{font-size:12px;letter-spacing:0}@media(max-width:400px){footer{margin:0 3vw}footer button{padding:8px}}</style><script>
+const works=[
+ {
+  "cat": [
+   "超芸術トマソン",
+   "THOMASSON"
+  ],
+  "note": [
+   "入口の消失後も、入口までの距離が保存されている。",
+   "The entrance is gone. The distance to it remains."
+  ],
+  "alt": [
+   "壁で塞がれた入口へ上る階段",
+   "Steps leading to a sealed doorway"
+  ],
+  "image": "./art/000001.webp"
+ },
+ {
+  "cat": [
+   "FUNNY INVENTION",
+   "FUNNY INVENTION"
+  ],
+  "note": [
+   "本日の食パンであることを、食パン自体に記録する装置。",
+   "A device that records on the toast itself that it is today’s slice."
+  ],
+  "alt": [
+   "木製のハンドルと刻印ローラーを備えたトースト刻印機",
+   "A toast press with a wooden handle and lettering rollers"
+  ],
+  "image": "./art/000002.webp"
+ },
+ {
+  "cat": [
+   "アンフラマンス",
+   "INFRAMINCE"
+  ],
+  "note": [
+   "地面に現れた空は、地面が乾くと消失する。",
+   "The sky that appears on the ground disappears when the ground dries."
+  ],
+  "alt": [
+   "雨樋の下の水たまりに映る空",
+   "Sky reflected in a puddle beneath a drainpipe"
+  ],
+  "image": "./art/000003.webp"
+ },
+ {
+  "cat": [
+   "オートマティズム",
+   "AUTOMATISM"
+  ],
+  "note": [
+   "山眠る\n名を呼ばれたる\n水の底",
+   "山眠る\n名を呼ばれたる\n水の底\n\nMountains sleep —\na name called\nin the depths of the water"
+  ],
+  "alt": [
+   "冬の湖に広がる小さな波紋",
+   "Small ripples on a winter lake"
+  ],
+  "image": "./art/000004.webp"
+ },
+ {
+  "cat": [
+   "フルックスキット",
+   "FLUXKIT"
+  ],
+  "note": [
+   "二枚の鏡を、映る面どうしで貼り合わせた。",
+   "Two mirrors bonded face to face."
+  ],
+  "alt": [
+   "二枚重なったガラスの縁と灰色の裏面",
+   "Grey backing and two thin glass edges"
+  ],
+  "image": "./art/000005.webp"
+ },
+ {
+  "cat": [
+   "超芸術トマソン",
+   "THOMASSON"
+  ],
+  "note": [
+   "手すりの内側まで、煉瓦が積まれている。",
+   "Brickwork fills the space behind the railing."
+  ],
+  "alt": [
+   "手すりの内側まで、煉瓦が積まれている。",
+   "Brickwork fills the space behind the railing."
+  ],
+  "image": "./art/000006.webp"
+ },
+ {
+  "cat": [
+   "超芸術トマソン",
+   "THOMASSON"
+  ],
+  "note": [
+   "靴底の泥を落とす金具が、壁際に残る。",
+   "A boot scraper remains at the foot of the wall."
+  ],
+  "alt": [
+   "靴底の泥を落とす金具が、壁際に残る。",
+   "A boot scraper remains at the foot of the wall."
+  ],
+  "image": "./art/000007.webp"
+ },
+ {
+  "cat": [
+   "超芸術トマソン",
+   "THOMASSON"
+  ],
+  "note": [
+   "歩道は平らになった。手すりにはまだ勾配がある。",
+   "The pavement is level. The handrail still climbs."
+  ],
+  "alt": [
+   "歩道は平らになった。手すりにはまだ勾配がある。",
+   "The pavement is level. The handrail still climbs."
+  ],
+  "image": "./art/000008.webp"
+ },
+ {
+  "cat": [
+   "超芸術トマソン",
+   "THOMASSON"
+  ],
+  "note": [
+   "庇の下に、戸一枚分の壁がある。",
+   "The canopy shelters a door’s width of wall."
+  ],
+  "alt": [
+   "庇の下に、戸一枚分の壁がある。",
+   "The canopy shelters a door’s width of wall."
+  ],
+  "image": "./art/000009.webp"
+ },
+ {
+  "cat": [
+   "超芸術トマソン",
+   "THOMASSON"
+  ],
+  "note": [
+   "入口を塞いだ後も、呼び鈴は指の届く高さにある。",
+   "The entrance is sealed. The bell is still within reach."
+  ],
+  "alt": [
+   "入口を塞いだ後も、呼び鈴は指の届く高さにある。",
+   "The entrance is sealed. The bell is still within reach."
+  ],
+  "image": "./art/000010.webp"
+ },
+ {
+  "cat": [
+   "超芸術トマソン",
+   "THOMASSON"
+  ],
+  "note": [
+   "荷台の高さに床が残っている。",
+   "A floor remains at the height of a truck bed."
+  ],
+  "alt": [
+   "荷台の高さに床が残っている。",
+   "A floor remains at the height of a truck bed."
+  ],
+  "image": "./art/000011.webp"
+ },
+ {
+  "cat": [
+   "超芸術トマソン",
+   "THOMASSON"
+  ],
+  "note": [
+   "門柱に、蝶番が二つ残っている。",
+   "Two hinges remain on the gatepost."
+  ],
+  "alt": [
+   "門柱に、蝶番が二つ残っている。",
+   "Two hinges remain on the gatepost."
+  ],
+  "image": "./art/000012.webp"
+ },
+ {
+  "cat": [
+   "超芸術トマソン",
+   "THOMASSON"
+  ],
+  "note": [
+   "壁の前を、カーテンレールが横切る。",
+   "A curtain track runs across the wall."
+  ],
+  "alt": [
+   "壁の前を、カーテンレールが横切る。",
+   "A curtain track runs across the wall."
+  ],
+  "image": "./art/000013.webp"
+ },
+ {
+  "cat": [
+   "フルックスキット",
+   "FLUXKIT"
+  ],
+  "note": [
+   "二つのマッチ箱の引き出しを取り替えた。",
+   "The two matchbox drawers have traded places."
+  ],
+  "alt": [
+   "二つのマッチ箱の引き出しを取り替えた。",
+   "The two matchbox drawers have traded places."
+  ],
+  "image": "./art/000014.webp"
+ },
+ {
+  "cat": [
+   "フルックスキット",
+   "FLUXKIT"
+  ],
+  "note": [
+   "瓶の中に、もう一つ栓がある。",
+   "There is a second cork inside the bottle."
+  ],
+  "alt": [
+   "瓶の中に、もう一つ栓がある。",
+   "There is a second cork inside the bottle."
+  ],
+  "image": "./art/000015.webp"
+ },
+ {
+  "cat": [
+   "フルックスキット",
+   "FLUXKIT"
+  ],
+  "note": [
+   "封を縫った糸の端に、針を残した。",
+   "The needle stays at the end of the thread that sealed the envelope."
+  ],
+  "alt": [
+   "封を縫った糸の端に、針を残した。",
+   "The needle stays at the end of the thread that sealed the envelope."
+  ],
+  "image": "./art/000016.webp"
+ },
+ {
+  "cat": [
+   "フルックスキット",
+   "FLUXKIT"
+  ],
+  "note": [
+   "額を掛ける金具を額に収めた。",
+   "The frame contains its own hanging hook."
+  ],
+  "alt": [
+   "額を掛ける金具を額に収めた。",
+   "The frame contains its own hanging hook."
+  ],
+  "image": "./art/000017.webp"
+ },
+ {
+  "cat": [
+   "フルックスキット",
+   "FLUXKIT"
+  ],
+  "note": [
+   "両手を抜くと、指先だけが向き合っている。",
+   "With both hands withdrawn, the fingertips face each other."
+  ],
+  "alt": [
+   "両手を抜くと、指先だけが向き合っている。",
+   "With both hands withdrawn, the fingertips face each other."
+  ],
+  "image": "./art/000018.webp"
+ },
+ {
+  "cat": [
+   "フルックスキット",
+   "FLUXKIT"
+  ],
+  "note": [
+   "消しゴムの下を、鉛筆の線が通っている。",
+   "A pencil line passes beneath the eraser."
+  ],
+  "alt": [
+   "消しゴムの下を、鉛筆の線が通っている。",
+   "A pencil line passes beneath the eraser."
+  ],
+  "image": "./art/000019.webp"
+ },
+ {
+  "cat": [
+   "フルックスキット",
+   "FLUXKIT"
+  ],
+  "note": [
+   "二本の物差しを、目盛りを伏せて並べた。",
+   "Two rulers lie end to end, graduations face down."
+  ],
+  "alt": [
+   "二本の物差しを、目盛りを伏せて並べた。",
+   "Two rulers lie end to end, graduations face down."
+  ],
+  "image": "./art/000020.webp"
+ },
+ {
+  "cat": [
+   "フルックスキット",
+   "FLUXKIT"
+  ],
+  "note": [
+   "二枚の受け皿を、縁で合わせた。",
+   "Two saucers meet rim to rim."
+  ],
+  "alt": [
+   "二枚の受け皿を、縁で合わせた。",
+   "Two saucers meet rim to rim."
+  ],
+  "image": "./art/000021.webp"
+ },
+ {
+  "cat": [
+   "FUNNY INVENTION",
+   "FUNNY INVENTION"
+  ],
+  "note": [
+   "洗濯ばさみを閉じておくためのクリップ。",
+   "A clip for keeping a clothespin closed."
+  ],
+  "alt": [
+   "洗濯ばさみを閉じておくためのクリップ。",
+   "A clip for keeping a clothespin closed."
+  ],
+  "image": "./art/000022.webp"
+ },
+ {
+  "cat": [
+   "FUNNY INVENTION",
+   "FUNNY INVENTION"
+  ],
+  "note": [
+   "脚を調節して、この水平器を水平にする。",
+   "The feet adjust to level the spirit level."
+  ],
+  "alt": [
+   "脚を調節して、この水平器を水平にする。",
+   "The feet adjust to level the spirit level."
+  ],
+  "image": "./art/000023.webp"
+ },
+ {
+  "cat": [
+   "FUNNY INVENTION",
+   "FUNNY INVENTION"
+  ],
+  "note": [
+   "しおりを平らに保つためのプレス。",
+   "A press for keeping a bookmark flat."
+  ],
+  "alt": [
+   "しおりを平らに保つためのプレス。",
+   "A press for keeping a bookmark flat."
+  ],
+  "image": "./art/000024.webp"
+ },
+ {
+  "cat": [
+   "FUNNY INVENTION",
+   "FUNNY INVENTION"
+  ],
+  "note": [
+   "靴ひも一本を巻き取る。",
+   "Reels in one shoelace."
+  ],
+  "alt": [
+   "靴ひも一本を巻き取る。",
+   "Reels in one shoelace."
+  ],
+  "image": "./art/000025.webp"
+ },
+ {
+  "cat": [
+   "FUNNY INVENTION",
+   "FUNNY INVENTION"
+  ],
+  "note": [
+   "紙の角を、毎回同じ位置で折る。",
+   "Folds the corner of a sheet in the same place each time."
+  ],
+  "alt": [
+   "紙の角を、毎回同じ位置で折る。",
+   "Folds the corner of a sheet in the same place each time."
+  ],
+  "image": "./art/000026.webp"
+ },
+ {
+  "cat": [
+   "FUNNY INVENTION",
+   "FUNNY INVENTION"
+  ],
+  "note": [
+   "札を一枚、机から少し浮かせておく。",
+   "Keeps one tag suspended just above the desk."
+  ],
+  "alt": [
+   "札を一枚、机から少し浮かせておく。",
+   "Keeps one tag suspended just above the desk."
+  ],
+  "image": "./art/000027.webp"
+ },
+ {
+  "cat": [
+   "FUNNY INVENTION",
+   "FUNNY INVENTION"
+  ],
+  "note": [
+   "鉛筆を、その場で一回転させる。",
+   "Turns a pencil through one revolution in place."
+  ],
+  "alt": [
+   "鉛筆を、その場で一回転させる。",
+   "Turns a pencil through one revolution in place."
+  ],
+  "image": "./art/000028.webp"
+ },
+ {
+  "cat": [
+   "FUNNY INVENTION",
+   "FUNNY INVENTION"
+  ],
+  "note": [
+   "硬貨一枚分の幅に調節できる。",
+   "Adjusts to the width of one coin."
+  ],
+  "alt": [
+   "硬貨一枚分の幅に調節できる。",
+   "Adjusts to the width of one coin."
+  ],
+  "image": "./art/000029.webp"
+ },
+ {
+  "cat": [
+   "アンフラマンス",
+   "INFRAMINCE"
+  ],
+  "note": [
+   "葉書のあった四角だけ、木の色が若い。",
+   "The wood is younger in the rectangle where the postcard lay."
+  ],
+  "alt": [
+   "葉書のあった四角だけ、木の色が若い。",
+   "The wood is younger in the rectangle where the postcard lay."
+  ],
+  "image": "./art/000030.webp"
+ },
+ {
+  "cat": [
+   "アンフラマンス",
+   "INFRAMINCE"
+  ],
+  "note": [
+   "手を離したあとも、毛並みが掌の向きを覚えている。",
+   "The nap holds the direction of a palm that has lifted."
+  ],
+  "alt": [
+   "手を離したあとも、毛並みが掌の向きを覚えている。",
+   "The nap holds the direction of a palm that has lifted."
+  ],
+  "image": "./art/000031.webp"
+ },
+ {
+  "cat": [
+   "アンフラマンス",
+   "INFRAMINCE"
+  ],
+  "note": [
+   "拭いたところから、また窓が曇りはじめる。",
+   "The wiped strip is beginning to mist over again."
+  ],
+  "alt": [
+   "拭いたところから、また窓が曇りはじめる。",
+   "The wiped strip is beginning to mist over again."
+  ],
+  "image": "./art/000032.webp"
+ },
+ {
+  "cat": [
+   "アンフラマンス",
+   "INFRAMINCE"
+  ],
+  "note": [
+   "器を上げたあと、水の輪に切れ目ができた。",
+   "After the bowl was lifted, a gap opened in the ring of water."
+  ],
+  "alt": [
+   "器を上げたあと、水の輪に切れ目ができた。",
+   "After the bowl was lifted, a gap opened in the ring of water."
+  ],
+  "image": "./art/000033.webp"
+ },
+ {
+  "cat": [
+   "アンフラマンス",
+   "INFRAMINCE"
+  ],
+  "note": [
+   "本を抜いたところだけ、棚に埃がない。",
+   "Only the place where the book stood is clear of dust."
+  ],
+  "alt": [
+   "本を抜いたところだけ、棚に埃がない。",
+   "Only the place where the book stood is clear of dust."
+  ],
+  "image": "./art/000034.webp"
+ },
+ {
+  "cat": [
+   "アンフラマンス",
+   "INFRAMINCE"
+  ],
+  "note": [
+   "洗濯ばさみを外した。布に二本の線がある。",
+   "The peg is gone. Two lines remain in the cloth."
+  ],
+  "alt": [
+   "洗濯ばさみを外した。布に二本の線がある。",
+   "The peg is gone. Two lines remain in the cloth."
+  ],
+  "image": "./art/000035.webp"
+ },
+ {
+  "cat": [
+   "アンフラマンス",
+   "INFRAMINCE"
+  ],
+  "note": [
+   "手すりの影に、霜が細く残っている。",
+   "A sliver of frost remains in the shadow of the rail."
+  ],
+  "alt": [
+   "手すりの影に、霜が細く残っている。",
+   "A sliver of frost remains in the shadow of the rail."
+  ],
+  "image": "./art/000036.webp"
+ },
+ {
+  "cat": [
+   "アンフラマンス",
+   "INFRAMINCE"
+  ],
+  "note": [
+   "戸の隙間を通った光は、片側だけ輪郭がほどけている。",
+   "Light through the door has one edge that comes undone."
+  ],
+  "alt": [
+   "戸の隙間を通った光は、片側だけ輪郭がほどけている。",
+   "Light through the door has one edge that comes undone."
+  ],
+  "image": "./art/000037.webp"
+ },
+ {
+  "cat": [
+   "オートマティズム",
+   "AUTOMATISM"
+  ],
+  "note": [
+   "冬の朝\n紙一枚の\n向こう側",
+   "冬の朝\n紙一枚の\n向こう側\n\nWinter morning —\non the far side\nof a sheet of paper"
+  ],
+  "alt": [
+   "作品画像",
+   "Artwork"
+  ],
+  "image": "./art/000038.webp"
+ },
+ {
+  "cat": [
+   "オートマティズム",
+   "AUTOMATISM"
+  ],
+  "note": [
+   "冬茜\n折り目の奥に\n海ひとつ",
+   "冬茜\n折り目の奥に\n海ひとつ\n\nWinter afterglow —\ninside a fold\na single sea"
+  ],
+  "alt": [
+   "作品画像",
+   "Artwork"
+  ],
+  "image": "./art/000039.webp"
+ },
+ {
+  "cat": [
+   "オートマティズム",
+   "AUTOMATISM"
+  ],
+  "note": [
+   "息白し\n昨日の声の\n低きこと",
+   "息白し\n昨日の声の\n低きこと\n\nWhite breath —\nhow low the voice\nof yesterday"
+  ],
+  "alt": [
+   "作品画像",
+   "Artwork"
+  ],
+  "image": "./art/000040.webp"
+ },
+ {
+  "cat": [
+   "オートマティズム",
+   "AUTOMATISM"
+  ],
+  "note": [
+   "冬木立\n遠くのものが\n先に暮れ",
+   "冬木立\n遠くのものが\n先に暮れ\n\nWinter grove —\nthe distant things\ngrow dark first"
+  ],
+  "alt": [
+   "作品画像",
+   "Artwork"
+  ],
+  "image": "./art/000041.webp"
+ },
+ {
+  "cat": [
+   "オートマティズム",
+   "AUTOMATISM"
+  ],
+  "note": [
+   "夜の霜\n切符の端を\n親指に",
+   "夜の霜\n切符の端を\n親指に\n\nNight frost —\nthe edge of a ticket\nagainst my thumb"
+  ],
+  "alt": [
+   "作品画像",
+   "Artwork"
+  ],
+  "image": "./art/000042.webp"
+ },
+ {
+  "cat": [
+   "オートマティズム",
+   "AUTOMATISM"
+  ],
+  "note": [
+   "冬の水\n名前の前の\nひと呼吸",
+   "冬の水\n名前の前の\nひと呼吸\n\nWinter water —\nthe breath\nbefore a name"
+  ],
+  "alt": [
+   "作品画像",
+   "Artwork"
+  ],
+  "image": "./art/000043.webp"
+ },
+ {
+  "cat": [
+   "オートマティズム",
+   "AUTOMATISM"
+  ],
+  "note": [
+   "枯葦や\n舟の重さを\n岸に置く",
+   "枯葦や\n舟の重さを\n岸に置く\n\nWithered reeds —\nleaving the weight of a boat\non the shore"
+  ],
+  "alt": [
+   "作品画像",
+   "Artwork"
+  ],
+  "image": "./art/000044.webp"
+ },
+ {
+  "cat": [
+   "オートマティズム",
+   "AUTOMATISM"
+  ],
+  "note": [
+   "冬日差す\n椅子を離れて\nまだ昼間",
+   "冬日差す\n椅子を離れて\nまだ昼間\n\nWinter sunlight —\nI leave the chair\nand it is still day"
+  ],
+  "alt": [
+   "作品画像",
+   "Artwork"
+  ],
+  "image": "./art/000045.webp"
+ },
+ {
+  "cat": [
+   "超芸術トマソン",
+   "THOMASSON"
+  ],
+  "note": [
+   "泥落としの格子が、閉じた搬入口の手前に埋まっている。",
+   "The scraper grate is set into the ground before the sealed loading entrance."
+  ],
+  "alt": [
+   "泥落としの格子が、閉じた搬入口の手前に埋まっている。",
+   "The scraper grate is set into the ground before the sealed loading entrance."
+  ],
+  "image": "./art/000046.webp"
+ },
+ {
+  "cat": [
+   "超芸術トマソン",
+   "THOMASSON"
+  ],
+  "note": [
+   "敷居の真ん中だけが、いまも低い。",
+   "The middle of the threshold is still lower."
+  ],
+  "alt": [
+   "敷居の真ん中だけが、いまも低い。",
+   "The middle of the threshold is still lower."
+  ],
+  "image": "./art/000047.webp"
+ },
+ {
+  "cat": [
+   "フルックスキット",
+   "FLUXKIT"
+  ],
+  "note": [
+   "箱に、その箱を包んでいた紙をしまった。",
+   "The box holds the paper it was wrapped in."
+  ],
+  "alt": [
+   "箱に、その箱を包んでいた紙をしまった。",
+   "The box holds the paper it was wrapped in."
+  ],
+  "image": "./art/000048.webp"
+ },
+ {
+  "cat": [
+   "フルックスキット",
+   "FLUXKIT"
+  ],
+  "note": [
+   "一本の紐の、両端に鍵を結んだ。",
+   "A key is tied to each end of one string."
+  ],
+  "alt": [
+   "一本の紐の、両端に鍵を結んだ。",
+   "A key is tied to each end of one string."
+  ],
+  "image": "./art/000049.webp"
+ },
+ {
+  "cat": [
+   "FUNNY INVENTION",
+   "FUNNY INVENTION"
+  ],
+  "note": [
+   "補強リングの穴に合わせて、パンチを下ろす。",
+   "The punch descends into the hole of a reinforcement ring."
+  ],
+  "alt": [
+   "補強リングの穴に合わせて、パンチを下ろす。",
+   "The punch descends into the hole of a reinforcement ring."
+  ],
+  "image": "./art/000050.webp"
+ },
+ {
+  "cat": [
+   "FUNNY INVENTION",
+   "FUNNY INVENTION"
+  ],
+  "note": [
+   "ハンガーを一つ掛けるための卓上台。",
+   "A desktop stand for hanging one hanger."
+  ],
+  "alt": [
+   "ハンガーを一つ掛けるための卓上台。",
+   "A desktop stand for hanging one hanger."
+  ],
+  "image": "./art/000051.webp"
+ },
+ {
+  "cat": [
+   "アンフラマンス",
+   "INFRAMINCE"
+  ],
+  "note": [
+   "鏡を外すと、壁に楕円が残った。",
+   "The mirror came down. An oval remained."
+  ],
+  "alt": [
+   "鏡を外すと、壁に楕円が残った。",
+   "The mirror came down. An oval remained."
+  ],
+  "image": "./art/000052.webp"
+ },
+ {
+  "cat": [
+   "アンフラマンス",
+   "INFRAMINCE"
+  ],
+  "note": [
+   "指を離したところから、輪郭が薄くなる。",
+   "Where the fingers lifted, their outlines begin to fade."
+  ],
+  "alt": [
+   "指を離したところから、輪郭が薄くなる。",
+   "Where the fingers lifted, their outlines begin to fade."
+  ],
+  "image": "./art/000053.webp"
+ },
+ {
+  "cat": [
+   "オートマティズム",
+   "AUTOMATISM"
+  ],
+  "note": [
+   "冬霞\n向こう岸にも\n水の音",
+   "冬霞\n向こう岸にも\n水の音\n\nWinter haze —\non the far shore too\nthe sound of water"
+  ],
+  "alt": [
+   "作品画像",
+   "Artwork"
+  ],
+  "image": "./art/000054.webp"
+ },
+ {
+  "cat": [
+   "オートマティズム",
+   "AUTOMATISM"
+  ],
+  "note": [
+   "冬障子\n影の先から\n朝になる",
+   "冬障子\n影の先から\n朝になる\n\nWinter paper screen —\nmorning begins\nat the tip of a shadow"
+  ],
+  "alt": [
+   "作品画像",
+   "Artwork"
+  ],
+  "image": "./art/000055.webp"
+ }
+];
+const $=s=>document.querySelector(s);
+const deck=works.map((_,i)=>i);
+for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+const requested=new URLSearchParams(location.search).get('work');
+let pos=requested && /^\d{6}$/.test(requested) && deck.includes(Number(requested)-1) ? deck.indexOf(Number(requested)-1) : 0, en=false, flipped=false, startX=null, suppressClick=false;
+try{en=localStorage.ubLanguage==='en'}catch{}
+function render(){
+ const i=deck[pos],w=works[i],n=en?1:0,id='No. '+String(i+1).padStart(6,'0');
+ document.documentElement.lang=en?'en':'ja';
+ $('.front').classList.toggle('square',i>=5);$('.back').classList.toggle('verseback',w.cat[1]==='AUTOMATISM');$('.note').classList.toggle('verse',w.cat[1]==='AUTOMATISM');const url=new URL(location.href);url.searchParams.set('work',String(i+1).padStart(6,'0'));history.replaceState(null,'',url);$('#art').src=w.image;$('#art').alt=w.alt[n];
+ $('.serial').textContent=$('.num').textContent=id;
+ $('.category').textContent=w.cat[n];$('.note').textContent=w.note[n];
+ $('.meta').textContent=en?'FICTIONAL WORK  /  AI GENERATED':'架空作品　／　AI生成';
+ $('#card').classList.toggle('flipped',flipped);
+ $('.front').ariaHidden=String(flipped);$('.back').ariaHidden=String(!flipped);
+ $('#hint').textContent=flipped?(en?'Tap to view artwork':'タップして作品に戻る'):(en?'Tap to turn over':'タップして裏返す');
+ $('#lang').textContent=en?'EN / 日本語':'JP / EN';$('#lang').ariaLabel=en?'日本語に切り替え':'Switch to English';
+ $('#browse').textContent=en?'Archive':'一覧';$('#dismiss').textContent=en?'Close':'閉じる';$('#archive-title').textContent=en?'Archive':'作品一覧';$('#save').textContent=en?'Save image':'画像を保存';$('#prev').ariaLabel=en?'Previous':'前の作品';$('#next').ariaLabel=en?'Next':'次の作品';$('#close').textContent=en?'Close':'閉じる';
+ $('dialog p').textContent=en?'One fictional work at a time. Turn the card over, read the record, then look again.':'毎日一つ、無用なものが世界に増えていく。カードを返し、記録を読み、もう一度作品を見る。';
+}
+function move(d){pos=(pos+d+deck.length)%deck.length;flipped=false;render()}
+$('#card').onclick=()=>{if(suppressClick){suppressClick=false;return}flipped=!flipped;render()};
+$('#card').onpointerdown=e=>{startX=e.clientX;suppressClick=false;$('#card').setPointerCapture(e.pointerId)};
+$('#card').onpointercancel=()=>{startX=null};
+$('#card').onpointerup=e=>{if(startX!==null&&Math.abs(e.clientX-startX)>48){suppressClick=true;move(e.clientX<startX?1:-1)}startX=null};
+$('#prev').onclick=()=>move(-1);$('#next').onclick=()=>move(1);document.onkeydown=e=>{if(!document.querySelector('dialog[open]')&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();move(e.key==='ArrowLeft'?-1:1)}};
+$('#lang').onclick=()=>{en=!en;try{localStorage.ubLanguage=en?'en':'ja'}catch{}render()};$('#browse').onclick=()=>{
+ const grid=$('#grid'); if(!grid.childElementCount)works.forEach((work,i)=>{
+ const button=document.createElement('button'),img=document.createElement('img');
+ img.loading='lazy';img.alt='';img.src=work.image;button.append(img,'No. '+String(i+1).padStart(6,'0'));
+ button.onclick=()=>{pos=deck.indexOf(i);flipped=false;$('#archive').close();render()};grid.append(button);
+ });$('#archive').showModal()
+};$('#save').onclick=()=>{const link=document.createElement('a');link.href=works[deck[pos]].image;link.download='UNNECESSARY-BEING-'+String(deck[pos]+1).padStart(6,'0')+'.webp';link.click()};$('#about').onclick=()=>$('dialog').showModal();$('#close').onclick=()=>$('dialog').close();render();
+if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(console.error);
+</script></html>
