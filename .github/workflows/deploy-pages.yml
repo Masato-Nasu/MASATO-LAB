@@ -1,0 +1,44 @@
+name: Deploy MASATO LAB to Cloudflare Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: masato-lab-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare and test the published site
+        shell: bash
+        run: |
+          set -euo pipefail
+          stage="$(mktemp -d "$RUNNER_TEMP/masato-lab-deploy.XXXXXX")"
+          git archive HEAD | tar -x -C "$stage"
+          cd "$stage"
+          rm -rf .github
+          python3 scripts/prepare-migrated-apps.py "$stage"
+          python3 scripts/prepare-grammar-studio.py "$stage"
+          node --test tests/*.mjs
+          echo "PAGES_STAGE=$stage" >> "$GITHUB_ENV"
+      - name: Deploy to existing Cloudflare Pages project
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$PAGES_STAGE"
+          npx --yes wrangler@4 pages deploy "$PAGES_STAGE" --project-name=masato-lab --branch=main
