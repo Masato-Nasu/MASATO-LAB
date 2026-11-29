@@ -25,7 +25,7 @@
    try{fetch('/api/admiral/launch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id}),keepalive:true}).catch(()=>{});}catch(e){}
  }));
  if(document.querySelector('#metric-count')){
-  const txt=(ja,en)=>root.dataset.language==='en'?en:ja;const vals={'sana-radio':100,'jflatbad':100,'jiji-fighter':50,'hyper-haiku':50};const names={'sana-radio':'SANA RADIO',jflatbad:'JFLATBAD','jiji-fighter':'JIJI FIGHTER','hyper-haiku':'HYPER HAIKU'};
+  const txt=(ja,en)=>root.dataset.language==='en'?en:ja;const vals={'sana-radio':100,'jflatbad':100,'jiji-fighter':50,'hyper-haiku':50,'unnecessary-being':50};const names={'sana-radio':'SANA RADIO',jflatbad:'JFLATBAD','jiji-fighter':'JIJI FIGHTER','hyper-haiku':'HYPER HAIKU','unnecessary-being':'UNNECESSARY BEING'};
   fetch('/api/admiral/stats',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(data=>{
     if(!data.configured)throw Error('UNCONFIGURED');const counts=data.counts||{};let total=0,rev=0,leader='',max=-1;
     Object.keys(vals).forEach(id=>{const n=Number(counts[id]||0);total+=n;rev+=n*vals[id];if(n>max){max=n;leader=id}});
