@@ -3,6 +3,16 @@
 // Add new announcements here; the home page displays the latest five.
 const news=[
   [
+    "2026-11-30",
+    "RELEASE",
+    "無用生成（UNNECESSARY BEING）を公開",
+    "UNNECESSARY BEING released",
+    "無用なものを無用なまま収蔵する作品「無用生成」を公開しました。初回公開は5ジャンル、55枚です。なお、収蔵作品の用途については調査を予定しておりません。",
+    "We have released UNNECESSARY BEING, a collection of unnecessary things preserved as such. The initial collection comprises 55 cards across five genres. No investigation into their practical applications is planned.",
+    "#products",
+    "unnecessary-being"
+  ],
+  [
     "2026-11-29",
     "CORPORATE",
     "経営合理化の完了及び非合理性の戦略的導入について",
