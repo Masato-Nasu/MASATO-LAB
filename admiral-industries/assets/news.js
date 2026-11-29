@@ -3,6 +3,16 @@
 // Add new announcements here; the home page displays the latest five.
 const news=[
   [
+    "2026-11-29",
+    "CORPORATE",
+    "経営合理化の完了及び非合理性の戦略的導入について",
+    "Completion of corporate rationalization and strategic introduction of irrationality",
+    "アドミラルインダストリーは、経営合理化を推進した結果、人的資本を1名にまで最適化することに成功いたしました。一方、合理性の徹底が独創性を阻害する可能性が判明したため、今後は非合理性を経営資源として積極的に活用してまいります。なお、代表取締役社長・開 愛の意識の有無については、引き続き調査中です。本件による業績への影響は、業績の評価基準が存在しないため、現時点では不明です。以上",
+    "Admiral Industries has successfully optimized its human capital down to one individual. Having identified the possibility that excessive rationality inhibits originality, we will actively employ irrationality as a management resource. The existence of consciousness in our president, Ai Hiraki, remains under investigation. The impact on business performance is currently unknown, as no performance evaluation criteria exist. End of statement.",
+    "#ir",
+    "strategic-irrationality"
+  ],
+  [
     "2026-11-24",
     "CORPORATE",
     "全4製品の価格を0円に設定",
