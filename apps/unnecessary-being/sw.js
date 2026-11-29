@@ -1,5 +1,5 @@
 const prefix = 'masato-unnecessary-being-';
-const cacheName = prefix + '1';
+const cacheName = prefix + '2';
 const root = new URL('./', self.location.href);
 const files = [
   "./",
