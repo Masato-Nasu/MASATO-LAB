@@ -1,0 +1,216 @@
+{
+  "units": "USD per million tokens, standard pricing",
+  "prices": {
+    "openai": {
+      "gpt-4o-mini": {
+        "textInput": 0.15,
+        "textOutput": 0.6,
+        "cachedInput": 0.075
+      },
+      "gpt-4o-mini-tts": {
+        "textInput": 0.6,
+        "audioOutput": 12
+      },
+      "gpt-5.4-mini": {
+        "textInput": 0.75,
+        "textOutput": 4.5,
+        "cachedInput": 0.075
+      },
+      "gpt-5-mini": {
+        "textInput": 0.25,
+        "cachedInput": 0.025,
+        "textOutput": 2
+      },
+      "gpt-4.1-mini": {
+        "textInput": 0.4,
+        "cachedInput": 0.1,
+        "textOutput": 1.6
+      },
+      "gpt-6.1-sol": {
+        "textInput": 2,
+        "cachedInput": 0.1,
+        "textOutput": 10,
+        "cacheWrite30m": 2.5,
+        "cacheWrite12h": 5.0
+      },
+      "gpt-6-astra": {
+        "textInput": 10,
+        "cachedInput": 1,
+        "textOutput": 50,
+        "cacheWrite30m": 12.5,
+        "cacheWrite12h": 25.0
+      }
+    }
+  },
+  "profiles": {
+    "sana-program": {
+      "provider": "openai",
+      "operation": "chat",
+      "ceiling": {
+        "textInput": 0.15,
+        "textOutput": 0.6,
+        "cachedInput": 0.075
+      },
+      "approved": [
+        "gpt-4o-mini"
+      ],
+      "structured": true
+    },
+    "sana-subtitles": {
+      "provider": "openai",
+      "operation": "chat",
+      "ceiling": {
+        "textInput": 0.15,
+        "textOutput": 0.6,
+        "cachedInput": 0.075
+      },
+      "approved": [
+        "gpt-4o-mini"
+      ],
+      "structured": true
+    },
+    "sana-dub": {
+      "provider": "openai",
+      "operation": "chat",
+      "ceiling": {
+        "textInput": 0.15,
+        "textOutput": 0.6,
+        "cachedInput": 0.075
+      },
+      "approved": [
+        "gpt-4o-mini"
+      ],
+      "structured": true
+    },
+    "sana-voice": {
+      "provider": "openai",
+      "operation": "speech",
+      "ceiling": {
+        "textInput": 0.6,
+        "audioOutput": 12
+      },
+      "approved": [
+        "gpt-4o-mini-tts"
+      ]
+    },
+    "toto-issue": {
+      "provider": "openai",
+      "operation": "responses",
+      "ceiling": {
+        "textInput": 0.75,
+        "textOutput": 4.5,
+        "cachedInput": 0.075
+      },
+      "approved": [
+        "gpt-5.4-mini"
+      ],
+      "structured": true,
+      "reasoning": true,
+      "minOutput": 7500
+    },
+    "grammar-tutor": {
+      "provider": "openai",
+      "operation": "responses",
+      "ceiling": {
+        "textInput": 0.75,
+        "textOutput": 4.5,
+        "cachedInput": 0.075
+      },
+      "approved": [
+        "gpt-5.4-mini"
+      ],
+      "reasoning": true,
+      "minOutput": 1700
+    },
+    "dream-single": {
+      "provider": "openai",
+      "operation": "responses",
+      "ceiling": {
+        "textInput": 0.25,
+        "cachedInput": 0.025,
+        "textOutput": 2
+      },
+      "approved": [
+        "gpt-5-mini"
+      ],
+      "structured": true
+    },
+    "dream-series": {
+      "provider": "openai",
+      "operation": "responses",
+      "ceiling": {
+        "textInput": 0.25,
+        "cachedInput": 0.025,
+        "textOutput": 2
+      },
+      "approved": [
+        "gpt-5-mini"
+      ],
+      "structured": true
+    },
+    "tsuku-photo": {
+      "provider": "openai",
+      "operation": "responses",
+      "ceiling": {
+        "textInput": 0.4,
+        "cachedInput": 0.1,
+        "textOutput": 1.6
+      },
+      "approved": [
+        "gpt-4.1-mini"
+      ],
+      "image": true
+    },
+    "mirror-quality": {
+      "provider": "openai",
+      "operation": "responses",
+      "ceiling": {
+        "textInput": 2,
+        "cachedInput": 0.1,
+        "textOutput": 10,
+        "cacheWrite30m": 2.5,
+        "cacheWrite12h": 5.0
+      },
+      "approved": [
+        "gpt-6.1-sol"
+      ],
+      "image": true,
+      "structured": true,
+      "reasoning": true,
+      "minOutput": 24000
+    },
+    "mirror-maximum": {
+      "provider": "openai",
+      "operation": "responses",
+      "ceiling": {
+        "textInput": 10,
+        "cachedInput": 1,
+        "textOutput": 50,
+        "cacheWrite30m": 12.5,
+        "cacheWrite12h": 25.0
+      },
+      "approved": [
+        "gpt-6-astra"
+      ],
+      "image": true,
+      "structured": true,
+      "reasoning": true,
+      "minOutput": 24000
+    },
+    "mirror-economy": {
+      "provider": "openai",
+      "operation": "responses",
+      "ceiling": {
+        "textInput": 0.4,
+        "cachedInput": 0.1,
+        "textOutput": 1.6
+      },
+      "approved": [
+        "gpt-4.1-mini"
+      ],
+      "image": true,
+      "structured": true,
+      "minOutput": 6000
+    }
+  }
+}

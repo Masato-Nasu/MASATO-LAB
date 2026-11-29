@@ -21,13 +21,22 @@ with tempfile.TemporaryDirectory() as temp:
         p = src / "public" / name
         # Only same-origin path literals change. Lesson text and prompts are untouched.
         p.write_text(re.sub(r"""(?<=["'])/(?=[\w"'])""", base + "/", p.read_text()))
+    app = src / "public/app.js"
+    helper = (Path(__file__).resolve().parents[1] / "shared/ai/confirm.mjs").read_text()
+    app.write_text(helper.replace("export ", "") + "\n" +
+                   app.read_text().replace("await fetch('/apps/grammar-studio/api/tutor'", "await fetchWithModelConsent('/apps/grammar-studio/api/tutor'"))
     p = src / "worker.js"
-    code = p.read_text().replace("async function tutor(request,url)", "async function tutor(request,url,model)")
-    code = code.replace("model:'gpt-5.4-mini'", "model")
+    code = p.read_text().replace("async function tutor(request,url)", "async function tutor(request,url,env)")
+    code = re.sub(r"model:'[^']+',reasoning:", "reasoning:", code, count=1)
+    code = code.replace("fetch('https://api.openai.com/v1/responses',", "requestAI('grammar-tutor',")
+    code = code.replace("signal:AbortSignal.timeout(35000)\n    });",
+                        "signal:AbortSignal.timeout(35000)\n    }, {preferred:env.GRAMMAR_MODEL, consent:readConsent(request), loadPolicy: signal => env.ASSETS.fetch(new Request(new URL('/shared/ai/policy.json',url),{signal}))});")
     code = code.replace("async fetch(request)", "async fetch(request,env)")
-    code = code.replace("const url = new URL(request.url);", 
+    code = code.replace("const url = new URL(request.url);",
                         "const url = new URL(request.url);\n    url.pathname = url.pathname.slice(" + str(len(base)) + ") || '/';")
-    code = code.replace("return tutor(request,url);", "return tutor(request,url,env.GRAMMAR_MODEL || 'gpt-5.4-mini');")
+    code = code.replace("return tutor(request,url);", "return tutor(request,url,env);")
+    code = code.replace("} catch (e) {", "} catch (e) {\n    if(e.name==='ModelConsent')return json({error:e.message,modelConsent:[e.token]},409);")
+    code = "import {requestAI, readConsent} from '../shared/ai/client.mjs';\n" + code
     p.write_text(code)
     subprocess.run(["node", "scripts/build.mjs"], cwd=src, check=True)
     output = args.staging_directory / "lib/grammar-worker.mjs"

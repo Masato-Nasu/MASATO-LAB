@@ -1,0 +1,82 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {requestAI} from '../shared/ai/client.mjs';
+import worker from '../lib/grammar-worker.mjs';
+
+const policy = JSON.parse(await readFile(new URL('../shared/ai/policy.json',import.meta.url)));
+const profile = 'sana-program';
+const options = {headers:{Authorization:'Bearer example'},body:JSON.stringify({messages:[{role:'user',content:'example'}]})};
+const replacement = {id:'next',modalities:{input:['text'],output:['text']},structured_output:true,
+  cost:{input:.10,cache_read:.05,output:.4},release_date:'2027-01-01'};
+function fixture(ids, models = {}, consent = []) {
+  const posts=[];
+  const config={consent,loadPolicy:async()=>Response.json(policy),metadata:async()=>models,
+    fetcher:async(url,opts)=>{
+      assert.equal(new URL(url).hostname,'api.openai.com');
+      if(url.endsWith('/models'))return Response.json({data:ids.map(id=>({id}))});
+      posts.push(JSON.parse(opts.body));
+      return Response.json({ok:true});
+    }};
+  return {posts,config};
+}
+test('existing model wins and original prompt is preserved', async()=>{
+  const current=policy.profiles[profile].approved[0];
+  const {config,posts}=fixture([current,'next'],{next:replacement});
+  await requestAI(profile,options,config);
+  assert.deepEqual(posts,[{...JSON.parse(options.body),model:current}]);
+});
+test('new, previously unreviewed compatible model is used automatically within the unit caps',async()=>{
+  const {config,posts}=fixture(['next'],{next:replacement});
+  await requestAI(profile,options,config);
+  assert.equal(posts[0].model,'next');
+});
+for(const cost of [{...replacement.cost,output:50},{}]){
+  test('cost consent binds model and quote '+JSON.stringify(cost),async()=>{
+    const {config,posts}=fixture(['next'],{next:{...replacement,cost}});
+    let token;
+    await assert.rejects(requestAI(profile,options,config),e=>{token=e.token;return e.name==='ModelConsent'});
+    assert.deepEqual(posts,[]);
+    await requestAI(profile,options,{...config,consent:[token]});
+    assert.equal(posts.length,1);
+  });
+}
+test('text model cannot replace the SANA voice',async()=>{
+  const {config,posts}=fixture(['next'],{next:replacement});
+  await assert.rejects(requestAI('sana-voice',options,config));
+  assert.equal(posts.length,0);
+});
+test('discovery rejection never starts generation',async()=>{
+  const {config,posts}=fixture([]);
+  config.fetcher=async()=>new Response('',{status:401});
+  assert.equal((await requestAI(profile,options,config)).status,401);
+  assert.equal(posts.length,0);
+});
+test('grammar worker loads static policy and makes one paid request',async()=>{
+  const old=globalThis.fetch;
+  const html=await worker.fetch(new Request('https://test/apps/grammar-studio/lessons.js'),{});
+  const source=await html.text();
+  const lesson=source.match(/unit\('([^']+)'/)[1];
+  const calls=[];
+  globalThis.fetch=async(url,options)=>{
+    calls.push(url);
+    if(url.endsWith('/models'))return Response.json({data:[{id:policy.profiles['grammar-tutor'].approved[0]}]});
+    assert.ok(JSON.parse(options.body).instructions.includes('英語の先生'));
+    return Response.json({output:[{type:'message',content:[{type:'output_text',text:'Reply'}]}]});
+  };
+  try{
+    const req=new Request('https://test/apps/grammar-studio/api/tutor',{method:'POST',headers:{Authorization:'Bearer sk-123456789012345','Content-Type':'application/json'},body:JSON.stringify({lesson,board:0,question:0,message:'テスト'})});
+    const res=await worker.fetch(req,{ASSETS:{fetch:async r=>{
+      assert.equal(r.headers.has('Authorization'),false);
+      return Response.json(policy);
+    }}});
+    assert.deepEqual(await res.json(),{reply:'Reply'});assert.equal(calls.length,2);
+  }finally{globalThis.fetch=old;}
+});
+test('within-budget compatible models take priority, with the most recent release first',async()=>{
+  const item = (id, date, output) => ({...replacement,id,release_date:date,cost:{...replacement.cost,output}});
+  const models = {newest:item('newest','2027-03-01',5),next:item('next','2027-02-01',.4),old:item('old','2027-01-01',.4)};
+  const {config,posts}=fixture(Object.keys(models),models);
+  await requestAI(profile,options,config);
+  assert.equal(posts[0].model,'next');
+});

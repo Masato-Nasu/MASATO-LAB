@@ -51,10 +51,11 @@ async function generateDub(key,previous,signal){
  signal?.addEventListener('abort',abort,{once:true});
  const timer=setTimeout(abort,45000);
  try{
- const response=await fetch('https://api.openai.com/v1/chat/completions',{
+ const {requestAI}=await import('../../shared/ai/client.mjs');
+ const response=await requestAI('sana-dub',{
   method:'POST',signal:controller.signal,
   headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
-  body:JSON.stringify({model:'gpt-4o-mini',response_format:format,messages:[
+  body:JSON.stringify({response_format:format,messages:[
    {role:'system',content:'Compose original island reggae dub. Write a Japanese title and three eighth-note scores (a..h in order): a bass riff, a melodic call and its contrasting answer. Each number is a semitone above the root, -1 is rest. Start bass on 0, use rests and at least three distinct sounding pitches in each melody. Make a distinctly different hook and rhythm from the previous tune.'},
    {role:'user',content:JSON.stringify({previousTitle:previous.title,previousBass:previous.scoreBass||previous.bass,previousMelody:previous.melody||[],sessionVariation:Math.random()})}
   ]})

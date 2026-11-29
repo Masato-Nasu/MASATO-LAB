@@ -117,10 +117,11 @@ async function generateBulletin(station,key,previous,signal){
  for(let attempt=0;attempt<2;attempt++){
   signal?.throwIfAborted();
   const deadline=AbortSignal.timeout(30000);
-  const response=await fetch('https://api.openai.com/v1/chat/completions',{
+  const {requestAI}=await import('../../shared/ai/client.mjs');
+  const response=await requestAI('sana-program',{
    method:'POST',signal:signal?AbortSignal.any([signal,deadline]):deadline,
    headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
-   body:JSON.stringify({model:'gpt-4o-mini',response_format:{type:'json_object'},messages})
+   body:JSON.stringify({response_format:{type:'json_object'},messages})
   });
   if(!response.ok)throw Error('OpenAI HTTP '+response.status);
   const result=await response.json();

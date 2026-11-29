@@ -91,12 +91,13 @@ function narrate(line,station,voice,advance,recover){
 
 async function synthesizeWeather(line,key,accent,signal){
  const dialect=accent==='en-GB'?'British English':'American English';
- const response=await fetch('https://api.openai.com/v1/audio/speech',{
+ const {requestAI}=await import('../../shared/ai/client.mjs');
+ const response=await requestAI('sana-voice',{
   method:'POST',
   signal:AbortSignal.any([signal,AbortSignal.timeout(12000)]),
   headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
   body:JSON.stringify({
-   model:'gpt-4o-mini-tts',voice:'onyx',response_format:'mp3',
+   voice:'onyx',response_format:'mp3',
    input:line.sana,
    instructions:'Read the supplied SANA words without translating, adding or spelling out letters. Use the rhythm of a calm male radio weather presenter speaking '+dialect+'. Pronounce the vowels consistently and clearly, use light stress, and connect parts joined by hyphens. Brief pauses at commas; finish the sentence naturally.'
   })

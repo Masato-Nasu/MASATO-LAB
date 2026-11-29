@@ -1,5 +1,5 @@
 import {newspaperJpeg} from './jpeg.mjs';
-import {MODEL,fields,validDate,cleanIssue,duplicateReason,chooseTopics,generateContent,bundle,parseBundle} from './core.mjs';
+import {fields,validDate,cleanIssue,duplicateReason,chooseTopics,generateContent,bundle,parseBundle} from './core.mjs';
 import {openStore,allIssues,addIssues} from './store.mjs';
 const $=id=>document.getElementById(id),text=(id,s)=>$(id).textContent=s;
 const localToday=()=>new Intl.DateTimeFormat('sv-SE',{year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
