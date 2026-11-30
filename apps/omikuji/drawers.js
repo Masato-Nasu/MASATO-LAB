@@ -8,7 +8,7 @@ const words = {
     choose: n => kan(n) + '番の引き出し', wall: '百籤の引き出し', pull: '取っ手を引く', slip: '籤を取り出す'
   },
   en: {
-    find: ' · Find your drawer', number: n => 'No. ' + n + ' · ' + kan(n),
+    find: ' · Open the matching drawer', number: n => 'No. ' + n + ' · ' + kan(n),
     wrong: 'Look for the number on your stick', open: 'Pull the wooden handle toward you',
     take: 'Lift the folded fortune from the drawer', return: 'Back to cabinet', out: 'Zoom out', in: 'Zoom in',
     choose: n => 'Drawer ' + n, wall: 'Cabinet of one hundred fortunes', pull: 'Pull the handle', slip: 'Take the fortune'
@@ -135,7 +135,7 @@ export function mountDrawers(container, options) {
     mode = 'open'; progress=0;
     detail.style.setProperty('--opening',0);
     scroll.hidden=true;tools.hidden=true;detail.hidden=false;back.hidden=false;
-    pull.disabled=false;slip.disabled=true;faceStyle(pull,n);pull.innerHTML=ink(n);
+    pull.disabled=false;slip.disabled=true;faceStyle(pull,n);pull.dataset.number=n;pull.innerHTML=ink(n);
     updateLanguage();pull.focus({preventScroll:true});
   }
   for (let n=1;n<=100;n++) {

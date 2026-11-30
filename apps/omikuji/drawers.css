@@ -25,3 +25,8 @@
 .om-drawers .od-slip i{display:block;position:absolute;inset:13% 9% 17% 16%;border-left:1px solid #696660;border-top:1px solid #696660;opacity:.68;}
 .om-drawers .od-lift .od-slip{transition:transform .37s ease-in,opacity .37s ease-in;transform:translate(0,-105%) rotate(-17deg) scale(1.2);opacity:0;}
 @media(prefers-reduced-motion:reduce){.om-drawers .od-lift .od-slip{transition:none;}}
+
+html:lang(en) .om-drawers :is(.od-face,.od-pull)::before {
+  content:attr(data-number);position:absolute;top:7%;left:7%;padding:1px 3px;
+  background:#f5e4c7;color:#35271d;border-radius:2px;font:600 12px/1.2 system-ui,sans-serif;
+}

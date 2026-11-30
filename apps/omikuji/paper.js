@@ -83,7 +83,7 @@ export function mountPaper(container,options) {
   const paperUrl=URL.createObjectURL(svgBlob);
   const filename='OMIKUJI-'+String(number).padStart(3,'0');
   let fold=0,progress=0,pointer=null,frame=0,rendered=false,destroyed=false,context=null,lastNoise=0;
-  let translationLang=null,keepOpen=false,jpeg=null,preparing=false;
+  let translationLang=lang==='en'?'en':null,keepOpen=false,jpeg=null,preparing=false;
   container.innerHTML='<section class="om-paper"><div class="om-paper-desk"><div class="om-paper-shadow"></div><button class="om-paper-touch" type="button"><span class="om-paper-rig"></span></button></div><div class="om-paper-foot"></div></section>';
   const root=container.firstElementChild,desk=root.querySelector('.om-paper-desk'),rig=root.querySelector('.om-paper-rig'),touch=root.querySelector('.om-paper-touch'),foot=root.querySelector('.om-paper-foot');
   const panels=[];
@@ -138,12 +138,12 @@ export function mountPaper(container,options) {
     }
     const bar=document.createElement('div');bar.className='om-doc-bar';foot.append(bar);
     btn(bar,t('現代語訳','Read in Japanese'),()=>{translationLang=translationLang==='ja'?null:'ja';redrawFooter()},translationLang==='ja');
-    btn(bar,t('英訳','Read in English'),()=>{translationLang=translationLang==='en'?null:'en';redrawFooter()},translationLang==='en');
+    btn(bar,t('英訳','English meaning'),()=>{translationLang=translationLang==='en'?null:'en';redrawFooter()},translationLang==='en');
     if(translationLang) {
       const [r,p,j,e]=data[number-1],ja=translationLang==='ja',view=document.createElement('section');
       view.className='om-read';view.lang=translationLang;
       const sentences=verseTranslations[number-1][ja?0:1];
-      view.innerHTML='<h3>'+safe(ja?'第'+kan(number)+'番　'+r:'Lot '+number+' · '+rankEn[r])+'</h3><p>'+safe(ja?j:e)+'</p><dl>'+p.split(/\s+/).map((verse,i)=>'<dt>'+safe(verse)+'</dt><dd>'+safe(sentences[i])+(ja&&!/[。！？]$/.test(sentences[i])?'。':'')+'</dd>').join('')+'</dl><small>'+ (ja?'古典漢詩をもとにした独自の意訳です。':'An independent interpretation of the classical verses.')+'</small>';
+      view.innerHTML='<h3>'+safe(ja?'第'+kan(number)+'番　'+r:'Your fortune · No. '+number+' · '+rankEn[r])+'</h3><p>'+safe(ja?j:e)+'</p><dl>'+p.split(/\s+/).map((verse,i)=>'<dt>'+safe(verse)+'</dt><dd>'+safe(sentences[i])+(ja&&!/[。！？]$/.test(sentences[i])?'。':'')+'</dd>').join('')+'</dl><small>'+ (ja?'古典漢詩をもとにした独自の意訳です。':'An independent interpretation of the classical verses.')+'</small>';
       foot.append(view);
     }
     const actions=document.createElement('div');actions.className='om-doc-actions';foot.append(actions);
@@ -201,6 +201,6 @@ export function mountPaper(container,options) {
   touch.onclick=e=>{if(e.detail===0&&!pointer&&!frame&&!rendered){noise(.7);animate(fold+1);}};
   paint();redrawFooter();
   const cleanup=()=>{destroyed=true;cancelAnimationFrame(frame);observer.disconnect();context?.close().catch(()=>{});root.remove();URL.revokeObjectURL(paperUrl);};
-  cleanup.setLanguage=next=>{lang=next;redrawFooter()};
+  cleanup.setLanguage=next=>{lang=next;translationLang=next==='en'?'en':null;redrawFooter()};
   return cleanup;
 }

@@ -1,6 +1,6 @@
 const scope = self.registration.scope;
 const prefix = 'omikuji-' + new URL(scope).pathname + '-';
-const cacheName = prefix + '20261130-navigation-3';
+const cacheName = prefix + '20261130-english-4';
 const assets = ["./art/coin.webp","./art/offering.webp","./art/rack.webp","./barrel-art/cabinet-focus.webp","./barrel-art/slip.webp","./barrel-art/tube.webp","./barrel.css","./barrel.js","./data-art/glyphs.js","./data.js","./drawer-art/cabinet.webp","./drawer-art/recess.webp","./drawer-art/shelves.webp","./drawers.css","./drawers.js","./icon-192.png","./icon-512.png","./icon.svg","./install.js","./main.js","./manifest.webmanifest","./offer.js","./paper-art/OFL.txt","./paper-art/desk.webp","./paper-art/small-type.js","./paper-art/washi.js","./paper.css","./paper.js","./style.css","./tie.css","./tie.js"];
 const shell = new URL('./', scope).href;
 

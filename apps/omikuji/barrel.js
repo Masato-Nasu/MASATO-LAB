@@ -114,7 +114,7 @@ export function mountBarrel(container, options) {
     let instruction, caption;
     const lotName = tr(kan(number) + '番', 'Lot ' + number + ' · ' + kan(number));
     if (phase === 'shake') {
-      instruction = motionState === 'on' ? tr('端末か筒を軽く振ってください。','Gently shake your phone or the cylinder.') : tr('指で筒を左右に振ってください。', 'Shake the cylinder from side to side.');
+      instruction = motionState === 'on' ? tr('端末か筒を軽く振ってください。','Gently shake your phone or the cylinder.') : tr('指で筒を左右に振ってください。', 'Drag the wooden box from side to side, or tap Shake several times.');
       if (motionState === 'denied') instruction = tr('指で筒を振ってください。','Use your finger to shake the cylinder.');
       caption = tr('筒を振る','Shake');
     } else if (phase === 'invert') {
@@ -125,7 +125,7 @@ export function mountBarrel(container, options) {
       caption = '';
     } else {
       instruction = tr(lotName + '。竹の籤を下に引いてください。', lotName + '. Pull the bamboo lot down.');
-      caption = tr('籤を受け取る','Take the lot');
+      caption = tr('籤を受け取る','Take the stick');
     }
     copy.textContent = instruction;
     action.textContent = caption;
