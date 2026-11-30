@@ -49,8 +49,9 @@ function endNarration(){
  nativeSpeech.cancel()
 }
 function narrate(line,station,voice,advance,recover){
- const text=line.sana.replace(/-/g,' ');
- const words=[...line.sana.matchAll(/[a-z0-9-]+/gi)];
+ const plan=sanaSpeechPlan(line.sana);
+ const text=plan.text;
+ const words=plan.parts.filter(part=>/[a-z0-9０-９]/i.test(part.word));
  const u=new SpeechSynthesisUtterance(text);
  u.voice=voice;u.lang=voice.lang;u.rate=[.88,.96,.79,.86][station];
  u.pitch=[1,1,.92,.98][station];u.volume=(+$('volume').value/100)**1.4;
@@ -65,7 +66,7 @@ function narrate(line,station,voice,advance,recover){
   while(wordIndex+1<words.length&&words[wordIndex+1].index<=position){
    wordIndex++;
   }
-  if(words[wordIndex])glyph(words[wordIndex][0])
+  if(words[wordIndex])glyph(words[wordIndex].word)
  }
  u.onstart=()=>{
   if(activeNarration!==state)return;
@@ -98,7 +99,7 @@ async function synthesizeWeather(line,key,accent,signal){
   headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
   body:JSON.stringify({
    voice:'onyx',response_format:'mp3',
-   input:line.sana,
+   input:sanaSpeechPlan(line.sana).text,
    instructions:'Read the supplied SANA words without translating, adding or spelling out letters. Use the rhythm of a calm male radio weather presenter speaking '+dialect+'. Pronounce the vowels consistently and clearly, use light stress, and connect parts joined by hyphens. Brief pauses at commas; finish the sentence naturally.'
   })
  });

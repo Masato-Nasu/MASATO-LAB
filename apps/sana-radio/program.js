@@ -23,7 +23,7 @@ function rememberArticle(url,played){
 }
 // Pronounce lexical chunks and kana readings, omitting reversible encoding markers.
 function memorySpeech(sana){
- return sana.split(/\s+/).map(token=>{
+ return sana.replace(/(?<!\S)[+＋−－-]?[0-9０-９]+(?: +lit-2[ce] +[0-9０-９]+)+/gi,chunk=>chunk.replace(/ +lit-2([ce]) +/gi,(_,code)=>code.toLowerCase()==='c'?',':'.')).split(/\s+/).map(token=>{
   const [,word,punctuation]=token.match(/^([^.,!?]*)([.,!?]*)$/)||['',token,''];
   if(/^kkx-/i.test(word)){
    const reading=word.slice(4).split('-').map(unit=>unit==='long'||unit==='xtu'?'':unit.replace(/^x(?=[yauioe])/,'')).join('');

@@ -57,9 +57,11 @@ function renderDub(track){
     const index=frame%delay.length;
     delayFiltered+=.24*(delay[index]-delayFiltered);
     const singer=vocal?vocal[frame]:0;
-    delay[index]=lead*.45+keys*.75+snare*.48+singer*.6+delayFiltered*track.feedback;
+    delay[index]=lead*.45+keys*.75+snare*.48+singer*.25+delayFiltered*track.feedback;
     const edge=Math.min(1,frame/(SR*.025),(frames-frame)/(SR*.16));
-    out[frame]=Math.tanh((bass+drum+hat+snare+keys+lead+singer+delayFiltered*.78)*1.35)*edge
+    // Preserve the instrumental mix; leave extra headroom during vocal tracks.
+    const drive=track.vocal?1.08:1.35;
+    out[frame]=Math.tanh((bass+drum+hat+snare+keys+lead+singer+delayFiltered*.78)*drive)*edge
    }
   }
  }

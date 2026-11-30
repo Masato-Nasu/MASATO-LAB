@@ -102,7 +102,7 @@ function renderIslandChorus(track,framesPerStep,frames,sampleRate){
    const hz=440*2**((track.key+12+degree-69)/12);
    const note=singNote(clip,marks,duration,hz,sampleRate);
    for(let i=0;i<duration;i++){
-    vocal[start+i]+=Math.tanh(note[i]*1.7)*.28
+    if(start+i<frames)vocal[start+i]+=note[i]*.40
    }
   }
  }

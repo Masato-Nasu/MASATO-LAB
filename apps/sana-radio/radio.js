@@ -189,14 +189,11 @@ async function play(nextBulletin){
     }
     message('WEATHER · AI合成音声');
     if(index+1<lines.length&&!document.hidden)prepareWeatherAudio(index+1);
-    const words=line.sana.match(/[a-z0-9-]+/gi)||[];
-    const total=words.reduce((sum,word)=>sum+word.length+2,0);
-    let elapsed=0;
-    const cues=words.map(word=>{
-     const cue={word,at:elapsed/total*buffer.duration};
-     elapsed+=word.length+2;
-     return cue
-    });
+    const plan=sanaSpeechPlan(line.sana);
+    const total=Math.max(1,plan.text.length);
+    const cues=plan.parts.filter(part=>/[a-z0-9０-９]/i.test(part.word)).map(part=>({
+     word:part.word,at:part.index/total*buffer.duration
+    }));
     playSentence(buffer,cues,line)
    });
    return
