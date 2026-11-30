@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f5f1e8"><meta name="description" content="携帯電話の中に、小さな寺社がある。五十円を納め、観音百籤を引く。"><title>御籤 · OMIKUJI</title>
-<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg"><link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="apple-mobile-web-app-title" content="OMIKUJI"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg"><link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./barrel.css"><link rel="stylesheet" href="./drawers.css"><link rel="stylesheet" href="./paper.css"><link rel="stylesheet" href="./tie.css">
 </head><body>
-<header class="mast"><div class="brand"><img src="./icon.svg" alt="" width="36" height="36"><span>OMIKUJI</span></div><div class="settings"><button type="button" id="audio" aria-pressed="true"></button><span class="divider"></span><button id="language" type="button">English</button></div></header>
+<header class="mast"><div class="brand"><img src="./icon.svg" alt="" width="36" height="36"><span>OMIKUJI</span></div><div class="settings"><button type="button" id="install" hidden></button><button type="button" id="audio" aria-pressed="true"></button><span class="divider"></span><button id="language" type="button">English</button></div></header>
 <main class="ritual"><section class="intro"><p class="kicker">THE ART OF DRAWING LOTS</p><h1>御籤</h1><p id="concept"></p><div class="instruction"><p id="step"></p><h2 id="title"></h2><p id="hint"></p></div><ol id="route" aria-label="手順"></ol></section>
 <section class="theatre" aria-labelledby="title"><div id="scene"></div></section></main><footer><span>MASATO LAB</span><span id="tradition"></span></footer>
-<script type="module" src="./main.js"></script></body></html>
+<dialog id="install-guide" aria-labelledby="install-title"><h2 id="install-title"></h2><p></p><form method="dialog"><button></button></form></dialog><script type="module" src="./install.js"></script><script type="module" src="./main.js"></script></body></html>

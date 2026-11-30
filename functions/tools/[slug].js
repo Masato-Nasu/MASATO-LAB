@@ -1,3 +1,4 @@
+import {ensureOmikuji} from '../_omikuji.js';
 import {ensureUnnecessaryBeing} from '../_unnecessary-being.js';
 import {migratedTool} from '../_migrated-tool.js';
 import {ensurePhiCode} from '../_phi-code.js';
@@ -136,6 +137,7 @@ export async function onRequestGet(context) {
     }
   }
 
+  data = ensureOmikuji(data);
   data = ensurePhiCode(ensureAdmiralIndustries(ensureSanaRadio(ensureUnnecessaryBeing(ensureTotoNippo(data)))));
   const items = Array.isArray(data?.tools) ? data.tools : [];
   // The public listing appends the hosted DUB RIDDIM launch item on API reads.

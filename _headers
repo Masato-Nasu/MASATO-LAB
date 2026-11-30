@@ -10,3 +10,8 @@
 /shared/ai/*
   Access-Control-Allow-Origin: *
   Cache-Control: no-store
+
+/apps/omikuji/sw.js
+  Cache-Control: no-cache
+/apps/omikuji/manifest.webmanifest
+  Cache-Control: no-cache
