@@ -80,6 +80,12 @@ async function generateDub(key,previous,signal){
  }
 }
 
+const localCalls=[
+ [0,-1,3,5,-1,7,5,-1],[7,-1,10,7,5,-1,3,-1],[0,3,-1,7,-1,5,3,-1],
+ [12,-1,10,7,-1,3,5,-1],[5,-1,7,10,7,-1,5,-1],[3,5,-1,3,0,-1,7,-1],
+ [0,-1,7,-1,10,12,-1,7],[7,5,3,-1,0,-1,2,3],[0,2,3,-1,5,7,-1,10],
+ [10,-1,7,5,-1,3,2,0],[3,-1,0,5,-1,7,10,-1],[12,10,-1,7,5,-1,3,-1]
+];
 function composeLocalDub(previous){
  const pick=choices=>choices[Math.floor(Math.random()*choices.length)];
  const bass=Array(8).fill(null);
@@ -91,6 +97,8 @@ function composeLocalDub(previous){
  }
  const places=['桟橋','入江','灯台','浜辺','水平線','波止場'];
  const moods=['夜明けの','月影の','雨に煙る','夕暮れの','遠い','風待ちの'];
+ const calls=localCalls.filter(phrase=>String(phrase)!==String(previous.melody?.slice(0,8)));
+ const call=pick(calls),answer=pick(localCalls.filter(phrase=>phrase!==call));
  const titles=moods.flatMap(mood=>places.map(place=>mood+place)).filter(title=>title!==previous.title);
  return {
   title:pick(titles),bpm:pick([73,74,75,76,77,78,79,80]),minor:true,
@@ -98,6 +106,7 @@ function composeLocalDub(previous){
   chords:pick(dubProgressions.filter(chords=>String(chords)!==String(previous.chords))),
   skanks:pick([[1,3,5,7],[1,5,7],[3,5,7],[1,3,7]]),
   delay:pick([2,3]),feedback:pick([.4,.43,.46,.49,.52]),
+  melody:[...call,...answer],
   vocal:Math.random()<.5
  }
 }
