@@ -65,15 +65,18 @@ const midnightParts=[
   ['手紙の続きは、次の夜に読みましょう。','Let us read the rest of the letter another night.']
  ]
 ];
+const extraMidnightParts=[[["北の港では、まだ灯りがついています。","The lights are still on at the northern harbor."],["南の島から、夜の便りが届きました。","A nighttime message arrived from the southern island."],["今夜は、窓の近くで話しています。","Tonight I am speaking near the window."],["東の丘では、雨が止んだようです。","It seems the rain has stopped on the eastern hill."],["こんばんは。海の音が聞こえます。","Good evening. I can hear the sea."]],[["机の上に古い手紙があります。","An old letter lies on the desk."],["窓の外で風が止まりました。","The wind stopped outside the window."],["遠くで鐘の音が聞こえました。","I heard a bell in the distance."],["白い紙を一枚、机に置きました。","I placed a sheet of white paper on the desk."],["月の光が窓から入っています。","Moonlight is coming through the window."]],[["遠くの音は、夜には近く感じます。","Distant sounds feel close at night."],["昔の手紙を読むと、昔の夜を思い出します。","Reading old letters reminds me of old nights."],["何も話さない時間もありますね。","There are times when we say nothing."],["海の向こうにも、同じ月が見えるのでしょう。","Perhaps the same moon is visible across the sea."],["今夜の風を、明日も覚えているでしょうか。","Will we remember tonight's wind tomorrow?"]],[["もう少し、ここで話しましょう。","Let us talk here a little longer."],["明日の朝まで、灯りをつけておきます。","I will leave the light on until morning."],["今夜も、聞いてくれてありがとう。","Thank you for listening tonight."],["そろそろ、窓を閉めましょう。","It is nearly time to close the window."],["また次の夜に、お会いしましょう。","Let us meet again another night."]]];
+midnightParts.forEach((group,i)=>group.push(...extraMidnightParts[i]));
+const midnightTotal=midnightParts.reduce((n,g)=>n*g.length,1);
 let midnightSequence;
 function nextMidnightLines(){
  if(midnightSequence===undefined){
   let stored=null;
   try{stored=localStorage.getItem('sana-midnight-sequence')}catch{}
-  midnightSequence=stored!==null&&/^\d+$/.test(stored)?Number(stored)%625:Math.floor(Math.random()*625)
+  midnightSequence=stored!==null&&/^\d+$/.test(stored)?Number(stored)%midnightTotal:Math.floor(Math.random()*625)
  }
- // Walk every combination once. The stride is coprime to 5^4.
- midnightSequence=(midnightSequence+183)%625;
+ // Walk every combination once. The stride is coprime to 10^4.
+ midnightSequence=(midnightSequence+183)%midnightTotal;
  try{localStorage.setItem('sana-midnight-sequence',String(midnightSequence))}catch{}
  let index=midnightSequence;
  return midnightParts.map(group=>{
