@@ -59,7 +59,8 @@ function singNote(clip,marks,duration,hz,sampleRate){
  for(let pulse=attack;pulse<duration&&marks.length;){
   const progress=(pulse-attack)/sungFrames;
   const mark=marks[Math.min(lastMark,Math.round(progress*lastMark))];
-  const radius=Math.min(Math.round(mark.period*1.6/scale),Math.floor(sampleRate*.015));
+  // Cover adjacent output pitch pulses even when the source pitch is higher.
+  const radius=Math.max(Math.round(mark.period*1.6/scale),Math.ceil(sampleRate/hz*1.15));
   for(let j=-radius;j<=radius;j++){
    const dest=Math.round(pulse)+j;
    if(dest<0||dest>=duration)continue;
@@ -75,9 +76,9 @@ function singNote(clip,marks,duration,hz,sampleRate){
  for(let i=0;i<duration;i++){
   const opening=Math.min(1,Math.max(0,(attack+fade-i)/fade));
   const original=sampleVoice(clip,i*scale);
-  const sustained=weight[i]>.015?note[i]/Math.max(1,weight[i]):0;
+  const sustained=weight[i]>.015?note[i]/weight[i]*Math.min(1,weight[i]/.12):0;
   const sung=marks.length?original*opening+sustained*(1-opening):original;
-  const envelope=Math.min(1,i/(sampleRate*.013),(duration-i)/(sampleRate*.065));
+  const envelope=Math.min(1,i/(sampleRate*.025),(duration-i)/(sampleRate*.045));
   note[i]=sung*envelope
  }
  return note
@@ -98,7 +99,7 @@ function renderIslandChorus(track,framesPerStep,frames,sampleRate){
    }
    const {clip,marks}=clips.get(syllable);
    const start=(firstBar*8+step)*framesPerStep;
-   const duration=Math.round(framesPerStep*length*(length===1?.98:.88));
+   const duration=Math.round(framesPerStep*length*1.015);
    const hz=440*2**((track.key+12+degree-69)/12);
    const note=singNote(clip,marks,duration,hz,sampleRate);
    for(let i=0;i<duration;i++){
