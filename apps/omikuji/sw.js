@@ -1,11 +1,48 @@
-const prefix='omikuji-'+new URL(self.registration.scope).pathname+'-',name=prefix+'20261130-install-2';
-const files=["./art/coin.webp", "./art/offering.webp", "./art/rack.webp", "./barrel-art/cabinet-focus.webp", "./barrel-art/slip.webp", "./barrel-art/tube.webp", "./barrel.css", "./barrel.js", "./data-art/glyphs.js", "./data.js", "./drawer-art/cabinet.webp", "./drawer-art/recess.webp", "./drawer-art/shelves.webp", "./drawers.css", "./drawers.js", "./icon-192.png", "./icon-512.png", "./icon.svg", "./", "./install.js", "./main.js", "./manifest.webmanifest", "./offer.js", "./paper-art/OFL.txt", "./paper-art/desk.webp", "./paper-art/small-type.js", "./paper-art/washi.js", "./paper.css", "./paper.js", "./style.css", "./tie.css", "./tie.js"];
-self.addEventListener('install',e=>e.waitUntil(caches.open(name).then(c=>c.addAll(files)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(prefix)&&k!==name).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{
- if(e.request.method!=='GET'||!e.request.url.startsWith(self.registration.scope))return;
- e.respondWith(caches.open(name).then(async c=>{
- const key=e.request.mode==='navigate'?new URL('./',self.registration.scope).href:e.request;
- return (await c.match(key))||fetch(e.request);
- }));
+const scope = self.registration.scope;
+const prefix = 'omikuji-' + new URL(scope).pathname + '-';
+const cacheName = prefix + '20261130-navigation-3';
+const assets = ["./art/coin.webp","./art/offering.webp","./art/rack.webp","./barrel-art/cabinet-focus.webp","./barrel-art/slip.webp","./barrel-art/tube.webp","./barrel.css","./barrel.js","./data-art/glyphs.js","./data.js","./drawer-art/cabinet.webp","./drawer-art/recess.webp","./drawer-art/shelves.webp","./drawers.css","./drawers.js","./icon-192.png","./icon-512.png","./icon.svg","./install.js","./main.js","./manifest.webmanifest","./offer.js","./paper-art/OFL.txt","./paper-art/desk.webp","./paper-art/small-type.js","./paper-art/washi.js","./paper.css","./paper.js","./style.css","./tie.css","./tie.js"];
+const shell = new URL('./', scope).href;
+
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(cacheName);
+    const response = await fetch(shell, {cache: 'reload'});
+    if (!response.ok || !response.headers.get('content-type')?.includes('text/html')) {
+      throw new Error('The app page is unavailable');
+    }
+    // A manual-redirect navigation cannot use a cached redirected response.
+    // Construct a standalone offline document from the final response body.
+    await cache.put(shell, new Response(await response.text(), {
+      headers: {'Content-Type': 'text/html; charset=utf-8'}
+    }));
+    await cache.addAll(assets.map(path => new Request(new URL(path, scope), {cache: 'reload'})));
+    await self.skipWaiting();
+  })());
+});
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(key => key.startsWith(prefix) && key !== cacheName).map(key => caches.delete(key)));
+    await self.clients.claim();
+  })());
+});
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET' || !request.url.startsWith(scope)) return;
+  if (request.mode === 'navigate') {
+    event.respondWith((async () => {
+      try {
+        const live = await fetch(request);
+        if (live.status < 500) return live;
+        return await caches.match(shell, {cacheName}) || live;
+      } catch (error) {
+        const offline = await caches.match(shell, {cacheName});
+        if (offline) return offline;
+        throw error;
+      }
+    })());
+  } else {
+    event.respondWith(caches.match(request, {cacheName}).catch(() => undefined).then(hit => hit || fetch(request)));
+  }
 });

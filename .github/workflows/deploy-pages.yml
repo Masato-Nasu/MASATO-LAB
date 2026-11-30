@@ -42,3 +42,19 @@ jobs:
           set -euo pipefail
           cd "$PAGES_STAGE"
           npx --yes wrangler@4 pages deploy "$PAGES_STAGE" --project-name=masato-lab --branch=main
+      - name: Verify the public OMIKUJI page and service worker
+        shell: bash
+        run: |
+          set -euo pipefail
+          app_url=https://masato-lab.pages.dev/apps/omikuji/
+          for attempt in {1..6}; do
+            if curl -fsSL --max-time 15 "$app_url" -o "$RUNNER_TEMP/omikuji.html" &&
+               grep -Fq '<title>御籤 · OMIKUJI</title>' "$RUNNER_TEMP/omikuji.html" &&
+               curl -fsSL --max-time 15 "${app_url}sw.js" -o "$RUNNER_TEMP/omikuji-sw.js" &&
+               cmp -s "$PAGES_STAGE/apps/omikuji/sw.js" "$RUNNER_TEMP/omikuji-sw.js"; then
+              echo "Verified $app_url and its deployed service worker"
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
