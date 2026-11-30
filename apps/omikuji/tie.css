@@ -1,0 +1,54 @@
+.tie-ritual {
+  color: inherit;
+  width: 100%;
+  text-align: center;
+  margin-inline: auto;
+}
+.tie-ritual figure {
+  position: relative;
+  width: 100%;
+  margin: 0;
+  isolation: isolate;
+  overflow: hidden;
+  background: #695c46;
+  border-radius: 2px;
+}
+.tie-ritual .tie-background {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+}
+.tie-ritual .tie-hands {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: none;
+  outline-offset: -4px;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.tie-ritual .tie-hands:active {cursor: grabbing;}
+.tie-ritual .tie-hands:focus-visible {outline: 2px solid #f2e8d1;}
+.tie-ritual .tie-finished {cursor: default;}
+.tie-ritual .tie-message {
+  min-height: 1.7em;
+  line-height: 1.65;
+  margin: 13px 0 0;
+  font-size: 0.96rem;
+  color: inherit;
+}
+.tie-ritual .tie-repeat {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  padding: .55em 1.25em;
+  margin: 12px 0 2px;
+  cursor: pointer;
+}
+.tie-ritual .tie-repeat[hidden] { display: none; }
