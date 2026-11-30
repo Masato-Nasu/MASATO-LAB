@@ -2,6 +2,7 @@
 'use strict';
 // Add new announcements here; the home page displays the latest five.
 const news=[
+["2026-11-30","RELEASE","一回限りの祝福伝達装置「KUSUDAMA」を製品ラインナップに追加","KUSUDAMA joins the product portfolio","祝福する瞬間を贈るKUSUDAMAを追加しました。祝福の量産化を推進する一方、同一の祝福の再開封については制限を設けております。","We have added KUSUDAMA, a device for gifting a moment of celebration. While promoting the mass production of celebrations, we restrict repeated openings of the same celebration.","products/kusudama/","kusudama"],
 ["2026-11-30","RELEASE","非生産的時間創出装置「IPPUKU」を製品ラインナップに追加","IPPUKU joins the product portfolio","一服するという所作をデジタル化したIPPUKUを追加しました。本製品の導入による業務効率の向上は、当社の目標に含まれておりません。","IPPUKU digitizes the ritual of taking a break. Improvements in operational efficiency are not among our objectives for this product.","products/ippuku/","ippuku"],
 ["2026-11-30","CORPORATE","製品ポートフォリオの再編及び文化事業の独立について","Portfolio reorganization and establishment of cultural initiatives","公開製品を6製品に再編し、無用生成を文化事業へ移管しました。文化事業の収益化については、現時点で予定しておりません。","Our portfolio now comprises six released products. UNNECESSARY BEING has been transferred to cultural initiatives. Monetization is not currently planned.","#products","portfolio-reorganization"],
 ["2026-11-30","R&D","非合理的意思決定支援事業への参入について","Entry into chance-based decision support","合理的な判断が困難な場合に備え、OMIKUJIの開発を進めております。発売時期は未定です。","OMIKUJI is in development for situations where rational judgment is difficult. No release date has been determined.","#products","omikuji-development"],
