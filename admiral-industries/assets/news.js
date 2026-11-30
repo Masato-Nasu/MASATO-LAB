@@ -2,6 +2,8 @@
 'use strict';
 // Add new announcements here; the home page displays the latest five.
 const news=[
+["2026-11-30","CORPORATE","製品ポートフォリオの再編及び文化事業の独立について","Portfolio reorganization and establishment of cultural initiatives","公開製品を6製品に再編し、無用生成を文化事業へ移管しました。文化事業の収益化については、現時点で予定しておりません。","Our portfolio now comprises six released products. UNNECESSARY BEING has been transferred to cultural initiatives. Monetization is not currently planned.","#products","portfolio-reorganization"],
+["2026-11-30","R&D","非合理的意思決定支援事業への参入について","Entry into chance-based decision support","合理的な判断が困難な場合に備え、OMIKUJIの開発を進めております。発売時期は未定です。","OMIKUJI is in development for situations where rational judgment is difficult. No release date has been determined.","#products","omikuji-development"],
   [
     "2026-11-30",
     "RELEASE",
@@ -9,7 +11,7 @@ const news=[
     "UNNECESSARY BEING released",
     "無用なものを無用なまま収蔵する作品「無用生成」を公開しました。初回公開は5ジャンル、55枚です。なお、収蔵作品の用途については調査を予定しておりません。",
     "We have released UNNECESSARY BEING, a collection of unnecessary things preserved as such. The initial collection comprises 55 cards across five genres. No investigation into their practical applications is planned.",
-    "#products",
+    "#culture",
     "unnecessary-being"
   ],
   [

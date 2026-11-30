@@ -1,4 +1,4 @@
-const ids=['sana-radio','jflatbad','jiji-fighter','hyper-haiku','unnecessary-being'];
+const ids=['sana-radio','jflatbad','jiji-fighter','hyper-haiku','unnecessary-being','horoscope-100pct','message-bottle','dub-siren'];
 export async function onRequestGet({env}) {
   const store=env.ADMIRAL_METRICS||env.SITE_DATA;
   if(!store)return Response.json({configured:false,counts:{}});
