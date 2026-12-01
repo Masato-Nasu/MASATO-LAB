@@ -131,7 +131,7 @@ function renderPage(site, item) {
   <div class="wrap">
     <h1 class="site-title">${siteName}</h1>
     <nav class="nav" aria-label="Main navigation">
-      <a href="/">Home</a><a href="/portfolio.html" class="active">Portfolio</a><a href="/memory.html">Peripheral Memory</a><a href="/tools.html">Tools</a><a href="/dummism/">DUMMISM</a><a href="/about.html">About</a>
+      <a href="/">Home</a><a href="/portfolio.html" class="active">Portfolio</a><a href="/memory.html">Peripheral Memory</a><a href="/tools.html">Tools</a><a href="/about.html">About</a>
     </nav>
     <div class="eyebrow">${tagline}</div><br>
     <a class="back" href="/portfolio.html">← BACK TO PORTFOLIO</a>
