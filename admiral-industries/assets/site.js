@@ -31,9 +31,6 @@
     Object.keys(vals).forEach(id=>{const n=Number(counts[id]||0);total+=n;rev+=n*vals[id];if(n>max){max=n;leader=id}});
     document.querySelector('#metric-count').textContent=total.toLocaleString();document.querySelector('#metric-revenue').textContent='¥'+rev.toLocaleString();document.querySelector('#metric-leader').textContent=total?names[leader]:'—';
     const note=document.querySelector('#metric-note');note.textContent=txt('公開サイトからの起動クリックを集計しています。仮想売上＝製品別起動数×社内換算額（50円または100円）。','Counts track launch clicks from this website. Simulated revenue = launches × internal values (¥50 or ¥100 per title).');
-    const msg=total?txt('会長、累計'+total.toLocaleString()+'件の起動が記録されています。現時点では'+names[leader]+'が最多です。引き続き利用状況を見ながら、新規開発の優先順位を検討いたします。','Chairman, '+total.toLocaleString()+' launches have been recorded. '+names[leader]+' currently leads. I will use these results to evaluate our development priorities.'):
-    txt('会長、集計を開始いたしました。利用実績が蓄積された時点で、商品開発の方針に反映いたします。','Chairman, tracking is now active. I will incorporate the results into our development decisions as usage data becomes available.');
-    document.querySelector('#president-report').textContent=msg;
-  }).catch(()=>{document.querySelector('#metric-note').textContent=txt('共有集計は現在利用できません。架空の数字は表示しません。','Shared analytics are not configured. No fabricated data is shown.');document.querySelector('#president-report').textContent=txt('会長、集計基盤の準備が整うまで、数値による業績報告は控えさせていただきます。','Chairman, I will refrain from reporting numerical results until our tracking infrastructure is configured.');});
+  }).catch(()=>{document.querySelector('#metric-note').textContent=txt('共有集計は現在利用できません。架空の数字は表示しません。','Shared analytics are not configured. No fabricated data is shown.');});
  }
 })();
