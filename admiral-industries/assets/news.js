@@ -2,6 +2,7 @@
 'use strict';
 // Add new announcements here; the home page displays the latest five.
 const news=[
+["2026-12-02","CORPORATE","定時株主総会の開催結果について","Results of the Annual General Meeting","当社は本日、定時株主総会を開催いたしました。株主が存在しないため、すべての議案について反対意見はなく、全会一致で承認されたものといたしました。当社は今後も、株主との良好な関係の維持に努めてまいります。","ADMIRAL INDUSTRIES held its Annual General Meeting today. In the absence of shareholders, no objections were raised, and all resolutions were deemed unanimously approved. We remain committed to maintaining positive relationships with our shareholders.","#ir","annual-general-meeting"],
 ["2026-11-30","RELEASE","非合理的意思決定支援装置「OMIKUJI」を発売","OMIKUJI released","当社は観音百籤を搭載したOMIKUJIの提供を開始しました。判断結果にかかわらず、所定の引き出しを開けてお受け取りください。","OMIKUJI is now available with one hundred Kannon fortunes. All decisions must be collected from the designated drawer.","products/omikuji/","omikuji-release"],
 ["2026-11-30","RELEASE","一回限りの祝福伝達装置「KUSUDAMA」を製品ラインナップに追加","KUSUDAMA joins the product portfolio","祝福する瞬間を贈るKUSUDAMAを追加しました。祝福の量産化を推進する一方、同一の祝福の再開封については制限を設けております。","We have added KUSUDAMA, a device for gifting a moment of celebration. While promoting the mass production of celebrations, we restrict repeated openings of the same celebration.","products/kusudama/","kusudama"],
 ["2026-11-30","RELEASE","非生産的時間創出装置「IPPUKU」を製品ラインナップに追加","IPPUKU joins the product portfolio","一服するという所作をデジタル化したIPPUKUを追加しました。本製品の導入による業務効率の向上は、当社の目標に含まれておりません。","IPPUKU digitizes the ritual of taking a break. Improvements in operational efficiency are not among our objectives for this product.","products/ippuku/","ippuku"],
