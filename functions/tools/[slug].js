@@ -1,3 +1,4 @@
+import {ensureSequenceMicroscope} from '../_sequence-microscope.js';
 import {ensureOmikuji} from '../_omikuji.js';
 import {ensureUnnecessaryBeing} from '../_unnecessary-being.js';
 import {migratedTool} from '../_migrated-tool.js';
@@ -138,6 +139,7 @@ export async function onRequestGet(context) {
   }
 
   data = ensureOmikuji(data);
+  data = ensureSequenceMicroscope(data);
   data = ensurePhiCode(ensureAdmiralIndustries(ensureSanaRadio(ensureUnnecessaryBeing(ensureTotoNippo(data)))));
   const items = Array.isArray(data?.tools) ? data.tools : [];
   // The public listing appends the hosted DUB RIDDIM launch item on API reads.
@@ -188,3 +190,4 @@ export async function onRequestGet(context) {
     headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store'}
   });
 }
+

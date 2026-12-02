@@ -1,3 +1,4 @@
+import {ensureSequenceMicroscope} from '../_sequence-microscope.js';
 import {ensureOmikuji} from '../_omikuji.js';
 import {ensureUnnecessaryBeing} from '../_unnecessary-being.js';
 import {ensurePhiCode} from '../_phi-code.js';
@@ -78,6 +79,7 @@ const DEFAULT_DATA = {
 // Keep distinct from the original compact DUB SIREN.
 function applyFixedClassifications(data) {
   data = ensureOmikuji(data);
+  data = ensureSequenceMicroscope(data);
   data = ensurePhiCode(ensureAdmiralIndustries(ensureFeaturedMemory(ensureSanaRadio(ensureUnnecessaryBeing(ensureTotoNippo(data))))));
   if (!data || !Array.isArray(data.tools)) return data;
   for (const tool of data.tools) {
@@ -124,3 +126,4 @@ export async function onRequestGet(context) {
 
   return new Response(JSON.stringify(applyFixedClassifications(DEFAULT_DATA)), { headers });
 }
+
