@@ -63,7 +63,7 @@ jobs:
         shell: bash
         run: |
           python3 - <<'PY'
-          import os, time, urllib.request
+          import os, time, subprocess
           from pathlib import Path
           app = Path(os.environ['PAGES_STAGE']) / 'apps/elevator'
           base = 'https://masato-lab.pages.dev/apps/elevator/'
@@ -74,9 +74,9 @@ jobs:
                           continue
                       name = file.relative_to(app).as_posix()
                       path = {'index.html':'', 'enter.html':'enter'}.get(name, name)
-                      with urllib.request.urlopen(base + path, timeout=15) as response:
-                          if response.read() != file.read_bytes():
-                              raise ValueError('Unexpected response at ' + base + path)
+                      data = subprocess.check_output(['curl','-fsSL','--max-time','20',base + path])
+                      if data != file.read_bytes():
+                          raise ValueError('Unexpected response at ' + base + path)
                   print('Verified both ELEVATOR entry points and every published cabin asset')
                   break
               except Exception as error:
