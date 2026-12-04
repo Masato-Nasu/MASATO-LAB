@@ -56,12 +56,19 @@ function plateImage(c,floor,target) {
   const g=panel.getContext('2d'),w=panel.width,h=panel.height,k=w/100;
   g.scale(k,k);
   const H=h/k;
-  const warm=[0,2,3,4,12,15,20,23].includes(c.id);
-  const paint=g.createLinearGradient(0,0,100,H*.18);
-  paint.addColorStop(0,warm?'#b8a788':'#b1b5ad');paint.addColorStop(.36,warm?'#d6c6a5':'#d8dbd4');paint.addColorStop(1,warm?'#95866b':'#939a95');
-  g.fillStyle=paint;g.fillRect(0,0,100,H);
-  for(let y=0;y<H;y+=.8){g.fillStyle='rgba(30,27,20,'+(.025+.027*(.5+.5*Math.sin(y*293.9)))+')';g.fillRect(0,y,100,.24);}
-  g.strokeStyle='#625f55';g.lineWidth=1.5;g.strokeRect(.8,.8,98.4,H-1.6);
+  // Most cabin photographs already contain the metal plate and its screws.
+  if(relocatedPanels[c.id]){
+    const warm=[0,2,3,4,12,15,20,23].includes(c.id);
+    const paint=g.createLinearGradient(0,0,100,H*.18);
+    paint.addColorStop(0,warm?'#b8a788':'#b1b5ad');paint.addColorStop(.36,warm?'#d6c6a5':'#d8dbd4');paint.addColorStop(1,warm?'#95866b':'#939a95');
+    g.fillStyle=paint;g.fillRect(0,0,100,H);
+    for(let y=0;y<H;y+=.8){g.fillStyle='rgba(30,27,20,'+(.025+.027*(.5+.5*Math.sin(y*293.9)))+')';g.fillRect(0,y,100,.24);}
+    g.strokeStyle='#625f55';g.lineWidth=1.5;g.strokeRect(.8,.8,98.4,H-1.6);
+    for(const x of [6,94]) for(const y of [7,H-7]){
+      g.beginPath();g.arc(x,y,1.8,0,2*Math.PI);g.fillStyle='#727268';g.fill();
+      g.fillStyle='#40433b';g.fillRect(x-1.2,y-.25,2.4,.5);
+    }
+  }
   g.fillStyle='#21251f';g.fillRect(15,H*.06,70,H*.14);
   g.fillStyle='#f4cb89';g.font='600 '+(H*.109)+'px monospace';g.textAlign='center';g.textBaseline='middle';
   const arrow=target!==null && target!==floor?(target>floor?'▴':'▾'):'';
@@ -77,10 +84,6 @@ function plateImage(c,floor,target) {
     g.fillStyle=target===n?'#7b4315':'#35392f';g.font='600 '+(radius*1.27)+'px Arial';g.fillText(n,x,y+.75);
   }
   g.fillStyle='#41463b';g.font='600 4.8px Arial';g.fillText((8+c.id%5)+' PERSONS',50,H*.895);
-  for(const x of [6,94]) for(const y of [7,H-7]){
-    g.beginPath();g.arc(x,y,1.8,0,2*Math.PI);g.fillStyle='#727268';g.fill();
-    g.fillStyle='#40433b';g.fillRect(x-1.2,y-.25,2.4,.5);
-  }
   return panel;
 }
 
@@ -130,9 +133,10 @@ export function createScene(room,redraw){
     ctx.fillStyle=backdrop;
     ctx.fillRect(0,0,w,h);
     function framing(car,yaw,pitch,zoom){
-      const centerX=car.seam,centerY=(car.top+car.bottom)/2;
+      const top=Math.max(0,car.top-24);
+      const centerX=car.seam,centerY=(top+car.bottom)/2;
       const radiusX=Math.max(centerX-car.left,car.right-centerX,car.pc+car.pw/2-centerX);
-      const radiusY=Math.max(centerY-car.top,car.bottom-centerY,centerY-car.pt,car.pt+car.ph-centerY);
+      const radiusY=Math.max(centerY-top,car.bottom-centerY,centerY-car.pt,car.pt+car.ph-centerY);
       const base=Math.min(Math.max(w,h)/SIZE,w/(2*(radiusX+8)),h/(2*(radiusY+8)));
       const k=mix(base,Math.max(base,Math.min(w*.54/car.pw,h*.74/car.ph)),zoom);
       return {k,x:w/2-(mix(centerX,car.pc,zoom)+yaw*140*(1-zoom))*k,
