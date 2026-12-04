@@ -1,3 +1,4 @@
+import {ensureSequenceMicroscope} from '../_sequence-microscope.js';
 import {ensureElevator} from '../_elevator.js';
 import {ensurePhiCode} from '../_phi-code.js';
 import {requireAdmin} from '../_admin-access.js';
@@ -9,7 +10,8 @@ export async function onRequestGet({request,env}) {
   if (denied) return denied;
   try {
     const data = projectData(await readData(env),'editor');
-    return json(ensureElevator(ensurePhiCode(ensureAdmiralIndustries(data))));
+    const tools = ensureElevator(ensurePhiCode(ensureAdmiralIndustries(data)));
+    return json(ensureSequenceMicroscope(tools));
   }
   catch { return json({error:'temporarily_unavailable'},503); }
 }
