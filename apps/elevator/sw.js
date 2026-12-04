@@ -1,5 +1,5 @@
 const prefix = 'elevator:' + self.registration.scope + ':'
-const cacheName = prefix + 'photographic-v8'
+const cacheName = prefix + 'photographic-v9'
 const assets = [
   './', './app.js', './state.js', './world.js', './style.css', './cabins.js',
   './photo-data.js', './photo.js', './photo.css', './cabin.css', './audio.js', './manifest.webmanifest', './icon-192.png', './icon-512.png',

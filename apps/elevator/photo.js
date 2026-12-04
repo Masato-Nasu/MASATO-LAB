@@ -1,4 +1,4 @@
-import {layouts} from './photo-data.js';
+import {layouts, relocatedPanels} from './photo-data.js';
 
 const SIZE=320, F=190, eyeHeight=1.44, near=.025;
 const mix=(a,b,t)=>a+(b-a)*t;
@@ -6,7 +6,11 @@ const source=id=>'./photos/'+String(id).padStart(2,'0')+'.webp';
 
 function model(seed) {
   const id=(seed>>>0)%layouts.length;
-  const [left,top,seam,right,bottom,pc,pt,pw,ph]=layouts[id];
+  const [left,top,seam,right,bottom,originalX,pt,originalWidth,originalHeight]=layouts[id];
+  const mount=relocatedPanels[id];
+  const pc=mount?(mount.left+mount.right)/2:originalX;
+  const pw=mount?mount.right-mount.left:originalWidth;
+  const ph=mount?Math.min(originalHeight,pw*3.6):originalHeight;
   const height=bottom-top;
   const depth=2.08*F/height;
   const horizon=bottom-eyeHeight*height/2.08;
@@ -20,6 +24,30 @@ function panels(c,progress){
   // UV bounds remain on the photographed leaf. Only its unoccluded portion is drawn.
   const a=(m-l)*progress,bias=(r-m)*progress;
   return [[l,t,m-a,b,a,0],[m+bias,t,r,b,-bias,0]];
+}
+
+// Reuse the opposite wall finish at the same height to cover the old blank
+// mounting plate. Feather only the perimeter of the patch into the photograph.
+function wallPatch(img,c){
+  const mount=relocatedPanels[c.id];
+  if(!mount)return null;
+  const [left,top,right,bottom]=mount.patch;
+  const width=right-left,height=bottom-top;
+  const patch=document.createElement('canvas');
+  const scale=img.naturalWidth/SIZE;
+  patch.width=Math.ceil(width*scale);patch.height=Math.ceil(height*scale);
+  const g=patch.getContext('2d');
+  g.setTransform(-patch.width/width,0,0,patch.height/height,patch.width,0);
+  g.drawImage(img,(2*c.seam-right)*scale,top*scale,width*scale,height*scale,0,0,width,height);
+  g.setTransform(patch.width/width,0,0,patch.height/height,0,0);
+  g.globalCompositeOperation='destination-in';
+  for(const [dx,dy] of [[width,0],[0,height]]){
+    const fade=g.createLinearGradient(0,0,dx,dy),edge=2/(dx+dy);
+    fade.addColorStop(0,'transparent');fade.addColorStop(edge,'black');
+    fade.addColorStop(1-edge,'black');fade.addColorStop(1,'transparent');
+    g.fillStyle=fade;g.fillRect(0,0,width,height);
+  }
+  return {patch,left,top,width,height};
 }
 
 function plateImage(c,floor,target) {
@@ -58,13 +86,13 @@ function plateImage(c,floor,target) {
 
 export function createScene(room,redraw){
   const canvas=room.querySelector('canvas'),ctx=canvas.getContext('2d',{alpha:false});
-  const loaded=new Map(),plateCache=new Map();
+  const loaded=new Map(),plateCache=new Map(),patches=new WeakMap();
   function roomData(seed,at,open,floor,target){
     const c=model(seed);
     let img=loaded.get(c.id);
     if(!img){
       img=new Image();loaded.set(c.id,img);
-      img.onload=redraw;img.src=source(c.id);
+      img.onload=()=>{patches.set(img,wallPatch(img,c));redraw()};img.src=source(c.id);
       if(loaded.size>4)loaded.delete(loaded.keys().next().value);
     }
     const key=c.id+'/'+floor+'/'+target;
@@ -114,6 +142,8 @@ export function createScene(room,redraw){
       if(!r.img)return;
       const {x,y,k}=f,m=r.c;
       ctx.drawImage(r.img,x,y,SIZE*k,SIZE*k);
+      const repair=patches.get(r.img);
+      if(repair)ctx.drawImage(repair.patch,x+repair.left*k,y+repair.top*k,repair.width*k,repair.height*k);
       ctx.drawImage(r.plate,x+(m.pc-m.pw/2)*k,y+m.pt*k,m.pw*k,m.ph*k);
     }
     const f=framing(c,s.phase==='walk'?s.walkYaw:s.yaw,s.phase==='walk'?s.walkPitch:s.pitch,s.zoom||0);
