@@ -1,4 +1,4 @@
-const ids=new Set(['sana-radio','jflatbad','jiji-fighter','horoscope-100pct','ippuku','dub-siren','kusudama','omikuji']);
+const ids=new Set(['sana-radio','jflatbad','jiji-fighter','horoscope-100pct','ippuku','dub-siren','kusudama','omikuji','elevator']);
 export async function onRequestPost({request,env}) {
   const store=env.ADMIRAL_METRICS||env.SITE_DATA;
   if(!store)return Response.json({ok:false,configured:false},{status:503});
