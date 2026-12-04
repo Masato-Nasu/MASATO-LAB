@@ -35,7 +35,9 @@ function walk(){if(startWalk(s)){changed('wait');render()}}
 let pointer=null, skip=false;
 room.addEventListener('pointerdown',e=>{
   sound.unlock();sound.set(s.seed,s.phase);
-  pointer={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:s.yaw,pitch:s.pitch};skip=false;
+  skip=false;
+  pointer=e.target.closest('.photo-hit') ? null :
+    {id:e.pointerId,x:e.clientX,y:e.clientY,yaw:s.yaw,pitch:s.pitch};
 });
 room.addEventListener('pointermove',e=>{
   if(!pointer||e.pointerId!==pointer.id||s.phase==='walk')return;

@@ -172,10 +172,10 @@ export function createScene(room,redraw){
       }
       ctx.restore();
     }
-    layer.hidden=s.phase!=='idle';
+    layer.hidden=s.phase!=='idle' && s.phase!=='closing';
     if(!layer.hidden){
       layer.style.transform='translate('+ (f.x+(c.pc-c.pw/2)*f.k)+'px,'+(f.y+c.pt*f.k)+'px) scale('+c.pw*f.k/100+','+c.ph*f.k/100+')';
-      inspect.hidden=Boolean(s.focus)||c.pw*f.k>=85;
+      inspect.hidden=Boolean(s.focus);
     }
   };
 }

@@ -6,7 +6,7 @@ export function fresh(seed) {
   return {version:1,collectionSize:100,roomId:0,nextRoomId:null,seed:0,rng:seed>>>0,next:null,phase:'idle',floor:1,from:1,target:null,t:0,yaw:0,pitch:0};
 }
 export function selectFloor(s, floor) {
-  if(s.phase !== 'idle' || !Number.isInteger(floor) || floor === s.floor) return false;
+  if (!['idle', 'closing'].includes(s.phase) || !Number.isInteger(floor) || floor === s.floor) return false;
   Object.assign(s,{from:s.floor,target:floor,collectionSize:100,nextRoomId:null,next:random(s),phase:'ride',t:0});
   return true;
 }
