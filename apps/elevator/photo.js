@@ -2,7 +2,6 @@ import {layouts} from './photo-data.js';
 
 const SIZE=320, F=190, eyeHeight=1.44, near=.025;
 const sideslide=new Set([1,5,8,13,16,18,20]);
-const freight=new Set([7,14,21]);
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 const mix=(a,b,t)=>a+(b-a)*t;
 const source=id=>'./photos/'+String(id).padStart(2,'0')+'.webp';
@@ -21,10 +20,6 @@ function model(seed) {
 function panels(c,progress){
   const {left:l,right:r,top:t,bottom:b,seam:m}=c;
   // UV bounds remain on the photographed leaf. Only its unoccluded portion is drawn.
-  if(freight.has(c.id)){
-    const middle=(t+b)/2,dy=(b-t)*progress/2;
-    return [[l,t,r,middle-dy,0,dy],[l,middle+dy,r,b,0,-dy]];
-  }
   if(sideslide.has(c.id)){
     const a=(m-l)*2*progress,bias=(r-m)*progress;
     // The back leaf slides behind the front leaf as both enter the right pocket.
