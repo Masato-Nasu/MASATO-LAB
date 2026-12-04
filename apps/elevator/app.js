@@ -7,7 +7,14 @@ const key='masato-elevator-world-1';
 let s=fresh(crypto.getRandomValues(new Uint32Array(1))[0]);
 try{
   const p=JSON.parse(localStorage.getItem(key));
-  if(p?.version===1 && ['idle','ride','opening','wait','walk','closing'].includes(p.phase) && Number.isFinite(p.t) && Number.isFinite(p.seed)) s=p;
+  if(p?.version===1 && ['idle','ride','opening','wait','walk','closing'].includes(p.phase) && Number.isFinite(p.t) && Number.isFinite(p.seed)) {
+    if (!p.collectionSize) {
+      p.collectionSize=100;
+      p.roomId=(p.seed>>>0)%24;
+      p.nextRoomId=p.next===null?null:(p.next>>>0)%24;
+    }
+    s=p;
+  }
 }catch{}
 function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch{}}
 let focal=0,last=0,lastSave=0;

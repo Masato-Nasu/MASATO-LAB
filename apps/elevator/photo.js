@@ -1,7 +1,6 @@
 import {layouts} from './photo-data.js';
 
 const SIZE=320, F=190, eyeHeight=1.44, near=.025;
-const sideslide=new Set([1,5,8,13,16,18,20]);
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 const mix=(a,b,t)=>a+(b-a)*t;
 const source=id=>'./photos/'+String(id).padStart(2,'0')+'.webp';
@@ -20,12 +19,6 @@ function model(seed) {
 function panels(c,progress){
   const {left:l,right:r,top:t,bottom:b,seam:m}=c;
   // UV bounds remain on the photographed leaf. Only its unoccluded portion is drawn.
-  if(sideslide.has(c.id)){
-    const a=(m-l)*2*progress,bias=(r-m)*progress;
-    // The back leaf slides behind the front leaf as both enter the right pocket.
-    const cutoff=Math.min(m+a,r);
-    return [[Math.min(l+a,r),t,cutoff,b,-a,0],[Math.min(m+bias,r),t,r,b,-bias,0]];
-  }
   const a=(m-l)*progress,bias=(r-m)*progress;
   return [[l,t,m-a,b,a,0],[m+bias,t,r,b,-bias,0]];
 }
@@ -93,10 +86,10 @@ export function createScene(room,redraw){
   let lastW=0,lastH=0;
   return (s,q,p,bob)=>{
     const open=s.phase==='opening'?q:['wait','walk'].includes(s.phase)?1:0;
-    const first=roomData(s.seed,0,open,s.floor,s.phase==='ride'?s.target:null);
+    const first=roomData(s.roomId??s.seed,0,open,s.floor,s.phase==='ride'?s.target:null);
     const c=first.c,advance=s.phase==='walk'?q:0,step=c.depth+.86;
     const rooms=[first];
-    if(s.next!==null)rooms.push(roomData(s.next,step,0,s.target,null));
+    if(s.next!==null)rooms.push(roomData(s.nextRoomId??s.next,step,0,s.target,null));
     const n=rooms[1]?.c||c;
     const screenW=room.clientWidth||innerWidth,screenH=room.clientHeight||innerHeight;
     const w=screenW,h=screenH;
