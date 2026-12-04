@@ -1,5 +1,5 @@
 const prefix = 'masato-unnecessary-being-';
-const cacheName = prefix + '3';
+const cacheName = prefix + '4';
 const root = new URL('./', self.location.href);
 const files = [
   "./",
@@ -61,7 +61,8 @@ const files = [
   "./art/000053.webp",
   "./art/000054.webp",
   "./art/000055.webp",
-  "./art/000056.webp"
+  "./art/000056.webp",
+  "./art/000057.webp"
 ];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(files)).then(() => self.skipWaiting()));
