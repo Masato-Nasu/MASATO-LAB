@@ -110,7 +110,7 @@ export function createScene(room,redraw){
   const nums=[7,8,5,6,3,4,1,2];
   for(const [i,n] of nums.entries()){
     const b=document.createElement('button');b.type='button';b.dataset.floor=String(n);b.setAttribute('aria-label',n+'階');
-    Object.assign(b.style,{left:(i%2?50:12)+'%',top:(24.1+Math.floor(i/2)*15.4)+'%',width:'38%',height:'15.4%'});
+    Object.assign(b.style,{left:(i%2?50:0)+'%',top:(24.1+Math.floor(i/2)*15.4)+'%',width:'50%',height:'15.4%'});
     choices.append(b);
   }
   let lastW=0,lastH=0;
@@ -176,7 +176,6 @@ export function createScene(room,redraw){
     if(!layer.hidden){
       layer.style.transform='translate('+ (f.x+(c.pc-c.pw/2)*f.k)+'px,'+(f.y+c.pt*f.k)+'px) scale('+c.pw*f.k/100+','+c.ph*f.k/100+')';
       inspect.hidden=Boolean(s.focus)||c.pw*f.k>=85;
-      choices.inert=!inspect.hidden;choices.hidden=!inspect.hidden;
     }
   };
 }
