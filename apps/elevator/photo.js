@@ -1,7 +1,6 @@
 import {layouts} from './photo-data.js';
 
 const SIZE=320, F=190, eyeHeight=1.44, near=.025;
-const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 const mix=(a,b,t)=>a+(b-a)*t;
 const source=id=>'./photos/'+String(id).padStart(2,'0')+'.webp';
 
@@ -99,12 +98,17 @@ export function createScene(room,redraw){
       lastW=w;lastH=h;
     }
     ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
-    const base=Math.max(w,h)/SIZE*1.035;
+    const backdrop='#171918';
+    ctx.fillStyle=backdrop;
+    ctx.fillRect(0,0,w,h);
     function framing(car,yaw,pitch,zoom){
+      const centerX=car.seam,centerY=(car.top+car.bottom)/2;
+      const radiusX=Math.max(centerX-car.left,car.right-centerX,car.pc+car.pw/2-centerX);
+      const radiusY=Math.max(centerY-car.top,car.bottom-centerY,centerY-car.pt,car.pt+car.ph-centerY);
+      const base=Math.min(Math.max(w,h)/SIZE,w/(2*(radiusX+8)),h/(2*(radiusY+8)));
       const k=mix(base,Math.max(base,Math.min(w*.54/car.pw,h*.74/car.ph)),zoom);
-      const neutral=Math.max(160,car.pc+car.pw/2+5-w/(2*k));
-      return {k,x:clamp(w/2-(mix(neutral,car.pc,zoom)+yaw*140*(1-zoom))*k,w-SIZE*k,0),
-        y:clamp(h/2-(mix(160,car.pt+car.ph/2,zoom)-pitch*110*(1-zoom))*k+bob*base*30,h-SIZE*k,0)};
+      return {k,x:w/2-(mix(centerX,car.pc,zoom)+yaw*140*(1-zoom))*k,
+        y:h/2-(mix(centerY,car.pt+car.ph/2,zoom)-pitch*110*(1-zoom))*k+bob*base*30};
     }
     function imageAt(r,f){
       if(!r.img)return;
@@ -122,13 +126,10 @@ export function createScene(room,redraw){
     if(open>0 && rooms[1]?.img){
       const initial=Math.max(pw,ph)/SIZE,end=framing(n,0,0,0);
       const inner={k:mix(initial,end.k,advance),x:mix(px-SIZE*initial/2,end.x,advance),y:mix(py-SIZE*initial/2,end.y,advance)};
-      const left=Math.max(0,cx-pw*factor/2),right=Math.min(w,cx+pw*factor/2);
-      const top=Math.max(0,cy-ph*factor/2),bottom=Math.min(h,cy+ph*factor/2);
-      inner.k=Math.max(inner.k,(right-left)/SIZE,(bottom-top)/SIZE);
-      inner.x=clamp(inner.x,right-SIZE*inner.k,left);
-      inner.y=clamp(inner.y,bottom-SIZE*inner.k,top);
       ctx.save();ctx.beginPath();
       ctx.rect(cx-pw*factor/2,cy-ph*factor/2,pw*factor,ph*factor);ctx.clip();
+      ctx.fillStyle=backdrop;
+      ctx.fillRect(0,0,w,h);
       imageAt(rooms[1],inner);
       const img=first.img;
       if(img && open<1)for(const [l,t,r,b,du,dv] of panels(c,open)){
