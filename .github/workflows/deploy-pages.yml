@@ -31,6 +31,7 @@ jobs:
           rm -rf .github
           python3 scripts/prepare-migrated-apps.py "$stage"
           python3 scripts/prepare-grammar-studio.py "$stage"
+          cp apps/elevator/index.html apps/elevator/enter.html
           node --test tests/*.mjs
           echo "PAGES_STAGE=$stage" >> "$GITHUB_ENV"
       - name: Deploy to existing Cloudflare Pages project
@@ -58,3 +59,29 @@ jobs:
             sleep 5
           done
           exit 1
+      - name: Verify the published ELEVATOR entry points and offline assets
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, time, urllib.request
+          from pathlib import Path
+          app = Path(os.environ['PAGES_STAGE']) / 'apps/elevator'
+          base = 'https://masato-lab.pages.dev/apps/elevator/'
+          for attempt in range(6):
+              try:
+                  for file in sorted(app.rglob('*')):
+                      if not file.is_file():
+                          continue
+                      name = file.relative_to(app).as_posix()
+                      path = {'index.html':'', 'enter.html':'enter'}.get(name, name)
+                      with urllib.request.urlopen(base + path, timeout=15) as response:
+                          if response.read() != file.read_bytes():
+                              raise ValueError('Unexpected response at ' + base + path)
+                  print('Verified both ELEVATOR entry points and every published cabin asset')
+                  break
+              except Exception as error:
+                  if attempt == 5:
+                      raise
+                  print(error)
+                  time.sleep(5)
+          PY

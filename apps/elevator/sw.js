@@ -1,17 +1,17 @@
 const prefix = 'elevator:' + self.registration.scope + ':'
-const cacheName = prefix + 'photographic-v2'
+const cacheName = prefix + 'photographic-v3'
 const assets = [
-  './', './index.html', './app.js', './state.js', './world.js', './style.css', './cabins.js',
+  './', './app.js', './state.js', './world.js', './style.css', './cabins.js',
   './photo-data.js', './photo.js', './photo.css', './cabin.css', './audio.js', './manifest.webmanifest', './icon-192.png', './icon-512.png',
   ...Array.from({length:24}, (_, n) => './photos/' + String(n).padStart(2, '0') + '.webp')
 ]
-const shell = new URL('index.html', self.registration.scope).href
+const shell = self.registration.scope
 const allowed = new Set(assets.map(path => new URL(path, self.registration.scope).href))
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache =>
     cache.addAll(assets.map(path => new Request(new URL(path, self.registration.scope), {cache: 'reload'})))
-  ))
+  ).then(() => self.skipWaiting()))
 })
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(
@@ -23,6 +23,13 @@ self.addEventListener('fetch', event => {
   const url = new URL(event.request.url)
   if (!url.href.startsWith(self.registration.scope)) return
   if (!allowed.has(url.origin + url.pathname)) return
-  const key = event.request.mode === 'navigate' ? shell : url.origin + url.pathname
-  event.respondWith(caches.open(cacheName).then(async cache => (await cache.match(key)) || fetch(event.request)))
+  const navigation = event.request.mode === 'navigate'
+  event.respondWith((async () => {
+    try {
+      const cache = await caches.open(cacheName)
+      const cached = await cache.match(navigation ? shell : url.origin + url.pathname)
+      if (cached && !cached.redirected) return cached
+    } catch { /* The online route remains available if local storage is unavailable. */ }
+    return fetch(event.request)
+  })())
 })
