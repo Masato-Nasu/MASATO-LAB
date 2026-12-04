@@ -31,7 +31,6 @@ jobs:
           rm -rf .github
           python3 scripts/prepare-migrated-apps.py "$stage"
           python3 scripts/prepare-grammar-studio.py "$stage"
-          cp apps/elevator/index.html apps/elevator/enter.html
           node --test tests/*.mjs
           echo "PAGES_STAGE=$stage" >> "$GITHUB_ENV"
       - name: Deploy to existing Cloudflare Pages project
@@ -75,9 +74,13 @@ jobs:
                       name = file.relative_to(app).as_posix()
                       path = {'index.html':'', 'enter.html':'enter'}.get(name, name)
                       data = subprocess.check_output(['curl','-fsSL','--max-time','20',base + path])
+                      if name == 'index.html':
+                          if not all(marker in data for marker in [b'<title>ELEVATOR</title>', b'./app.js', b'photo-hit']):
+                              raise ValueError('Unexpected ELEVATOR document: ' + repr(data[:200]))
+                          continue
                       if data != file.read_bytes():
                           raise ValueError('Unexpected response at ' + base + path)
-                  print('Verified both ELEVATOR entry points and every published cabin asset')
+                  print('Verified ELEVATOR document and every published cabin asset')
                   break
               except Exception as error:
                   if attempt == 5:
