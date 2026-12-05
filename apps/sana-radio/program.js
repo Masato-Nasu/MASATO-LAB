@@ -189,6 +189,7 @@ async function scheduledProgram(slot,date,issueId){
  else{const edition=newsEditions[Math.abs(Math.floor(Date.parse(date)/86400000))%newsEditions.length];for(const [j,e] of edition.items)add(j,e);add('この端末に東都日報の朝刊がないため、局の報道資料からお伝えしました。');}
  }
  if(slot.kind==='sponsor'){
+ if(c?.adTitle){add('ここからは東都日報の広告です。');add(c.adCompany);add(c.adTitle);add(c.adBody);}
  for(const ad of core.worldAds(date)){add('ここからは広告です。');add(ad.company+'。'+ad.title+'。');add(ad.body);}
  }
  }
