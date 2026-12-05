@@ -1,6 +1,6 @@
 const BASE=new URL('./',self.location.href);
 const PREFIX='toto-nippo:'+BASE.pathname+':';
-const CACHE=PREFIX+'v0.3.3';
+const CACHE=PREFIX+'v0.3.4';
 const ASSETS=['./','style.css','app.js?v=0.3.0','core.mjs','store.mjs','jpeg.mjs','sample.json','pwa.js','manifest.webmanifest','icon-192.png','icon-512.png'].map(p=>new URL(p,BASE).href);
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS.map(url=>new Request(url,{cache:'reload'}))))));
 // Updates activate after existing app windows close; never reload unsaved work.

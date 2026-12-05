@@ -1,3 +1,4 @@
+import {sharedReport} from './core.mjs';
 // Draw text directly to canvas: no external images, fonts, or SVG serialization.
 export async function newspaperJpeg(issue){
  if(document.fonts?.ready)await document.fonts.ready;
@@ -24,6 +25,7 @@ export async function newspaperJpeg(issue){
  y=block(c.deck,M,y,inner,30,true)+24;
  const gap=48,left=870,right=inner-left-gap,rx=M+left+gap;
  let ly=y;for(const paragraph of c.leadBody){ly=block('　'+paragraph,M,ly,left,28)+18}
+ const report=sharedReport(issue.date);if(report){ly=label('社会・交通｜共通報道',M,ly+18,left);ly=block(report.title,M,ly,left,42,true)+10;ly=block(report.deck,M,ly,left,28,true)+12;for(const paragraph of report.paragraphs)ly=block('　'+paragraph,M,ly,left,26)+12;}
  let ry=label('社会の窓',rx,y,right);ry=block(c.sideTitle,rx,ry,right,34,true)+10;ry=block(c.sideBody,rx,ry,right,25)+28;
  ry=label('東都のお天気',rx,ry,right);ry=block(c.weatherName+'　'+c.temperature,rx,ry,right,27,true)+8;ry=block(c.weatherBody,rx,ry,right,24)+28;
  ry=label('お詫びと訂正',rx,ry,right);ry=block(c.correction,rx,ry,right,24)+15;

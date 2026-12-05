@@ -1,5 +1,5 @@
 import {newspaperJpeg} from './jpeg.mjs';
-import {fields,validDate,cleanIssue,duplicateReason,chooseTopics,generateContent,bundle,parseBundle} from './core.mjs';
+import {fields,validDate,cleanIssue,duplicateReason,chooseTopics,generateContent,bundle,parseBundle,sharedReport} from './core.mjs';
 import {openStore,allIssues,addIssues} from './store.mjs';
 const $=id=>document.getElementById(id),text=(id,s)=>$(id).textContent=s;
 const localToday=()=>new Intl.DateTimeFormat('sv-SE',{year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -11,7 +11,16 @@ try{key=localStorage.getItem('toto-api-key')||'';autoDaily=localStorage.getItem(
 function setStatus(s){text('status',s)}
 function savedFor(s){return [...issues].filter(i=>i.date===s).sort((a,b)=>a.createdAt.localeCompare(b.createdAt))[0]}
 function heading(s){const d=dateUTC(s);return `${d.getUTCFullYear()}年${d.getUTCMonth()+1}月${d.getUTCDate()}日（${'日月火水木金土'[d.getUTCDay()]}曜日）`}
-function view(issue,isSample=false){current=issue;selected=issue.date;$('date').value=selected;$('paper').hidden=false;$('empty').hidden=true;for(const k of fields){if(k==='leadBody'){$('leadBody').replaceChildren(...issue.content[k].map(t=>{const p=document.createElement('p');p.textContent=t;return p}))}else if(k==='category')text('leadCategory',issue.content[k]);else text(k,issue.content[k])}text('issueDate',heading(selected));text('issueNumber',isSample?'見本号（AI通信なし）':issues.some(i=>i.id===issue.id)?'この端末に保存済み':'未保存 — ファイルを書き出してください');text('caption','東都市の街並み（共通イメージイラスト）');text('weatherIcon',issue.content.weatherName.includes('雨')?'☂':issue.content.weatherName.includes('曇')?'☁':'☀');document.title=`東都日報｜${selected} 朝刊`;$('prev').disabled=selected<=min;$('next').disabled=selected>=max;exportButtons(false)}
+function renderSharedReport(date){
+ document.getElementById('sharedReport')?.remove();
+ const report=sharedReport(date);if(!report)return;
+ const section=document.createElement('section');section.id='sharedReport';section.style.cssText='border-top:1px solid var(--line);margin-top:24px;padding-top:14px';
+ const add=(tag,value,cls)=>{const node=document.createElement(tag);if(cls)node.className=cls;node.textContent=value;section.append(node);return node};
+ add('div','社会・交通｜共通報道','section-label');add('h3',report.title);add('p',report.deck).style.fontWeight='bold';
+ for(const paragraph of report.paragraphs)add('p',paragraph);
+ const link=add('a','記事資料・製品情報 ↗');link.href=report.url;link.style.cssText='color:inherit;font-size:12px;text-underline-offset:3px';$('leadBody').after(section);
+}
+function view(issue,isSample=false){current=issue;selected=issue.date;$('date').value=selected;$('paper').hidden=false;$('empty').hidden=true;for(const k of fields){if(k==='leadBody'){$('leadBody').replaceChildren(...issue.content[k].map(t=>{const p=document.createElement('p');p.textContent=t;return p}))}else if(k==='category')text('leadCategory',issue.content[k]);else text(k,issue.content[k])}renderSharedReport(selected);text('issueDate',heading(selected));text('issueNumber',isSample?'見本号（AI通信なし）':issues.some(i=>i.id===issue.id)?'この端末に保存済み':'未保存 — ファイルを書き出してください');text('caption','東都市の街並み（共通イメージイラスト）');text('weatherIcon',issue.content.weatherName.includes('雨')?'☂':issue.content.weatherName.includes('曇')?'☁':'☀');document.title=`東都日報｜${selected} 朝刊`;$('prev').disabled=selected<=min;$('next').disabled=selected>=max;exportButtons(false)}
 // There is deliberately no date-to-content lookup table or automatic sample substitution.
 function exportButtons(disabled){['exportJson','share','print','jpegSave','jpegShare'].forEach(id=>$(id).disabled=disabled)}
 function selectDay(s){if(busy)return;if(!validDate(s)||s<min||s>max){setStatus('前後50年の範囲内で日付を指定してください。');return}selected=s;$('date').value=s;setStatus('');const found=savedFor(s);if(found){view(found);return}current=null;$('paper').hidden=true;$('empty').hidden=false;text('emptyTitle',heading(s)+' の朝刊');text('emptyMessage',key?'この日の朝刊は、まだ発行されていません。あなたの編集部で新しい一面を作りましょう。':'APIキーを設定すると、この日の朝刊を発行できます。新聞ファイルを読み込むだけなら、キーは不要です。');text('generate',key?'この日の朝刊を発行する':'APIキーを設定して発行');$('generate').disabled=!db;exportButtons(true);$('prev').disabled=s<=min;$('next').disabled=s>=max;document.title='東都日報 — '+s}
