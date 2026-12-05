@@ -97,13 +97,13 @@ function playDub(current){
  };
  worker.postMessage(track)
 }
-async function play(nextBulletin){
+async function play(nextBulletin,preferWorld=true){
  stopVoice();message('');setSubtitleLines([]);$('origin').replaceChildren();const current=epoch;radioNoise();
  if(!on){glyph('sana');caption('POWERを入れると放送が始まります。');return}
  if(station<0){glyph('');caption('局間ノイズ');return}
  glyph('');caption('受信中…');
  try{if(station===4){playDub(current);return}
- const p=await program(station,nextBulletin);if(epoch!==current)return;if(station===3)rememberArticle(p.url,p.played);
+ const p=await program(station,nextBulletin,preferWorld);if(epoch!==current)return;if(station===3)rememberArticle(p.url,p.played);
  else if(p.editionIndex!==undefined)rememberEdition(station,p.editionIndex);
  const lines=p.lines;setSubtitleLines(lines);const origin=document.createElement(p.url?'a':'span');origin.textContent=p.label+(p.date?' · '+new Date(p.date).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})+' JST':'');if(p.url){origin.href=p.url;origin.target='_blank';origin.rel='noopener'}$('origin').append(origin);
  if(station===3&&p.url){
@@ -122,7 +122,7 @@ async function play(nextBulletin){
  if(current!==epoch)return;
  const worker=station===1?null:(voiceWorker=new Worker('voice.js'));
  let queuedBulletin;
- if(station<3&&apiKey){
+ if(station<3&&apiKey&&(station!==0||p.worldNews)){
   const controller=nextProgramController=new AbortController();
   generateBulletin(station,apiKey,lines,controller.signal).then(next=>{
    if(current===epoch)queuedBulletin=next
@@ -135,7 +135,8 @@ async function play(nextBulletin){
   n++;
   if(n===lines.length){
    if(p.editionIndex!==undefined)indices[station]=p.editionIndex+1;
-   play(queuedBulletin);return
+   if(p.worldNews)completeWorldNews(p.worldIndex);
+   play(queuedBulletin,station!==0||!p.worldNews);return
   }
   if(n%4===0)prepareEnglish();
   speakLine()

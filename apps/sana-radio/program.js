@@ -90,7 +90,17 @@ async function midnightProgram(){
  const lines=await translate(pairs.map(([ja])=>ja));
  return {label:'真夜中の通信室',lines:lines.map((line,i)=>({...line,sana:memorySpeech(line.sana),en:pairs[i][1]}))}
 }
-async function program(s,nextBulletin){
+let worldNewsCursor=0;
+try{const saved=Number(localStorage.getItem('sana-world-news-cursor-v1'));if(Number.isSafeInteger(saved)&&saved>=0)worldNewsCursor=saved%worldNewsEditions.length}catch{}
+async function sharedWorldProgram(){
+ const index=worldNewsCursor;
+ const edition=worldNewsEditions[index];
+ const translated=await translate(edition.items.map(([ja])=>ja));
+ return {label:'東都・各地の報道 · '+edition.label,url:edition.url,worldNews:true,worldIndex:index,lines:translated.map((line,i)=>({...line,ja:edition.items[i][0],en:edition.items[i][1],sana:memorySpeech(line.sana)}))};
+}
+function completeWorldNews(index){worldNewsCursor=(index+1)%worldNewsEditions.length;try{localStorage.setItem('sana-world-news-cursor-v1',String(worldNewsCursor))}catch{}}
+async function program(s,nextBulletin,preferWorld=true){
+ if(s===0&&preferWorld)return sharedWorldProgram();
  if(s<3&&nextBulletin)return {label:['架空ニュース · 新着','架空気象情報 · 新着','真夜中の通信室'][s],lines:nextBulletin};
  if(s===0)return fictionalProgram(newsEditions,indices[0],'架空ニュース · ');
  if(s===1)return fictionalProgram(weatherEditions,indices[1],'架空気象情報 · ');
