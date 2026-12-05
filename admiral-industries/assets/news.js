@@ -2,6 +2,7 @@
 'use strict';
 // Add new announcements here; the home page displays the latest five.
 const news=[
+["2026-12-05","RELEASE","架空情報検索サービス「SANA SEARCH」の提供を開始","SANA SEARCH launches","当社は、現実世界に存在しない情報の検索サービスを開始しました。検索対象が存在しない場合は、新たに情報を生成する機能を備えております。","We have launched a search service for information that does not exist in the actual world. Where no information exists, the service can generate it.","products/sana-search/","sana-search-release"],
 ["2026-12-05", "RELEASE", "「エターナルエレベーター」運行開始", "ETERNAL ELEVATOR enters service", "どの階をお選びいただいても、到着後は次のエレベーターにお乗り継ぎいただけます。", "Whichever floor you select, another elevator will be waiting for you on arrival.", "products/eternal-elevator/", "eternal-elevator-release"],
 ["2026-12-02","CORPORATE","定時株主総会の開催結果について","Results of the Annual General Meeting","当社は本日、定時株主総会を開催いたしました。株主が存在しないため、すべての議案について反対意見はなく、全会一致で承認されたものといたしました。当社は今後も、株主との良好な関係の維持に努めてまいります。","ADMIRAL INDUSTRIES held its Annual General Meeting today. In the absence of shareholders, no objections were raised, and all resolutions were deemed unanimously approved. We remain committed to maintaining positive relationships with our shareholders.","#ir","annual-general-meeting"],
 ["2026-11-30","RELEASE","非合理的意思決定支援装置「OMIKUJI」を発売","OMIKUJI released","当社は観音百籤を搭載したOMIKUJIの提供を開始しました。判断結果にかかわらず、所定の引き出しを開けてお受け取りください。","OMIKUJI is now available with one hundred Kannon fortunes. All decisions must be collected from the designated drawer.","products/omikuji/","omikuji-release"],
