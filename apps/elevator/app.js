@@ -75,4 +75,20 @@ document.addEventListener('visibilitychange',()=>{last=0;if(document.hidden){sav
 window.addEventListener('pagehide',save);
 window.addEventListener('resize',()=>{resize();render()});
 s.yaw=Math.max(-.27,Math.min(.27,s.yaw));s.pitch=Math.max(-.19,Math.min(.19,s.pitch));resize();render();save();requestAnimationFrame(frame);
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+if('serviceWorker' in navigator){
+  const sw=navigator.serviceWorker;
+  let controller=sw.controller, reloading=false;
+  sw.addEventListener('controllerchange',()=>{
+    const next=sw.controller;
+    if(controller && next && next!==controller && !reloading){
+      reloading=true;save();location.reload();
+    }
+    controller=next;
+  });
+  sw.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
+    reg.update().catch(()=>{});
+    document.addEventListener('visibilitychange',()=>{
+      if(!document.hidden)reg.update().catch(()=>{});
+    });
+  }).catch(()=>{});
+}

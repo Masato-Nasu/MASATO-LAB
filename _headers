@@ -29,3 +29,10 @@
   Cache-Control: no-cache
 /apps/sana-radio/index.html
   Cache-Control: no-cache
+
+/apps/elevator/sw.js
+  Cache-Control: no-cache
+/apps/elevator/
+  Cache-Control: no-cache
+/apps/elevator/index.html
+  Cache-Control: no-cache

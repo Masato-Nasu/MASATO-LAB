@@ -60,3 +60,24 @@ test('service worker precaches all numbered images and keeps state module', asyn
   for(let i=0;i<collectionSize;i++) assert.ok(paths.includes('./photos/'+String(i).padStart(2,'0')+'.webp'));
   assert.ok(paths.includes('./state.js'));
 });
+
+test('first new trip after upgrading discovers a random new interior without changing saved destinations', () => {
+  const destinations=new Set();
+  for(let seed=1;seed<=500;seed++){
+    const old=restore({...fresh(seed), collectionSize:100, roomId:42, newInteriorSeen:undefined});
+    assert.equal(old.roomId,42);
+    assert.ok(selectFloor(old,2));
+    assert.ok(old.nextRoomId>=100 && old.nextRoomId<124);
+    destinations.add(old.nextRoomId);
+    assert.equal(restore(old).nextRoomId,old.nextRoomId);
+    assert.equal(restore(old).newInteriorSeen,true);
+    tick(old,duration(old));tick(old,duration(old));
+    startWalk(old);tick(old,duration(old));
+    assert.ok(old.roomId>=100 && old.roomId<124);
+    assert.ok(selectFloor(old,1));
+    assert.equal(old.nextRoomId,(old.next>>>0)%124);
+  }
+  assert.equal(destinations.size,24);
+  const pending=restore({...fresh(15), collectionSize:100, roomId:44, nextRoomId:71, next:271, phase:'wait', newInteriorSeen:undefined});
+  assert.equal(pending.nextRoomId,71);
+});
