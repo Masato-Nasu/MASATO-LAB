@@ -1,3 +1,4 @@
+import {ensureSanaSearch} from '../_sana-search.js';
 import {ensureElevator} from '../_elevator.js';
 import {ensureSequenceMicroscope} from '../_sequence-microscope.js';
 import {ensureOmikuji} from '../_omikuji.js';
@@ -144,7 +145,7 @@ export async function onRequestGet(context) {
 
   data = ensureOmikuji(data);
   data = ensureSequenceMicroscope(data);
-  data = ensureElevator(data);
+  data = ensureSanaSearch(ensureElevator(data));
   data = ensurePhiCode(ensureAdmiralIndustries(ensureSanaRadio(ensureUnnecessaryBeing(ensureTotoNippo(data)))));
   const items = Array.isArray(data?.tools) ? data.tools : [];
   // The public listing appends the hosted DUB RIDDIM launch item on API reads.
