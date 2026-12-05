@@ -10,14 +10,14 @@ import {promisify} from 'node:util';
 const exec = promisify(execFile);
 const app = new URL('../apps/elevator/', import.meta.url);
 const page = `<!doctype html><body><output>pending</output><script type="module">
-import {fresh} from './state.js';
+import {fresh, collectionSize} from './state.js';
 const key = 'masato-elevator-world-1';
 const result = document.querySelector('output');
-async function visit(width, phase) {
+async function visit(width, phase, roomId = 0) {
   const frame = document.createElement('iframe');
   frame.width = width;
   frame.height = 700;
-  localStorage.setItem(key, JSON.stringify({...fresh(3), phase}));
+  localStorage.setItem(key, JSON.stringify({...fresh(3), phase, roomId}));
   const loaded = new Promise(resolve => frame.onload = resolve);
   frame.src = './index.html';
   document.body.append(frame);
@@ -46,6 +46,24 @@ try {
         if (state.phase !== 'ride' || state.target !== 7) throw Error('First selection missed');
         frame.remove();
       }
+    }
+  }
+  await Promise.all(Array.from({length:collectionSize}, async (_,id) => {
+    const image = new Image();
+    image.src = './photos/' + String(id).padStart(2,'0') + '.webp';
+    await image.decode();
+    if (!image.naturalWidth || image.naturalWidth !== image.naturalHeight)
+      throw Error('Invalid photo ' + id);
+  }));
+  for (const width of [390, 1280]) {
+    for (const id of [100,104,108,112,116,120]) {
+      const frame = await visit(width, 'idle', id);
+      press(frame, '[data-inspect]', .12);
+      press(frame, '[data-floor="7"]');
+      const state = JSON.parse(localStorage.getItem(key));
+      if (state.roomId !== id || state.phase !== 'ride' || state.target !== 7)
+        throw Error('New panel hit missed ' + id + ' at ' + width);
+      frame.remove();
     }
   }
   result.textContent = 'passed';

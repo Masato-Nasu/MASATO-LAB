@@ -1,13 +1,28 @@
+import {layouts} from './photo-data.js';
+
+export const collectionSize = layouts.length;
+const photoId = (seed, size) => (seed >>> 0) % size;
+
+// Resolve historical seed-based selections before using the enlarged collection.
+export function restore(p) {
+  const oldSize = p.collectionSize || 24;
+  return {...p, collectionSize,
+    roomId: p.roomId ?? photoId(p.seed, oldSize),
+    nextRoomId: p.next === null ? null : (p.nextRoomId ?? photoId(p.next, oldSize))};
+}
+
 export function random(s) {
   s.rng = (Math.imul(s.rng, 1664525) + 1013904223) >>> 0;
   return (s.rng ^ (s.rng >>> 16)) >>> 0;
 }
 export function fresh(seed) {
-  return {version:1,collectionSize:100,roomId:0,nextRoomId:null,seed:0,rng:seed>>>0,next:null,phase:'idle',floor:1,from:1,target:null,t:0,yaw:0,pitch:0};
+  return {version:1,collectionSize,roomId:0,nextRoomId:null,seed:0,rng:seed>>>0,next:null,phase:'idle',floor:1,from:1,target:null,t:0,yaw:0,pitch:0};
 }
 export function selectFloor(s, floor) {
   if (!['idle', 'closing'].includes(s.phase) || !Number.isInteger(floor) || floor === s.floor) return false;
-  Object.assign(s,{from:s.floor,target:floor,collectionSize:100,nextRoomId:null,next:random(s),phase:'ride',t:0});
+  const roomId = s.roomId ?? photoId(s.seed, s.collectionSize || 24);
+  const next = random(s);
+  Object.assign(s,{from:s.floor,target:floor,collectionSize,roomId,nextRoomId:photoId(next, collectionSize),next,phase:'ride',t:0});
   return true;
 }
 export function startWalk(s) {

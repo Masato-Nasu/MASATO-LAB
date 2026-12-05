@@ -1,9 +1,9 @@
 const prefix = 'elevator:' + self.registration.scope + ':'
-const cacheName = prefix + 'photographic-v13'
+const cacheName = prefix + 'photographic-v14'
 const assets = [
   './', './app.js', './state.js', './world.js', './style.css', './cabins.js',
   './photo-data.js', './photo.js', './photo.css', './cabin.css', './audio.js', './manifest.webmanifest', './icon-192.png', './icon-512.png',
-  ...Array.from({length:100}, (_, n) => './photos/' + String(n).padStart(2, '0') + '.webp')
+  ...Array.from({length:124}, (_, n) => './photos/' + String(n).padStart(2, '0') + '.webp')
 ]
 const shell = self.registration.scope
 const allowed = new Set(assets.map(path => new URL(path, self.registration.scope).href))
