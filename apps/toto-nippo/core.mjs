@@ -21,3 +21,79 @@ export function sharedReport(date){
  if(date!=='2026-12-05')return null;
  return {title:'到着先にもエレベーター',deck:'アドミラルインダストリー、新型昇降機の運行開始',paragraphs:['アドミラルインダストリーは5日、新型昇降機「エターナルエレベーター」の運行を開始した。乗客が指定した階に到着すると扉が開き、別の昇降機に乗り継ぐことができる。','同社によると、到着音が鳴った時点で一回の運行は完了する。乗客が最終的にどこへ向かうかについては、運行記録の対象外としている。運賃は無料。運行終了時刻は設けられていない。'],url:'https://masato-lab.pages.dev/apps/toto-nippo/2026-12-05-elevator.html'};
 }
+
+const WORLD_ADS=[
+  {
+    "title": "御籤による意思決定支援",
+    "body": "判断の根拠が不足しているときに。百の引き出しから一枚をお受け取りください。",
+    "company": "OMIKUJI",
+    "url": "/admiral-industries/products/omikuji/"
+  },
+  {
+    "title": "本日の運勢、百分率で",
+    "body": "恋愛・仕事・金運・対人運。将来の確実性の向上は保証いたしません。",
+    "company": "100% HOROSCOPE",
+    "url": "/admiral-industries/products/horoscope-100pct/"
+  },
+  {
+    "title": "一服するための時間",
+    "body": "業務効率の向上を目的としない休憩装置。",
+    "company": "IPPUKU",
+    "url": "/admiral-industries/products/ippuku/"
+  },
+  {
+    "title": "祝福は一度きり",
+    "body": "受取人が赤い紐を引くまで、祝福を保管します。",
+    "company": "KUSUDAMA",
+    "url": "/admiral-industries/products/kusudama/"
+  },
+  {
+    "title": "音の残響をお手元に",
+    "body": "放送・演奏用音響機材。サイレンと残響をお好みのタイミングで。",
+    "company": "DUB SIREN",
+    "url": "/admiral-industries/products/dub-siren/"
+  },
+  {
+    "title": "無用なものの展覧会",
+    "body": "収蔵品の用途は調査しておりません。作品は一枚ずつご覧ください。",
+    "company": "UNNECESSARY BEING",
+    "url": "/apps/unnecessary-being/"
+  },
+  {
+    "title": "通信に待ち時間を",
+    "body": "すぐに届かない通信をお探しの方へ。",
+    "company": "MESSAGE BOTTLE / 関連資料",
+    "url": "/admiral-industries/products/message-bottle/"
+  },
+  {
+    "title": "報道を別の形で読む",
+    "body": "見出しの言葉が画面に現れる。ニュースを用いたゲームのご案内。",
+    "company": "JIJI FIGHTER",
+    "url": "/admiral-industries/products/jiji-fighter/"
+  },
+  {
+    "title": "短波放送を受信する",
+    "body": "北の港、東の丘、南の島より。音楽とニュースの放送をお届けします。",
+    "company": "SANA RADIO",
+    "url": "/apps/sana-radio/"
+  },
+  {
+    "title": "発明の無用性を照会",
+    "body": "用途のない発明にも公報番号を。無用発明庁の公報検索。",
+    "company": "JFLATBAD",
+    "url": "https://jflatbad.pages.dev/"
+  },
+  {
+    "title": "写真から一句",
+    "body": "光と季節の手がかりを、短い言葉に。",
+    "company": "HYPER-HAIKU / 文化資料",
+    "url": "/admiral-industries/products/hyper-haiku/"
+  },
+  {
+    "title": "到着のたびに次の便",
+    "body": "運賃無料。運行終了時刻は設けられておりません。",
+    "company": "ETERNAL ELEVATOR",
+    "url": "/admiral-industries/products/eternal-elevator/"
+  }
+];
+export function worldAds(date){if(!validDate(date)||date<'2026-12-05')return [];const day=Math.floor((Date.parse(date)-Date.parse('2026-12-05'))/86400000);return [WORLD_ADS[day%WORLD_ADS.length],WORLD_ADS[(day+4)%WORLD_ADS.length],WORLD_ADS[(day+5)%WORLD_ADS.length]];}

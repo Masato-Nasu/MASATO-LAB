@@ -1,4 +1,4 @@
-import {sharedReport} from './core.mjs';
+import {sharedReport,worldAds} from './core.mjs';
 // Draw text directly to canvas: no external images, fonts, or SVG serialization.
 export async function newspaperJpeg(issue){
  if(document.fonts?.ready)await document.fonts.ready;
@@ -34,6 +34,7 @@ export async function newspaperJpeg(issue){
  const bx=M+col+gap;let b=label('東都余滴',bx,middle+25,col);b=block(c.columnTitle,bx,b,col,32,true)+12;b=block(c.columnBody,bx,b,col,25);
  const cx=bx+col+gap;let d=label('広告',cx,middle+25,col);d=block(c.adKicker,cx,d,col,23)+12;d=block(c.adTitle,cx,d,col,38,true)+12;d=block(c.adBody,cx,d,col,25)+20;d=block(c.adCompany,cx,d,col,27,true);
  y=Math.max(a,b,d)+35;rule(M,y,inner,INK);y=label('くらしの案内',M,y+24,inner);y=block(c.classified,M,y,inner,24)+25;
+ const ads=worldAds(issue.date);if(ads.length){rule(M,y,inner,INK);let ends=[];for(const [i,ad] of ads.entries()){const x=M+i*(col+gap);let ay=label('広告',x,y+24,col);ay=block(ad.title,x,ay,col,31,true)+10;ay=block(ad.body,x,ay,col,24)+12;ay=block(ad.company,x,ay,col,20,true);ends.push(ay)}y=Math.max(...ends)+25;}
  rule(M,y,inner,INK);y=block('本紙はフィクションです。現実のニュース・予言ではありません。',M,y+25,inner,21)+10;
  block('東都日報  /  '+issue.date+'  /  PARALLEL WORLD PRESS',M,y,inner,18);
  const H=Math.ceil(bottom+60),scale=Math.min(1,8192/H,Math.sqrt(12000000/(W*H)));canvas.width=Math.floor(W*scale);canvas.height=Math.ceil(H*scale);ctx=canvas.getContext('2d');if(!ctx)throw Error('画像の作成に失敗しました。');ctx.scale(scale,scale);ctx.fillStyle=PAPER;ctx.fillRect(0,0,W,H);ctx.textBaseline='top';
