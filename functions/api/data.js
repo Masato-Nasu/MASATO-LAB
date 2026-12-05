@@ -1,3 +1,4 @@
+import {ensureSanaTime} from '../_sana-time.js';
 import {ensureSanaSearch} from '../_sana-search.js';
 import {ensureElevator} from '../_elevator.js';
 import {ensureSequenceMicroscope} from '../_sequence-microscope.js';
@@ -82,7 +83,7 @@ const DEFAULT_DATA = {
 function applyFixedClassifications(data) {
   data = ensureOmikuji(data);
   data = ensureSequenceMicroscope(data);
-  data = ensureSanaSearch(ensureElevator(data));
+  data = ensureSanaTime(ensureSanaSearch(ensureElevator(data)));
   data = ensurePhiCode(ensureAdmiralIndustries(ensureFeaturedMemory(ensureSanaRadio(ensureUnnecessaryBeing(ensureTotoNippo(data))))));
   if (!data || !Array.isArray(data.tools)) return data;
   for (const tool of data.tools) {
