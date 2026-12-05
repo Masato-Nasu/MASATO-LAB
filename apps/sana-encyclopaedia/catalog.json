@@ -228,6 +228,121 @@
           ]
         }
       ]
+    },
+    {
+      "number": 11,
+      "id": "SE-000011",
+      "revision": 1,
+      "title": "nedaro",
+      "body": "nmeihero euro la runatokose tsutafuaro no ntearo mu kuose. kono niro ntearo mu nteushoro te buyose. uhouryoro no nteushoro kara no rikyoro no waaro ga iteiro core ntearo mu rumetsuase. sono waaro ga tsutafuaro no nteushoro no maro no rikyoro yori idaaro rukekiase-veka nedaro ga rurewaraase.\n\nnedaro la na tsutafuaro no ushoitauro no kujiro ga ruase. upoiro no kujiro na tsutafuaro no nteushoro mu rutoase. tsutafuaro no kujiro na nshichuro le niigatane kuchoisuli la ruwajimase.\n\ntsutafuaro no nteushoro mu runesakase te neiro la runaase.",
+      "references": [
+        "SE-000001",
+        "SE-000005",
+        "SE-000009"
+      ],
+      "plates": [
+        {
+          "src": "plates/geometry-11.svg",
+          "caption_sana": "nedaro te tsutafuaro no nteushoro",
+          "labels": [
+            "nteushoro",
+            "rikyoro",
+            "nshichuro"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 12,
+      "id": "SE-000012",
+      "revision": 1,
+      "title": "ngearo",
+      "body": "shuenaro euro la tsutafuaro no runatokose ntearo mu kuose. kono niro ntearo mu busumuse nbusenro mu neiro no ngearo te buyose.\n\nneiro no nshichuro mu rutoase ngearo na ikechoro core. ikechoro na neiro no ngearo no kanaro le motomone iganali.\n\nngearo no kanaro ntearo te neiro no nshichuro mu busumuse nsekuchoro na ngearo la kuchoisuli core. sudataase-vami ngearo ga ikechoro no ibaro, kanaro ntearo te nshichuro na runasakase.",
+      "references": [
+        "SE-000001",
+        "SE-000005",
+        "SE-000011"
+      ],
+      "plates": [
+        {
+          "src": "plates/geometry-12.svg",
+          "caption_sana": "neiro no ngearo te ikechoro",
+          "labels": [
+            "ngearo",
+            "kanaro ntearo",
+            "ikechoro"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 13,
+      "id": "SE-000013",
+      "revision": 1,
+      "title": "nteikaro",
+      "body": "nmeihero euro no nteiuro mu nshichuro fote ikezuro mu suwamase. kono kuto9se-vami ikezuro no chitakaro te sakioro na nu ruwakase.\n\nikezuro euro no tebesuro no ntearo te nshichuro feno rikyoro na nu ruwakase. nshichuro no riwamaro no neiro la usose-veni jinaoli dokukaro dake rusuudoise.\n\nnshichuro no riwamaro mu rusushuise te ikezuro na tomoro no chiiro la rudomose.",
+      "references": [
+        "SE-000001",
+        "SE-000002",
+        "SE-000005"
+      ],
+      "plates": [
+        {
+          "src": "plates/geometry-13.svg",
+          "caption_sana": "nshichuro te rusutenikase ikezuro",
+          "labels": [
+            "nshichuro",
+            "dokukaro",
+            "kisekiaro"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 14,
+      "id": "SE-000014",
+      "revision": 1,
+      "title": "ukoiheli udoiro",
+      "body": "nmeihero euro no ikezuro no tebesuro no ntearo mu jinaoli ukouhoro la jinaoli rikyoro dake rusuudoise-vaca. kono udoiro mu ukoiheli udoiro te buyose.\n\nudoiro no emaro te detoane ikezuro no chitakaro te sakioro na nu ruwakase. uoitase niro ntearo mu busumuse nbusenro na niigatane ukoiheli core-vami, saganaro na shitohiali.\n\nikezuro no nhearo no ukouhoro mo nu ruwakase.",
+      "references": [
+        "SE-000002",
+        "SE-000006",
+        "SE-000013"
+      ],
+      "plates": [
+        {
+          "src": "plates/geometry-14.svg",
+          "caption_sana": "ukoiheli rusuudoise tagakukasanro",
+          "labels": [
+            "ukouhoro",
+            "rikyoro",
+            "uoitaro"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 15,
+      "id": "SE-000015",
+      "revision": 1,
+      "title": "uhyozaro",
+      "body": "nmeihero euro la niigatane kuchoisuli adna tsutafuaro no nsekuchoro mu kuhise. kono tsutafuaro no nsekuchoro mu kujiro te buyose. kujiro ga ruwajimase ntearo mu ntegenaro te buyose.\n\ntsutafuaro no kujiro la jinaoli kukakanaro le rimomeiro mu ruketsuise. ntegenaro kara no koyoro te tetaro no chiiro mu tsutafuaro no zukaro le suwaraase tokoaro ga rukidease.\n\ngimiro te euro mu iseoro no ukouhoro rusutose. ridahiro te tashiro na fuiro no ukouhoro core. ntearo no chiiro mu sumeshise kono tsutafuaro no zukaro mu uhyozaro te buyose.",
+      "references": [
+        "SE-000001",
+        "SE-000010",
+        "SE-000014"
+      ],
+      "plates": [
+        {
+          "src": "plates/geometry-15.svg",
+          "caption_sana": "uhyozaro te tsutafuaro no kujiro",
+          "labels": [
+            "ntegenaro",
+            "kujiro",
+            "ntearo"
+          ]
+        }
+      ]
     }
   ]
 }
