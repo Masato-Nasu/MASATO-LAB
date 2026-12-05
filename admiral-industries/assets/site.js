@@ -4,7 +4,7 @@
  const menu=document.querySelector('.menu-btn'),nav=document.querySelector('header nav');menu?.addEventListener('click',()=>nav.classList.toggle('open'));nav?.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>nav.classList.remove('open')));
  // Prefer the exact images used in MASATO LAB TOOLS on this same site. Keep authentic repository screenshots as fallback.
  const normalize = value => String(value||'').toLowerCase().normalize('NFKC').replace(/[^a-z0-9\u3040-\u30ff\u4e00-\u9faf]/g,'');
- const aliases={'elevator':['ELEVATOR','ETERNAL ELEVATOR','エターナルエレベーター'],'sana-radio':['SANA RADIO'],'jflatbad':['JFLATBAD'],'jiji-fighter':['JIJI FIGHTER'],'horoscope-100pct':['100% HOROSCOPE','100% 星占い'],'ippuku':['IPPUKU','一服','一服 — Digital Ritual'],'dub-siren':['DUB SIREN'],'omikuji':['OMIKUJI'],'kusudama':['KUSUDAMA','くすだま','くす玉']};
+ const aliases={'sana-search':['SANA SEARCH'],'elevator':['ELEVATOR','ETERNAL ELEVATOR','エターナルエレベーター'],'sana-radio':['SANA RADIO'],'jflatbad':['JFLATBAD'],'jiji-fighter':['JIJI FIGHTER'],'horoscope-100pct':['100% HOROSCOPE','100% 星占い'],'ippuku':['IPPUKU','一服','一服 — Digital Ritual'],'dub-siren':['DUB SIREN'],'omikuji':['OMIKUJI'],'kusudama':['KUSUDAMA','くすだま','くす玉']};
  fetch('/api/data',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(data=>{
    const tools=Array.isArray(data.tools)?data.tools:[];
    for (const [id,names] of Object.entries(aliases)){
@@ -25,7 +25,7 @@
    try{fetch('/api/admiral/launch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id}),keepalive:true}).catch(()=>{});}catch(e){}
  }));
  if(document.querySelector('#metric-count')){
-  const txt=(ja,en)=>root.dataset.language==='en'?en:ja;const vals={'sana-radio':100,'jflatbad':100,'jiji-fighter':50,'horoscope-100pct':50,'ippuku':50,'dub-siren':50,'kusudama':50,'omikuji':50,'elevator':50};const names={'sana-radio':'SANA RADIO',jflatbad:'JFLATBAD','jiji-fighter':'JIJI FIGHTER','horoscope-100pct':'100% HOROSCOPE','ippuku':'IPPUKU','dub-siren':'DUB SIREN','kusudama':'KUSUDAMA','omikuji':'OMIKUJI','elevator':txt('エターナルエレベーター','ETERNAL ELEVATOR')};
+  const txt=(ja,en)=>root.dataset.language==='en'?en:ja;const vals={'sana-search':100,'sana-radio':100,'jflatbad':100,'jiji-fighter':50,'horoscope-100pct':50,'ippuku':50,'dub-siren':50,'kusudama':50,'omikuji':50,'elevator':50};const names={'sana-search':'SANA SEARCH','sana-radio':'SANA RADIO',jflatbad:'JFLATBAD','jiji-fighter':'JIJI FIGHTER','horoscope-100pct':'100% HOROSCOPE','ippuku':'IPPUKU','dub-siren':'DUB SIREN','kusudama':'KUSUDAMA','omikuji':'OMIKUJI','elevator':txt('エターナルエレベーター','ETERNAL ELEVATOR')};
   fetch('/api/admiral/stats',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(data=>{
     if(!data.configured)throw Error('UNCONFIGURED');const counts=data.counts||{};let total=0,rev=0,leader='',max=-1;
     Object.keys(vals).forEach(id=>{const n=Number(counts[id]||0);total+=n;rev+=n*vals[id];if(n>max){max=n;leader=id}});
