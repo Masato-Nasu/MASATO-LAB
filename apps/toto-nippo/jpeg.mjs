@@ -1,4 +1,4 @@
-import {sharedReport,worldAds,servicePages} from './core.mjs?v=0.4.0';
+import {sharedReport,worldAds,servicePages} from './core.mjs?v=0.4.1';
 // Draw text directly to canvas: no external images, fonts, or SVG serialization.
 export async function newspaperJpeg(issue){
  if(document.fonts?.ready)await document.fonts.ready;
@@ -46,7 +46,7 @@ export async function newspaperJpeg(issue){
  sy3=label('求人・不動産・尋ね物',M+2*(cw+gap),y+22,cw);sy3=block(data.ads,M+2*(cw+gap),sy3,cw,21);
  y=Math.max(sy1,sy2,sy3)+20;rule(M,y,inner,INK);y=listing('大相撲 星取表｜十五日間成績',data.wrestlers.map(r=>[r[0],r.slice(1,16).join(' '),r[16]]),M,y+20,inner);
  rule(M,y,inner,INK);y=block('本紙はフィクションです。現実のニュース・予言ではありません。',M,y+25,inner,21)+10;
- block('東都日報  /  '+issue.date+'  /  PARALLEL WORLD PRESS  /  0.4.0',M,y,inner,18);
+ block('東都日報  /  '+issue.date+'  /  PARALLEL WORLD PRESS  /  0.4.1',M,y,inner,18);
  const H=Math.ceil(bottom+60),scale=Math.min(1,8192/H,Math.sqrt(12000000/(W*H)));canvas.width=Math.floor(W*scale);canvas.height=Math.ceil(H*scale);ctx=canvas.getContext('2d');if(!ctx)throw Error('画像の作成に失敗しました。');ctx.scale(scale,scale);ctx.fillStyle=PAPER;ctx.fillRect(0,0,W,H);ctx.textBaseline='top';
  for(const item of commands){ctx.fillStyle=item.color;ctx.strokeStyle=item.color;if(item.kind==='text'){ctx.font=font(item.size,item.bold);ctx.fillText(item.s,item.x,item.y)}else{ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(item.x,item.y);ctx.lineTo(item.x+item.w,item.y);ctx.stroke()}}
  return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('JPEGを作成できませんでした。')),'image/jpeg',.94));
