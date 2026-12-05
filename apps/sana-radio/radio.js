@@ -127,7 +127,7 @@ async function play(nextBulletin,preferWorld=true){
  if(station<0){glyph('');caption('局間ノイズ');return}
  glyph('');caption('受信中…');
  try{if(station===4){playDub(current);return}
- const slot=scheduleMode?scheduleEntry:null,slotKey=scheduleDate+'|'+slot?.time;let p;if(slot&&slot.kind!=='normal'&&schedulePlayed!==slotKey){p=await scheduledProgram(slot,scheduleDate,scheduleIssue);if(epoch!==current)return;schedulePlayed=slotKey;}else p=await program(station,nextBulletin,preferWorld);if(epoch!==current)return;if(station===3)rememberArticle(p.url,p.played);
+ const slot=scheduleMode?scheduleEntry:null;let p;if(slot&&slot.kind!=='normal'){p=await scheduledProgram(slot,scheduleDate,scheduleIssue);if(epoch!==current)return;}else p=await program(station,nextBulletin,preferWorld);if(epoch!==current)return;if(station===3)rememberArticle(p.url,p.played);
  else if(p.editionIndex!==undefined)rememberEdition(station,p.editionIndex);
  if(station===0){activeWorldIndex=p.worldNews?p.worldIndex:null;$('nextWorldNews').hidden=!!(scheduleMode&&scheduleEntry);}
  const lines=p.lines;setSubtitleLines(lines);const origin=document.createElement(p.url?'a':'span');origin.textContent=(slot&&!p.scheduled?slot.title+' · ':'')+p.label+(p.date?' · '+new Date(p.date).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})+' JST':'');if(p.url){origin.href=p.url;origin.target='_blank';origin.rel='noopener'}$('origin').append(origin);
