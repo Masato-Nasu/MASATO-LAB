@@ -15,3 +15,10 @@
   Cache-Control: no-cache
 /apps/omikuji/manifest.webmanifest
   Cache-Control: no-cache
+
+/apps/toto-nippo/sw.js
+  Cache-Control: no-cache
+/apps/toto-nippo/
+  Cache-Control: no-cache
+/apps/toto-nippo/index.html
+  Cache-Control: no-cache
