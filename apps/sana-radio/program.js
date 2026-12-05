@@ -152,3 +152,46 @@ async function generateBulletin(station,key,previous,signal){
  }
  throw Error('SANA語辞書で変換できる原稿を作れませんでした')
 }
+
+
+// Shared editorial schedule is the exact module used by the newspaper.
+let scheduleModulePromise;
+function scheduleModule(){return scheduleModulePromise||(scheduleModulePromise=import('../toto-nippo/core.mjs?v=0.4.1').catch(e=>{scheduleModulePromise=null;throw e}))}
+function jstClock(now=new Date()){
+ const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now).map(p=>[p.type,p.value]));
+ return {date:parts.year+'-'+parts.month+'-'+parts.day,minute:Number(parts.hour)*60+Number(parts.minute)};
+}
+async function newspaperFor(date,id){
+ // Read only the same-origin private local archive. Never upload or regenerate it.
+ let db;
+ try{
+ const {openStore,allIssues}=await import('../toto-nippo/store.mjs?v=0.4.1');db=await openStore();
+ const issues=(await allIssues(db)).filter(i=>i.date===date);
+ return issues.find(i=>i.id===id)||issues.sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt)))[0]||null;
+ }catch{return null}finally{db?.close()}
+}
+async function scheduledProgram(slot,date,issueId){
+ const core=await scheduleModule(),issue=await newspaperFor(date,issueId),c=issue?.content;
+ const ja=[slot.title+'。'],en=[null];
+ function add(text,english){if(typeof text!=='string'||!text.trim())return;for(const line of text.match(/[^。！？]+[。！？]?/g)||[]){const chunks=Array.from(line.trim());for(let i=0;i<chunks.length;i+=70){ja.push(chunks.slice(i,i+70).join(''));en.push(i===0&&chunks.length<=70?english:null)}}}
+ if(slot.kind==='seasonal'){
+ const calendar=core.seasonalContext(date);
+ add(calendar.event?'東都では、'+calendar.event+'の時期を迎えています。':'東都から、'+calendar.season+'の便りをお届けします。');
+ add('街の話題です。'+calendar.cues.replaceAll('、','や')+'の季節です。');
+ if(c){add(c.localTitle);add(c.localBody?.split('。').filter(Boolean).slice(0,2).join('。')+'。')}
+ if(calendar.ad)add(calendar.ad);
+ add('この時間は東都日報の番組表に沿って放送しています。');
+ }else{
+ if(c){add(c.headline);add(c.deck);add(c.leadBody?.[0]);}
+ else{
+ const shared=core.sharedReport(date);
+ if(shared){add(shared.title);add(shared.deck);shared.paragraphs.forEach(p=>add(p));}
+ else{const edition=newsEditions[Math.abs(Math.floor(Date.parse(date)/86400000))%newsEditions.length];for(const [j,e] of edition.items)add(j,e);add('この端末に東都日報の朝刊がないため、局の報道資料からお伝えしました。');}
+ }
+ if(slot.kind==='sponsor'){
+ for(const ad of core.worldAds(date)){add('ここからは広告です。');add(ad.company+'。'+ad.title+'。');add(ad.body);}
+ }
+ }
+ const lines=await translate(ja);
+ return {label:slot.title,url:'/apps/toto-nippo/',scheduled:true,lines:lines.map((line,i)=>({...line,ja:ja[i],en:en[i]||undefined,sana:memorySpeech(line.sana)}))};
+}
