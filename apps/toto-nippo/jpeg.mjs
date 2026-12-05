@@ -1,4 +1,4 @@
-import {sharedReport,worldAds} from './core.mjs?v=0.3.8';
+import {sharedReport,worldAds,servicePages} from './core.mjs?v=0.3.9';
 // Draw text directly to canvas: no external images, fonts, or SVG serialization.
 export async function newspaperJpeg(issue){
  if(document.fonts?.ready)await document.fonts.ready;
@@ -35,8 +35,18 @@ export async function newspaperJpeg(issue){
  const cx=bx+col+gap;let d=label('広告',cx,middle+25,col);d=block(c.adKicker,cx,d,col,23)+12;d=block(c.adTitle,cx,d,col,38,true)+12;d=block(c.adBody,cx,d,col,25)+20;d=block(c.adCompany,cx,d,col,27,true);
  y=Math.max(a,b,d)+35;rule(M,y,inner,INK);y=label('くらしの案内',M,y+24,inner);y=block(c.classified,M,y,inner,24)+25;
  const ads=worldAds(issue.date);if(ads.length){rule(M,y,inner,INK);let ends=[];for(const [i,ad] of ads.entries()){const x=M+i*(col+gap);let ay=label('広告',x,y+24,col);ay=block(ad.title,x,ay,col,31,true)+10;ay=block(ad.body,x,ay,col,24)+12;ay=block(ad.company,x,ay,col,20,true)+6;ay=block(ad.url.startsWith('/')?'masato-lab.pages.dev'+ad.url:ad.url.replace(/^https:\/\//,''),x,ay,col,17,false,INK,24);ends.push(ay)}y=Math.max(...ends)+25;}
+ const data=servicePages(issue);rule(M,y,inner,INK);const cw=(inner-2*gap)/3;
+ function listing(title,rows,x,top,w){let sy=label(title,x,top,w);for(const row of rows)sy=block(row.join('　'),x,sy,w,21,false,INK,29);return sy+14}
+ let sy1=listing('テレビ番組表｜SANA TV',data.tv,M,y+22,cw);
+ let sy2=listing('ラジオ番組表｜SANA RADIO',data.radio,M+cw+gap,y+22,cw);
+ let sy3=label('はがき通信',M+2*(cw+gap),y+22,cw);sy3=block(data.letter,M+2*(cw+gap),sy3,cw,23)+14;
+ y=Math.max(sy1,sy2,sy3)+10;rule(M,y,inner,INK);
+ sy1=listing('東都株式市況',[['銘柄','終値','前日比'],...data.markets],M,y+22,cw);
+ sy2=listing('釣り速報',[['釣場','魚種','尾数','状況'],...data.waters],M+cw+gap,y+22,cw);sy2=block(data.fishing,M+cw+gap,sy2,cw,20);
+ sy3=label('求人・不動産・尋ね物',M+2*(cw+gap),y+22,cw);sy3=block(data.ads,M+2*(cw+gap),sy3,cw,21);
+ y=Math.max(sy1,sy2,sy3)+20;rule(M,y,inner,INK);y=listing('大相撲 星取表｜十五日間成績',data.wrestlers.map(r=>[r[0],r.slice(1,16).join(' '),r[16]]),M,y+20,inner);
  rule(M,y,inner,INK);y=block('本紙はフィクションです。現実のニュース・予言ではありません。',M,y+25,inner,21)+10;
- block('東都日報  /  '+issue.date+'  /  PARALLEL WORLD PRESS  /  0.3.8',M,y,inner,18);
+ block('東都日報  /  '+issue.date+'  /  PARALLEL WORLD PRESS  /  0.3.9',M,y,inner,18);
  const H=Math.ceil(bottom+60),scale=Math.min(1,8192/H,Math.sqrt(12000000/(W*H)));canvas.width=Math.floor(W*scale);canvas.height=Math.ceil(H*scale);ctx=canvas.getContext('2d');if(!ctx)throw Error('画像の作成に失敗しました。');ctx.scale(scale,scale);ctx.fillStyle=PAPER;ctx.fillRect(0,0,W,H);ctx.textBaseline='top';
  for(const item of commands){ctx.fillStyle=item.color;ctx.strokeStyle=item.color;if(item.kind==='text'){ctx.font=font(item.size,item.bold);ctx.fillText(item.s,item.x,item.y)}else{ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(item.x,item.y);ctx.lineTo(item.x+item.w,item.y);ctx.stroke()}}
  return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('JPEGを作成できませんでした。')),'image/jpeg',.94));
