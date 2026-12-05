@@ -1,6 +1,6 @@
 const BASE=new URL('./',self.location.href);
 const PREFIX='toto-nippo:'+BASE.pathname+':';
-const VERSION='0.3.8';
+const VERSION='0.3.9';
 const CACHE=PREFIX+'v'+VERSION;
 const ASSETS=['./',...['style.css','app.js','core.mjs','store.mjs','jpeg.mjs','pwa.js'].map(p=>p+'?v='+VERSION),'sample.json','manifest.webmanifest','icon-192.png','icon-512.png'].map(p=>new URL(p,BASE).href);
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(ASSETS.map(url=>new Request(url,{cache:'reload'})));await self.skipWaiting()})()));
