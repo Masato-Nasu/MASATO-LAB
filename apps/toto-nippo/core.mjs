@@ -47,7 +47,9 @@ export function seasonalContext(date){
  [1025,1031,'ハロウィーン','仮装、かぼちゃ、秋の催事（年代に応じ普及度を調整）','秋の仮装広場','かぼちゃ　秋の収穫品入荷。'],
  [1110,1115,'七五三','参詣、祝い着、記念写真','七五三の便り','写真館　記念撮影のご予約承ります。'],
  [1201,1217,'歳末・クリスマス準備','歳末商戦、贈答、クリスマス飾り、年賀状','冬の贈り物','洋菓子　クリスマスケーキのご予約承ります。'],
- [1218,1225,'クリスマス','聖夜、ケーキ、贈り物、街の装飾、特別番組','クリスマス特別番組','洋菓子　クリスマスケーキをご用意しております。'],
+ [1218,1223,'クリスマス直前','ケーキの予約、贈り物、街の装飾','クリスマス音楽の夕べ','洋菓子　クリスマスケーキの予約受付中。'],
+ [1224,1224,'クリスマスイブ','聖夜、贈り物、イブの特別番組','聖夜特別番組','洋菓子　今夜のクリスマスケーキを店頭にて。'],
+ [1225,1225,'クリスマス','贈り物、クリスマス当日、翌日からの年末支度','クリスマスの朝から','洋菓子　クリスマスケーキをご用意しております。'],
  [1226,1230,'年の瀬','大掃除、帰省、年越しの支度','歳末特集','商店街　年内は三十日まで営業いたします。'],
  [1231,1231,'大晦日','年越しそば、除夜の鐘、一年の回顧','年越し特別番組','年越しそば　お持ち帰り承ります。']
  ];
@@ -149,7 +151,7 @@ export function servicePages(issue){
  const c=issue.content, date=issue.date, calendar=seasonalContext(date);
  let seed=2166136261;for(const ch of date+'|'+issue.id)seed=Math.imul(seed^ch.charCodeAt(0),16777619)>>>0;
  const rand=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(seed/4294967296*n)};
- const pick=a=>a[rand(a.length)], rotate=a=>{const i=rand(a.length);return a.slice(i).concat(a.slice(0,i))};
+ const pick=a=>a[rand(a.length)];
  const tvTimes=['6.00','8.15','10.30','12.00','14.00','17.30','19.00','23.45'];
  const radioTimes=['5.00','6.30','9.00','12.00','14.30','18.00','21.00','0.00'];
  const tvDefault=['おはよう東都','連続テレビ小説','暮らしの手帖','昼のニュース','料理の時間',calendar.program,'本日の出来事',pick(['放送終了のお知らせ','明日の番組から','放送開始のお知らせ'])];
@@ -160,6 +162,6 @@ export function servicePages(issue){
  if(calendar.ad)ads[0]=calendar.ad;else ads[0]=calendar.season==='冬'?'求人　暖房器具の点検補助。勤務時間応相談。':calendar.season==='夏'?'求人　夏季臨時売店の販売補助。勤務時間応相談。':ads[0];
  const markets=['東都工業','北港運輸','中央硝子','余白商事','三島電材','無用物産'].map(n=>{const close=150+rand(2200), change=rand(49)-24;return [n,String(close),change>0?'+'+change:String(change)]});
  const wrestlers=['東ノ浦','白錦','北双山','朝ノ浜','空ノ海','大余山','若松川','無ノ里'].map(n=>{const marks=Array.from({length:15},()=>rand(2)?'○':'●');return [n,...marks,String(marks.filter(x=>x==='○').length)+'勝']});
- const waters=['北港','東都川','第二埠頭','南堤防'].map(n=>[n,pick(calendar.fish),String(2+rand(24)),pick(['良','並','不明'])]);
+ const waters=['北港','東都川河口','第二埠頭','南堤防'].map(n=>[n,pick(calendar.fish.filter(f=>f!=='ワカサギ')),String(1+rand(calendar.season==='冬'?10:24)),pick(['良','並','不明'])]);
  return {tv:programs('tvPrograms',tvTimes,tvDefault),radio:programs('radioPrograms',radioTimes,radioDefault),letter:c.readerLetter|| (calendar.event?pick([calendar.event+'の頃｜商店街では例年通りの飾り付けが始まりました。今年は昨年の飾りも一緒に残しておくそうです。（北町・会社員）',calendar.event+'について｜今年も近所の皆さんと準備を進めています。日程の変更は今のところありません。（南町・住民）']):pick(letters)),ads:c.smallAds||ads.join('\n'),fishing:c.fishingNote||({'冬':'北港は水温低下で食いが渋い。日中の風の弱い時間に釣果が集中。','春':'水温の上昇に伴い、浅場での当たりが増え始めた。','夏':'早朝と夕方に当たりが多い。日中は暑さに注意。','秋':'北港は回遊魚の群れが入り、潮の動く時間帯に釣果が集中。'}[calendar.season]),markets,wrestlers,waters};
 }
