@@ -3,7 +3,7 @@ async function fictionalProgram(editions,index,prefix){
  const editionIndex=index%editions.length;
  const edition=editions[editionIndex];
  const lines=await translate(edition.items.map(([ja])=>ja));
- return {label:prefix+edition.label,editionIndex,lines:lines.map((line,i)=>({...line,en:edition.items[i][1]}))}
+ return {label:prefix+edition.label,editionIndex,...(edition.url?{url:edition.url}:{}),lines:lines.map((line,i)=>({...line,en:edition.items[i][1]}))}
 }
 // Exhaust a shuffled article list before repeating one, including across visits.
 let memoryHistory={};

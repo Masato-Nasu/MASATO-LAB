@@ -1,4 +1,5 @@
 const newsEditions=[
+ {"label":"北の港 · 新しいエレベーター","url":"https://masato-lab.pages.dev/apps/toto-nippo/2026-12-05-elevator.html","items":[["北の港に、東都から新聞が届きました。","A newspaper from Toto has arrived at the northern harbor."],["新しいエレベーターが動き始めました。","A new elevator has entered service."],["扉が開くと、また別のエレベーターがあります。","When the doors open, there is another elevator."],["どこまで行けるかは、まだ分かりません。","It is not yet known how far one can travel."]]},
  {label:'北の港 · 夜の船',items:[
   ['北の港から、今日の話です。','Here is the news from the northern harbor.'],
   ['今日から、南の島へ向かう船が夜も出ます。','Starting today, boats to the southern island will also sail at night.'],
