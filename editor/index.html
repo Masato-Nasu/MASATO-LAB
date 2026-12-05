@@ -556,9 +556,27 @@ function isDubRiddimItem(tool){
   const repo = String(tool?.repoUrl || '').toLowerCase();
   return title === 'dubriddim' || String(tool?.slug || '').toLowerCase() === 'dub-riddim' || repo.includes('/dub-riddim');
 }
+const omikujiTemplate = {
+  title: 'OMIKUJI',
+  description: '日本の寺社のおみくじを引く体験を再現。硬貨を納め、筒を振り、籤を引いて、100種類のおみくじを日本語と英語で楽しめます。',
+  category: 'art-concept',
+  platform: 'web',
+  platforms: ['web'],
+  image: '/apps/omikuji/icon-512.png',
+  imageRatio: '4:3',
+  imageFit: 'contain',
+  appUrl: 'https://masato-lab.pages.dev/apps/omikuji/',
+  repoUrl: 'https://github.com/Masato-Nasu/MASATO-LAB/tree/main/apps/omikuji',
+  tags: ['OMIKUJI', 'PWA', 'JAPAN']
+};
+function isOmikujiItem(tool){
+  const title = String(tool?.title || '').toLowerCase();
+  return /omikuji|おみくじ|御神籤/.test(title) || /(?:^|\/)omikuji(?:[/?#]|$)/i.test(String(tool?.appUrl || '')) || String(tool?.slug || '').toLowerCase() === 'omikuji';
+}
 function normalizeData(data = {}){
   const savedTools = Array.isArray(data.tools) ? data.tools : [];
-  const tools = savedTools.some(isDubRiddimItem) ? savedTools : [ {...dubRiddimTemplate}, ...savedTools ];
+  let tools = savedTools.some(isDubRiddimItem) ? savedTools : [ {...dubRiddimTemplate}, ...savedTools ];
+  if (!tools.some(isOmikujiItem)) tools = [...tools, {...omikujiTemplate}];
   return {
     ...data,
     site: normalizeSite(data.site),
