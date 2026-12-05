@@ -493,8 +493,7 @@
         document.getElementById('tools-eyebrow').textContent=site.tagline;
         document.getElementById('tools-intro').textContent=otherPage ? 'これまでに制作したアプリや実験。' : '日常の道具から、言葉・データ・暗号の実験、ゲームまで。';
         document.title=`${site.name} / ${otherPage ? "その他" : "Tools"}`;
-        const items=Array.isArray(data.tools)?data.tools.slice():[];
-        if(!items.some(t=>String(t.title||'').toUpperCase()==='SANA TIME SERVICE'))items.unshift({title:'SANA TIME SERVICE',description:'明日までの時間をマイナスで表示し、毎分時報を放送する時計。作者自身がデザインした腕時計の反転液晶を再構成。AI・APIキー不要。',image:'/apps/sana-time/lcd.svg',imageFit:'contain',appUrl:'/apps/sana-time/',repoUrl:'https://github.com/Masato-Nasu/MASATO-LAB/tree/main/apps/sana-time',category:'art-concept',platform:'web',platforms:['web'],toolsPlacement:'main',tags:['TIME','LCD','CONCEPT ART'],__synthetic:true});
+        const items=Array.isArray(data.tools)?data.tools:[];
         const slugs=buildSlugs(items);
         const allItems=items.map((tool,index)=>({...tool,__detailSlug:slugs[index]}));
         // Keep the exact order saved by the editor. In particular, a saved
