@@ -226,3 +226,6 @@ const worldNewsEditions=[newsEditions.shift(),...[
     ]
   }
 ]];
+
+const worldNewsProductNames=["ETERNAL ELEVATOR","JFLATBAD","OMIKUJI / 100% HOROSCOPE","DUB SIREN","KUSUDAMA","MESSAGE BOTTLE","UNNECESSARY BEING","HYPER-HAIKU","IPPUKU","JIJI FIGHTER","SEQUENCE MICROSCOPE","PHI CODE"];
+worldNewsEditions.forEach((edition,index)=>{edition.label=worldNewsProductNames[index]+'｜'+edition.label});

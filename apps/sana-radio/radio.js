@@ -7,6 +7,7 @@ const stations=[
  {name:'PERIPHERAL MEMORY',f:8610,icon:'<path d="M3 5q5-2 9 1 5-3 9-1v14q-6-2-9 1-4-3-9-1zM12 6v14"/>'},
  {name:'SANA MUSIC',f:7020,icon:'<path d="M8 17V6l11-3v11M8 9l11-3"/><circle cx="6" cy="17" r="2"/><circle cx="17" cy="14" r="2"/>'}];
 let freq=6100,station=0,on=false,sub=true,audio,master,meter,hiss,hissGain,filter,source,epoch=0,voiceWorker,frameInfo,wordIndex=-1,engine,apiKey='';
+let activeWorldIndex=null;
 let nextProgramController=null,weatherVoiceController=null;
 let voiceAccent='en-GB',weatherAiVoice=false,weatherAiUnavailable=false;
 let resumeSpeech=null, restartNativeSpeech=null;
@@ -98,13 +99,14 @@ function playDub(current){
  worker.postMessage(track)
 }
 async function play(nextBulletin,preferWorld=true){
- stopVoice();message('');setSubtitleLines([]);$('origin').replaceChildren();const current=epoch;radioNoise();
+ stopVoice();activeWorldIndex=null;$('nextWorldNews').hidden=true;message('');setSubtitleLines([]);$('origin').replaceChildren();const current=epoch;radioNoise();
  if(!on){glyph('sana');caption('POWERを入れると放送が始まります。');return}
  if(station<0){glyph('');caption('局間ノイズ');return}
  glyph('');caption('受信中…');
  try{if(station===4){playDub(current);return}
  const p=await program(station,nextBulletin,preferWorld);if(epoch!==current)return;if(station===3)rememberArticle(p.url,p.played);
  else if(p.editionIndex!==undefined)rememberEdition(station,p.editionIndex);
+ if(station===0){activeWorldIndex=p.worldNews?p.worldIndex:null;$('nextWorldNews').hidden=false;}
  const lines=p.lines;setSubtitleLines(lines);const origin=document.createElement(p.url?'a':'span');origin.textContent=p.label+(p.date?' · '+new Date(p.date).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})+' JST':'');if(p.url){origin.href=p.url;origin.target='_blank';origin.rel='noopener'}$('origin').append(origin);
  if(station===3&&p.url){
   const translation=document.createElement('a');
@@ -275,6 +277,7 @@ function tuneUI(){
 
 }
 function tuning(f){freq=Math.min(10000,Math.max(6000,Math.round(f/5)*5));let prev=station;station=stations.findIndex(s=>Math.abs(s.f-freq)<=65);tuneUI();radioNoise();if(station!==prev)play()}
+$('nextWorldNews').onclick=()=>{if(!on||station!==0)return;if(activeWorldIndex!==null)completeWorldNews(activeWorldIndex);play(undefined,true)};
 $('tune').oninput=e=>tuning(+e.target.value);
 let drag=null;const knob=$('tune');knob.onpointerdown=e=>{e.preventDefault();knob.focus();knob.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,f:freq}};knob.onpointermove=e=>{if(drag)tuning(drag.f+(e.clientX-drag.x+drag.y-e.clientY)*10)};knob.onlostpointercapture=()=>drag=null;
 $('power').onclick=async()=>{const btn=$('power');btn.disabled=true;try{if(!on){weatherAiUnavailable=false;await initAudio()}on=!on;void syncScreenLock();btn.setAttribute('aria-pressed',on);tuneUI();play();if(!on)await audio.suspend()}catch{message('このブラウザでは音声を開始できませんでした。')}finally{btn.disabled=false}};

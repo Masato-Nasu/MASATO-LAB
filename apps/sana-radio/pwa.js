@@ -10,3 +10,5 @@ if(!matchMedia('(display-mode: standalone)').matches&&!navigator.standalone){
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installer=event});
 window.addEventListener('appinstalled',()=>{installer=null;installButton.hidden=true});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});
+
+// Revision-specific entry URLs bypass the original app-shell cache.

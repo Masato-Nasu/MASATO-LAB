@@ -22,3 +22,10 @@
   Cache-Control: no-cache
 /apps/toto-nippo/index.html
   Cache-Control: no-cache
+
+/apps/sana-radio/sw.js
+  Cache-Control: no-cache
+/apps/sana-radio/
+  Cache-Control: no-cache
+/apps/sana-radio/index.html
+  Cache-Control: no-cache

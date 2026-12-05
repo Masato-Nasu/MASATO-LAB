@@ -8,3 +8,5 @@
 #voiceAccent{width:100%;padding:.5rem;background:#242624;color:#ffe2ad;border:1px solid #60523c;border-radius:.35rem;font:inherit}
 
 .broadcast-notes{margin:12px 0 24px;border-top:1px solid #3d4039;padding-top:12px;color:#a6a89d;font-size:12px;line-height:1.8}.broadcast-notes span{font:10px monospace;letter-spacing:.12em}.broadcast-notes p{margin:3px 0}.broadcast-notes a{color:#bdac95;text-underline-offset:3px}
+
+#nextWorldNews{margin-top:10px;color:#bdac95}#nextWorldNews[hidden]{display:none}

@@ -96,7 +96,7 @@ async function sharedWorldProgram(){
  const index=worldNewsCursor;
  const edition=worldNewsEditions[index];
  const translated=await translate(edition.items.map(([ja])=>ja));
- return {label:'東都・各地の報道 · '+edition.label,url:edition.url,worldNews:true,worldIndex:index,lines:translated.map((line,i)=>({...line,ja:edition.items[i][0],en:edition.items[i][1],sana:memorySpeech(line.sana)}))};
+ return {label:'関連ニュース · '+edition.label,url:edition.url,worldNews:true,worldIndex:index,lines:translated.map((line,i)=>({...line,ja:edition.items[i][0],en:edition.items[i][1],sana:memorySpeech(line.sana)}))};
 }
 function completeWorldNews(index){worldNewsCursor=(index+1)%worldNewsEditions.length;try{localStorage.setItem('sana-world-news-cursor-v1',String(worldNewsCursor))}catch{}}
 async function program(s,nextBulletin,preferWorld=true){
