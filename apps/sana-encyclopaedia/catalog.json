@@ -113,6 +113,121 @@
           ]
         }
       ]
+    },
+    {
+      "number": 6,
+      "id": "SE-000006",
+      "revision": 1,
+      "title": "ikeuhoisero",
+      "body": "ikeuhoisero na nyoro notsuro nhearo mu tsumose ikezuro core. nyoro notsuro nhearo no saganaro na shitohiali. nyoro notsuro dokaro na kukacholi core.\n\nuaikamuse nteuchoro mu busumuse tsutafuaro no nsekuchoro na nshichuro le ruwajimase. kono tsutafuaro no nsekuchoro na niigatane kuchoisuli core-vami, saganaro na shitohiali.\n\nikeuhoisero la na nyoro notsuro ushoitauro no kujiro ga ruase.",
+      "references": [
+        "SE-000002",
+        "SE-000005",
+        "SE-000007"
+      ],
+      "plates": [
+        {
+          "src": "plates/geometry-6.svg",
+          "caption_sana": "ikeuhoisero te nsekukaitaro",
+          "labels": [
+            "nteuchoro",
+            "nshichuro",
+            "nhearo"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "id": "SE-000007",
+      "revision": 1,
+      "title": "itauporiro",
+      "body": "itauporiro na 6 notsuro ikeuhoisero no nmero mu tsumose itariro core. chihairo notsuro nteuchoro te juro niro no nhearo ga ruase. tebesuro no nhearo no saganaro na shitohiali.\n\nuaikamuse tsutafuaro no nmero na ukoiheli core. uarinatose tsutafuaro no nmero na kuchoisuli core.\n\n6 notsuro nmero mu nmeihero euro la rusuikatense te 6 notsuro ikeuhoisero ga rurewaraase.",
+      "references": [
+        "SE-000003",
+        "SE-000006",
+        "SE-000008"
+      ],
+      "plates": [
+        {
+          "src": "plates/geometry-7.svg",
+          "caption_sana": "itauporiro te ikatenro zuro",
+          "labels": [
+            "nteuchoro",
+            "nmero",
+            "nhearo"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 8,
+      "id": "SE-000008",
+      "revision": 1,
+      "title": "nyoro nmero itaro",
+      "body": "nyoro nmero itaro na nyoro notsuro tagakukasanro no nmero mu tsumose itariro core. nyoro notsuro nteuchoro te 6 notsuro nhearo ga ruase.\n\ntebesuro no nhearo no saganaro ga shitohiali nyoro nmero itaro ga ruase. kono nyoro nmero itaro no nyoro notsuro nmero na jinaoli chitakaro te sakioro core.\n\nnyoro notsuro nmero mu nmeihero euro la rusuikatense te nyoro notsuro tagakukasanro ga rurewaraase.",
+      "references": [
+        "SE-000002",
+        "SE-000003",
+        "SE-000007"
+      ],
+      "plates": [
+        {
+          "src": "plates/geometry-8.svg",
+          "caption_sana": "nyoro nmero itaro te ikatenro zuro",
+          "labels": [
+            "nteuchoro",
+            "nmero",
+            "nhearo"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 9,
+      "id": "SE-000009",
+      "revision": 1,
+      "title": "nseraro",
+      "body": "nmeihero euro la nshichuro kara idashiro la rukazatose nsekukyoro mu kukaise tokoaro ga rukidease. nsekukyoro na nshichuro no riwamaro mu ruwamase. kono uyo2ne adna chitakaro mu kumazuuse-vami te buyose.\n\nnkakuro hadene kujiro no riwamaro mu ruwamase-vami fagara kujiro la usose-veni musususe nsekukyoro ga ruase.\n\nzuro na nmeihero euro no nsekukyoro te nkakuro no kanaro no nsekukyoro mu sumeshise.",
+      "references": [
+        "SE-000001",
+        "SE-000004",
+        "SE-000005"
+      ],
+      "plates": [
+        {
+          "src": "plates/geometry-9.svg",
+          "caption_sana": "nmeihero te nkakuro no nseraro",
+          "labels": [
+            "nshichuro",
+            "kujiro",
+            "nsekukyoro"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 10,
+      "id": "SE-000010",
+      "revision": 1,
+      "title": "shiukouro",
+      "body": "nmeihero euro la niigatane ukoiheli adna nsekuchoro mu shitohiali kukakanaro le kuhise. kono nsekuchoro la kuchoisuli adna nsekuchoro mo shitohiali kukakanaro le kuhise.\n\ntsutafuaro no kukakanaro ga shitohiali kuto9se-vami, nsekuchoro la mukokase-vapa-veta nbuburo na ikeuhoisero la runaase.\n\nnsekuchoro ga ruwajimase ntearo mu ukatsuse-veni ikezuro no chiiro te sakioro mu suwaraase tokoaro ga rukidease.",
+      "references": [
+        "SE-000005",
+        "SE-000006",
+        "SE-000009"
+      ],
+      "plates": [
+        {
+          "src": "plates/geometry-10.svg",
+          "caption_sana": "ikeuhoisero no shiukouro",
+          "labels": [
+            "kukakanaro",
+            "nsekuchoro",
+            "ntearo"
+          ]
+        }
+      ]
     }
   ]
 }
