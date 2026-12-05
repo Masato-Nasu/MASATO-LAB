@@ -92,7 +92,8 @@ function renderPage(site, item, items = [], slugs = []) {
   const links = [
     appUrl ? `<a class="btn primary" href="${escapeHtml(appUrl)}" target="_blank" rel="noopener noreferrer">OPEN APP</a>` : '',
     repoUrl ? `<a class="btn" href="${escapeHtml(repoUrl)}" target="_blank" rel="noopener noreferrer">GITHUB</a>` : '',
-    `<a class="btn" href="${backUrl}">${backLabel}</a>`
+    `<a class="btn" href="${backUrl}">${backLabel}</a>`,
+    `<a class="btn" href="/apps/sana-search/#search=${encodeURIComponent(String(item.title||""))}">SANA SEARCH</a>`
   ].filter(Boolean).join('');
 
   const related = relatedReferences(item,items,slugs).map(({label,url})=>`<li><a href="${escapeHtml(url)}">${escapeHtml(label)} ↗</a></li>`).join('');
