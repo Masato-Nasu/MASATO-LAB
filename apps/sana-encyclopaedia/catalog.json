@@ -343,6 +343,126 @@
           ]
         }
       ]
+    },
+    {
+      "number": 16,
+      "id": "SE-000016",
+      "revision": 1,
+      "title": "neuro",
+      "body": "tsubukushoro no neuro na ioli-vani no ibaro, chitsuro no kanaro la ruase. neuro na tsubukushoro no itaro mu ruesasase-vami, chitsuro no kanaro kara zumiro ya uyotsuhili adna tsushiburo mu rureritose.\n\nitofuli neuro kara isoholi neuro ga rurekawaase-veni rubinose tsubukushoro ga ruase. isoholi neuro no nmeuhyoro la na nasachili kero ga ruehase tokoaro ga ruase.\n\nneuro kara rureritose-vapa-veta zumiro na kikuaro mu rutoase-veni haro la bukohase-vapa.",
+      "references": [
+        "SE-000017",
+        "SE-000018",
+        "SE-000020"
+      ],
+      "plates": [
+        {
+          "src": "plates/biology-16.svg",
+          "caption_sana": "neuro no itazenro te isoholi neuro no nmeuhyoro",
+          "labels": [
+            "itofuli neuro",
+            "isoholi neuro",
+            "kero"
+          ]
+        }
+      ],
+      "section": "kugatsubuisero"
+    },
+    {
+      "number": 17,
+      "id": "SE-000017",
+      "revision": 1,
+      "title": "kikuaro",
+      "body": "tsubukushoro no kikuaro na haro ya naharo mu ruesasase. ioli-vani no tsubukushoro hadene neuro te haro mu busumuse nbuburo core.\n\nkikuaro no buinaro la na zumiro ya tsushiburo mu bukohase rotsuro ga ruase. neuro kara rukuse-veta zumiro na sono rotsuro mu rutoase-veni haro made bukohase-vapa. haro le rukutsuse-vapa-veta tsushiburo mo taro no nbuburo la bukohase-vapa.\n\nkikuaro na daero la rurekawaase tokoaro ga ruase. daero la mo haro ga kutsuase.",
+      "references": [
+        "SE-000016",
+        "SE-000018",
+        "SE-000019"
+      ],
+      "plates": [
+        {
+          "src": "plates/biology-17.svg",
+          "caption_sana": "kikuaro no wagatosoro te buinaro",
+          "labels": [
+            "kikuaro",
+            "daero",
+            "rotsuro"
+          ]
+        }
+      ],
+      "section": "kugatsubuisero"
+    },
+    {
+      "number": 18,
+      "id": "SE-000018",
+      "revision": 1,
+      "title": "haro",
+      "body": "ioli-vani no tsubukushoro no haro na raitali la rugarohise-vami, rikahiro mu rukeuse. haro no kanaro la na zumiro ya tsushiburo mu bukohase isoholi rotsuro ga rugarohise-vira.\n\nridomiro no haro na rikahiro no rakachiro mu ukatsuse-vami, zumiro te sotankasanniro kara utooro mu rukutsuse. kono kuratahase-vami mu iseugorikahiro te buyose. sosanro mo rujiushose.\n\nharo no nmeuhyoro la na kikuro no riidero la ruwakakase nasachili naaro ga ruase.",
+      "references": [
+        "SE-000016",
+        "SE-000017",
+        "SE-000019"
+      ],
+      "plates": [
+        {
+          "src": "plates/biology-18.svg",
+          "caption_sana": "haro no chitakaro te nmeuhyoro no nasachili naaro",
+          "labels": [
+            "rotsuro",
+            "haro",
+            "naaro"
+          ]
+        }
+      ],
+      "section": "kugatsubuisero"
+    },
+    {
+      "number": 19,
+      "id": "SE-000019",
+      "revision": 1,
+      "title": "naharo",
+      "body": "naharo na tsubukushoro ga shishuaro mu rukutsuse fatameno nkakiiro core. naharo la na mazamasaali adna chitakaro ya roiro ga ruase.\n\nioli-vani no naharo la na naharo rabiro ga ruase-vami, wagachiuro la nfukaro mu rukutsuse nbuburo te shishuaro no tomoro la runaase nbuburo ga ruase.\n\nnfukaro ga naharo no tsubeli no nbuburo la bukohase-vapa-vami, gonosoro la isejuaro ga rukooase te shishuaro ga rukidease tokoaro ga ruase.",
+      "references": [
+        "SE-000017",
+        "SE-000018",
+        "SE-000020"
+      ],
+      "plates": [
+        {
+          "src": "plates/biology-19.svg",
+          "caption_sana": "naharo no itazenro te buinaro",
+          "labels": [
+            "naharo rabiro",
+            "nfukaro",
+            "shishuaro no tomoro"
+          ]
+        }
+      ],
+      "section": "kugatsubuisero"
+    },
+    {
+      "number": 20,
+      "id": "SE-000020",
+      "revision": 1,
+      "title": "shishuaro",
+      "body": "shishuaro no buinaro la na shirataali tsubukushoro la runaase nbuburo ga ruase. sono riwamaro la na wagatosoro mu rumomase nbuburo ga ruase.\n\nshishuaro na nkeujoro ga unototose te zumiro mu rureritose-veni rusugatsuhase. rusugatsuhase-veta shishuaro kara neuro ga rubinose. gonosoro, kikuaro ya haro ga uchoisese.\n\nshishuaro no kanaro la ruewakutase-vapa-veta tsushiburo na uchoisero no kishoro la ukatsuse-vapa.",
+      "references": [
+        "SE-000016",
+        "SE-000017",
+        "SE-000019"
+      ],
+      "plates": [
+        {
+          "src": "plates/biology-20.svg",
+          "caption_sana": "shishuaro no buinaro te gatsuharo no jojunro",
+          "labels": [
+            "wagatosoro",
+            "neuro",
+            "haro"
+          ]
+        }
+      ],
+      "section": "kugatsubuisero"
     }
   ]
 }
