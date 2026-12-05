@@ -1,3 +1,4 @@
+import {ensureSanaSearch} from '../_sana-search.js';
 import {ensureSequenceMicroscope} from '../_sequence-microscope.js';
 import {ensureElevator} from '../_elevator.js';
 import {ensurePhiCode} from '../_phi-code.js';
@@ -11,7 +12,7 @@ export async function onRequestGet({request,env}) {
   try {
     const data = projectData(await readData(env),'editor');
     const tools = ensureElevator(ensurePhiCode(ensureAdmiralIndustries(data)));
-    return json(ensureSequenceMicroscope(tools));
+    return json(ensureSanaSearch(ensureSequenceMicroscope(tools)));
   }
   catch { return json({error:'temporarily_unavailable'},503); }
 }
