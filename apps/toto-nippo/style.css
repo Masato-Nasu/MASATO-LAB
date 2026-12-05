@@ -3,3 +3,18 @@
 #jpegDialog{max-width:850px;width:calc(100% - 24px);max-height:92dvh;overflow:auto;padding:22px}#jpegDialog h2{font-size:25px;margin:0 0 12px}#jpegPreview{display:block;width:100%;height:auto;border:1px solid var(--line);margin-top:18px;user-select:auto;-webkit-user-select:auto;-webkit-touch-callout:default}#closeJpeg{float:right;border:0;font-size:28px;padding:0 8px}.jpeg-actions{display:flex;gap:10px;flex-wrap:wrap}.jpeg-actions a{display:inline-block;padding:10px 14px;text-decoration:none;font:13px/1.8 Arial,sans-serif}.jpeg-actions button{font-size:13px}#jpegMessage{font-size:13px}#jpegDialog .hint{font-size:11px}
 
 .world-ads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1px solid var(--line);margin:20px 0 0}.world-ads article{padding:14px;min-width:0}.world-ads article+article{border-left:1px solid var(--line)}.world-ads h3{font-size:clamp(16px,2vw,22px);line-height:1.5;margin:8px 0}.world-ads p{font-size:13px;line-height:1.7;margin:8px 0}.world-ads a{font-size:11px;color:inherit;text-underline-offset:3px;overflow-wrap:anywhere}@media(max-width:600px){.world-ads{grid-template-columns:1fr}.world-ads article+article{border-left:0;border-top:1px solid var(--line)}}
+
+/* Compact newspaper listings: readable at phone widths, no horizontal page overflow. */
+.service-pages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:23px;border-top:3px double var(--ink);border-left:1px solid var(--line);font-family:"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif;color:var(--ink)}
+.service-box{min-width:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 7px;overflow-wrap:anywhere}
+.service-box h3{font-size:clamp(12px,1.6vw,17px);margin:0 0 5px;padding:2px 0 4px;border-bottom:2px solid var(--ink);line-height:1.45;letter-spacing:0}
+.service-box table{width:100%;border-collapse:collapse;font-size:11px;line-height:1.45;font-variant-numeric:tabular-nums;table-layout:auto}
+.service-box th,.service-box td{border-bottom:1px solid var(--line);padding:3px 3px;text-align:left;vertical-align:top}
+.service-box th{font-size:10px;font-weight:bold;white-space:nowrap}
+.service-box td:first-child{white-space:nowrap;font-weight:bold}
+.service-box p{font-size:12px;line-height:1.65;white-space:pre-line;margin:6px 0 0}
+.service-box a{font-size:10px;color:inherit;display:block;margin-top:5px}
+.letter-box p{writing-mode:vertical-rl;text-orientation:mixed;height:175px;width:100%;overflow:auto;line-height:1.65;white-space:normal}
+.sports-box{grid-column:span 2}.sports-box table{table-layout:fixed;font-size:10px}.sports-box td,.sports-box th{padding:3px 0;text-align:center;white-space:nowrap;overflow:hidden}.sports-box td:first-child,.sports-box th:first-child{width:20%;text-align:left}.sports-box td:last-child,.sports-box th:last-child{width:13%}
+@media(max-width:700px){.service-pages{grid-template-columns:repeat(2,minmax(0,1fr))}.service-box table{font-size:11px}.sports-box table{font-size:11px}.paper-nav{flex-wrap:wrap}}
+@media print{.service-pages{grid-template-columns:repeat(4,minmax(0,1fr));break-inside:avoid}.service-box{break-inside:avoid}}
