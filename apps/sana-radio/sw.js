@@ -1,4 +1,4 @@
-const CACHE='sana-radio-v2.4.35',VERSION='2.4.35';
+const CACHE='sana-radio-v2.4.36',VERSION='2.4.36';
 const scope=self.registration.scope;
 const shell=new URL('./',scope).href;
 const versioned=["news.js","program.js","radio.js","pwa.js","radio.css"];
