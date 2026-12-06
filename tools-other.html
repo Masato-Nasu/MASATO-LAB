@@ -383,7 +383,7 @@
       const extra=Math.max(0,tags.length-shownTags.length);
       const tagHtml=shownTags.map(tag=>`<span class="tag">#${escapeHtml(tag)}</span>`).join('')+(extra?`<span class="tag more">+${extra}</span>`:'');
       const detailSlug=tool.__detailSlug||slugify(tool.title||'item');
-      const detailLink=`<a class="btn" href="/tools/${encodeURIComponent(detailSlug)}">READ MORE</a>`;
+      const detailLink=tool.__synthetic?'':`<a class="btn" href="/tools/${encodeURIComponent(detailSlug)}">READ MORE</a>`;
       const appLink=tool.appUrl?`<a class="btn primary" href="${escapeHtml(tool.appUrl)}" target="_blank" rel="noopener noreferrer">OPEN</a>`:'';
       const repoLink=tool.repoUrl?`<a class="btn" href="${escapeHtml(tool.repoUrl)}" target="_blank" rel="noopener noreferrer">GITHUB</a>`:'';
       return `<article class="card">
@@ -460,7 +460,11 @@
         document.getElementById('tools-eyebrow').textContent=site.tagline;
         document.getElementById('tools-intro').textContent=otherPage ? 'これまでに制作したアプリや実験。' : '日常の道具から、言葉・データ・暗号の実験、ゲームまで。';
         document.title=`${site.name} / ${otherPage ? "その他" : "Tools"}`;
-        const items=Array.isArray(data.tools)?data.tools:[];
+        const items=(Array.isArray(data.tools)?data.tools:[]).map(tool=>titleKey(tool.title)==='sana encyclopaedia'?{...tool,toolsPlacement:'other',toolsPlacementEdited:true}:tool);
+        // Keep the encyclopaedia in the secondary catalogue during development.
+        if(!items.some(tool=>titleKey(tool.title)==='sana encyclopaedia')){
+          items.push({title:'SANA ENCYCLOPAEDIA',description:'An illustrated encyclopaedia from another world, written in SANA.',image:'/apps/sana-encyclopaedia/pages/cover.svg',imageFit:'contain',appUrl:'/apps/sana-encyclopaedia/',category:'art-concept',platform:'web',toolsPlacement:'other',__synthetic:true});
+        }
         const slugs=buildSlugs(items);
         const allItems=items.map((tool,index)=>({...tool,__detailSlug:slugs[index]}));
         state.items=allItems.filter(tool=>otherPage ? !isMainTool(tool) : isMainTool(tool));
