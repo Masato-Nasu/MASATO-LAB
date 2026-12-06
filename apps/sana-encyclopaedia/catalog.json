@@ -347,7 +347,7 @@
     {
       "number": 16,
       "id": "SE-000016",
-      "revision": 2,
+      "revision": 3,
       "title": "neuro",
       "body": "tsubukushoro no neuro na ioli-vani no ibaro, chitsuro no kanaro la ruase. neuro na tsubukushoro no itaro mu ruesasase-vami, chitsuro no kanaro kara zumiro ya uyotsuhili adna tsushiburo mu rureritose.\n\nitofuli neuro kara isoholi neuro ga rurekawaase-veni rubinose tsubukushoro ga ruase. isoholi neuro no nmeuhyoro la na nasachili kero ga ruehase tokoaro ga ruase.\n\nneuro kara rureritose-vapa-veta zumiro na kikuaro mu rutoase-veni haro la bukohase-vapa.",
       "references": [
@@ -371,7 +371,7 @@
     {
       "number": 17,
       "id": "SE-000017",
-      "revision": 2,
+      "revision": 3,
       "title": "kikuaro",
       "body": "tsubukushoro no kikuaro na haro ya naharo mu ruesasase. ioli-vani no tsubukushoro hadene neuro te haro mu busumuse nbuburo core.\n\nkikuaro no buinaro la na zumiro ya tsushiburo mu bukohase rotsuro ga ruase. neuro kara rukuse-veta zumiro na sono rotsuro mu rutoase-veni haro made bukohase-vapa. haro le rukutsuse-vapa-veta tsushiburo mo taro no nbuburo la bukohase-vapa.\n\nkikuaro na daero la rurekawaase tokoaro ga ruase. daero la mo haro ga kutsuase.",
       "references": [
@@ -395,7 +395,7 @@
     {
       "number": 18,
       "id": "SE-000018",
-      "revision": 2,
+      "revision": 3,
       "title": "haro",
       "body": "ioli-vani no tsubukushoro no haro na raitali la rugarohise-vami, rikahiro mu rukeuse. haro no kanaro la na zumiro ya tsushiburo mu bukohase isoholi rotsuro ga rugarohise-vira.\n\nridomiro no haro na rikahiro no rakachiro mu ukatsuse-vami, zumiro te sotankasanniro kara utooro mu rukutsuse. kono kuratahase-vami mu iseugorikahiro te buyose. sosanro mo rujiushose.\n\nharo no nmeuhyoro la na kikuro no riidero la ruwakakase nasachili naaro ga ruase.",
       "references": [
@@ -419,7 +419,7 @@
     {
       "number": 19,
       "id": "SE-000019",
-      "revision": 2,
+      "revision": 3,
       "title": "naharo",
       "body": "naharo na tsubukushoro ga shishuaro mu rukutsuse fatameno nkakiiro core. naharo la na mazamasaali adna chitakaro ya roiro ga ruase.\n\nioli-vani no naharo la na naharo rabiro ga ruase-vami, wagachiuro la nfukaro mu rukutsuse nbuburo te shishuaro no tomoro la runaase nbuburo ga ruase.\n\nnfukaro ga naharo no tsubeli no nbuburo la bukohase-vapa-vami, gonosoro la isejuaro ga rukooase te shishuaro ga rukidease tokoaro ga ruase.",
       "references": [
@@ -443,7 +443,7 @@
     {
       "number": 20,
       "id": "SE-000020",
-      "revision": 2,
+      "revision": 3,
       "title": "shishuaro",
       "body": "shishuaro no buinaro la na shirataali tsubukushoro la runaase nbuburo ga ruase. sono riwamaro la na wagatosoro mu rumomase nbuburo ga ruase.\n\nshishuaro na nkeujoro ga unototose te zumiro mu rureritose-veni rusugatsuhase. rusugatsuhase-veta shishuaro kara neuro ga rubinose. gonosoro, kikuaro ya haro ga uchoisese.\n\nshishuaro no kanaro la ruewakutase-vapa-veta tsushiburo na uchoisero no kishoro la ukatsuse-vapa.",
       "references": [
@@ -459,6 +459,126 @@
             "wagatosoro",
             "neuro",
             "haro"
+          ]
+        }
+      ],
+      "section": "kugatsubuisero"
+    },
+    {
+      "number": 21,
+      "id": "SE-000021",
+      "revision": 1,
+      "title": "chukonro",
+      "body": "chukonro no itaro na mataaro, nemuro, raharo no tsumiaro no nbuburo la rurekawaase. nemuro la na tsufuro, 6 nohonne shiaro ga ruase.\n\nioli-vani no irushuro la na neharo ga ruase. neharo no chitakaro ya shiaro no chitakaro na irushuro fayotte runatokose.\n\nitaro no wagatosoro la na itakali nbuburo ga ruase. kono nbuburo na itaro mu rumomase-vami, itaro mu ruesasase.",
+      "references": [
+        "SE-000019",
+        "SE-000020",
+        "SE-000023"
+      ],
+      "plates": [
+        {
+          "src": "plates/biology-21.svg",
+          "caption_sana": "chukonro no itaro te neharo",
+          "labels": [
+            "mataaro",
+            "shiaro",
+            "neharo"
+          ]
+        }
+      ],
+      "section": "kugatsubuisero"
+    },
+    {
+      "number": 22,
+      "id": "SE-000022",
+      "revision": 1,
+      "title": "nakasaro",
+      "body": "nakasaro na zumiro no kanaro le rusutsukaisese tsubuudoro core. ioli-vani no nakasaro na itaro no nmeuhyoro la korouaro ga ruase.\n\nnakasaro na ruhiese-vema mu ukatsuse-veni zumiro no kanaro mu musususe. ruhiese-vema na itaro no kumuse-vami mu ruekaase kuratahase-vami mo tsumose.\n\nioli-vani no nakasaro na raeiro mu sutose-veni zumiro no kanaro no sosanro mu rureritose.",
+      "references": [
+        "SE-000021",
+        "SE-000023",
+        "SE-000024"
+      ],
+      "plates": [
+        {
+          "src": "plates/biology-22.svg",
+          "caption_sana": "nakasaro no itazenro te raeiro",
+          "labels": [
+            "ruhiese-vema",
+            "korouaro",
+            "raeiro"
+          ]
+        }
+      ],
+      "section": "kugatsubuisero"
+    },
+    {
+      "number": 23,
+      "id": "SE-000023",
+      "revision": 1,
+      "title": "ritoro",
+      "body": "ritoro no itaro na umouro la uose-vapa-vira. ioli-vani no ritoro na sabatsuro mu ukatsuse-veni rasoro mu butose.\n\nsabatsuro la na chitakaro no runatokose neharo ga runasakase-vira. iganali neharo na rasoro mu butose kuto9se-vami la uyojuli adna kuratahase-vami mu se.\n\nneharo na itaro no tsunero ga tosoro la rugenise no mu gusefuse kuratahase-vami mo se.",
+      "references": [
+        "SE-000021",
+        "SE-000022",
+        "SE-000024"
+      ],
+      "plates": [
+        {
+          "src": "plates/biology-23.svg",
+          "caption_sana": "ritoro no itazenro te sabatsuro no neharo",
+          "labels": [
+            "ritoro",
+            "sabatsuro",
+            "neharo"
+          ]
+        }
+      ],
+      "section": "kugatsubuisero"
+    },
+    {
+      "number": 24,
+      "id": "SE-000024",
+      "revision": 1,
+      "title": "irunyuhoro",
+      "body": "irunyuhoro na chichiaro mu rukutsuse-vami, koro la ruetaase tsubuudoro core. ioli-vani no irunyuhoro na itaro no nmeuhyoro la kero ga ruase.\n\nkero na itaro no tsunero ga tosoro la rugenise no mu gusefuse kuratahase-vami mu se.\n\nitaro no buinaro la na nehoro ga ruase. nehoro na itaro mu ruesasase. chikuro no kanaro la na nomobetaro mu rukise hairo ya chitakaro mu ruekaase hairo ga ruase.",
+      "references": [
+        "SE-000022",
+        "SE-000023",
+        "SE-000025"
+      ],
+      "plates": [
+        {
+          "src": "plates/biology-24.svg",
+          "caption_sana": "irunyuhoro no itaro te mataaro no nehoro",
+          "labels": [
+            "kero",
+            "nehoro",
+            "hairo"
+          ]
+        }
+      ],
+      "section": "kugatsubuisero"
+    },
+    {
+      "number": 25,
+      "id": "SE-000025",
+      "revision": 1,
+      "title": "rimutsutakairo",
+      "body": "rimutsutakairo na ikarawayali itaro te itakali rakaro mu tsumose. rakaro na itaro mu rumomase kuratahase-vami ga ruase.\n\nrimutsutakairo na itaro no tashiro no kunikinro mu ukatsuse-veni rikuyune te musususe. mataaro la na riwamaro no suuyoro mu rujikanse nbuburo ga ruase.\n\nrakaro na itaro no uchoisero te motouro la kioli-vani runaase. rakaro la na kumazuuse-vami no chitakaro ga ruase.",
+      "references": [
+        "SE-000021",
+        "SE-000022",
+        "SE-000024"
+      ],
+      "plates": [
+        {
+          "src": "plates/biology-25.svg",
+          "caption_sana": "rimutsutakairo no itaro te rakaro no chitakaro",
+          "labels": [
+            "rakaro",
+            "mataaro",
+            "shiaro"
           ]
         }
       ],
