@@ -493,7 +493,11 @@
         document.getElementById('tools-eyebrow').textContent=site.tagline;
         document.getElementById('tools-intro').textContent=otherPage ? 'これまでに制作したアプリや実験。' : '日常の道具から、言葉・データ・暗号の実験、ゲームまで。';
         document.title=`${site.name} / ${otherPage ? "その他" : "Tools"}`;
-        const items=Array.isArray(data.tools)?data.tools:[];
+        const items=(Array.isArray(data.tools)?data.tools:[]).map(tool=>titleKey(tool.title)==='sana encyclopaedia'?{...tool,toolsPlacement:'other',toolsPlacementEdited:true}:tool);
+        // Keep the encyclopaedia in the secondary catalogue during development.
+        if(!items.some(tool=>titleKey(tool.title)==='sana encyclopaedia')){
+          items.push({title:'SANA ENCYCLOPAEDIA',description:'An illustrated encyclopaedia from another world, written in SANA.',image:'/apps/sana-encyclopaedia/pages/cover.svg',imageFit:'contain',appUrl:'/apps/sana-encyclopaedia/',category:'art-concept',platform:'web',toolsPlacement:'other',__synthetic:true});
+        }
         const slugs=buildSlugs(items);
         const allItems=items.map((tool,index)=>({...tool,__detailSlug:slugs[index]}));
         // Keep the exact order saved by the editor. In particular, a saved
