@@ -1,7 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 let pages=[],toc=['contents'],keys=['cover','contents'],current='cover',single=matchMedia('(max-width:800px), (pointer:coarse) and (orientation:portrait)').matches;
-const src=k=>'pages/'+(typeof k==='number'?String(k).padStart(3,'0'):k)+'.svg'+(k==='cover'?'?v=20261206e':k==='title'||k===1?'?v=20261206d':typeof k==='number'&&k>=16&&k<=25?'?v=20261206f':'');
+const src=k=>'pages/'+(typeof k==='number'?String(k).padStart(3,'0'):k)+'.svg'+(k==='cover'?'?v=20261206g':k==='title'||k===1?'?v=20261206d':typeof k==='number'&&k>=16&&k<=25?'?v=20261206f':'');
 const pageLabel=k=>typeof k==='number'?String(k).padStart(3,'0'):k==='cover'?'◆':k==='contents'?'≡ 1':k==='title'?'◇':'≡ '+Number(k.slice(9));
 function uiSymbol(k,w){return '<svg class="ui-glyph" viewBox="0 0 '+w+' 10" aria-hidden="true"><use href="ui.svg#'+k+'"/></svg>';}
 function leaf(k){if(k===null){let d=document.createElement('div');d.className='blank';d.setAttribute('aria-hidden','true');return d;}let img=document.createElement('img');img.className='leaf'+(k==='cover'?' cover':'');img.src=src(k);img.alt=k==='cover'?'shiuhyoro':k==='title'?'ntejikahyaro':toc.includes(k)?'jikumoro '+pageLabel(k):'jipero '+pageLabel(k);img.draggable=false;img.width=190;img.height=260;return img;}
