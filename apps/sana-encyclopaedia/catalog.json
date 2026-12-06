@@ -4,7 +4,7 @@
     {
       "number": 1,
       "id": "SE-000001",
-      "revision": 1,
+      "revision": 2,
       "title": "neiro",
       "body": "neiro na nmeihero euro no ikezuro core. nshichuro kara shuenaro made no rikyoro na shitohiali. kono rikyoro mu ikehanro te buyose.\n\nnshichuro mu rutoase nsekuchoro na shuenaro te niro ntearo le ruwajimase. kono niro ntearo no maro no rikyoro mu ikechoro te buyose. ikechoro mu nbuhanro la torusune ikehanro la runaase.\n\nnshichuro mu rutoase tebesuro no nsekuchoro na neiro no ushoitauro no kujiro core.",
       "references": [
@@ -27,7 +27,7 @@
     {
       "number": 2,
       "id": "SE-000002",
-      "revision": 1,
+      "revision": 2,
       "title": "tagakukasanro",
       "body": "tagakukasanro na tsumiaro no nhearo mu tsumose ikezuro core. tsumiaro no nteuchoro ga ruase. tsumiaro no nteuchoro na jinaoli nsekuchoro euro la na inaali.\n\ntsumiaro no nhearo no saganaro ga shitohiali tagakukasanro ga ruase. kono tagakukasanro la na tsumiaro no ushoitauro no kujiro ga ruase.\n\ntagakukasanro no tsumiaro no nteuchoro mu rutoase neiro ga ruase.",
       "references": [
@@ -49,7 +49,7 @@
     {
       "number": 3,
       "id": "SE-000003",
-      "revision": 1,
+      "revision": 2,
       "title": "kyuuro",
       "body": "kyuuro na nkakuro no kanaro no ikezuro core. kyuuro no nshichuro kara nmeuhyoro made no rikyoro na shitohiali. kono rikyoro mu ikehanro te buyose.\n\nnshichuro mu rutoase nmeihero le kyuuro mu rukise te neiro ga rurewaraase. kono neiro no ikehanro na kyuuro no ikehanro te shitohiali.\n\nnshichuro mu rutoase nsekuchoro na kyuuro no nmeuhyoro te niro ntearo le ruwajimase.",
       "references": [
@@ -71,7 +71,7 @@
     {
       "number": 4,
       "id": "SE-000004",
-      "revision": 1,
+      "revision": 2,
       "title": "chuenro",
       "body": "rusutsurikuchose chuenro la na tsutafuaro no ikeenro no nmero ga ruase. tsutafuaro no nmero na ukoiheli core. tsutafuaro no neiro no ikehanro na shitohiali.\n\ntsutafuaro no neiro no nshichuro mu busumuse nsekuchoro na tsutafuaro no nmero la kuchoisuli core. kono nsekuchoro na chuenro no kujiro core.\n\ntsutafuaro no nmero te ukoiheli adna nmeihero le chuenro mu rukise te neiro ga rurewaraase.",
       "references": [
@@ -94,7 +94,7 @@
     {
       "number": 5,
       "id": "SE-000005",
-      "revision": 1,
+      "revision": 2,
       "title": "ushoitauro",
       "body": "ikezuro mu nsekuchoro la usose-veni ruoase te tsutafuaro no nbuburo ga runasakase tokoaro ga ruase. kono nsekuchoro mu ushoitauro no kujiro te buyose.\n\nneiro la na sumuli no ushoitauro no kujiro ga ruase. tsumiaro no nhearo no saganaro ga shitohiali tagakukasanro la na tsumiaro no ushoitauro no kujiro ga ruase.\n\nushoitauro no kujiro kara uoitase niro ntearo made no rikyoro na shitohiali.",
       "references": [
@@ -117,7 +117,7 @@
     {
       "number": 6,
       "id": "SE-000006",
-      "revision": 1,
+      "revision": 2,
       "title": "ikeuhoisero",
       "body": "ikeuhoisero na nyoro notsuro nhearo mu tsumose ikezuro core. nyoro notsuro nhearo no saganaro na shitohiali. nyoro notsuro dokaro na kukacholi core.\n\nuaikamuse nteuchoro mu busumuse tsutafuaro no nsekuchoro na nshichuro le ruwajimase. kono tsutafuaro no nsekuchoro na niigatane kuchoisuli core-vami, saganaro na shitohiali.\n\nikeuhoisero la na nyoro notsuro ushoitauro no kujiro ga ruase.",
       "references": [
@@ -140,7 +140,7 @@
     {
       "number": 7,
       "id": "SE-000007",
-      "revision": 1,
+      "revision": 2,
       "title": "itauporiro",
       "body": "itauporiro na 6 notsuro ikeuhoisero no nmero mu tsumose itariro core. chihairo notsuro nteuchoro te juro niro no nhearo ga ruase. tebesuro no nhearo no saganaro na shitohiali.\n\nuaikamuse tsutafuaro no nmero na ukoiheli core. uarinatose tsutafuaro no nmero na kuchoisuli core.\n\n6 notsuro nmero mu nmeihero euro la rusuikatense te 6 notsuro ikeuhoisero ga rurewaraase.",
       "references": [
@@ -163,7 +163,7 @@
     {
       "number": 8,
       "id": "SE-000008",
-      "revision": 1,
+      "revision": 2,
       "title": "nyoro nmero itaro",
       "body": "nyoro nmero itaro na nyoro notsuro tagakukasanro no nmero mu tsumose itariro core. nyoro notsuro nteuchoro te 6 notsuro nhearo ga ruase.\n\ntebesuro no nhearo no saganaro ga shitohiali nyoro nmero itaro ga ruase. kono nyoro nmero itaro no nyoro notsuro nmero na jinaoli chitakaro te sakioro core.\n\nnyoro notsuro nmero mu nmeihero euro la rusuikatense te nyoro notsuro tagakukasanro ga rurewaraase.",
       "references": [
@@ -186,7 +186,7 @@
     {
       "number": 9,
       "id": "SE-000009",
-      "revision": 1,
+      "revision": 2,
       "title": "nseraro",
       "body": "nmeihero euro la nshichuro kara idashiro la rukazatose nsekukyoro mu kukaise tokoaro ga rukidease. nsekukyoro na nshichuro no riwamaro mu ruwamase. kono uyo2ne adna chitakaro mu kumazuuse-vami te buyose.\n\nnkakuro hadene kujiro no riwamaro mu ruwamase-vami fagara kujiro la usose-veni musususe nsekukyoro ga ruase.\n\nzuro na nmeihero euro no nsekukyoro te nkakuro no kanaro no nsekukyoro mu sumeshise.",
       "references": [
@@ -209,7 +209,7 @@
     {
       "number": 10,
       "id": "SE-000010",
-      "revision": 1,
+      "revision": 2,
       "title": "shiukouro",
       "body": "nmeihero euro la niigatane ukoiheli adna nsekuchoro mu shitohiali kukakanaro le kuhise. kono nsekuchoro la kuchoisuli adna nsekuchoro mo shitohiali kukakanaro le kuhise.\n\ntsutafuaro no kukakanaro ga shitohiali kuto9se-vami, nsekuchoro la mukokase-vapa-veta nbuburo na ikeuhoisero la runaase.\n\nnsekuchoro ga ruwajimase ntearo mu ukatsuse-veni ikezuro no chiiro te sakioro mu suwaraase tokoaro ga rukidease.",
       "references": [
