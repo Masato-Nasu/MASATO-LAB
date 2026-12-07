@@ -583,6 +583,126 @@
         }
       ],
       "section": "kugatsubuisero"
+    },
+    {
+      "number": 26,
+      "id": "SE-000026",
+      "revision": 1,
+      "title": "rasoro no neuro mu tsumose kiro",
+      "body": "kono kiro na shiiaro no bekaro la kutsuase-veni tsudasose. neuro na chitsuro no kanaro la nu ruihase-vami, kikuro no kanaro la ruretase.\n\nneuro no kisaro la na isoholi kero ga ioli-vani ruehase. ruyoro la runaase te neuro no nmeuhyoro la zumiro ga kutsuase. kono zumiro na kikuaro la bukohase-vapa.\n\nkiro no euro la na zumiro mu rumetsuase haro ga ruase. kono haro kara ruchiose-veta zumiro mo neuro ga rutokeuse.",
+      "references": [
+        "SE-000016",
+        "SE-000027",
+        "SE-000029"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-26.svg",
+          "caption_sana": "shiiaro no bekaro la ruehase kiro te neuro no nmeuhyoro",
+          "labels": [
+            "shiiaro no bekaro",
+            "haro",
+            "neuro no kero"
+          ]
+        }
+      ],
+      "section": "kukaali no nzeshiro"
+    },
+    {
+      "number": 27,
+      "id": "SE-000027",
+      "revision": 1,
+      "title": "zumiro mu rumetsuase haro",
+      "body": "rasoro no neuro mu tsumose kiro la na ikafuli rasaro no chitakaro no haro ga ruase. haro no nshichuro la na nasachili naaro ga ruase.\n\nmearo ga rufuse te zumiro ga haro no euro la rumatsuase. haro no nshichuro no naaro kara zumiro ga shikosune tsuzuro tashiro lo rureganase.\n\nharo ga irufuli-vani runaase te itakali-vani runaase. tobitohiro na ruchiose-veta haro mu rumetsuase-veni zumiro mu rureise watsuuro la se.",
+      "references": [
+        "SE-000018",
+        "SE-000026",
+        "SE-000030"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-27.svg",
+          "caption_sana": "haro no itazenro te nshichuro no naaro",
+          "labels": [
+            "haro no shihaaro",
+            "naaro",
+            "zumiro"
+          ]
+        }
+      ],
+      "section": "kukaali no nzeshiro"
+    },
+    {
+      "number": 28,
+      "id": "SE-000028",
+      "revision": 1,
+      "title": "shishuaro mu bukohase shimuro",
+      "body": "kono shimuro na kanasero la ikafuli zomiro mu tsumose. neharo na kunaise, shiaro na 6 nhoro ruase.\n\nrasoro no neuro mu tsumose kiro no shishuaro ga kono zomiro la ruihase. shimuro na shiiaro no bekaro mu kuruase-vami, tsubeli no shobaro le shishuaro mu sutoose.\n\nshimuro na zumiro mu rumetsuase haro kara zumiro mu munose. shimuro no udoiro fayotte kiro ga shirataali shobaro la rugarohise.",
+      "references": [
+        "SE-000020",
+        "SE-000021",
+        "SE-000026"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-28.svg",
+          "caption_sana": "shimuro no itazenro te kanasero no zomiro",
+          "labels": [
+            "shiaro",
+            "zomiro",
+            "shishuaro"
+          ]
+        }
+      ],
+      "section": "kukaali no nzeshiro"
+    },
+    {
+      "number": 29,
+      "id": "SE-000029",
+      "revision": 1,
+      "title": "shiiaro la ruehase nkiaro",
+      "body": "kono nkiaro na rasoro no neuro mu tsumose kiro no tashiro no shiiaro la ruehase. itaro na isuuli tairo no chitakaro le, ninaro imaro mo runasakase.\n\ntairo no tashiro no nmero la na nasachili naaro ga ioli-vani ruase. kono naaro kara ikamakoli nakoaro ga rudese.\n\nmearo no toaro la tairo ga kioli-vani runaase. kuwakase te tairo na mujichise. zumiro mu rumetsuase haro no tashiro le ioli-vani rumise-vapa.",
+      "references": [
+        "SE-000026",
+        "SE-000027",
+        "SE-000028"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-29.svg",
+          "caption_sana": "nkiaro no itazenro te tairo no tashiro no nmero",
+          "labels": [
+            "shiiaro",
+            "tairo",
+            "naaro"
+          ]
+        }
+      ],
+      "section": "kukaali no nzeshiro"
+    },
+    {
+      "number": 30,
+      "id": "SE-000030",
+      "revision": 1,
+      "title": "haro no watsuuro",
+      "body": "zumiro mu rumetsuase haro ga itakali-vani runaase-veta toaro, tobitohiro na haro mu suzuharitose. haro no nshichuro no naaro mu nasachili kiro no nseuro le rujitose.\n\nkono watsuuro na zumiro mu shikosune tsuzuro bukohase fatameni ukatsuse-vapa. naaro mu rukease-veka zumiro ga tashiro la rureganase.\n\nwatsuuro no chitakaro na haro no chitakaro mu sono mamauro sukonose. tobitohiro na shiiaro no bekaro no ikachili-vani le kono watsuuro mu ukatsuse.",
+      "references": [
+        "SE-000026",
+        "SE-000027",
+        "SE-000029"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-30.svg",
+          "caption_sana": "haro no watsuuro te kiro no nseuro",
+          "labels": [
+            "watsuuro",
+            "naaro",
+            "nseuro"
+          ]
+        }
+      ],
+      "section": "kukaali no nzeshiro"
     }
   ]
 }
