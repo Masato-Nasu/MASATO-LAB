@@ -37,8 +37,32 @@ let resumeSpeech=null, restartNativeSpeech=null;
 let screenLock=null, screenLockPending=false;
 let lastCaption='',lastGlyph='';
 const lastEditions=[-1,-1,-1,-1,-1];
+/* BYOK_SESSION_START */
+function byokSession(name){
+  return {
+    read(){
+      let current='',legacy='';
+      try{current=sessionStorage.getItem(name)||'';}catch{}
+      try{legacy=localStorage.getItem(name)||'';localStorage.removeItem(name);}catch{}
+      // Prior explicit persistent-save preference becomes tab-only on migration.
+      if(!current&&legacy){
+        current=legacy;
+        try{sessionStorage.setItem(name,current);}catch{}
+      }
+      return current;
+    },
+    has(){try{return !!sessionStorage.getItem(name);}catch{return false;}},
+    write(value,remember){
+      // Always remove the previous persistent copy, even if tab storage fails.
+      localStorage.removeItem(name);
+      if(value&&remember)sessionStorage.setItem(name,value);
+      else sessionStorage.removeItem(name);
+    }
+  };
+}
+/* BYOK_SESSION_END */
+const keyStorage=byokSession('sana-radio-key');apiKey=keyStorage.read();
 try{
- apiKey=localStorage.getItem('sana-radio-key')||'';
  voiceAccent=localStorage.getItem('sana-radio-voice-accent')==='en-US'?'en-US':'en-GB';
 
  const saved=JSON.parse(localStorage.getItem('sana-radio-last-editions')||'[]');
@@ -309,10 +333,11 @@ $('settings').onclick=()=>{
  $('key').value=apiKey;
  $('voiceAccent').value=voiceAccent;
 
- try{$('remember').checked=!!localStorage.getItem('sana-radio-key')}catch{}
+ $('remember').checked=keyStorage.has();
  $('dialog').showModal()
 };
 $('cancel').onclick=()=>$('dialog').close();
+$('dialog').addEventListener('close',()=>{$('key').value=''});
 $('keyForm').onsubmit=e=>{
  e.preventDefault();
  const oldKey=apiKey,oldAccent=voiceAccent,oldWeatherAi=weatherAiVoice;
@@ -323,8 +348,7 @@ $('keyForm').onsubmit=e=>{
  try{
   localStorage.setItem('sana-radio-voice-accent',voiceAccent);
 
-  if(apiKey&&$('remember').checked)localStorage.setItem('sana-radio-key',apiKey);
-  else localStorage.removeItem('sana-radio-key');
+  keyStorage.write(apiKey,$('remember').checked);
   message('設定を適用しました。')
  }catch{message('設定は今回のセッションで使用します。')}
  $('key').value='';
