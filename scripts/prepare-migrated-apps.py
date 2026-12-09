@@ -2,13 +2,14 @@
 import argparse
 from pathlib import Path
 import shutil
+import re
 import subprocess
 import tempfile
 
 SOURCES = (
     ("fighter-jet", "PERSONAL-JET", "e1cdc86455ea39c104fb5b828a3420972c0b5c72", "dist"),
     ("dub-riddim", "DUB-RIDDIM", "ee4088c08173fa2b80c9fcc1e1fda03180d8a522", "."),
-    ("double-qr", "DOUBLE-QR", "f03ebd65ee600328809173af750d77f7707208b8", "dist"),
+    ("double-qr", "DOUBLE-QR", "51b92e8b890f9bd99bf2c6b411098cc54ba63ba9", "dist"),
 )
 
 def prepare(root):
@@ -31,8 +32,13 @@ def prepare(root):
     index.write_text(index.read_text().replace("intent://dub-siren.sunny-seed-0354.chatgpt.site/",
                      "intent://masato-lab.pages.dev/apps/dub-riddim/"))
     worker = root / "apps/double-qr/sw.js"
-    worker.write_text(worker.read_text().replace("./index.html", "./")
-                      .replace("double-qr-pwa-353bfb08c8e7", "double-qr-pwa-353bfb08c8e7-pages1"))
+    # The pinned upstream worker changes its cache hash on each build.
+    # Keep the directory navigation compatible with Pages clean URLs.
+    body = worker.read_text().replace("./index.html", "./")
+    body, count = re.subn(r"const CACHE='(double-qr-pwa-[0-9a-f]+)'", r"const CACHE='\1-pages1'", body)
+    if count != 1:
+        raise ValueError("Unexpected DOUBLE QR service worker cache declaration")
+    worker.write_text(body)
     (root / "apps/double-qr/_headers").unlink()
 
 if __name__ == "__main__":

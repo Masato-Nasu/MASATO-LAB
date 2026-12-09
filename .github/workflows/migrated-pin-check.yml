@@ -1,0 +1,32 @@
+name: Verify migrated app pin
+on:
+  push:
+    branches:
+      - 'security/double-qr-pin-*'
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build pinned app staging tree
+        run: |
+          set -euo pipefail
+          stage=$(mktemp -d)
+          trap 'rm -rf "$stage"' EXIT
+          git archive HEAD | tar -x -C "$stage"
+          python3 scripts/prepare-migrated-apps.py "$stage"
+          python3 scripts/prepare-grammar-studio.py "$stage"
+          grep -Fq "double-qr-pwa-2bd5073208fe-pages1" "$stage/apps/double-qr/sw.js"
+          node --check "$stage/apps/double-qr/sw.js"
+          cd "$stage"
+          node --test tests/*.mjs
