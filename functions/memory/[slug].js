@@ -1,7 +1,8 @@
+import {safeLink} from '../../lib/safe-link.mjs';
 import {escapeHtml, buildSlugs} from '../../lib/memory-render.mjs';
 import {readMemory, unavailable} from '../../lib/memory-data.js';
 function normalizeTags(tags){if(Array.isArray(tags))return tags.filter(Boolean).map(String);if(typeof tags==='string')return tags.split(',').map(s=>s.trim()).filter(Boolean);return[];}
-function normalizeUrls(item={}){const raw=Array.isArray(item.urls)&&item.urls.length?item.urls:[item.url||''];return raw.map(v=>String(v||'').trim()).filter(Boolean).slice(0,3);}
+function normalizeUrls(item={}){const raw=Array.isArray(item.urls)&&item.urls.length?item.urls:[item.url||''];return raw.map(safeLink).filter(Boolean).slice(0,3);}
 function resolveImage(path=''){const p=String(path||'').trim();if(!p)return'';if(/^(https?:|data:|blob:)/i.test(p))return p;if(p.startsWith('/'))return p;return'/'+p.replace(/^\.\//,'');}
 function ratioOf(item){const r=String(item.imageRatio||'').trim();return['1:1','4:3','3:4','2:3','16:9'].includes(r)?r:'4:3';}
 
