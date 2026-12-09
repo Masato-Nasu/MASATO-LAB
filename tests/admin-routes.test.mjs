@@ -100,7 +100,7 @@ test('Access-only administrator loads the entire collection and saves without dr
 
 test('Access-only administrator can upload assets and profile photos; viewer cannot',async()=>{
   for(const path of ['/editor/assets','/api/upload','/editor/upload']) {
-    const form=new FormData();form.append('file',new File([new Uint8Array([137,80,78,71])],'test.png',{type:'image/png'}));form.append('kind','memory');
+    const form=new FormData();form.append('file',new File([new Uint8Array([137,80,78,71,13,10,26,10])],'test.png',{type:'image/png'}));form.append('kind','memory');
     const response=(await call(path,{role:'admin',method:'POST',body:form})).response;
     assert.equal(response.status,200);const body=await response.json();assert(body.ok);assert(body.url);
     assert(path==='/editor/upload'?body.url.startsWith('/media/about/'):body.url.startsWith('https://assets.example.test/memory/'));
