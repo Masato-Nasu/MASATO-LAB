@@ -1,13 +1,42 @@
-import {newspaperJpeg} from './jpeg.mjs?v=0.4.1';
-import {fields,validDate,cleanIssue,duplicateReason,chooseTopics,generateContent,bundle,parseBundle,sharedReport,worldAds,servicePages} from './core.mjs?v=0.4.1';
-import {openStore,allIssues,addIssues} from './store.mjs?v=0.4.1';
+import {newspaperJpeg} from './jpeg.mjs?v=0.4.2';
+import {fields,validDate,cleanIssue,duplicateReason,chooseTopics,generateContent,bundle,parseBundle,sharedReport,worldAds,servicePages} from './core.mjs?v=0.4.2';
+import {openStore,allIssues,addIssues} from './store.mjs?v=0.4.2';
 const $=id=>document.getElementById(id),text=(id,s)=>$(id).textContent=s;
 const localToday=()=>new Intl.DateTimeFormat('sv-SE',{year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const dateUTC=s=>new Date(s+'T12:00:00Z');
 function yearShift(s,n){const d=dateUTC(s),m=d.getUTCMonth();d.setUTCFullYear(d.getUTCFullYear()+n);if(d.getUTCMonth()!==m)d.setUTCDate(0);return d.toISOString().slice(0,10)}
 let today=localToday(),min,max,selected=today,current=null,db=null,issues=[],busy=false,key='',autoDaily=true,controller=null,sample=null;
 function range(){min=yearShift(today,-50);max=yearShift(today,50);$('date').min=min;$('date').max=max;text('range',`${min.replaceAll('-','.')} — ${max.replaceAll('-','.')}`)}range();
-try{key=localStorage.getItem('toto-api-key')||'';autoDaily=localStorage.getItem('toto-auto-daily')!=='false'}catch{}
+/* BYOK_SESSION_START */
+function byokSession(name){
+  return {
+    read(){
+      let current='',legacy='';
+      try{current=sessionStorage.getItem(name)||'';}catch{}
+      try{legacy=localStorage.getItem(name)||'';localStorage.removeItem(name);}catch{}
+      // Prior explicit persistent-save preference becomes tab-only on migration.
+      if(!current&&legacy){
+        current=legacy;
+        try{sessionStorage.setItem(name,current);}catch{}
+      }
+      return current;
+    },
+    has(){try{return !!sessionStorage.getItem(name);}catch{return false;}},
+    write(value,remember){
+      // Always remove the previous persistent copy, even if tab storage fails.
+      let failure;
+      try{localStorage.removeItem(name);}catch(e){failure=e;}
+      try{
+        if(value&&remember)sessionStorage.setItem(name,value);
+        else sessionStorage.removeItem(name);
+      }catch(e){failure??=e;}
+      if(failure)throw failure;
+    }
+  };
+}
+/* BYOK_SESSION_END */
+const keyStorage=byokSession('toto-api-key');key=keyStorage.read();
+try{autoDaily=localStorage.getItem('toto-auto-daily')!=='false'}catch{}
 function setStatus(s){text('status',s)}
 function savedFor(s){return [...issues].filter(i=>i.date===s).sort((a,b)=>a.createdAt.localeCompare(b.createdAt))[0]}
 function heading(s){const d=dateUTC(s);return `${d.getUTCFullYear()}年${d.getUTCMonth()+1}月${d.getUTCDate()}日（${'日月火水木金土'[d.getUTCDay()]}曜日）`}
@@ -47,19 +76,19 @@ function exportButtons(disabled){['exportJson','share','print','jpegSave','jpegS
 function selectDay(s){if(busy)return;if(!validDate(s)||s<min||s>max){setStatus('前後50年の範囲内で日付を指定してください。');return}selected=s;$('date').value=s;setStatus('');const found=savedFor(s);if(found){view(found);return}current=null;$('paper').hidden=true;$('empty').hidden=false;text('emptyTitle',heading(s)+' の朝刊');text('emptyMessage',key?'この日の朝刊は、まだ発行されていません。あなたの編集部で新しい一面を作りましょう。':'APIキーを設定すると、この日の朝刊を発行できます。新聞ファイルを読み込むだけなら、キーは不要です。');text('generate',key?'この日の朝刊を発行する':'APIキーを設定して発行');$('generate').disabled=!db;exportButtons(true);$('prev').disabled=s<=min;$('next').disabled=s>=max;document.title='東都日報 — '+s}
 function renderSaved(){$('savedSection').hidden=!issues.length;text('savedCount',`全${issues.length}号`);$('saved').replaceChildren(...[...issues].sort((a,b)=>b.date.localeCompare(a.date)||b.createdAt.localeCompare(a.createdAt)).map(i=>{const b=document.createElement('button');b.textContent=`${i.date}　${i.content.headline}`;b.onclick=()=>{if(!busy){view(i);setStatus('')}};return b}))}
 function setBusy(value){busy=value;$('updateApp').disabled=value;$('cancelGenerate').hidden=!value;for(const id of ['prev','next','date','random','today','generate','importBtn','demoBtn','settings'])$(id).disabled=value;document.querySelector('#dateform button[type=submit]').disabled=value;$('paper').setAttribute('aria-busy',String(value));if(!value){$('prev').disabled=selected<=min;$('next').disabled=selected>=max;$('generate').disabled=!db}}
-function openSettings(){$('apiKey').value=key;try{$('rememberKey').checked=!!localStorage.getItem('toto-api-key')}catch{$('rememberKey').checked=false}$('autoDaily').checked=autoDaily;text('keyStatus','');$('keyDialog').showModal()}
+function openSettings(){$('apiKey').value=key;$('rememberKey').checked=keyStorage.has();$('autoDaily').checked=autoDaily;text('keyStatus','');$('keyDialog').showModal()}
 async function issueDay(s){if(busy||!db)return;if(!key){openSettings();return}setBusy(true);controller=new AbortController();const signal=controller.signal;const work=async()=>{issues=await allIssues(db);const existing=savedFor(s);if(existing){view(existing);renderSaved();setStatus('保存済みの朝刊を開きました。追加の生成料金はありません。');return}if(!navigator.onLine){setStatus('オフラインです。保存した朝刊は読めます。新しい新聞の発行にはインターネット接続が必要です。');return}const selection=chooseTopics(issues),requestKey=key;let repair='';for(let attempt=0;attempt<2;attempt++){if(signal.aborted)throw new DOMException('Aborted','AbortError');setStatus(attempt?'似た記事が見つかったため、別の題材で書き直しています（2回目・最終）。':'ただいま取材・印刷中……\n'+s+' の朝刊を発行しています。');const timeout=setTimeout(()=>controller.abort(),150000);let content;try{content=await generateContent({key:requestKey,date:s,issues,selection,repair,signal})}finally{clearTimeout(timeout)}if(signal.aborted)throw new DOMException('Aborted','AbortError');issues=await allIssues(db);const generatedElsewhere=savedFor(s);if(generatedElsewhere){view(generatedElsewhere);renderSaved();setStatus('別のタブで発行された号を開きました。');return}repair=duplicateReason(content,issues);if(content.category!==selection[0])repair='指定した一面分野と異なる';if(selection[0]!=='宇宙・天文'&&/(第二の月|双月|月面|月見|衛星)/.test(content.headline+content.leadBody.join('')))repair='月の題材を避ける';if(repair)continue;const issue={format:'toto-nippo',version:2,id:crypto.randomUUID(),date:s,createdAt:new Date().toISOString(),content};try{await addIssues(db,[issue]);issues.push(issue);renderSaved();view(issue);setStatus('朝刊が届きました。この端末に保存しました。')}catch(e){view(issue);setStatus(e.message)}return}throw Error('保存済みの記事に似た内容が残ったため、発行を止めました。自動ではこれ以上課金しません。再試行すると追加料金がかかります。')};try{if(navigator.locks)await navigator.locks.request('toto-generate',{signal},work);else await work()}catch(e){setStatus(e.name==='AbortError'?'生成を中止しました、または時間切れです。送信済みの処理にはAPI料金が発生する場合があります。':e instanceof TypeError?'通信できませんでした。接続状態をご確認ください。':e.message)}finally{controller=null;setBusy(false)}}
 $('dateform').onsubmit=e=>{e.preventDefault();selectDay($('date').value)};
 for(const [id,n] of [['prev',-1],['next',1]])$(id).onclick=()=>{const d=dateUTC(selected);d.setUTCDate(d.getUTCDate()+n);selectDay(d.toISOString().slice(0,10))};
 $('today').onclick=()=>selectDay(localToday());$('random').onclick=()=>{const d=dateUTC(min);d.setUTCDate(d.getUTCDate()+Math.floor(Math.random()*(Math.round((dateUTC(max)-dateUTC(min))/86400000)+1)));selectDay(d.toISOString().slice(0,10))};$('generate').onclick=()=>issueDay(selected);$('cancelGenerate').onclick=()=>controller?.abort();$('settings').onclick=openSettings;$('closeKey').onclick=()=>$('keyDialog').close();$('about').onclick=()=>$('info').showModal();$('closeInfo').onclick=()=>$('info').close();
-$('keyForm').onsubmit=async e=>{e.preventDefault();const value=$('apiKey').value.trim();if(!/^sk-[\w-]{12,}$/.test(value)){text('keyStatus','OpenAIのAPIキー（sk-で始まる文字列）を入力してください。');return}key=value;autoDaily=$('autoDaily').checked;let warning='';try{localStorage.setItem('toto-auto-daily',String(autoDaily));if($('rememberKey').checked)localStorage.setItem('toto-api-key',key);else localStorage.removeItem('toto-api-key')}catch{warning='APIキーの保存はできませんでした。このページを開いている間だけ使えます。'}$('apiKey').value='';$('keyDialog').close();selectDay(selected);if(warning)setStatus(warning);if(selected===localToday()&&autoDaily&&!savedFor(selected))await issueDay(selected)};
-$('forgetKey').onclick=()=>{key='';$('apiKey').value='';$('rememberKey').checked=false;try{localStorage.removeItem('toto-api-key');text('keyStatus','APIキーを削除しました。保存済みの新聞は残っています。')}catch{text('keyStatus','メモリー上のキーは削除しました。保存データの削除にはブラウザーのサイト設定をご利用ください。')}};
+$('keyForm').onsubmit=async e=>{e.preventDefault();const value=$('apiKey').value.trim();if(!/^sk-[\w-]{12,}$/.test(value)){text('keyStatus','OpenAIのAPIキー（sk-で始まる文字列）を入力してください。');return}key=value;autoDaily=$('autoDaily').checked;let warning='';try{localStorage.setItem('toto-auto-daily',String(autoDaily));keyStorage.write(key,$('rememberKey').checked)}catch{warning='APIキーの保存はできませんでした。このページを開いている間だけ使えます。'}$('apiKey').value='';$('keyDialog').close();selectDay(selected);if(warning)setStatus(warning);if(selected===localToday()&&autoDaily&&!savedFor(selected))await issueDay(selected)};
+$('forgetKey').onclick=()=>{key='';$('apiKey').value='';$('rememberKey').checked=false;try{keyStorage.write('',false);text('keyStatus','APIキーを削除しました。保存済みの新聞は残っています。')}catch{text('keyStatus','メモリー上のキーは削除しました。保存データの削除にはブラウザーのサイト設定をご利用ください。')}};
 $('keyDialog').addEventListener('close',()=>{$('apiKey').value=''});
 function download(data,type,name){const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
 $('exportJson').onclick=()=>{if(current)download(JSON.stringify(cleanIssue(current),null,2),'application/json',`TOTO-${current.date}-${current.id.slice(0,8)}.json`)};
 $('backup').onclick=()=>{if(issues.length)download(JSON.stringify(bundle(issues),null,2),'application/json',`TOTO-ALL-${localToday()}.json`)};
 $('print').onclick=()=>window.print();
-$('share').onclick=async()=>{if(!current)return;try{const cssResponse=await fetch('style.css?v=0.4.1');if(!cssResponse.ok)throw Error('紙面の書き出しに必要なデザインを読み込めませんでした。');const css=await cssResponse.text();const paper=$('paper').cloneNode(true);paper.removeAttribute('hidden');const dateLabel=paper.querySelector('#issueNumber');if(dateLabel)dateLabel.textContent='保存版・平行世界新聞';const content=JSON.stringify(cleanIssue(current)).replaceAll('<','\\u003c');const html=`<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:"><title>東都日報 ${current.date}</title><style>${css}</style></head><body><header><div class="mast"><div class="overline">世界はおかしい。新聞は真面目。</div><h1>東都日報</h1></div></header><main>${paper.outerHTML}<footer>東都日報<p>本紙はフィクションです。このファイルだけで同じ紙面を読めます。東都日報アプリの「新聞を読み込む」から取り込めます。</p></footer></main><script type="application/json" id="toto-data">${content}</script></body></html>`;download(html,'text/html',`TOTO-${current.date}-${current.id.slice(0,8)}.html`);setStatus('新聞ファイルを書き出しました。相手にこのHTMLを送ると、同じ紙面を読めます。')}catch(e){setStatus(e.message)}};
+$('share').onclick=async()=>{if(!current)return;try{const cssResponse=await fetch('style.css?v=0.4.2');if(!cssResponse.ok)throw Error('紙面の書き出しに必要なデザインを読み込めませんでした。');const css=await cssResponse.text();const paper=$('paper').cloneNode(true);paper.removeAttribute('hidden');const dateLabel=paper.querySelector('#issueNumber');if(dateLabel)dateLabel.textContent='保存版・平行世界新聞';const content=JSON.stringify(cleanIssue(current)).replaceAll('<','\\u003c');const html=`<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:"><title>東都日報 ${current.date}</title><style>${css}</style></head><body><header><div class="mast"><div class="overline">世界はおかしい。新聞は真面目。</div><h1>東都日報</h1></div></header><main>${paper.outerHTML}<footer>東都日報<p>本紙はフィクションです。このファイルだけで同じ紙面を読めます。東都日報アプリの「新聞を読み込む」から取り込めます。</p></footer></main><script type="application/json" id="toto-data">${content}</script></body></html>`;download(html,'text/html',`TOTO-${current.date}-${current.id.slice(0,8)}.html`);setStatus('新聞ファイルを書き出しました。相手にこのHTMLを送ると、同じ紙面を読めます。')}catch(e){setStatus(e.message)}};
 $('importBtn').onclick=()=>$('importFile').click();
 $('importFile').onchange=async()=>{const file=$('importFile').files[0];$('importFile').value='';if(!file||busy)return;try{if(file.size>20*1024*1024)throw Error('ファイルが大きすぎます（20MBまで）。');let raw=await file.text();if(raw.trimStart().startsWith('<')){const doc=new DOMParser().parseFromString(raw,'text/html'),payload=doc.querySelector('script#toto-data[type="application/json"]');if(!payload)throw Error('東都日報から書き出したHTMLではありません。');raw=payload.textContent}const incoming=parseBundle(raw);if(!db)throw Error('端末の保存領域が利用できません。');issues=await allIssues(db);const known=new Set(issues.map(i=>i.date+JSON.stringify(i.content))),ids=new Set(issues.map(i=>i.id)),added=[];for(const i of incoming){const signature=i.date+JSON.stringify(i.content);if(known.has(signature))continue;if(ids.has(i.id))i.id=crypto.randomUUID();ids.add(i.id);known.add(signature);added.push(i)}if(added.length)await addIssues(db,added);issues.push(...added);renderSaved();view(added[0]||issues.find(i=>i.date===incoming[0].date&&JSON.stringify(i.content)===JSON.stringify(incoming[0].content))||incoming[0]);setStatus(added.length?`${added.length}号を読み込みました。既存の号は上書きしていません。`:'この新聞はすでに保存されています。')}catch(e){setStatus(e instanceof SyntaxError?'新聞ファイルを読み取れません。JSONまたは東都日報のHTMLを選んでください。':e.message)}};
 $('demoBtn').onclick=async()=>{try{if(!sample){const r=await fetch('sample.json');if(!r.ok)throw Error('見本を読み込めませんでした。');sample=cleanIssue(await r.json())}view(sample,true);setStatus('見本号です。日付を選ぶと、ご自身の新しい新聞を発行できます。')}catch(e){setStatus(e.message)}};
