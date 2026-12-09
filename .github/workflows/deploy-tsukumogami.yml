@@ -1,0 +1,103 @@
+name: Publish audited Tsukumogami static export
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - 'security/tsukumogami-release-*'
+    paths: ['.github/workflows/deploy-tsukumogami.yml']
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/deploy-tsukumogami.yml']
+permissions:
+  contents: read
+concurrency:
+  group: tsukumogami-static-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Masato-Nasu/TSUKUMOGAMI-MONOLOGUE
+          ref: 3ec06ca47920a30083b540c93f1eee0018b2f2a9
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build and audit static release without deployment credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          stage="$RUNNER_TEMP/tsukumogami-static"
+          mkdir -p "$stage/app"
+          cp app/page.tsx app/layout.tsx app/globals.css "$stage/app/"
+          cp -R public "$stage/"
+          cp postcss.config.mjs cloudflare/next.config.mjs cloudflare/package.json cloudflare/package-lock.json "$stage/"
+          cd "$stage"
+          npm ci --ignore-scripts --no-fund --no-audit
+          npm audit --audit-level=high --ignore-scripts --registry=https://registry.npmjs.org
+          NEXT_TELEMETRY_DISABLED=1 npx --no-install next build --webpack
+          test -s out/index.html
+          test -s out/sw.js
+          test -s out/manifest.webmanifest
+          test ! -e out/_worker.js
+          test ! -e out/functions
+          test -z "$(find out -type l -print -quit)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: audited-tsukumogami-static
+          path: ${{ runner.temp }}/tsukumogami-static/out
+          include-hidden-files: true
+          retention-days: 3
+  publish:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: audited-tsukumogami-static
+          path: release
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify existing Pages project before deployment
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          curl -fsS --max-time 30 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/masato-tsukumogami" \
+            -o "$RUNNER_TEMP/project.json"
+          node -e 'const p=require(process.argv[1]);if(!p.success||p.result?.name!=="masato-tsukumogami"||p.result?.production_branch!=="main")process.exit(1)' "$RUNNER_TEMP/project.json"
+          rm "$RUNNER_TEMP/project.json"
+      - name: Deploy only audited static files to existing production project
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4.172.1 pages deploy release --project-name=masato-tsukumogami --branch=main
+      - name: Verify public entry point and PWA assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in {1..6}; do
+            if curl -fsSL --max-time 15 https://masato-tsukumogami.pages.dev/ -o "$RUNNER_TEMP/home.html" &&
+               cmp -s release/index.html "$RUNNER_TEMP/home.html" &&
+               curl -fsSL --max-time 15 https://masato-tsukumogami.pages.dev/sw.js -o "$RUNNER_TEMP/sw.js" &&
+               cmp -s release/sw.js "$RUNNER_TEMP/sw.js" &&
+               curl -fsSL --max-time 15 https://masato-tsukumogami.pages.dev/manifest.webmanifest -o "$RUNNER_TEMP/manifest.json" &&
+               cmp -s release/manifest.webmanifest "$RUNNER_TEMP/manifest.json"; then
+              echo "Verified deployed Tsukumogami entry point and PWA assets"
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
