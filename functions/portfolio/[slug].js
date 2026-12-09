@@ -1,3 +1,4 @@
+import {safeLink} from '../../lib/safe-link.mjs';
 function escapeHtml(value = '') {
   return String(value)
     .replace(/&/g, '&amp;')
@@ -51,7 +52,7 @@ function normalizeTags(tags) {
 
 function normalizeLinks(item = {}) {
   const raw = Array.isArray(item.links) && item.links.length ? item.links : [item.link || ''];
-  return raw.map(v => String(v || '').trim()).filter(Boolean).slice(0, 3);
+  return raw.map(safeLink).filter(Boolean).slice(0, 3);
 }
 
 function resolveImage(path = '') {

@@ -250,6 +250,18 @@
       };
     }
 
+    /* SAFE_LINK_START */
+    function safeLink(value){
+  if(typeof value!=='string')return '';
+  const s=value.trim();
+  if(!s||s.length>4096||/[\u0000-\u0020\u007f\\]/.test(s)||s.startsWith('//'))return '';
+  try{
+    const u=new URL(s,'https://masato-lab.pages.dev/');
+    if(!['http:','https:'].includes(u.protocol)||u.username||u.password)return '';
+    return s;
+  }catch{return '';}
+}
+    /* SAFE_LINK_END */
     function escapeHtml(value=''){
       return String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
     }
@@ -384,8 +396,9 @@
       const tagHtml=shownTags.map(tag=>`<span class="tag">#${escapeHtml(tag)}</span>`).join('')+(extra?`<span class="tag more">+${extra}</span>`:'');
       const detailSlug=tool.__detailSlug||slugify(tool.title||'item');
       const detailLink=tool.__synthetic?'':`<a class="btn" href="/tools/${encodeURIComponent(detailSlug)}">READ MORE</a>`;
-      const appLink=tool.appUrl?`<a class="btn primary" href="${escapeHtml(tool.appUrl)}" target="_blank" rel="noopener noreferrer">OPEN</a>`:'';
-      const repoLink=tool.repoUrl?`<a class="btn" href="${escapeHtml(tool.repoUrl)}" target="_blank" rel="noopener noreferrer">GITHUB</a>`:'';
+      const appUrl=safeLink(tool.appUrl),repoUrl=safeLink(tool.repoUrl);
+      const appLink=appUrl?`<a class="btn primary" href="${escapeHtml(appUrl)}" target="_blank" rel="noopener noreferrer">OPEN</a>`:'';
+      const repoLink=repoUrl?`<a class="btn" href="${escapeHtml(repoUrl)}" target="_blank" rel="noopener noreferrer">GITHUB</a>`:'';
       return `<article class="card">
         ${mediaHtml(tool,title)}
         <div class="content">
