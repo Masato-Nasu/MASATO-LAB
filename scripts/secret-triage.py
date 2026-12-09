@@ -45,6 +45,45 @@ def in_default_head(repo,secret):
         return {0:'present',1:'not_found'}.get(p.returncode,'unknown')
     except (OSError,UnicodeError,subprocess.TimeoutExpired): return 'unknown'
 
+def semantic_context(source, value):
+    if not isinstance(value,str) or not value or len(value)>4096 or not isinstance(source,str) or value not in source:
+        return 'unavailable'
+    quoted=r'["\x27\x60]'+re.escape(value)+r'["\x27\x60]'
+    names=re.findall(r'\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*'+quoted,source)
+    storage=r'\b(?:localStorage|sessionStorage)\s*\.\s*(?:getItem|setItem|removeItem)\s*\(\s*'
+    if re.search(storage+quoted,source):
+        return 'browser_storage_identifier'
+    for name in names:
+        escaped=re.escape(name)
+        # Storage identifiers are not the stored credential. Flag ambiguous usage instead.
+        if re.search(storage+escaped+r'\b',source):
+            if re.search(r'(?:Bearer|Authorization|apiKey\s*:|token\s*:)[^\r\n]{0,150}\b'+escaped+r'\b',source,re.I):
+                return 'ambiguous_credential_usage'
+            return 'browser_storage_identifier'
+    if any(re.search(r'(?:api.?key|secret|token|password|credential)',n,re.I) for n in names):
+        return 'credential_named_literal'
+    if any(re.search(r'(?:hash|checksum|digest|seed|fingerprint)',n,re.I) for n in names):
+        return 'hash_or_seed_named_literal'
+    return 'unresolved_literal'
+
+def source_context(repo, finding, value, head_state):
+    path=finding.get('File')
+    sha=finding.get('Commit')
+    if not isinstance(path,str) or not path or len(path)>1024 or '\0' in path or path.startswith('/') or '..' in Path(path).parts:
+        return 'unavailable'
+    refs=[]
+    if head_state=='present': refs.append('HEAD')
+    if isinstance(sha,str) and re.fullmatch(r'[a-fA-F0-9]{40,64}',sha): refs.extend([sha,sha+'^'])
+    for ref in refs:
+        try:
+            raw=fleet.git(repo,'show',ref+':'+path)
+            if len(raw)>2000000: continue
+            source=raw.decode('utf-8','strict')
+            context=semantic_context(source,value)
+            if context!='unavailable': return context
+        except (RuntimeError,UnicodeError,OSError,subprocess.TimeoutExpired): pass
+    return 'unavailable'
+
 def scan(name):
     result={'repository':name,'status':'error','total':0,'groups':[]}
     with tempfile.TemporaryDirectory() as d:
@@ -62,9 +101,10 @@ def scan(name):
         groups={}
         for item in findings:
             value=item.get('Secret')
-            k=(category(value),location(item.get('File')),in_default_head(repo,value))
+            head=in_default_head(repo,value)
+            k=(category(value),location(item.get('File')),head,source_context(repo,item,value,head))
             groups[k]=groups.get(k,0)+1
-        result.update(status='classified',total=len(findings),groups=[dict(category=k[0],context=k[1],default_head=k[2],count=v) for k,v in sorted(groups.items())])
+        result.update(status='classified',total=len(findings),groups=[dict(category=k[0],context=k[1],default_head=k[2],usage=k[3],count=v) for k,v in sorted(groups.items())])
         if (p.returncode==42)!=bool(findings): result['status']='error'
     return result
 

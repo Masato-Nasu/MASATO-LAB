@@ -15,3 +15,10 @@ class TestTriage(unittest.TestCase):
   self.assertEqual(m.location('tests/example.js'),'test_or_example')
   self.assertEqual(m.location('README.md'),'documentation')
   self.assertEqual(m.location('src/app.js'),'source')
+
+ def test_semantic_context(self):
+  self.assertEqual(m.semantic_context('const KEY="fixture"; localStorage.getItem(KEY);','fixture'),'browser_storage_identifier')
+  self.assertEqual(m.semantic_context('localStorage.getItem("fixture")','fixture'),'browser_storage_identifier')
+  self.assertEqual(m.semantic_context('const apiKey="fixture";','fixture'),'credential_named_literal')
+  self.assertEqual(m.semantic_context('const digest="fixture";','fixture'),'hash_or_seed_named_literal')
+  self.assertEqual(m.semantic_context('const KEY="fixture"; localStorage.getItem(KEY); Authorization: KEY','fixture'),'ambiguous_credential_usage')
