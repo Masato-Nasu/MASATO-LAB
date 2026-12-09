@@ -35,3 +35,11 @@ test('PWA releases invalidate old app caches',()=>{
   assert.ok(html.includes('?v='+v));assert.ok(sw.includes(v));
  }
 });
+
+test('forget still clears tab key if local storage is blocked',()=>{
+ const source=readFileSync(new URL('../apps/sana-search/index.html',import.meta.url),'utf8');
+ const helper=source.match(/\/\* BYOK_SESSION_START \*\/([\s\S]+?)\/\* BYOK_SESSION_END \*\//)[1];
+ const localStorage={removeItem(){throw Error('blocked')}},sessionStorage=storage({key:'old'});
+ const k=vm.runInNewContext(helper+'\nbyokSession("key")',{localStorage,sessionStorage});
+ assert.throws(()=>k.write('',false));assert.equal(sessionStorage.getItem('key'),null);
+});

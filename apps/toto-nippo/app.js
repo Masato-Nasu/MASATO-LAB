@@ -24,9 +24,13 @@ function byokSession(name){
     has(){try{return !!sessionStorage.getItem(name);}catch{return false;}},
     write(value,remember){
       // Always remove the previous persistent copy, even if tab storage fails.
-      localStorage.removeItem(name);
-      if(value&&remember)sessionStorage.setItem(name,value);
-      else sessionStorage.removeItem(name);
+      let failure;
+      try{localStorage.removeItem(name);}catch(e){failure=e;}
+      try{
+        if(value&&remember)sessionStorage.setItem(name,value);
+        else sessionStorage.removeItem(name);
+      }catch(e){failure??=e;}
+      if(failure)throw failure;
     }
   };
 }
