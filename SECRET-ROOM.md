@@ -48,3 +48,13 @@ A successful anonymous denial does not validate a real administrator session. Ve
 Failed-password attempts have a coarse KV-based five-attempt/five-minute backstop. KV is eventually consistent; use a Cloudflare edge rate-limiting rule on `/secret-room/login` if a strict distributed rate limit is required.
 
 Tests: `node --test tests/*.test.mjs` (uses synthetic asset URLs, not copied production content).
+
+## R2 privacy boundary (review before changing bucket settings)
+
+Pages middleware protects only requests reaching the Pages hostname. A public R2 URL, R2 custom domain, or another copy of an image may bypass that boundary. Do not treat noindex or a secret URL as authorization. Verify production R2 public access and custom domains in the Cloudflare dashboard; no dashboard changes are made by this patch.
+
+1. Back up SITE_DATA and inventory image references from the administrator editor locally (do not commit real private metadata or URLs).
+2. Identify images used by private works, including objects referenced by public works. Identify any other external copies and review whether they can be made private.
+3. Plan a private R2 bucket or fully private MEDIA bucket with authenticated Pages routes. Migrate only after testing public and private galleries, previews, direct old URLs, and rollback. Do not turn off an existing public bucket until public references have been migrated and verified. Previously exposed URLs or downloaded images cannot be recalled.
+4. The image proxy only accepts same-origin /images/ or /media/ raster images, does not follow redirects, and never caches authenticated image responses. SVG and non-image responses are rejected; verify any legacy protected image that uses a different path or format.
+5. Use an edge rate-limiting rule for SECRET ROOM login if available in the current plan. The application KV counter remains approximate. The login form now bounds actual streamed bytes (4 KiB), not just Content-Length.

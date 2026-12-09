@@ -103,7 +103,7 @@ export async function authenticated(request, env) {
     return await crypto.subtle.verify('HMAC',await key(env.SECRET_ROOM_PASSWORD),bytes,encoder.encode(`${parts[0]}.${parts[1]}`));
   } catch { return false; }
 }
-export const privateHeaders = {'cache-control':'private, no-store, max-age=0','x-robots-tag':'noindex, noimageindex, noarchive','referrer-policy':'same-origin','vary':'Cookie'};
+export const privateHeaders = {'cache-control':'private, no-store, max-age=0','x-robots-tag':'noindex, noimageindex, noarchive','referrer-policy':'no-referrer','x-content-type-options':'nosniff','vary':'Cookie'};
 export function json(value,status=200) { return new Response(JSON.stringify(value),{status,headers:{...privateHeaders,'content-type':'application/json; charset=utf-8'}}); }
 export function safeNext(value) {
   if (!value || !/^\/(?:portfolio(?:\/|$)|secret-room(?:\/|$)|editor(?:\/|\.|$))/.test(value) || /[\\\r\n]/.test(value)) return '/secret-room';

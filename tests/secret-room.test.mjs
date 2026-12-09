@@ -80,3 +80,5 @@ assert.equal((await call('/editor/')).response.status,403);
 assert.equal((await call('/api/save',{method:'POST',body:'x'})).response.status,403);
 assert.equal((await call('/api/save',{auth:true,method:'POST',body:'x',origin:'https://evil.example'})).response.status,403);
 console.log('PASS: 17 protected works; public API/data; every detail/image/proxy; stable links; login/session/expiry/CSRF; editor protection; gallery and entrance.');
+
+assert.equal((await call('/secret-room/login',{method:'POST',origin:'https://masato-lab.pages.dev',body:'password='+('あ'.repeat(1500))})).response.status,413);
