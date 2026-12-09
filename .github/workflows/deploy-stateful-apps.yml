@@ -1,0 +1,155 @@
+name: Publish audited stateful Pages releases
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - 'security/stateful-releases-*'
+    paths: ['.github/workflows/deploy-stateful-apps.yml']
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/deploy-stateful-apps.yml']
+permissions:
+  contents: read
+concurrency:
+  group: stateful-pages-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: kusudama
+            repo: KUSUDAMA
+            revision: 0a3bf4e4276892b08188bcd764b32671e450fc0c
+          - app: mirror
+            repo: MIRROR
+            revision: 603268c520cd1c23491d62e709730f1222a2228b
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Masato-Nasu/${{ matrix.repo }}
+          ref: ${{ matrix.revision }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Build exact audited release without production credentials
+        env:
+          APP: ${{ matrix.app }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          stage="$RUNNER_TEMP/release"
+          mkdir -p "$stage"
+          if [ "$APP" = kusudama ]; then
+            mkdir -p "$stage/app" "$stage/lib"
+            for file in page.tsx layout.tsx globals.css opening-sound.ts opening-media.ts scene.tsx sent-gifts.tsx; do cp "app/$file" "$stage/app/"; done
+            cp -R public "$stage/"
+            cp postcss.config.mjs cloudflare/next.config.mjs cloudflare/package.json cloudflare/package-lock.json "$stage/"
+            for file in gifts.js export-name.js message-layout.js; do cp "lib/$file" "$stage/lib/"; done
+            cp -R cloudflare/functions "$stage/"
+            cd "$stage"
+            npm ci --ignore-scripts --no-fund --no-audit
+            npm audit --audit-level=high --ignore-scripts --registry=https://registry.npmjs.org
+            NEXT_TELEMETRY_DISABLED=1 npx --no-install next build --webpack
+            test -s out/index.html
+            test -f 'functions/api/gifts/[[path]].js'
+            mkdir "$RUNNER_TEMP/publish"
+            cp -R out functions lib "$RUNNER_TEMP/publish/"
+          else
+            npm ci --ignore-scripts --no-fund --no-audit
+            npm audit --audit-level=high --ignore-scripts --registry=https://registry.npmjs.org
+            npm run typecheck
+            npm run build
+            npm test
+            npm run validate
+            mkdir "$RUNNER_TEMP/publish"
+            cp -R public functions worker migrations "$RUNNER_TEMP/publish/"
+            cp cloudflare/wrangler.config.example.jsonc "$RUNNER_TEMP/publish/wrangler.jsonc"
+          fi
+          test -z "$(find "$RUNNER_TEMP/publish" -type l -print -quit)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: audited-${{ matrix.app }}
+          path: ${{ runner.temp }}/publish
+          include-hidden-files: true
+          retention-days: 3
+  publish:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [kusudama, mirror]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: audited-${{ matrix.app }}
+          path: release
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check existing project and D1 binding (read only)
+        env:
+          APP: ${{ matrix.app }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          curl -fsS --max-time 30 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/masato-$APP" -o "$RUNNER_TEMP/project.json"
+          node --input-type=module - "$RUNNER_TEMP/project.json" <<'NODE'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          const p=JSON.parse(readFileSync(process.argv[2],'utf8'));
+          const app=process.env.APP;
+          if(!p.success||p.result?.name!=='masato-'+app||p.result?.production_branch!=='main') throw Error('Unexpected project or branch');
+          const db=p.result?.deployment_configs?.production?.d1_databases?.DB?.id;
+          if(!/^[0-9a-f-]{36}$/i.test(db||'')) throw Error('Existing production D1 DB binding not verified');
+          if(app==='mirror'){
+            const cfg=JSON.parse(readFileSync('release/wrangler.jsonc','utf8'));
+            if(cfg.name!=='masato-mirror'||cfg.d1_databases?.find(x=>x.binding==='DB')?.database_id!==db)throw Error('D1 binding mismatch');
+          }
+          writeFileSync(process.env.RUNNER_TEMP+'/db-id',db,{mode:0o600});
+          NODE
+          # Do not change, migrate, or query actual user messages.
+          rm "$RUNNER_TEMP/project.json"
+      - name: Deploy existing project without database migration
+        env:
+          APP: ${{ matrix.app }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd release
+          if [ "$APP" = kusudama ]; then directory=out; else directory=public; fi
+          npx --yes wrangler@4.172.1 pages deploy "$directory" --project-name="masato-$APP" --branch=main
+      - name: Verify public assets and unchanged D1 binding
+        env:
+          APP: ${{ matrix.app }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsS --max-time 30 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/masato-$APP" -o "$RUNNER_TEMP/after.json"
+          node -e 'const fs=require("fs");const p=JSON.parse(fs.readFileSync(process.argv[1]));if(!p.success||p.result?.deployment_configs?.production?.d1_databases?.DB?.id!==fs.readFileSync(process.argv[2],"utf8"))process.exit(1)' "$RUNNER_TEMP/after.json" "$RUNNER_TEMP/db-id"
+          rm "$RUNNER_TEMP/after.json" "$RUNNER_TEMP/db-id"
+          if [ "$APP" = kusudama ]; then directory=out; else directory=public; fi
+          for attempt in {1..6}; do
+            if curl -fsSL --max-time 15 "https://masato-$APP.pages.dev/" -o "$RUNNER_TEMP/home.html" &&
+               cmp -s "release/$directory/index.html" "$RUNNER_TEMP/home.html"; then
+              echo "Verified production home and unchanged DB binding"
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
