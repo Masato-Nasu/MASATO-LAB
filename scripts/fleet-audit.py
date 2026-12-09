@@ -17,7 +17,7 @@ def run(args, cwd=None, timeout=180):
                           stderr=subprocess.DEVNULL, timeout=timeout,
                           env={**os.environ, 'GIT_TERMINAL_PROMPT':'0',
                                'GIT_CONFIG_NOSYSTEM':'1', 'GIT_CONFIG_GLOBAL':'/dev/null',
-                               'NPM_CONFIG_USERCONFIG':'/dev/null', 'NPM_CONFIG_GLOBALCONFIG':'/dev/null',
+                               'NPM_CONFIG_USERCONFIG':'/dev/null', 'NPM_CONFIG_GLOBALCONFIG':'/tmp/masato-fleet-empty-global-npmrc',
                                'NPM_CONFIG_IGNORE_SCRIPTS':'true'})
 
 def git(repo, *args):

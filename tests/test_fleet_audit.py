@@ -18,3 +18,8 @@ class AuditTests(unittest.TestCase):
   names=[n for g in groups for n in g]
   self.assertEqual(len(names),len(set(names)))
   self.assertTrue(all(fleet.SAFE.fullmatch(n) and n not in ('.','..') for n in names))
+
+ def test_npm_config_can_load(self):
+  import shutil
+  if not shutil.which('npm'): self.skipTest('npm unavailable')
+  self.assertEqual(fleet.run(['npm','--version']).returncode,0)
