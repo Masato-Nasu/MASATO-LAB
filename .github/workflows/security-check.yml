@@ -1,0 +1,19 @@
+name: Security regression checks
+on:
+  push:
+    branches:
+      - 'security/**'
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  security-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/image-upload.test.mjs tests/admin-access.test.mjs tests/admin-routes.test.mjs tests/secret-room.test.mjs
