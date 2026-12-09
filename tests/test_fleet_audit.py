@@ -23,3 +23,16 @@ class AuditTests(unittest.TestCase):
   import shutil
   if not shutil.which('npm'): self.skipTest('npm unavailable')
   self.assertEqual(fleet.run(['npm','--version']).returncode,0)
+
+ def test_advisories_only_public_structured_fields(self):
+  raw={'vulnerabilities':{'next':{'severity':'critical','isDirect':True,'via':[{'source':123,'title':'do not print'}],'fixAvailable':{'name':'next','version':'16.3.5','isSemVerMajor':False}}}}
+  result=fleet.advisory_details(json.dumps(raw))
+  self.assertEqual(result[0]['fix_version'],'16.3.5')
+  self.assertEqual(result[0]['advisory_ids'],[123])
+  self.assertNotIn('do not print',str(result))
+ def test_secret_rule_summary_excludes_raw_findings(self):
+  import tempfile
+  with tempfile.TemporaryDirectory() as d:
+   report=Path(d)/'report.json'
+   report.write_text(json.dumps([{'RuleID':'generic-api-key','Secret':'never print','File':'private.txt'},{'RuleID':'generic-api-key'}]))
+   self.assertEqual(fleet.secret_rule_counts(report),{'generic-api-key':2})

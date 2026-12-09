@@ -41,12 +41,46 @@ def classify_audit(raw, status):
     except (ValueError, TypeError, KeyError, UnicodeError):
         return None
 
+def advisory_details(raw):
+    """Only structured public npm metadata. Never print advisory text or raw reports."""
+    try:
+        data=json.loads(raw)['vulnerabilities']
+        results=[]
+        for name,v in data.items():
+            if not re.fullmatch(r'(?:@[a-z0-9_.-]+/)?[a-z0-9_.-]{1,100}',name) or v.get('severity') not in ('moderate','high','critical'):
+                continue
+            fixes=v.get('fixAvailable')
+            version=fixes.get('version') if isinstance(fixes,dict) else None
+            target=fixes.get('name') if isinstance(fixes,dict) else None
+            if not isinstance(version,str) or not re.fullmatch(r'\d+\.\d+\.\d+(?:[-.][a-zA-Z0-9.]+)?',version): version=None
+            if not isinstance(target,str) or not re.fullmatch(r'(?:@[a-z0-9_.-]+/)?[a-z0-9_.-]{1,100}',target): target=None
+            advisory_ids=[x['source'] for x in v.get('via',[]) if isinstance(x,dict) and type(x.get('source')) is int]
+            results.append({'package':name,'severity':v['severity'],'direct':v.get('isDirect') is True,'advisory_ids':advisory_ids,'fix_available':bool(fixes),'fix_target':target,'fix_version':version,'major_change':bool(isinstance(fixes,dict) and fixes.get('isSemVerMajor'))})
+        return results
+    except (TypeError,ValueError,KeyError,AttributeError):
+        return []
+
+def secret_rule_counts(report):
+    """No filenames, commit hashes, match text or secret values leave the runner."""
+    try:
+        data=json.loads(report.read_text())
+        counts={}
+        for finding in data:
+            rule=finding.get('RuleID')
+            if not isinstance(rule,str) or not re.fullmatch(r'[a-zA-Z0-9_-]{1,80}',rule):
+                rule='other'
+            counts[rule]=counts.get(rule,0)+1
+        return counts
+    except (OSError,ValueError,TypeError,AttributeError):
+        return None
+
 def dependency_scan(repo, work):
     paths = lock_paths(git(repo,'ls-tree','-r','-z','--name-only','HEAD'))
     npm = [p for p in paths if PurePosixPath(p).name in ('package-lock.json','npm-shrinkwrap.json')]
     other = len(paths)-len(npm)
     counts = dict(info=0,low=0,moderate=0,high=0,critical=0)
     failed = 0
+    details=[]
     for index,path in enumerate(npm):
         try:
             folder = work / ('npm-'+str(index));folder.mkdir()
@@ -59,12 +93,13 @@ def dependency_scan(repo, work):
             if result is None: failed+=1
             else:
                 for k in counts: counts[k]+=result[k]
+                details.extend(advisory_details(p.stdout))
         except (OSError, RuntimeError, subprocess.TimeoutExpired): failed+=1
-    return {'npm_lockfiles':len(npm),'other_lockfiles_unscanned':other,'audit_errors':failed,**counts}
+    return {'npm_lockfiles':len(npm),'other_lockfiles_unscanned':other,'audit_errors':failed,**counts,'advisories':details}
 
 def scan(name):
     if not SAFE.fullmatch(name) or name in ('.','..'): raise ValueError('invalid inventory')
-    result={'repository':name,'secret_scan':'error','dependencies':None}
+    result={'repository':name,'secret_scan':'error','secret_rules':None,'dependencies':None}
     try:
         with tempfile.TemporaryDirectory() as d:
             work=Path(d);repo=work/'mirror.git'
@@ -72,11 +107,13 @@ def scan(name):
             if p.returncode: return result
             # Bare mirror: no checkout, no submodules, no repository hooks or scripts.
             try:
+                report=work/'report';report.mkdir();report.chmod(0o777)
                 p=run(['docker','run','--rm','--network','none','--cap-drop','ALL','--security-opt','no-new-privileges',
                        '-e','GIT_CONFIG_COUNT=1','-e','GIT_CONFIG_KEY_0=safe.directory','-e','GIT_CONFIG_VALUE_0=/repo',
-                       '-v',str(repo)+':/repo:ro',IMAGE,'git','--log-opts=--all --full-history','--redact=100',
-                       '--exit-code=42','--ignore-gitleaks-allow','--no-banner','/repo'],timeout=240)
+                       '-v',str(repo)+':/repo:ro','-v',str(report)+':/report',IMAGE,'git','--log-opts=--all --full-history','--redact=100',
+                       '--exit-code=42','--ignore-gitleaks-allow','--report-format=json','--report-path=/report/findings.json','--no-banner','/repo'],timeout=240)
                 result['secret_scan']={0:'no_matches',42:'candidates'}.get(p.returncode,'error')
+                result['secret_rules']=secret_rule_counts(report/'findings.json')
             except subprocess.TimeoutExpired: pass
             try: result['dependencies']=dependency_scan(repo,work)
             except (OSError, RuntimeError, UnicodeError, subprocess.TimeoutExpired): pass
