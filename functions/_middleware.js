@@ -3,6 +3,21 @@ import {adminAuthenticated, requireAdmin} from './_admin-access.js';
 const html = (body,status=200) => new Response(body,{status,headers:{...privateHeaders,'content-type':'text/html; charset=utf-8','content-security-policy':"frame-ancestors 'none'; form-action 'self'; base-uri 'self'"}});
 const redirect = (location,cookie) => new Response(null,{status:303,headers:{...privateHeaders,location,...(cookie?{'set-cookie':cookie}:{})}});
 const allowedOrigin = request => request.headers.get('origin') === new URL(request.url).origin;
+async function loginForm(request){
+  const limit=4096;
+  if(Number(request.headers.get('content-length')||0)>limit)return {status:413};
+  if(!/^application\/x-www-form-urlencoded(?:\s*;|$)/i.test(request.headers.get('content-type')||''))return {status:415};
+  const reader=request.body?.getReader();if(!reader)return {status:400};
+  const bytes=new Uint8Array(limit);let size=0;
+  try{
+    while(true){const {done,value}=await reader.read();if(done)break;
+      if(size+value.byteLength>limit){await reader.cancel();return {status:413};}
+      bytes.set(value,size);size+=value.byteLength;
+    }
+    return {form:new URLSearchParams(new TextDecoder().decode(bytes.subarray(0,size)))};
+  }catch{return {status:400};}
+  finally{reader.releaseLock();}
+}
 export async function onRequest(context) {
   const {request,env} = context;
   const url = new URL(request.url);
@@ -29,8 +44,9 @@ export async function onRequest(context) {
     if (request.method !== 'POST') return new Response('Method not allowed',{status:405});
     if (!allowedOrigin(request)) return html(loginPage('/secret-room','ページを開き直してお試しください。'),403);
     if (!env.SECRET_ROOM_PASSWORD || env.SECRET_ROOM_PASSWORD.length < 12) return html(loginPage('/secret-room','現在準備中です。'),503);
-    if (Number(request.headers.get('content-length') || 0)>4096) return new Response('Too large',{status:413});
-    const form = await request.formData();
+    const parsed=await loginForm(request);
+    if(!parsed.form)return new Response('Invalid login request',{status:parsed.status,headers:privateHeaders});
+    const form=parsed.form;
     const next = safeNext(form.get('next'));
     const ip = request.headers.get('cf-connecting-ip') || 'unknown';
     const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ip)))).map(v=>v.toString(16).padStart(2,'0')).join('');
@@ -104,6 +120,8 @@ export async function onRequest(context) {
       Object.entries(privateHeaders).forEach(([k,v])=>headers.set(k,v));
       headers.delete('etag'); headers.delete('content-length');
       if (secretDetail && (headers.get('content-type')||'').includes('text/html')) {
+        headers.set('content-security-policy',"frame-ancestors 'none'; form-action 'self'; base-uri 'self'");
+        headers.set('x-frame-options','DENY');
         return new Response((await response.text()).replace(/href="\/portfolio"([^>]*>BACK TO PORTFOLIO)/g,'href="/secret-room"$1').replace('>BACK TO PORTFOLIO<','>BACK TO SECRET ROOM<'),{status:response.status,headers});
       }
       return new Response(response.body,{status:response.status,headers});
