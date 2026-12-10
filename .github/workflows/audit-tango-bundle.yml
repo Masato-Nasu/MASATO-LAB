@@ -1,0 +1,68 @@
+name: Compare historical TANGO notification bundle
+on:
+  push:
+    branches: [audit/tango-bundle-20261210]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Reconstruct both public historical builds without credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          for revision in 5bf56b48ce0e1b0533f0f761a27d28f03b94b94c b50b603a38cb5b93692c1019d7d40be77ce477df; do
+            source="$RUNNER_TEMP/$revision"
+            git init -q "$source"
+            git -C "$source" fetch -q --depth=1 https://github.com/Masato-Nasu/TANGO-CHO2.git "$revision"
+            git -C "$source" checkout -q --detach FETCH_HEAD
+            test "$(git -C "$source" rev-parse HEAD)" = "$revision"
+            cd "$source/notifications"
+            npm ci --ignore-scripts --no-audit --no-fund
+            cp wrangler.example.json wrangler.json
+            node_modules/.bin/wrangler deploy --dry-run --outdir "$RUNNER_TEMP/bundle-$revision"
+          done
+      - name: Compare only executable bytes and source-map membership
+        env:
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TOKEN: ${{ secrets.CLOUDFLARE_MAINTENANCE_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json,os,re,urllib.request,hashlib
+          from pathlib import Path
+          from email import policy
+          from email.parser import BytesParser
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs):return None
+          base='https://api.cloudflare.com/client/v4/accounts/'+os.environ['ACCOUNT']+'/workers/scripts/tangocho2-notifications'
+          def get(path):
+              with urllib.request.build_opener(NoRedirect()).open(urllib.request.Request(base+path,headers={'Authorization':'Bearer '+os.environ['TOKEN'],'Accept-Encoding':'identity'}),timeout=25) as r:
+                  data=r.read(16000001)
+                  if len(data)>16000000:raise ValueError('oversized')
+                  return r.headers.get('Content-Type',''),data
+          _,raw=get('/deployments');active=json.loads(raw)['result']
+          if isinstance(active,dict):active=active['deployments']
+          versions=max(active,key=lambda x:x['created_on'])['versions']
+          if len(versions)!=1 or versions[0]['percentage']!=100 or hashlib.sha256(versions[0]['version_id'].encode()).hexdigest()!='37267034c2f70fa274ea2dffc1d6a2f2ac61f7f052efb1f00e807a658f8b7078':raise SystemExit('BASELINE_CHANGED')
+          ct,body=get('')
+          if ct.lower().startswith('multipart/'):
+              m=BytesParser(policy=policy.default).parsebytes(b'Content-Type: '+ct.encode('ascii')+b'\r\nMIME-Version: 1.0\r\n\r\n'+body)
+              modules=[p.get_payload(decode=True) for p in m.iter_parts()]
+          else:modules=[body]
+          def strip(b):
+              return re.sub(rb'(?m)^//[#@] sourceMappingURL=[^\r\n]*(?:\r?\n)?\Z',b'',b)
+          def is_map(b):
+              try:return json.loads(b).get('version')==3
+              except Exception:return False
+          executable=[b for b in modules if not is_map(b)]
+          print('REMOTE_EXECUTABLE_COUNT',len(executable),'REMOTE_MAP_COUNT',sum(is_map(b) for b in modules))
+          for rev in ['5bf56b48ce0e1b0533f0f761a27d28f03b94b94c','b50b603a38cb5b93692c1019d7d40be77ce477df']:
+              files=[p for p in (Path(os.environ['RUNNER_TEMP'])/('bundle-'+rev)).rglob('*') if p.is_file() and p.suffix in ('.js','.mjs','.cjs')]
+              local=[p.read_bytes() for p in files]
+              print('HISTORICAL_BUNDLE',rev[:8],'LOCAL_MODULES',len(local),'EXACT',sorted(executable)==sorted(local),'STRIPPED',sorted(map(strip,executable))==sorted(map(strip,local)))
+          PY
