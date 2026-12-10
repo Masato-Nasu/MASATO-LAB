@@ -110,3 +110,35 @@ jobs:
               if p.endswith('.json') or p.endswith('.webmanifest'):
                   j=json.loads(b);print('MANIFEST_NAME',j.get('name'),'START',j.get('start_url'))
           PY
+      - name: Identify release lineage and actual browser API contract without making AI requests
+        env:
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,urllib.error,re
+          root='https://five-words-3d0.pages.dev/'
+          def get(url,token=None,data=None):
+              h={'User-Agent':'Mozilla/5.0','Cache-Control':'no-cache','Accept-Encoding':'identity'}
+              if token:h['Authorization']='Bearer '+token
+              if data is not None:h['Content-Type']='application/json'
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(url,headers=h,data=data),timeout=20) as r:return r.status,r.headers,r.read(2000000)
+              except urllib.error.HTTPError as e:return e.code,e.headers,e.read(4096)
+          p=json.loads(get('https://api.cloudflare.com/client/v4/accounts/'+os.environ['ACCOUNT']+'/pages/projects/five-words',os.environ['TOKEN'])[2])['result']
+          d=p['canonical_deployment'];m=d.get('deployment_trigger',{}).get('metadata',{})
+          print('CANONICAL_CREATED',d.get('created_on'),'MODIFIED',d.get('modified_on'),'BRANCH',m.get('branch'))
+          commit=m.get('commit_hash')
+          print('CANONICAL_COMMIT_HASH',commit if isinstance(commit,str) and re.fullmatch(r'[a-f0-9]{7,64}',commit) else 'UNKNOWN')
+          s=get(root)[2].decode()
+          print('ACTUAL_HAS_LEARNED_LIST',bool(re.search('覚えた単語一覧|learnedView',s)))
+          print('ACTUAL_HAS_LIST_QUIZ',bool(re.search('一覧から|learnedTest',s)))
+          print('ACTUAL_LOCAL_STORAGE_IDENTIFIERS',sorted(set(re.findall(r'''(?:const|let|var)\s+([A-Za-z0-9_]+)\s*=\s*['"](?:fiveWords|five-words)[A-Za-z0-9_.:-]*['"]''',s))))
+          print('ACTUAL_API_ROUTE_REFERENCES',sorted(set(re.findall(r'''['"](/api/[a-z-]+)['"]''',s))))
+          for route in ['api/generate','api/image']:
+              status,h,body=get(root+route,data=b'{}')
+              try:
+                  data=json.loads(body)
+                  print('NO_CREDENTIAL_PROBE',route,status,'JSON_OBJECT',isinstance(data,dict),'ERROR_PRESENT',bool(data.get('error')),'CACHE_NO_STORE',h.get('Cache-Control')=='no-store')
+              except Exception:print('NO_CREDENTIAL_PROBE',route,status,'JSON_OBJECT',False)
+          PY
