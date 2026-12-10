@@ -11,7 +11,6 @@ import {ensureAdmiralIndustries} from '../_admiral-industries.js';
 import {ensureSanaRadio} from '../_sana-radio.js';
 import {ensureTotoNippo} from '../_toto-nippo.js';
 import {isMainTool} from '../../tools-selection.js';
-import {relatedReferences} from '../_world-references.js';
 function escapeHtml(value = '') {
   return String(value)
     .replace(/&/g, '&amp;')
@@ -99,7 +98,6 @@ function renderPage(site, item, items = [], slugs = []) {
     `<a class="btn" href="/apps/sana-search/#search=${encodeURIComponent(String(item.title||""))}">SANA SEARCH</a>`
   ].filter(Boolean).join('');
 
-  const related = relatedReferences(item,items,slugs).map(({label,url})=>`<li><a href="${escapeHtml(url)}">${escapeHtml(label)} ↗</a></li>`).join('');
   return `<!doctype html>
 <html lang="ja">
 <head>
@@ -120,7 +118,7 @@ function renderPage(site, item, items = [], slugs = []) {
     <nav class="nav" aria-label="Main navigation"><a href="/">Home</a><a href="/portfolio.html">Portfolio</a><a href="/memory.html">Peripheral Memory</a><a href="/tools.html" class="active">Tools</a><a href="/dummism/">DUMMISM</a><a href="/about.html">About</a></nav>
     <div class="eyebrow">${tagline}</div><br>
     <a class="back" href="${backUrl}">← ${backLabel}</a>
-    <article class="detail"><div class="kicker">TOOLS</div><h2>${title}</h2>${media}${description ? `<div class="description">${description}</div>` : ''}${tagsHtml}<div class="actions">${links}</div><section aria-label="関連資料" style="margin-top:28px;border-top:1px solid var(--line);padding-top:18px"><div class="kicker">RELATED REFERENCES / 関連資料</div><ul style="margin:0;padding-left:1.2em;font-size:14px;line-height:2.1;overflow-wrap:anywhere">${related}</ul></section></article>
+    <article class="detail"><div class="kicker">TOOLS</div><h2>${title}</h2>${media}${description ? `<div class="description">${description}</div>` : ''}${tagsHtml}<div class="actions">${links}</div></article>
   </div>
 </body>
 </html>`;
