@@ -1,0 +1,64 @@
+name: Verify existing 5WORDS deployment before BYOK update
+on:
+  push:
+    branches: [audit/fivewords-byok-20261210]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read exact Pages project and compare public application assets
+        env:
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import urllib.request,urllib.error,json,os,re,hashlib
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs):return None
+          opener=urllib.request.build_opener(NoRedirect())
+          def get(url,token=None):
+              h={'Accept-Encoding':'identity','Cache-Control':'no-cache'}
+              if token:h['Authorization']='Bearer '+token
+              with opener.open(urllib.request.Request(url,headers=h),timeout=20) as r:
+                  data=r.read(2000001)
+                  if len(data)>2000000:raise ValueError('oversized')
+                  return r.status,r.headers,data
+          account=os.environ['ACCOUNT'];token=os.environ['TOKEN']
+          assert re.fullmatch('[a-fA-F0-9]{32}',account) and token
+          project='five-words-test'
+          base='https://api.cloudflare.com/client/v4/accounts/'+account+'/pages/projects/'+project
+          try:
+              _,_,body=get(base,token)
+          except urllib.error.HTTPError as e:
+              print('PROJECT_HTTP',e.code);raise SystemExit(1)
+          response=json.loads(body);assert response.get('success')
+          p=response['result']
+          print('PROJECT_MATCH',p.get('name')==project)
+          print('PROJECT_DOMAIN',p.get('subdomain'))
+          print('PRODUCTION_BRANCH',p.get('production_branch'))
+          print('DIRECT_UPLOAD',not p.get('source'))
+          print('CUSTOM_DOMAIN_COUNT',len(p.get('domains') or []))
+          prod=p.get('deployment_configs',{}).get('production',{})
+          print('COMPATIBILITY_DATE',prod.get('compatibility_date'))
+          print('COMPATIBILITY_FLAGS',','.join(prod.get('compatibility_flags') or []))
+          print('NONEMPTY_BINDING_CATEGORIES',','.join(sorted(k for k,v in prod.items() if v and k in {'env_vars','kv_namespaces','d1_databases','r2_buckets','durable_object_namespaces','services','analytics_engine_datasets','ai_bindings','hyperdrive_bindings','vectorize_bindings','queues','workflows'})) or 'NONE')
+          print('CANONICAL_DEPLOYMENT_PRESENT',bool(p.get('canonical_deployment')))
+          catalog=json.loads(get('https://masato-lab.pages.dev/api/data')[2])
+          urls=[x.get('appUrl') for x in catalog.get('tools',[]) if re.search(r'5\s*WORDS|FIVE.WORDS',str(x.get('title','')),re.I)]
+          print('CATALOG_URLS',json.dumps(urls))
+          if not re.fullmatch(r'[a-z0-9-]+\.pages\.dev',p.get('subdomain','')):raise SystemExit('Unexpected host')
+          public='https://'+p['subdomain']+'/'
+          baseline='https://raw.githubusercontent.com/Masato-Nasu/5WORDS/ab7f1a6c7251eaa72f85be16535fafdf32e9c143/'
+          for file in ['index.html','app-core.js','app-calendar.js','app-lesson.js','app-learned.js','sw.js','styles.css','manifest.webmanifest','icons/icon.svg']:
+              a=get(public+('' if file=='index.html' else file))[2];b=get(baseline+file)[2]
+              print('BASELINE_PUBLIC_MATCH',file,a==b)
+          for route in ['api/generate','api/image']:
+              try:
+                  status,h,body=get(public+route)
+                  print('PUBLIC_GET',route,status)
+              except urllib.error.HTTPError as e:
+                  print('PUBLIC_GET',route,e.code)
+          PY
