@@ -66,6 +66,25 @@ def semantic_context(source, value):
         return 'hash_or_seed_named_literal'
     return 'unresolved_literal'
 
+def detailed_usage(source,value):
+    if not isinstance(value,str) or not value or value not in source: return 'unavailable'
+    quoted=r'["\x27\x60]'+re.escape(value)+r'["\x27\x60]'
+    names=re.findall(r'\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*'+quoted,source)
+    # Only fixed, broad labels are output. No variable names, provider URLs,
+    # source fragments, or credentials are emitted.
+    for name in names:
+        n=re.escape(name)
+        uses=[x for x in source.splitlines() if re.search(r'\b'+n+r'\b',x) and value not in x]
+        use='\n'.join(uses)
+        if re.search(r'(?:Authorization|Bearer|api[_-]?key|x-api-key|access[_-]?token|appid|app[_-]?id|token)[^\r\n]{0,120}\b'+n+r'\b',use,re.I) or re.search(r'\b'+n+r'\b[^\r\n]{0,80}(?:Authorization|Bearer|api[_-]?key|x-api-key)',use,re.I):
+            if re.search(r'https?://[^"\x27\s]*(?:openai\.com|googleapis\.com)',source,re.I): return 'known_provider_auth_pattern'
+            return 'possible_network_auth'
+        if re.search(r'(?:crypto|subtle|HMAC|encrypt|decrypt|sha256|checksum|digest|hash|seed|random)',use,re.I): return 'possible_hash_seed_or_crypto'
+        if re.search(r'(?:localStorage|sessionStorage)\s*\.\s*(?:getItem|setItem|removeItem)\s*\(\s*'+n+r'\b',use): return 'storage_identifier'
+        if re.search(r'(?:fetch\s*\(|XMLHttpRequest|ajax|axios|https?://|URLSearchParams|\.searchParams|headers|\.src\s*=)',use,re.I): return 'possible_network_usage'
+        if not uses: return 'unused_named_literal'
+    return 'unresolved_named_literal'
+
 def source_context(repo, finding, value, head_state):
     path=finding.get('File')
     sha=finding.get('Commit')
@@ -80,6 +99,7 @@ def source_context(repo, finding, value, head_state):
             if len(raw)>2000000: continue
             source=raw.decode('utf-8','strict')
             context=semantic_context(source,value)
+            if context=='credential_named_literal': return context+':'+detailed_usage(source,value)
             if context!='unavailable': return context
         except (RuntimeError,UnicodeError,OSError,subprocess.TimeoutExpired): pass
     return 'unavailable'
