@@ -1,3 +1,4 @@
+import {ensureDummismMemory} from './_dummism-memory.js';
 // This one-time seed appears in both the public site and the authenticated editor.
 // Once saved, the editor's record is canonical and can be edited, moved or deleted.
 export const featuredMemory = {
@@ -23,5 +24,5 @@ export function ensureFeaturedMemory(data) {
     else data.memory[index] = {...data.memory[index], ...featuredMemory};
     data.site[key] = true;
   }
-  return data;
+  return ensureDummismMemory(data);
 }
