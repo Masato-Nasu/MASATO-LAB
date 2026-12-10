@@ -16,4 +16,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/safe-link.test.mjs tests/image-proxy.test.mjs tests/byok-session.test.mjs tests/admiral-metrics.test.mjs tests/image-upload.test.mjs tests/admin-access.test.mjs tests/admin-routes.test.mjs tests/secret-room.test.mjs
+      - run: node --test tests/omikuji-csp.test.mjs tests/safe-link.test.mjs tests/image-proxy.test.mjs tests/byok-session.test.mjs tests/admiral-metrics.test.mjs tests/image-upload.test.mjs tests/admin-access.test.mjs tests/admin-routes.test.mjs tests/secret-room.test.mjs

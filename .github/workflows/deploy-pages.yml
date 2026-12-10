@@ -48,7 +48,8 @@ jobs:
           set -euo pipefail
           app_url=https://masato-lab.pages.dev/apps/omikuji/
           for attempt in {1..6}; do
-            if curl -fsSL --max-time 15 "$app_url" -o "$RUNNER_TEMP/omikuji.html" &&
+            if curl -fsSL --max-time 15 "$app_url" -D "$RUNNER_TEMP/omikuji-headers.txt" -o "$RUNNER_TEMP/omikuji.html" &&
+               grep -i "^content-security-policy:" "$RUNNER_TEMP/omikuji-headers.txt" | grep -Fq "script-src 'self'" &&
                grep -Fq '<title>御籤 · OMIKUJI</title>' "$RUNNER_TEMP/omikuji.html" &&
                curl -fsSL --max-time 15 "${app_url}sw.js" -o "$RUNNER_TEMP/omikuji-sw.js" &&
                cmp -s "$PAGES_STAGE/apps/omikuji/sw.js" "$RUNNER_TEMP/omikuji-sw.js"; then

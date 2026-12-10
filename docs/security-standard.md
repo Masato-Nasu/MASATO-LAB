@@ -1,0 +1,25 @@
+# MASATO LAB SECURITY STANDARD v1.0
+
+Scope: new applications and material changes to existing applications. Existing releases are not declared compliant merely by this document.
+
+## Required before release
+- Do not commit provider credentials, signing keys, private content, local environment files or production database exports. Scan reachable Git history and review findings privately; rotate confirmed exposed credentials.
+- BYOK: memory by default; optional session storage only with explicit user choice. Never persist keys in localStorage, caches, exports or logs. Existing persistent keys must migrate safely without deleting user content.
+- Restrict external requests to known HTTPS destinations. Reject unexpected redirects and origins where appropriate. Keep API authorization and server-side limits distinct; CORS alone is not authentication.
+- Validate content type, structure, length, and authorization before processing untrusted input. Use streamed request size bounds; use parameterized SQL and atomic operations for state transitions.
+- Render untrusted text as text, not executable HTML. Validate link schemes. Use per-app Content Security Policy (CSP); avoid inline JavaScript and eval. Test actual app requirements before enforcing policies.
+- PWA caches may contain only necessary public assets, never secrets, private responses or user messages. Change version on behavior changes; remove only caches owned by the application.
+- Pin deployment source revisions and dependencies. Run lockfile audit, build and regression tests in credential-free jobs. Critical/high findings block new deployment unless a documented exception is justified. Report incomplete scans and lower severities separately.
+- Production changes preserve existing account, domain and database bindings. No schema migration, key rotation, deletion, new paid service or new database without an explicit rollout plan. Backups and rollback are required for stateful migrations.
+- Use least-privilege credentials, isolated deployment jobs and read-only public checks. Do not treat automated tests as proof of complete security.
+
+## Current implementation
+Existing weekly public-repository audit covers the explicit inventory and npm lockfiles; pnpm/yarn/other dependencies and cloud configuration require separate review. The OMIKUJI pilot uses an enforced same-origin script policy and permits inline styles plus local data/blob images needed for the original ritual. Cross-origin embedding is blocked. The offline shell retains the policy and does not cache authorization-bearing requests. No telemetry endpoint is added.
+
+## Release checklist
+1. Confirm target, existing behavior and data retention.
+2. Review threats and necessary privileges.
+3. Implement and run regression checks, dependency audit and build.
+4. Verify on staging or equivalent isolated environment.
+5. Deploy the reviewed exact revision and check production assets and relevant read-only endpoints.
+6. Record remaining risks and manual device tests. Never claim tests that were not run.
