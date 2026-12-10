@@ -125,13 +125,14 @@ jobs:
       - name: Verify recovery and apply only the KUSUDAMA creation index
         if: matrix.app == 'kusudama'
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_MAINTENANCE_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         shell: bash
         run: |
           set -euo pipefail
           python3 - <<'PY'
           import os, json, re, urllib.request, urllib.error
+          if not os.environ.get('CLOUDFLARE_API_TOKEN'): raise SystemExit('Maintenance token unavailable')
           from pathlib import Path
           from datetime import datetime, timezone
           db=Path(os.environ['RUNNER_TEMP'],'db-id').read_text().strip()
@@ -144,6 +145,8 @@ jobs:
               try:
                   with urllib.request.urlopen(req,timeout=60) as r:
                       response=json.load(r)
+              except urllib.error.HTTPError as error:
+                  raise SystemExit('D1 API HTTP '+str(error.code)+'; deployment blocked') from None
               except (OSError,ValueError,urllib.error.URLError):
                   raise SystemExit('D1 API request failed; deployment blocked')
               if not response.get('success'):

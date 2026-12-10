@@ -31,7 +31,7 @@ def run(call):
     rows=call(path+'/query',{'sql':'PRAGMA table_info(bottles)'})
     if len(rows)!=1 or not rows[0].get('success'): raise ValueError('Schema query not confirmed')
     columns={r.get('name') for r in rows[0].get('results',[])}
-    result['base_schema_present']={'id','message','reply','state','api_key_ciphertext'} <= columns
+    result['base_schema_present']={'id','message','reply','state','encrypted_api_key'} <= columns
     result['content_ciphertext_columns_present']={'message_ciphertext','reply_ciphertext'} <= columns
     result['partial_content_schema']=len(columns & {'message_ciphertext','reply_ciphertext'})==1
     recovery=call(path+'/time_travel/bookmark')
@@ -50,6 +50,11 @@ def call(path,body=None):
     req=urllib.request.Request('https://api.cloudflare.com/client/v4/accounts/'+account+path,data=data,headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'})
     try:
         with urllib.request.urlopen(req,timeout=40) as r: response=json.load(r)
+    except urllib.error.HTTPError as error:
+        # Only numeric status and a fixed stage label, never a URL or response body.
+        stage = 'worker metadata' if path.endswith('/settings') else 'secret names' if path.endswith('/secrets') else 'D1 schema' if path.endswith('/query') else 'D1 recovery' if path.endswith('/bookmark') else 'D1 identity'
+        print('Read-only preflight HTTP '+str(error.code)+' at '+stage)
+        raise RuntimeError('Cloudflare read-only API request unavailable') from None
     except (OSError,ValueError,urllib.error.URLError):
         raise RuntimeError('Cloudflare read-only API request unavailable') from None
     if not response.get('success'): raise RuntimeError('Cloudflare read-only request refused')
