@@ -85,6 +85,33 @@ def detailed_usage(source,value):
         if not uses: return 'unused_named_literal'
     return 'unresolved_named_literal'
 
+def service_hint(source,value):
+    # Fixed allowlisted names only, not arbitrary domains or paths.
+    services={
+        'OpenAI':r'api\.openai\.com',
+        'Google':r'(?:googleapis\.com|maps\.google\.com)',
+        'OpenWeather':r'openweathermap\.org',
+        'AstrologyAPI':r'astrologyapi\.com',
+        'Prokerala':r'api\.prokerala\.com',
+        'FreeAstrologyAPI':r'freeastrologyapi\.com',
+        'GeoNames':r'geonames\.org',
+        'OpenCage':r'opencagedata\.com',
+        'Geoapify':r'geoapify\.com',
+        'IPGeolocation':r'ipgeolocation\.io',
+        'TimeZoneDB':r'timezonedb\.com',
+        'WeatherAPI':r'weatherapi\.com',
+        'Mapbox':r'mapbox\.com',
+        'Astro-Seek':r'astro-seek\.com',
+        'Azure':r'(?:azure\.com|cognitiveservices\.azure\.com)',
+        'RapidAPI':r'rapidapi\.com',
+        'NASA':r'api\.nasa\.gov',
+        'Supabase':r'supabase\.co',
+        'Firebase':r'(?:firebaseio\.com|firebaseapp\.com)',
+        'Unsplash':r'api\.unsplash\.com',
+    }
+    found=sorted(k for k,p in services.items() if re.search(r'https?://[^\s"\x27<>]{0,150}'+p+r'(?=[:/\s"\x27<>?]|$)',source,re.I))
+    return '+'.join(found) if found else 'unknown_service'
+
 def source_context(repo, finding, value, head_state):
     path=finding.get('File')
     sha=finding.get('Commit')
@@ -99,7 +126,7 @@ def source_context(repo, finding, value, head_state):
             if len(raw)>2000000: continue
             source=raw.decode('utf-8','strict')
             context=semantic_context(source,value)
-            if context=='credential_named_literal': return context+':'+detailed_usage(source,value)
+            if context=='credential_named_literal': return context+':'+detailed_usage(source,value)+':'+service_hint(source,value)
             if context!='unavailable': return context
         except (RuntimeError,UnicodeError,OSError,subprocess.TimeoutExpired): pass
     return 'unavailable'
