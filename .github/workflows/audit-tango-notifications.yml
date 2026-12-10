@@ -129,3 +129,49 @@ jobs:
           print('BASELINE_D1_SHA256',digest(db))
           print('REQUIRED_SCHEMA_VERIFIED_WITHOUT_ROW_READ')
           PY
+      - name: Compare deployed executable with public reviewed history
+        env:
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TOKEN: ${{ secrets.CLOUDFLARE_MAINTENANCE_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import base64,hashlib,json,os,re,urllib.request,urllib.error
+          from email import policy
+          from email.parser import BytesParser
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs):return None
+          opener=urllib.request.build_opener(NoRedirect())
+          def get(url,token=None):
+              h={'Accept-Encoding':'identity'}
+              if token:h['Authorization']='Bearer '+token
+              with opener.open(urllib.request.Request(url,headers=h),timeout=25) as r:
+                  data=r.read(16000001)
+                  if len(data)>16000000:raise ValueError('response too large')
+                  return r.headers.get('Content-Type',''),data
+          try:
+              base='https://api.cloudflare.com/client/v4/accounts/'+os.environ['ACCOUNT']+'/workers/scripts/tangocho2-notifications'
+              ct,body=get(base,os.environ['TOKEN'])
+              if ct.lower().startswith('multipart/'):
+                  msg=BytesParser(policy=policy.default).parsebytes(b'Content-Type: '+ct.encode('ascii')+b'\r\nMIME-Version: 1.0\r\n\r\n'+body)
+                  modules=[p.get_payload(decode=True) for p in msg.iter_parts()]
+              else:modules=[body]
+              baseline=get('https://raw.githubusercontent.com/Masato-Nasu/TANGO-CHO2/b50b603a38cb5b93692c1019d7d40be77ce477df/notifications/worker.mjs')[1]
+              print('BASELINE_SOURCE_EXACT',len(modules)==1 and modules[0]==baseline)
+              found=False
+              for data in modules:
+                  if not isinstance(data,bytes):continue
+                  for m in re.finditer(rb'(?m)^\s*//[#@]\s*sourceMappingURL=data:application/json(?:;charset=[A-Za-z0-9_-]+)?;base64,([A-Za-z0-9+/=]+)\s*$',data):
+                      try:
+                          obj=json.loads(base64.b64decode(m.group(1),validate=True))
+                          found |= any(isinstance(s,str) and s.encode()==baseline for s in obj.get('sourcesContent',[]))
+                      except Exception:pass
+                  if len(data)<16000000 and data.lstrip().startswith(b'{'):
+                      try:
+                          obj=json.loads(data)
+                          found |= isinstance(obj,dict) and any(isinstance(s,str) and s.encode()==baseline for s in obj.get('sourcesContent',[]))
+                      except Exception:pass
+              print('BASELINE_EMBEDDED_SOURCE_MAP_MATCH',found)
+              print('BUNDLED_MODULES',len(modules))
+          except Exception as e:
+              print('SOURCE_COMPARISON_UNAVAILABLE',type(e).__name__,getattr(e,'code',''))
+          PY
