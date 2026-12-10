@@ -212,6 +212,12 @@ jobs:
               expected=get('https://raw.githubusercontent.com/Masato-Nasu/TANGO-CHO2/'+rev+'/notifications/worker.mjs')[1].decode().replace('\r\n','\n').strip()
               print('HISTORY_MATCH',rev[:8],remote==expected)
           a=baseline.splitlines();b=remote.splitlines()
+          # Compare only a known candidate: historical outbound fetch lacking redirect protection.
+          candidate=baseline.replace(",redirect:'error'","",1)
+          same_known_variant=baseline.count(",redirect:'error'")==1 and remote==candidate
+          print('MATCHES_REVIEWED_SOURCE_EXCEPT_MISSING_REDIRECT_GUARD',same_known_variant)
+          print('MAPPED_SOURCE_SHA256',hashlib.sha256(remote.encode()).hexdigest())
+          if not same_known_variant:print('UNEXPLAINED_SOURCE_DIFFERENCE_REMAINS')
           ops=[(tag,i+1,j,k+1,l) for tag,i,j,k,l in difflib.SequenceMatcher(a=a,b=b,autojunk=False).get_opcodes() if tag!='equal']
           print('BASELINE_LINE_COUNT',len(a),'MAPPED_LINE_COUNT',len(b),'DIFF_RANGES',len(ops))
           if len(ops)<=25:print('DIFF_BASELINE_AND_MAPPED_LINE_RANGES',json.dumps(ops))
