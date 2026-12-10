@@ -3,7 +3,7 @@ let cachedMetadata;
 export async function loadMetadata(signal) {
   if (cachedMetadata?.until > Date.now()) return cachedMetadata.models;
   const response = await fetch('https://models.dev/api.json?type=all', {
-    signal, credentials: 'omit', redirect: 'error', cache: 'no-store', referrerPolicy: 'no-referrer'
+    signal, credentials: 'omit', redirect: typeof window === 'undefined' ? 'manual' : 'error', cache: 'no-store', referrerPolicy: 'no-referrer'
   });
   if (!response.ok) throw Error('新モデルの仕様と参考料金を取得できません。');
   const models = (await response.json()).openai?.models;

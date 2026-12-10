@@ -34,6 +34,10 @@ jobs:
           python3 scripts/prepare-migrated-apps.py "$stage"
           python3 scripts/prepare-grammar-studio.py "$stage"
           node --test tests/*.mjs
+          runtime="$RUNNER_TEMP/masato-ai-runtime"
+          mkdir -p "$runtime"
+          npm install --prefix "$runtime" --ignore-scripts --no-audit --no-fund wrangler@4.172.1
+          WRANGLER_RUNTIME_PACKAGE="$runtime/node_modules/wrangler/package.json" node scripts/test-ai-workerd.mjs
           echo "PAGES_STAGE=$stage" >> "$GITHUB_ENV"
       - name: Deploy to existing Cloudflare Pages project
         env:
