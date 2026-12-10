@@ -110,7 +110,7 @@ test('shared OpenAI requests enforce no redirects, cookies, referrer or cached r
  const {config}=fixture([current]);
  config.fetcher=async(url,init)=>{
   calls.push(url);
-  assert.equal(init.redirect,'error');
+  assert.equal(init.redirect,'manual');
   assert.equal(init.cache,'no-store');
   assert.equal(init.credentials,'omit');
   assert.equal(init.referrerPolicy,'no-referrer');
@@ -140,7 +140,7 @@ test('supplementary model metadata request never transmits credentials or user i
  const {loadMetadata}=await import('../shared/ai/successor.mjs');
  globalThis.fetch=async(url,init)=>{
   calls++;assert.equal(url,'https://models.dev/api.json?type=all');
-  assert.equal(init.credentials,'omit');assert.equal(init.redirect,'error');
+  assert.equal(init.credentials,'omit');assert.equal(init.redirect,'manual');
   assert.equal(init.cache,'no-store');assert.equal(init.referrerPolicy,'no-referrer');
   assert.equal(new Headers(init.headers).has('Authorization'),false);
   assert.equal(init.body,undefined);
@@ -148,4 +148,20 @@ test('supplementary model metadata request never transmits credentials or user i
  };
  try{assert.deepEqual(await loadMetadata(),{});assert.equal(calls,1)}
  finally{globalThis.fetch=original}
+});
+
+test('shared server transport refuses provider redirects without forwarding Location or body',async()=>{
+ const model=policy.profiles[profile].approved[0];
+ for(const stage of ['models','generation']){
+  const calls=[];
+  const response=await requestAI(profile,options,{loadPolicy:async()=>Response.json(policy),fetcher:async(url,init)=>{
+   calls.push(url);assert.equal(init.redirect,'manual');
+   if(url.endsWith('/models')&&stage==='generation')return Response.json({data:[{id:model}]});
+   return new Response('private upstream body',{status:302,headers:{Location:'https://other.invalid/private'}});
+  }});
+  assert.equal(response.status,502);assert.equal(response.headers.get('Location'),null);
+  assert.equal(response.headers.get('Cache-Control'),'no-store');
+  assert.deepEqual(await response.json(),{error:'Unexpected upstream redirect.'});
+  assert.equal(calls.length,stage==='models'?1:2);
+ }
 });

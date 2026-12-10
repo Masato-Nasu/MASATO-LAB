@@ -1,23 +1,31 @@
 import {browserQuotes, rememberQuote} from './confirm.mjs';
 import {chooseSuccessor, loadMetadata, ModelConsent} from './successor.mjs';
+// Older Cloudflare runtimes reject redirect:"error". Manual mode never
+// follows redirects; discard redirect responses before returning to consumers.
+const redirectMode = () => typeof window === 'undefined' ? 'manual' : 'error';
+function refuseRedirect(response) {
+  if ((response.status >= 300 && response.status < 400) || response.type === 'opaqueredirect')
+    return Response.json({error:'Unexpected upstream redirect.'},{status:502,headers:{'Cache-Control':'no-store'}});
+  return response;
+}
 // Credentials belong to one explicitly selected provider. Network destinations are
 // defined in code so a policy change can never redirect an existing API key.
 const openAI = {
   base: 'https://api.openai.com/v1/',
   paths: { chat: 'chat/completions', speech: 'audio/speech', responses: 'responses' },
   async models(fetcher, options) {
-    const response = await fetcher(this.base + 'models', options);
+    const response = refuseRedirect(await fetcher(this.base + 'models', options));
     if (!response.ok) return response;
     const { data } = await response.json();
     if (!Array.isArray(data)) throw Error('利用可能なモデル一覧を確認できません。');
     return new Set(data.map(entry => entry.id));
   },
-  generate(fetcher, operation, model, options) {
-    return fetcher(this.base + this.paths[operation], {
-      ...options, method: 'POST', redirect: 'error', cache: 'no-store',
+  async generate(fetcher, operation, model, options) {
+    return refuseRedirect(await fetcher(this.base + this.paths[operation], {
+      ...options, method: 'POST', redirect: redirectMode(), cache: 'no-store',
       credentials: 'omit', referrerPolicy: 'no-referrer',
       body: JSON.stringify({ ...JSON.parse(options.body), model })
-    });
+    }));
   }
 };
 
@@ -50,7 +58,7 @@ export function selectModel(profile, prices, available, preferred) {
 // Workers resolve per request and never share authenticated results between users.
 let browserList;
 async function listAvailable(adapter, fetcher, auth, signal) {
-  const options = {headers: {Authorization: auth}, signal, cache: 'no-store', redirect: 'error', credentials: 'omit', referrerPolicy: 'no-referrer'};
+  const options = {headers: {Authorization: auth}, signal, cache: 'no-store', redirect: redirectMode(), credentials: 'omit', referrerPolicy: 'no-referrer'};
   if (typeof window === 'undefined') return adapter.models(fetcher, options);
   const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(auth));
   const account = Array.from(new Uint8Array(bytes)).join(',');
@@ -68,7 +76,7 @@ export async function discoverAI(options, {
   if (!adapter) throw Error('未対応のAPI提供元です。');
   const {signal} = options;
   const policyResponse = await (loadPolicy ? loadPolicy(signal) :
-    fetch(new URL('./policy.json', import.meta.url), { signal, cache: 'no-store', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer' }));
+    fetch(new URL('./policy.json', import.meta.url), { signal, cache: 'no-store', credentials: 'omit', redirect: redirectMode(), referrerPolicy: 'no-referrer' }));
   if (!policyResponse.ok) throw Error('モデルの利用条件を読み込めませんでした。');
   const {profiles, prices} = await policyResponse.json();
   const auth = new Headers(options.headers).get('Authorization');
