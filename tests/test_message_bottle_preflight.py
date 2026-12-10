@@ -72,3 +72,19 @@ class Preflight(unittest.TestCase):
      self.assertTrue(result['candidate_comparison_available'])
      self.assertNotIn('CLOUDFLARE_API_TOKEN',call.call_args.kwargs['env'])
      self.assertNotIn(digest,str(result))
+
+ def test_module_mime_and_multipart_counts(self):
+  import hashlib
+  from unittest.mock import patch
+  code=b'export default {}'
+  with patch.object(m,'BASELINE_BUNDLE',hashlib.sha256(code).hexdigest()):
+   self.assertTrue(m.bundle_matches('application/javascript+module',code))
+   part=b'--x\r\nContent-Type: application/javascript+module\r\n\r\n'+code+b'\r\n--x--\r\n'
+   self.assertTrue(m.bundle_matches('multipart/form-data; boundary=x',part))
+   extra=b'--x\r\nContent-Type: application/javascript+module\r\n\r\n'+code+b'\r\n--x\r\nContent-Type: application/json\r\n\r\n{}\r\n--x--\r\n'
+   self.assertFalse(m.bundle_matches('multipart/form-data; boundary=x',extra))
+   d=m.format_diagnostics('multipart/form-data; boundary=x',extra)
+   self.assertEqual(d['response_part_count'],2)
+   self.assertEqual(d['explicit_module_part_count'],1)
+   self.assertEqual(d['json_part_count'],1)
+   self.assertEqual(d['unrecognized_part_count'],0)

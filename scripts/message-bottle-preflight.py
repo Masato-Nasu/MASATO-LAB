@@ -18,7 +18,9 @@ BASELINE_BUNDLE='a2803874dee93b79a13fab5fc82b3622e737c26769818cc15f1c7f02f48c5c6
 BASELINE_WITHOUT_MAP='3bf19b45fae639299812452993d31162315fb399eb3bdcafb5aafa6551871b10'
 MAX_SCRIPT_BYTES=16*1024*1024
 
-def script_bytes(content_type, body):
+SCRIPT_TYPES=('application/javascript','application/javascript+module','text/javascript','text/javascript+module','application/octet-stream','text/plain')
+
+def script_parts(content_type, body):
     if content_type.lower().startswith('multipart/form-data'):
         if '\r' in content_type or '\n' in content_type: raise ValueError('invalid content type')
         msg=BytesParser(policy=policy.default).parsebytes(b'Content-Type: '+content_type.encode('ascii')+b'\r\nMIME-Version: 1.0\r\n\r\n'+body)
@@ -26,8 +28,22 @@ def script_bytes(content_type, body):
         parts=[(p.get_content_type(),p.get_payload(decode=True)) for p in msg.iter_parts()]
     else:
         parts=[(content_type.split(';')[0].lower(),body)]
-    types=('application/javascript','text/javascript','application/octet-stream','text/plain')
-    return parts[0][1] if len(parts)==1 and parts[0][0] in types and isinstance(parts[0][1],bytes) else None
+    return parts
+
+def script_bytes(content_type,body):
+    parts=script_parts(content_type,body)
+    return parts[0][1] if len(parts)==1 and parts[0][0] in SCRIPT_TYPES and isinstance(parts[0][1],bytes) else None
+
+def format_diagnostics(content_type,body):
+    parts=script_parts(content_type,body)
+    return {
+        'response_is_multipart':content_type.lower().startswith('multipart/form-data'),
+        'response_part_count':len(parts),
+        'javascript_part_count':sum(k in SCRIPT_TYPES for k,v in parts),
+        'explicit_module_part_count':sum(k in ('application/javascript+module','text/javascript+module') for k,v in parts),
+        'json_part_count':sum(k=='application/json' for k,v in parts),
+        'unrecognized_part_count':sum(k not in SCRIPT_TYPES and k!='application/json' for k,v in parts),
+    }
 
 def bundle_matches(content_type, body):
     data=script_bytes(content_type,body)
@@ -73,6 +89,7 @@ def run(call):
         raise ValueError('Invalid DB binding')
     result['db_binding_verified']=True
     content_type,body=call('/workers/scripts/'+WORKER,raw=True)
+    result.update(format_diagnostics(content_type,body))
     result.update(compare_public_candidates(content_type,body))
     result['historical_worker_bundle_exact_match']=bundle_matches(content_type,body)
     result['historical_worker_without_terminal_map_match']=bundle_without_map_matches(content_type,body)
@@ -116,7 +133,7 @@ def call(path,body=None,raw=False):
     # No arbitrary query can be sent by this preflight.
     if body is not None and body!={'sql':'PRAGMA table_info(bottles)'}: raise ValueError('Non-schema query refused')
     data=json.dumps(body).encode() if body is not None else None
-    req=urllib.request.Request('https://api.cloudflare.com/client/v4/accounts/'+account+path,data=data,headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'})
+    req=urllib.request.Request('https://api.cloudflare.com/client/v4/accounts/'+account+path,data=data,headers={'Authorization':'Bearer '+token,'Content-Type':'application/json','Accept-Encoding':'identity'})
     try:
         with urllib.request.build_opener(NoRedirect()).open(req,timeout=40) as r:
             if raw:
