@@ -26,5 +26,38 @@ test('PHI cache only serves exact application assets, never API or unrelated nav
  for(const p of ['/api/private','/apps/phi-code/unknown','/apps/phi-code/app.mjs?v=other','/other']){
   let intercepted=false;handlers.fetch({request:{url:'https://example.test'+p,method:'GET'},respondWith:()=>intercepted=true});assert.equal(intercepted,false,p);
  }
- let response;handlers.fetch({request:{url:'https://example.test/apps/phi-code/app.mjs?v=07',method:'GET'},respondWith:p=>response=p});assert.equal(await (await response).text(),'asset');
+ let response;handlers.fetch({request:{url:'https://example.test/apps/phi-code/app.mjs?v=074',method:'GET'},respondWith:p=>response=p});assert.equal(await (await response).text(),'asset');
+});
+
+test('PHI derives only after complete reception and keeps one authentication in flight across restarts',async()=>{
+ const source=await readFile(new URL('../apps/phi-code/app.mjs',import.meta.url),'utf8');
+ const elements=new Map(), callbacks=[], decodes=[], tracks=[];
+ const ctx={fillRect(){},strokeRect(){},drawImage(){},getImageData(){return {data:new Uint8ClampedArray(4)}}};
+ const el=id=>{if(!elements.has(id))elements.set(id,{value:id==='key'?'fixture-pass-2026':'',style:{},getContext:()=>ctx,videoWidth:1,videoHeight:1,play:async()=>{},requestVideoFrameCallback:cb=>callbacks.push(cb)});return elements.get(id);};
+ let frame=1n, early=0;
+ class FakeReceiver{
+  constructor(){this.blocks=new Map([[0,[]]]);this.session=1;}
+  reset(){}
+  feed(f){return f===1n?{type:'start'}:{type:'complete',ws:[Number(f)]};}
+ }
+ const document={getElementById:el,createElement:()=>el('sample'),addEventListener(){}};
+ const navigator={mediaDevices:{getUserMedia:async()=>({getTracks:()=>[{stop(){tracks.push('stop');}}]})}};
+ const sandbox={document,navigator,window:{addEventListener(){}},Receiver:FakeReceiver,
+  GRID:24,FRAME_BITS:576,MAX_BYTES:20000,parseFrame:()=>true,detectBoard:()=>({q:[],contrast:10,frame}),
+  headerInfo:()=>({salt:new Uint8Array(16)}),prepareDecode:()=>{early++;return Promise.resolve(null);},
+  decode:(ws,pass)=>new Promise((resolve,reject)=>decodes.push({ws,pass,resolve,reject})),setTimeout,clearTimeout};
+ vm.runInNewContext(source.replace(/^import .*;\r?\n/gm,''),sandbox);
+ await el('scan').onclick();
+ assert.equal(early,0);assert.equal(decodes.length,0);
+ frame=2n;const first=callbacks.shift()();
+ assert.equal(decodes.length,1);
+ el('stopRx').onclick();
+ frame=3n;await el('scan').onclick();
+ assert.equal(decodes.length,1);
+ await callbacks.shift()();assert.equal(decodes.length,1);
+ decodes[0].resolve('stale result');await first;
+ assert.notEqual(el('result').textContent,'stale result');
+ const second=callbacks.shift()();assert.equal(decodes.length,2);
+ decodes[1].resolve('current result');await second;
+ assert.equal(el('result').textContent,'current result');assert.equal(early,0);
 });

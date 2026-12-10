@@ -1,5 +1,5 @@
-const CACHE='phi-code-v0.7.3';
-const ASSETS=['./','./index.html','./style.css?v=07','./app.mjs?v=07','./protocol.mjs?v=07','./vision.mjs?v=07','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon.svg'];
+const CACHE='phi-code-v0.7.4';
+const ASSETS=['./','./index.html','./style.css?v=07','./app.mjs?v=074','./protocol.mjs?v=07','./vision.mjs?v=07','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon.svg'];
 const urls=ASSETS.map(p=>new URL(p,self.location).href), allowed=new Set(urls);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
