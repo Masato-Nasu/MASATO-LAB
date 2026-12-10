@@ -1,0 +1,3 @@
+# Temporary maintenance token
+
+Use CLOUDFLARE_MAINTENANCE_TOKEN only for KUSUDAMA's schema/index and recovery checks and MESSAGE BOTTLE's read-only metadata checks. Keep CLOUDFLARE_API_TOKEN for existing Pages deployments. Never print either token. The maintenance token has D1 Edit and Workers Scripts Read for the selected account and expires December 17, 2026. This still allows broad D1 changes within that account; revoke it when maintenance is finished and remove the GitHub secret. Do not extend its scope for deployment without a separate review. MESSAGE BOTTLE production migration and deployment are not authorized by this workflow. A secure backup and key continuity remain prerequisites.

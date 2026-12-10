@@ -12,7 +12,7 @@ class Preflight(unittest.TestCase):
    if path.endswith('/secrets'):return [{'name':x} for x in m.REQUIRED]
    if path.endswith('/query'):
     self.assertEqual(body,{'sql':'PRAGMA table_info(bottles)'})
-    return [{'success':True,'results':[{'name':x} for x in ('id','message','reply','state','api_key_ciphertext')]}]
+    return [{'success':True,'results':[{'name':x} for x in ('id','message','reply','state','encrypted_api_key')]}]
    if path.endswith('/bookmark'):return {'bookmark':'synthetic-bookmark'}
    if path.endswith(db):return {'uuid':db,'name':'message-bottle'}
    self.fail('Unexpected request')
