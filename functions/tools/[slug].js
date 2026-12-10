@@ -53,6 +53,36 @@ function resolveImage(path = '') {
   return '/' + p.replace(/^\.\//, '');
 }
 
+function isVault(item) {
+  return String(item?.slug || '').toLowerCase() === 'one-time-vault' ||
+    /^ONE[\s_-]+TIME[\s_-]+VAULT$/i.test(String(item?.title || '').normalize('NFKC').trim()) ||
+    /^https:\/\/github\.com\/Masato-Nasu\/ONE-TIME-VAULT(?:\/|$)/i.test(String(item?.repoUrl || ''));
+}
+
+const vaultRelease = 'https://github.com/Masato-Nasu/ONE-TIME-VAULT/releases';
+function vaultPhaseTwo(item) {
+  if (!isVault(item)) return '';
+  return `<section class="release-update" aria-labelledby="phase-ii-title">
+    <div class="kicker">PHASE II · 2026.12.10 · v0.1.13</div>
+    <h3 id="phase-ii-title">ONE-TIME VAULT — PHASE II</h3>
+    <p class="release-subtitle">Security &amp; Integrity Update</p>
+    <p>第1弾では、暗号化データと鍵を物理的に分離する仕組みを実現しました。第2弾では、復号した内容を確定する前に、実際に読み込んだデータの完全性を再検証します。</p>
+    <ul>
+      <li>ファイル・フォルダの復元直前に改ざん検証を追加</li>
+      <li>128 MiBのファイルとフォルダによる新旧双方向の互換性検証</li>
+      <li>既存の暗号ファイル（.otv）とUSB鍵（.otk）の形式を維持</li>
+      <li>暗号化・復号は無料・オフラインで動作</li>
+    </ul>
+    <div class="actions">
+      <a class="btn primary" href="${vaultRelease}/download/v0.1.13/ONE-TIME-VAULT-DESKTOP-v0.1.13.zip" target="_blank" rel="noopener noreferrer">DOWNLOAD v0.1.13</a>
+      <a class="btn" href="${vaultRelease}/download/v0.1.13/ONE-TIME-VAULT-DESKTOP-v0.1.13.zip.sha256" target="_blank" rel="noopener noreferrer">SHA-256</a>
+      <a class="btn" href="${vaultRelease}/tag/v0.1.13" target="_blank" rel="noopener noreferrer">RELEASE NOTES</a>
+      <a class="btn" href="${vaultRelease}/tag/v0.1.12" target="_blank" rel="noopener noreferrer">PHASE I / v0.1.12</a>
+    </div>
+    <p class="release-note">実験的なデスクトップアプリです。独立した暗号監査は未実施です。新版の実USBメモリ・Windows・macOSでの動作は未確認です。インストール時は旧版を終了し、既存の鍵と暗号データは削除せず、安全な別媒体にも鍵を保管してください。</p>
+  </section>`;
+}
+
 function renderPage(site, item, items = [], slugs = []) {
   const backUrl = isMainTool(item) ? '/tools' : '/tools-other';
   const backLabel = isMainTool(item) ? 'BACK TO TOOLS' : 'その他に戻る';
@@ -91,8 +121,9 @@ function renderPage(site, item, items = [], slugs = []) {
 
   const media = image ? `<figure class="media"><img src="${escapeHtml(image)}" alt="${title}" style="object-fit:${fit}"></figure>` : '';
   const tagsHtml = tags.length ? `<div class="tags">${tags.map(tag => `<span class="tag">#${escapeHtml(tag)}</span>`).join('')}</div>` : '';
+  const releaseUpdate = vaultPhaseTwo(item);
   const links = [
-    appUrl ? `<a class="btn primary" href="${escapeHtml(appUrl)}" target="_blank" rel="noopener noreferrer">OPEN APP</a>` : '',
+    appUrl ? `<a class="btn primary" href="${escapeHtml(appUrl)}" target="_blank" rel="noopener noreferrer">${isVault(item) ? 'PROJECT SITE' : 'OPEN APP'}</a>` : '',
     repoUrl ? `<a class="btn" href="${escapeHtml(repoUrl)}" target="_blank" rel="noopener noreferrer">GITHUB</a>` : '',
     `<a class="btn" href="${backUrl}">${backLabel}</a>`,
     `<a class="btn" href="/apps/sana-search/#search=${encodeURIComponent(String(item.title||""))}">SANA SEARCH</a>`
@@ -109,6 +140,7 @@ function renderPage(site, item, items = [], slugs = []) {
     *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,"Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif}a{color:inherit;text-decoration:none}
     .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 72px}.site-title{font-size:64px;line-height:.95;font-weight:800;letter-spacing:-.03em;margin:0 0 18px}.nav{display:flex;gap:22px;flex-wrap:wrap;margin:0 0 30px}.nav a{font-size:18px}.nav a.active{font-weight:700}.eyebrow{display:inline-flex;align-items:center;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:#fafaf7;color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:26px}
     .back{display:inline-flex;align-items:center;min-height:38px;margin:0 0 28px;color:#444;font-size:13px;font-weight:700;letter-spacing:.03em}.detail{background:var(--card);border:1px solid var(--line);border-radius:30px;padding:34px;box-shadow:0 2px 12px rgba(0,0,0,.035)}.kicker{font-size:11px;color:var(--muted);font-weight:750;letter-spacing:.12em;margin-bottom:10px}.detail h2{font-size:clamp(38px,6vw,72px);line-height:.96;letter-spacing:-.045em;margin:0 0 26px}.media{margin:0 0 30px;background:#f0f0ed;border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;align-items:center;justify-content:center;aspect-ratio:16/10}.media img{width:100%;height:100%;display:block}.description{font-size:18px;line-height:1.95;white-space:pre-wrap;word-break:break-word;margin:0 0 26px;max-width:900px}.tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}.tag{font-size:12px;padding:8px 10px;border-radius:999px;border:1px solid var(--line);background:#fafaf8;color:#444}.actions{display:flex;gap:10px;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:700}.btn.primary{background:#111;color:#fff;border-color:#111}
+    .release-update{border-top:1px solid var(--line);margin:32px 0 28px;padding:28px 0 0;max-width:900px}.release-update h3{font-size:clamp(24px,4vw,38px);line-height:1.12;margin:10px 0;letter-spacing:-.035em}.release-update p,.release-update li{font-size:16px;line-height:1.85;overflow-wrap:anywhere}.release-subtitle{font-weight:700;color:#444}.release-update ul{padding-left:1.25em;margin:16px 0 24px}.release-update .release-note{font-size:13px;color:var(--muted);margin:18px 0 0}
     @media(max-width:640px){.wrap{padding:18px 12px 44px}.site-title{font-size:40px}.nav{gap:14px;margin-bottom:20px}.nav a{font-size:15px}.detail{padding:20px;border-radius:22px}.description{font-size:16px;line-height:1.85}.media{border-radius:16px}}
   </style><link rel="stylesheet" href="/assets/site-frame.css?v=1">
 </head>
@@ -118,7 +150,7 @@ function renderPage(site, item, items = [], slugs = []) {
     <nav class="nav" aria-label="Main navigation"><a href="/">Home</a><a href="/portfolio.html">Portfolio</a><a href="/memory.html">Peripheral Memory</a><a href="/tools.html" class="active">Tools</a><a href="/dummism/">DUMMISM</a><a href="/about.html">About</a></nav>
     <div class="eyebrow">${tagline}</div><br>
     <a class="back" href="${backUrl}">← ${backLabel}</a>
-    <article class="detail"><div class="kicker">TOOLS</div><h2>${title}</h2>${media}${description ? `<div class="description">${description}</div>` : ''}${tagsHtml}<div class="actions">${links}</div></article>
+    <article class="detail"><div class="kicker">TOOLS</div><h2>${title}</h2>${media}${description ? `<div class="description">${description}</div>` : ''}${tagsHtml}${releaseUpdate}<div class="actions">${links}</div></article>
   </div>
 </body>
 </html>`;
@@ -184,6 +216,12 @@ export async function onRequestGet(context) {
     };
     return new Response(renderPage(data?.site || {}, dubRiddim, items, slugs), {
       headers: {'content-type':'text/html; charset=utf-8','cache-control':'no-store'}
+    });
+  }
+  if (requested === 'one-time-vault' || requested === 'one-time-vault/') {
+    const vault = items.find(isVault);
+    if (vault) return new Response(renderPage(data?.site || {}, vault, items, slugs), {
+      headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store'}
     });
   }
   const index = slugs.indexOf(requested);
