@@ -28,3 +28,8 @@ class TestTriage(unittest.TestCase):
   self.assertEqual(m.detailed_usage('const KEY="fixture";\nlocalStorage.getItem(KEY);','fixture'),'storage_identifier')
   self.assertEqual(m.detailed_usage('const KEY="fixture";\ncrypto.subtle.importKey("raw",KEY);','fixture'),'possible_hash_seed_or_crypto')
   self.assertEqual(m.detailed_usage('const KEY="fixture";','fixture'),'unused_named_literal')
+
+ def test_translation_service_hints(self):
+  self.assertEqual(m.service_hint('https://example.hf.space/translate','fixture'),'Hugging Face Spaces')
+  self.assertEqual(m.service_hint('https://api-free.deepl.com/v2/translate','fixture'),'DeepL')
+  self.assertEqual(m.service_hint('https://example.invalid/','fixture'),'unknown_service')
