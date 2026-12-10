@@ -34,3 +34,11 @@ PY
 done
 printf 'BOTTLE_ESBUILD_PACKAGE=%s\n' "$BOTTLE_ESBUILD_PACKAGE" >> "$GITHUB_ENV"
 printf 'BOTTLE_PUBLIC_CANDIDATES=%s\n' "$RUNNER_TEMP/bottle-public-candidates.jsonl" >> "$GITHUB_ENV"
+
+# Prepare the exact public release checkout before the credential-bearing step.
+release="$RUNNER_TEMP/bottle-release-source"
+mkdir -p "$release"
+git -C "$release" init -q
+git -C "$release" fetch --quiet --depth=1 https://github.com/Masato-Nasu/MESSAGE-BOTTLE.git da47d40996b5c44751bcf47c39f1d2387042cead
+git -C "$release" fetch --quiet --depth=1 https://github.com/Masato-Nasu/MESSAGE-BOTTLE.git 3975dc9a8eb5d76c417d295bd9b23dc6d4822947
+git -C "$release" checkout --quiet --detach FETCH_HEAD

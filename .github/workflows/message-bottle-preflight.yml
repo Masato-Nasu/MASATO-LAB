@@ -3,10 +3,10 @@ on:
   workflow_dispatch:
   push:
     branches: [main, 'security/message-bottle-preflight-*', 'security/stateful-releases-maintenance-*']
-    paths: ['.github/workflows/message-bottle-preflight.yml', 'scripts/message-bottle-preflight.py', 'tests/test_message_bottle_preflight.py','scripts/message-bottle-normalize.mjs','scripts/message-bottle-public-candidates.sh']
+    paths: ['.github/workflows/message-bottle-preflight.yml', 'scripts/message-bottle-preflight.py', 'tests/test_message_bottle_preflight.py','scripts/message-bottle-normalize.mjs','scripts/message-bottle-public-candidates.sh','scripts/message-bottle-release-rehearsal.py','tests/test_message_bottle_release_rehearsal.py']
   pull_request:
     branches: [main]
-    paths: ['.github/workflows/message-bottle-preflight.yml', 'scripts/message-bottle-preflight.py', 'tests/test_message_bottle_preflight.py','scripts/message-bottle-normalize.mjs','scripts/message-bottle-public-candidates.sh']
+    paths: ['.github/workflows/message-bottle-preflight.yml', 'scripts/message-bottle-preflight.py', 'tests/test_message_bottle_preflight.py','scripts/message-bottle-normalize.mjs','scripts/message-bottle-public-candidates.sh','scripts/message-bottle-release-rehearsal.py','tests/test_message_bottle_release_rehearsal.py']
 permissions:
   contents: read
 jobs:
@@ -17,12 +17,12 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - run: python3 -m unittest discover -s tests -p test_message_bottle_preflight.py
+      - run: python3 -m unittest discover -s tests -p 'test_message_bottle_*.py'
   production-metadata:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: verify
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -37,3 +37,8 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_MAINTENANCE_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: python3 scripts/message-bottle-preflight.py
+      - name: Rehearse exact release build without production writes
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_MAINTENANCE_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: python3 scripts/message-bottle-release-rehearsal.py
