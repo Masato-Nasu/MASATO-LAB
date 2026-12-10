@@ -66,3 +66,20 @@ jobs:
               except urllib.error.HTTPError as e:
                   print('PUBLIC_GET',route,e.code)
           PY
+      - name: Compare with a checked out source tree and classify public responses
+        run: |
+          set -euo pipefail
+          git init -q "$RUNNER_TEMP/fivewords-baseline"
+          git -C "$RUNNER_TEMP/fivewords-baseline" fetch -q --depth=1 https://github.com/Masato-Nasu/5WORDS.git ab7f1a6c7251eaa72f85be16535fafdf32e9c143
+          git -C "$RUNNER_TEMP/fivewords-baseline" checkout -q --detach FETCH_HEAD
+          python3 - <<'PY'
+          import os,subprocess,hashlib
+          from pathlib import Path
+          root=Path(os.environ['RUNNER_TEMP'])/'fivewords-baseline'
+          for path in ['index.html','app-core.js','app-calendar.js','app-lesson.js','app-learned.js','sw.js','styles.css','manifest.webmanifest','icons/icon.svg']:
+              url='https://five-words-3d0.pages.dev/'+('' if path=='index.html' else path)
+              raw=subprocess.check_output(['curl','-q','-fsS','--max-time','20','--header','Cache-Control: no-cache',url])
+              local=(root/path).read_bytes()
+              norm=lambda b:b.replace(b'\r\n',b'\n').strip()
+              print('CHECKOUT_COMPARE',path,'REMOTE_BYTES',len(raw),'LOCAL_BYTES',len(local),'EXACT',raw==local,'NORMALIZED',norm(raw)==norm(local),'HTML',raw.lstrip().startswith((b'<!DOCTYPE html',b'<!doctype html',b'<html')),'SHA256',hashlib.sha256(raw).hexdigest())
+          PY
