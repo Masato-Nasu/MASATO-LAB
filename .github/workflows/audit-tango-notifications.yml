@@ -218,6 +218,20 @@ jobs:
           print('MATCHES_REVIEWED_SOURCE_EXCEPT_MISSING_REDIRECT_GUARD',same_known_variant)
           print('MAPPED_SOURCE_SHA256',hashlib.sha256(remote.encode()).hexdigest())
           if not same_known_variant:print('UNEXPLAINED_SOURCE_DIFFERENCE_REMAINS')
+          # Whitespace/quote normalization is restricted to the one known outbound call.
+          # Only emit equality with public candidate strings, never the production line.
+          def tokens(line):
+              return re.findall(r"[A-Za-z_$][A-Za-z0-9_$]*|\d+|['\"][^'\"]*['\"]|[^\s]",line)
+          def normal(line):
+              return [t[1:-1] if t.startswith(("'",'"')) and t.endswith(("'",'"')) else t for t in tokens(line)]
+          if len(a)==len(b) and all(x==y for i,(x,y) in enumerate(zip(a,b)) if i!=34):
+              line=a[34]
+              variants={'NO_REDIRECT':line.replace(",redirect:'error'",""),'FOLLOW_REDIRECT':line.replace("redirect:'error'","redirect:'follow'"),'MANUAL_REDIRECT':line.replace("redirect:'error'","redirect:'manual'"),'NO_REDIRECT_TRAILING_COMMA':line.replace(",redirect:'error'",","),'UNQUOTED_OPTIONS':line.replace(",redirect:'error'","").replace("body:details.body","body:details.body")}
+              matched=[k for k,v in variants.items() if normal(v)==normal(b[34])]
+              print('OUTBOUND_CALL_PUBLIC_VARIANT_MATCH',','.join(matched) if matched else 'NONE')
+              print('OUTBOUND_CALL_FIELDS_PRESERVED',all(t in b[34] for t in ['transport','details.endpoint','details.method','details.headers','details.body']))
+              print('OUTBOUND_CALL_ONLY_CHANGE',True)
+
           ops=[(tag,i+1,j,k+1,l) for tag,i,j,k,l in difflib.SequenceMatcher(a=a,b=b,autojunk=False).get_opcodes() if tag!='equal']
           print('BASELINE_LINE_COUNT',len(a),'MAPPED_LINE_COUNT',len(b),'DIFF_RANGES',len(ops))
           if len(ops)<=25:print('DIFF_BASELINE_AND_MAPPED_LINE_RANGES',json.dumps(ops))
