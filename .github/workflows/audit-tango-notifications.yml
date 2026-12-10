@@ -62,3 +62,23 @@ jobs:
           status,data=get(host,origin='https://masato-nasu.github.io')
           print('PUBLIC_CONFIG_HTTP',status,'SERVICE_EXPECTED',bool(isinstance(data,dict) and data.get('service')=='tangocho2-notifications' and data.get('scheduleVersion')==2 and data.get('publicKey')))
           PY
+      - name: Read-only browser-like public config diagnostics
+        run: |
+          python3 - <<'PY'
+          import urllib.request,urllib.error,json
+          url='https://tangocho2-notifications.1bitexist.workers.dev/config'
+          origin='https://masato-nasu.github.io'
+          for label,headers in [('BROWSER',{'Origin':origin,'Referer':origin+'/TANGO-CHO2/','User-Agent':'Mozilla/5.0','Accept':'application/json','Sec-Fetch-Mode':'cors','Sec-Fetch-Site':'cross-site'}),('NO_ORIGIN',{'User-Agent':'Mozilla/5.0','Accept':'application/json'}),('INVALID_ORIGIN',{'Origin':'https://example.invalid','User-Agent':'Mozilla/5.0','Accept':'application/json'})]:
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(url,headers=headers),timeout=15) as r:
+                      status=r.status;h=r.headers;b=r.read(4096)
+              except urllib.error.HTTPError as e:
+                  status=e.code;h=e.headers;b=e.read(4096)
+              except Exception:
+                  print(label,'UNAVAILABLE');continue
+              try:
+                  d=json.loads(b)
+                  service=isinstance(d,dict) and d.get('service')=='tangocho2-notifications'
+              except Exception:service=False
+              print(label,'HTTP',status,'WORKER_FORBIDDEN_BODY',b.strip()==b'Forbidden','HTML',b.lstrip().lower().startswith((b'<!doctype html',b'<html')),'CORS_MATCH',h.get('Access-Control-Allow-Origin')==origin,'SERVICE_MATCH',service)
+          PY
