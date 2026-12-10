@@ -6,7 +6,7 @@ import urllib.request
 import urllib.error
 
 WORKER='message-bottle'
-REQUIRED={'BOTTLE_KEY_ENCRYPTION_SECRET','LINE_CHANNEL_SECRET','LINE_CHANNEL_ACCESS_TOKEN','LINE_LOGIN_CHANNEL_ID','LINE_LOGIN_CHANNEL_SECRET'}
+REQUIRED={'BOTTLE_RECOVERY_KEY_V2','BOTTLE_KEY_ENCRYPTION_SECRET','LINE_CHANNEL_SECRET','LINE_CHANNEL_ACCESS_TOKEN','LINE_LOGIN_CHANNEL_ID','LINE_LOGIN_CHANNEL_SECRET'}
 
 def run(call):
     result={}
@@ -18,6 +18,14 @@ def run(call):
     if not re.fullmatch(r'[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}',db,re.I):
         raise ValueError('Invalid DB binding')
     result['db_binding_verified']=True
+    result['compatibility_date_matches']=settings.get('compatibility_date')=='2026-11-06'
+    result['assets_binding_present']=any(b.get('name')=='ASSETS' and b.get('type')=='assets' for b in bindings)
+    result['legacy_key_binding_present']=any(b.get('name')=='BOTTLE_KEY_ENCRYPTION_SECRET' and b.get('type')=='secret_text' for b in bindings)
+    result['v2_key_binding_present']=any(b.get('name')=='BOTTLE_RECOVERY_KEY_V2' and b.get('type')=='secret_text' for b in bindings)
+    result['line_id_configured']=any(b.get('name')=='LINE_OFFICIAL_ID' and b.get('type')=='plain_text' and re.fullmatch(r'@[a-zA-Z0-9_.-]+',b.get('text','')) and b.get('text')!='@REPLACE_ME' for b in bindings)
+    result['expected_model_configured']=any(b.get('name')=='OPENAI_MODEL' and b.get('type')=='plain_text' and b.get('text')=='gpt-5-mini' for b in bindings)
+    schedules=call('/workers/scripts/'+WORKER+'/schedules')
+    result['expected_cron_configured']=[x.get('cron') for x in schedules.get('schedules',[])]==['* * * * *']
     secrets=call('/workers/scripts/'+WORKER+'/secrets')
     names={s.get('name') for s in secrets}
     result['required_secret_bindings_present']=REQUIRED <= names
@@ -40,6 +48,9 @@ def run(call):
     result['real_line_delivery_verified']=False
     return result
 
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self,*args,**kwargs): return None
+
 def call(path,body=None):
     account=os.environ.get('CLOUDFLARE_ACCOUNT_ID','')
     token=os.environ.get('CLOUDFLARE_API_TOKEN','')
@@ -49,7 +60,7 @@ def call(path,body=None):
     data=json.dumps(body).encode() if body is not None else None
     req=urllib.request.Request('https://api.cloudflare.com/client/v4/accounts/'+account+path,data=data,headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'})
     try:
-        with urllib.request.urlopen(req,timeout=40) as r: response=json.load(r)
+        with urllib.request.build_opener(NoRedirect()).open(req,timeout=40) as r: response=json.load(r)
     except urllib.error.HTTPError as error:
         # Only numeric status and a fixed stage label, never a URL or response body.
         stage = 'worker metadata' if path.endswith('/settings') else 'secret names' if path.endswith('/secrets') else 'D1 schema' if path.endswith('/query') else 'D1 recovery' if path.endswith('/bookmark') else 'D1 identity'
@@ -64,7 +75,7 @@ if __name__=='__main__':
     try:
         result=run(call)
         print(json.dumps(result,sort_keys=True))
-        if not all(result[k] for k in ('db_binding_verified','required_secret_bindings_present','database_identity_verified','base_schema_present','recovery_bookmark_available')) or result['partial_content_schema']:
+        if not all(result[k] for k in ('db_binding_verified','required_secret_bindings_present','database_identity_verified','base_schema_present','recovery_bookmark_available','compatibility_date_matches','assets_binding_present','legacy_key_binding_present','v2_key_binding_present','line_id_configured','expected_model_configured','expected_cron_configured')) or result['partial_content_schema']:
             raise SystemExit(1)
     except (RuntimeError,ValueError,TypeError,KeyError,AttributeError):
         print('Preflight could not verify required production metadata; no changes made')

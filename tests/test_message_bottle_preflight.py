@@ -8,7 +8,8 @@ class Preflight(unittest.TestCase):
  def test_only_schema_metadata(self):
   db='12345678-1234-1234-1234-123456789abc'
   def call(path,body=None):
-   if path.endswith('/settings'):return {'bindings':[{'name':'DB','type':'d1','id':db}]}
+   if path.endswith('/settings'):return {'compatibility_date':'2026-11-06','bindings':[{'name':'DB','type':'d1','id':db},{'name':'ASSETS','type':'assets'},{'name':'LINE_OFFICIAL_ID','type':'plain_text','text':'@fixture'},{'name':'OPENAI_MODEL','type':'plain_text','text':'gpt-5-mini'}]+[{'name':x,'type':'secret_text'} for x in m.REQUIRED]}
+   if path.endswith('/schedules'):return {'schedules':[{'cron':'* * * * *'}]}
    if path.endswith('/secrets'):return [{'name':x} for x in m.REQUIRED]
    if path.endswith('/query'):
     self.assertEqual(body,{'sql':'PRAGMA table_info(bottles)'})
@@ -18,6 +19,7 @@ class Preflight(unittest.TestCase):
    self.fail('Unexpected request')
   r=m.run(call)
   self.assertTrue(r['base_schema_present'])
+  for k in ('compatibility_date_matches','assets_binding_present','legacy_key_binding_present','v2_key_binding_present','line_id_configured','expected_model_configured','expected_cron_configured'): self.assertTrue(r[k])
   self.assertTrue(r['required_secret_bindings_present'])
   self.assertFalse(r['content_ciphertext_columns_present'])
   self.assertFalse(r['key_value_verified'])
