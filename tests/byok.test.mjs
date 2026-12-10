@@ -103,3 +103,49 @@ test('grammar tutor rejects oversized streamed JSON before API discovery',async(
   assert.equal(count,0);
  }finally{globalThis.fetch=original}
 });
+
+test('shared OpenAI requests enforce no redirects, cookies, referrer or cached responses',async()=>{
+ const current=policy.profiles[profile].approved[0];
+ const calls=[];
+ const {config}=fixture([current]);
+ config.fetcher=async(url,init)=>{
+  calls.push(url);
+  assert.equal(init.redirect,'error');
+  assert.equal(init.cache,'no-store');
+  assert.equal(init.credentials,'omit');
+  assert.equal(init.referrerPolicy,'no-referrer');
+  assert.equal(new Headers(init.headers).get('Authorization'),'Bearer example');
+  if(url.endsWith('/models'))return Response.json({data:[{id:current}]});
+  assert.equal(url,'https://api.openai.com/v1/chat/completions');
+  assert.equal(JSON.parse(init.body).model,current);
+  return Response.json({ok:true});
+ };
+ const result=await requestAI(profile,{...options,redirect:'follow',cache:'force-cache',credentials:'include',referrerPolicy:'unsafe-url'},config);
+ assert.equal(result.ok,true);
+ assert.deepEqual(calls,['https://api.openai.com/v1/models','https://api.openai.com/v1/chat/completions']);
+});
+test('network failure during generation does not retry a paid operation',async()=>{
+ const current=policy.profiles[profile].approved[0];
+ const {config}=fixture([current]);let generations=0;
+ config.fetcher=async(url)=>{
+  if(url.endsWith('/models'))return Response.json({data:[{id:current}]});
+  generations++;
+  throw Error('fixture network failure');
+ };
+ await assert.rejects(requestAI(profile,options,config),/fixture network failure/);
+ assert.equal(generations,1);
+});
+test('supplementary model metadata request never transmits credentials or user inputs',async()=>{
+ const original=globalThis.fetch;let calls=0;
+ const {loadMetadata}=await import('../shared/ai/successor.mjs');
+ globalThis.fetch=async(url,init)=>{
+  calls++;assert.equal(url,'https://models.dev/api.json?type=all');
+  assert.equal(init.credentials,'omit');assert.equal(init.redirect,'error');
+  assert.equal(init.cache,'no-store');assert.equal(init.referrerPolicy,'no-referrer');
+  assert.equal(new Headers(init.headers).has('Authorization'),false);
+  assert.equal(init.body,undefined);
+  return Response.json({openai:{models:{}}});
+ };
+ try{assert.deepEqual(await loadMetadata(),{});assert.equal(calls,1)}
+ finally{globalThis.fetch=original}
+});
