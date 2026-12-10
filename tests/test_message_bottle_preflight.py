@@ -12,6 +12,8 @@ class Preflight(unittest.TestCase):
     self.assertEqual(path,'/workers/scripts/message-bottle')
     self.assertIsNone(body)
     return 'application/javascript',b'fixture'
+   if path.endswith('/deployments'):return {'deployments':[{'created_on':'2026-12-10T00:00:00Z','versions':[{'version_id':db,'percentage':100}]}]}
+   if '/versions/' in path:return {'id':db,'resources':{'script_runtime':{'compatibility_date':'2026-11-06'},'bindings':[{'name':'DB','type':'d1','database_id':db}]}}
    if path.endswith('/settings'):return {'compatibility_date':'2026-11-06','bindings':[{'name':'DB','type':'d1','id':db},{'name':'ASSETS','type':'assets'},{'name':'LINE_OFFICIAL_ID','type':'plain_text','text':'@fixture'},{'name':'OPENAI_MODEL','type':'plain_text','text':'gpt-5-mini'}]+[{'name':x,'type':'secret_text'} for x in m.REQUIRED]}
    if path.endswith('/schedules'):return {'schedules':[{'cron':'* * * * *'}]}
    if path.endswith('/secrets'):return [{'name':x} for x in m.REQUIRED]
@@ -101,3 +103,16 @@ class Preflight(unittest.TestCase):
    self.assertFalse(m.bundle_matches('multipart/form-data; boundary=x',multi(b'application/source-map',b'not a map')))
    self.assertFalse(m.bundle_matches('multipart/form-data; boundary=x',multi(b'application/wasm',source_map)))
    self.assertFalse(m.bundle_matches('multipart/form-data; boundary=x',multi(b'application/javascript',code)))
+
+ def test_version_shape_reports_alias_without_identifiers(self):
+  db='12345678-1234-1234-1234-123456789abc'
+  settings={'bindings':[{'name':'DB','type':'d1','id':db},{'name':'LINE_OFFICIAL_ID','type':'plain_text','text':'@private-fixture'}],'compatibility_date':'2026-11-06'}
+  def call(path):
+   if path.endswith('/deployments'):return {'deployments':[{'created_on':'2026-12-10T00:00:00Z','versions':[{'version_id':db,'percentage':100}]}]}
+   return {'id':db,'resources':{'script_runtime':{'compatibility_date':'2026-11-06'},'bindings':[{'name':'DB','type':'d1','database_id':db},{'name':'LINE_OFFICIAL_ID','type':'plain_text','text':'@private-fixture'}]}}
+  d=m.version_shape(call,settings)
+  self.assertTrue(d['database_id_matches_settings'])
+  self.assertFalse(d['db_id_string'])
+  self.assertTrue(d['line_text_matches_settings'])
+  self.assertNotIn(db,str(d))
+  self.assertNotIn('@private-fixture',str(d))
