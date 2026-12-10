@@ -36,6 +36,14 @@ with tempfile.TemporaryDirectory() as temp:
                         "const url = new URL(request.url);\n    url.pathname = url.pathname.slice(" + str(len(base)) + ") || '/';")
     code = code.replace("return tutor(request,url);", "return tutor(request,url,env);")
     code = code.replace("} catch (e) {", "} catch (e) {\n    if(e.name==='ModelConsent')return json({error:e.message,modelConsent:[e.token]},409);")
+    # Keep request bounds in the generated production worker as well as the checked-in fixture.
+    for before, after in [
+        ("  if(request.headers.get('Origin') && request.headers.get('Origin')!==url.origin)return error('このサイトの画面から送信してください。',403);", "  if((request.headers.get('Origin') && request.headers.get('Origin')!==url.origin)||request.headers.get('Sec-Fetch-Site')==='cross-site')return error('このサイトの画面から送信してください。',403);"),
+        ("  if(!(request.headers.get('Content-Type')||'').startsWith('application/json'))return error('JSON形式で送信してください。',415);\n  if(Number(request.headers.get('Content-Length'))>20000)return error('送信内容が長すぎます。',413);\n  let body;\n  try {\n    const raw = await request.text();\n    if(raw.length>12000)return error('送信内容が長すぎます。',413);\n    body = JSON.parse(raw);\n  } catch {return error('送信内容を読み取れませんでした。',400);}\n  if(!body||typeof body!=='object')return error('送信内容を読み取れませんでした。',400);", "  if((request.headers.get('Content-Type')||'').split(';')[0].trim().toLowerCase()!=='application/json')return error('JSON形式で送信してください。',415);\n  const maxBytes=20000;\n  if(Number(request.headers.get('Content-Length'))>maxBytes)return error('送信内容が長すぎます。',413);\n  const reader=request.body?.getReader();\n  if(!reader)return error('送信内容を読み取れませんでした。',400);\n  const bytes=new Uint8Array(maxBytes);\n  let size=0,body;\n  try {\n    while(true){\n      const {done,value}=await reader.read();\n      if(done)break;\n      if(size+value.byteLength>maxBytes){\n        await reader.cancel().catch(()=>{});\n        return error('送信内容が長すぎます。',413);\n      }\n      bytes.set(value,size);size+=value.byteLength;\n    }\n    const raw=new TextDecoder('utf-8',{fatal:true}).decode(bytes.subarray(0,size));\n    if(raw.length>12000)return error('送信内容が長すぎます。',413);\n    body=JSON.parse(raw);\n  } catch {return error('送信内容を読み取れませんでした。',400);}\n  finally{reader.releaseLock();}\n  if(!body||typeof body!=='object'||Array.isArray(body))return error('送信内容を読み取れませんでした。',400);"),
+    ]:
+        if code.count(before) != 1:
+            raise ValueError("GRAMMAR STUDIO upstream security patch no longer matches")
+        code = code.replace(before, after)
     code = "import {requestAI, readConsent} from '../shared/ai/client.mjs';\n" + code
     p.write_text(code)
     subprocess.run(["node", "scripts/build.mjs"], cwd=src, check=True)

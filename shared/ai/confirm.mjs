@@ -18,14 +18,16 @@ export function rememberQuote(tokens, token) {
 // Retry only a specific pre-generation consent response. Network errors and
 // incomplete paid calls are never replayed.
 export async function fetchWithModelConsent(url, options) {
+  const destination=new URL(url,window.location.href);
+  if(destination.origin!==window.location.origin)throw Error('Invalid AI request origin.');
   const quotes = await browserQuotes(options);
   const headers = new Headers(options.headers);
   if (quotes.size) headers.set('X-Model-Consent', encodeURIComponent(JSON.stringify([...quotes])));
-  const response = await fetch(url, {...options, headers});
+  const response = await fetch(destination.href, {...options, headers, redirect:'error', cache:'no-store'});
   if (response.status !== 409) return response;
   const data = await response.clone().json().catch(() => null);
   if (!data?.modelConsent || !window.confirm(data.error)) return response;
   for (const token of data.modelConsent) rememberQuote(quotes, token);
   headers.set('X-Model-Consent', encodeURIComponent(JSON.stringify([...new Set([...quotes,...data.modelConsent])])));
-  return fetch(url, {...options, headers});
+  return fetch(destination.href, {...options, headers, redirect:'error', cache:'no-store'});
 }
