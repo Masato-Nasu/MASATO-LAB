@@ -28,7 +28,7 @@ jobs:
                   return r.status,r.headers,data
           account=os.environ['ACCOUNT'];token=os.environ['TOKEN']
           assert re.fullmatch('[a-fA-F0-9]{32}',account) and token
-          project='five-words-test'
+          project='five-words'
           base='https://api.cloudflare.com/client/v4/accounts/'+account+'/pages/projects/'+project
           try:
               _,_,body=get(base,token)
@@ -54,6 +54,7 @@ jobs:
               print('CATALOG_HTTP',e.code)
           if not re.fullmatch(r'[a-z0-9-]+\.pages\.dev',p.get('subdomain','')):raise SystemExit('Unexpected host')
           public='https://'+p['subdomain']+'/'
+          if public!='https://five-words-3d0.pages.dev/':raise SystemExit('Catalog domain mismatch')
           baseline='https://raw.githubusercontent.com/Masato-Nasu/5WORDS/ab7f1a6c7251eaa72f85be16535fafdf32e9c143/'
           for file in ['index.html','app-core.js','app-calendar.js','app-lesson.js','app-learned.js','sw.js','styles.css','manifest.webmanifest','icons/icon.svg']:
               a=get(public+('' if file=='index.html' else file))[2];b=get(baseline+file)[2]
