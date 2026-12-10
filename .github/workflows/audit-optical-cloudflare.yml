@@ -1,0 +1,57 @@
+name: Optical Cloudflare project preflight
+on:
+  push:
+    branches: [audit/optical-cloudflare-20261210]
+permissions:
+  contents: read
+jobs:
+  read-projects:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Read only the two public project configurations
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os,json,re,urllib.request,urllib.error
+          t=os.environ.get('CF_TOKEN','')
+          a=os.environ.get('CF_ACCOUNT','')
+          if not t or not re.fullmatch('[a-fA-F0-9]{32}',a):
+              print('EXISTING_PAGES_CREDENTIALS_UNAVAILABLE'); raise SystemExit(1)
+          api='https://api.cloudflare.com/client/v4/accounts/'+a+'/pages/projects'
+          def get(path=''):
+              q=urllib.request.Request(api+path,headers={'Authorization':'Bearer '+t,'Accept':'application/json'})
+              try:
+                  with urllib.request.urlopen(q,timeout=15) as r: data=json.load(r)
+              except urllib.error.HTTPError as e:
+                  print('CLOUDFLARE_READ_HTTP_STATUS',e.code);raise SystemExit(1)
+              except Exception:
+                  print('CLOUDFLARE_READ_FAILED');raise SystemExit(1)
+              if not data.get('success'):print('CLOUDFLARE_READ_REJECTED');raise SystemExit(1)
+              return data
+          wanted={'afterlight-3kh.pages.dev','phi-code.pages.dev'}
+          found={}
+          for page in range(1,21):
+              result=get('?per_page=100&page='+str(page))
+              for item in result['result']:
+                  if item.get('subdomain') in wanted: found[item['subdomain']]=item['name']
+              if len(found)==len(wanted) or page>=result.get('result_info',{}).get('total_pages',page):break
+          for host in sorted(wanted):
+              if host not in found: print('PROJECT_NOT_FOUND',host);continue
+              name=found[host]
+              if not re.fullmatch('[a-z0-9-]+',name):print('PROJECT_NAME_UNEXPECTED',host);continue
+              p=get('/'+name)['result']
+              production=p.get('deployment_configs',{}).get('production',{}) or {}
+              binding_keys=('kv_namespaces','d1_databases','r2_buckets','durable_object_namespaces','queues','services','analytics_engine_datasets','ai','vectorize','hyperdrive','env_vars','secrets','dispatch_namespace','mtls_certificates','workflows')
+              bindings=sum(bool(production.get(k)) for k in binding_keys)
+              source=p.get('source') or {}
+              build=p.get('build_config') or {}
+              branch=p.get('production_branch') or ''
+              print('PROJECT',host,'NAME',name,'BRANCH',branch if re.fullmatch('[A-Za-z0-9_./-]{1,100}',branch) else 'UNEXPECTED','SOURCE',source.get('type','direct-upload') if source.get('type') in ('github','gitlab') else 'direct-upload-or-unspecified','PRODUCTION_BINDING_CATEGORIES',bindings,'BUILD_COMMAND_PRESENT',bool(build.get('build_command')))
+              dep=p.get('canonical_deployment') or {}
+              print('CANONICAL_DEPLOYMENT_PRESENT',bool(dep),'STATUS',(dep.get('latest_stage') or {}).get('status','unknown'))
+          if len(found)!=len(wanted):raise SystemExit(1)
+          PY
