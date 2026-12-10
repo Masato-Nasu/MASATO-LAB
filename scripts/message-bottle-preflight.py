@@ -13,9 +13,10 @@ REQUIRED={'BOTTLE_RECOVERY_KEY_V2','BOTTLE_KEY_ENCRYPTION_SECRET','LINE_CHANNEL_
 
 # Public historical source reconstructed with Wrangler 4.172.1 in run 48463778389.
 BASELINE_BUNDLE='a2803874dee93b79a13fab5fc82b3622e737c26769818cc15f1c7f02f48c5c67'
+BASELINE_WITHOUT_MAP='3bf19b45fae639299812452993d31162315fb399eb3bdcafb5aafa6551871b10'
 MAX_SCRIPT_BYTES=16*1024*1024
 
-def bundle_matches(content_type, body):
+def script_bytes(content_type, body):
     if content_type.lower().startswith('multipart/form-data'):
         if '\r' in content_type or '\n' in content_type: raise ValueError('invalid content type')
         msg=BytesParser(policy=policy.default).parsebytes(b'Content-Type: '+content_type.encode('ascii')+b'\r\nMIME-Version: 1.0\r\n\r\n'+body)
@@ -24,7 +25,17 @@ def bundle_matches(content_type, body):
     else:
         parts=[(content_type.split(';')[0].lower(),body)]
     types=('application/javascript','text/javascript','application/octet-stream','text/plain')
-    return len(parts)==1 and parts[0][0] in types and isinstance(parts[0][1],bytes) and hashlib.sha256(parts[0][1]).hexdigest()==BASELINE_BUNDLE
+    return parts[0][1] if len(parts)==1 and parts[0][0] in types and isinstance(parts[0][1],bytes) else None
+
+def bundle_matches(content_type, body):
+    data=script_bytes(content_type,body)
+    return data is not None and hashlib.sha256(data).hexdigest()==BASELINE_BUNDLE
+
+def bundle_without_map_matches(content_type,body):
+    data=script_bytes(content_type,body)
+    if data is None: return False
+    data=re.sub(rb'(?m)^//[#@] sourceMappingURL=[^\r\n]*(?:\r?\n)?\Z',b'',data)
+    return hashlib.sha256(data).hexdigest()==BASELINE_WITHOUT_MAP
 
 def run(call):
     result={}
@@ -38,6 +49,7 @@ def run(call):
     result['db_binding_verified']=True
     content_type,body=call('/workers/scripts/'+WORKER,raw=True)
     result['historical_worker_bundle_exact_match']=bundle_matches(content_type,body)
+    result['historical_worker_without_terminal_map_match']=bundle_without_map_matches(content_type,body)
     result['compatibility_date_matches']=settings.get('compatibility_date')=='2026-11-06'
     result['assets_binding_present']=any(b.get('name')=='ASSETS' and b.get('type')=='assets' for b in bindings)
     result['legacy_key_binding_present']=any(b.get('name')=='BOTTLE_KEY_ENCRYPTION_SECRET' and b.get('type')=='secret_text' for b in bindings)

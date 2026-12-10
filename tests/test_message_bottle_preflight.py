@@ -44,3 +44,12 @@ class Preflight(unittest.TestCase):
    self.assertTrue(m.bundle_matches('multipart/form-data; boundary=x',part))
    extra=b'--x\r\nContent-Type: application/javascript\r\n\r\n'+code+b'\r\n--x\r\nContent-Type: text/plain\r\n\r\nextra\r\n--x--\r\n'
    self.assertFalse(m.bundle_matches('multipart/form-data; boundary=x',extra))
+
+ def test_only_terminal_source_map_ignored(self):
+  import hashlib
+  from unittest.mock import patch
+  code=b'export default {}\n'
+  with patch.object(m,'BASELINE_WITHOUT_MAP',hashlib.sha256(code).hexdigest()):
+   self.assertTrue(m.bundle_without_map_matches('application/javascript',code+b'//# sourceMappingURL=example.map\n'))
+   self.assertFalse(m.bundle_without_map_matches('application/javascript',code+b'//# sourceMappingURL=example.map\nconsole.log(1)'))
+   self.assertFalse(m.bundle_without_map_matches('application/json',code))
