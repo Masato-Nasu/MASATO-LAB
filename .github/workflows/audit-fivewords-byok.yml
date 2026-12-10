@@ -83,3 +83,30 @@ jobs:
               norm=lambda b:b.replace(b'\r\n',b'\n').strip()
               print('CHECKOUT_COMPARE',path,'REMOTE_BYTES',len(raw),'LOCAL_BYTES',len(local),'EXACT',raw==local,'NORMALIZED',norm(raw)==norm(local),'HTML',raw.lstrip().startswith((b'<!DOCTYPE html',b'<!doctype html',b'<html')),'SHA256',hashlib.sha256(raw).hexdigest())
           PY
+      - name: Identify actual public build without exposing source or credentials
+        run: |
+          python3 - <<'PY'
+          import urllib.request,re,json,hashlib
+          from html.parser import HTMLParser
+          root='https://five-words-3d0.pages.dev/'
+          def get(path):
+              with urllib.request.urlopen(urllib.request.Request(root+path,headers={'User-Agent':'Mozilla/5.0','Cache-Control':'no-cache'}),timeout=20) as r:return r.read(3000000)
+          class Parser(HTMLParser):
+              def handle_starttag(self,tag,attrs):
+                  a=dict(attrs)
+                  for k in ('src','href'):
+                      v=a.get(k,'')
+                      if tag in ('script','link') and re.fullmatch(r'[A-Za-z0-9_./?=-]{1,150}',v):print('ASSET_REFERENCE',tag,v)
+          raw=get('');s=raw.decode()
+          Parser().feed(s)
+          print('INLINE_SCRIPT_COUNT',len(re.findall(r'<script(?:\s[^>]*)?>',s,re.I)))
+          print('STORAGE_KEY_NAMES',sorted(set(re.findall(r'''(?:localStorage|sessionStorage)\.(?:getItem|setItem|removeItem)\(\s*['"]([A-Za-z0-9_.:-]{1,100})['"]''',s))))
+          for m in re.finditer(r'<script(?:\s[^>]*)?>([\s\S]*?)</script>',s,re.I):
+              body=m.group(1)
+              if not body.strip():continue
+              print('INLINE_SCRIPT_HASH',hashlib.sha256(body.encode()).hexdigest(),'LENGTH',len(body),'API', 'api.openai.com' in body,'BYOK','apiKey' in body,'LOCAL_STORAGE','localStorage' in body)
+          for p in ('sw.js','manifest.webmanifest'):
+              b=get(p);print('PUBLIC_FILE_HASH',p,hashlib.sha256(b).hexdigest())
+              if p.endswith('.json') or p.endswith('.webmanifest'):
+                  j=json.loads(b);print('MANIFEST_NAME',j.get('name'),'START',j.get('start_url'))
+          PY
