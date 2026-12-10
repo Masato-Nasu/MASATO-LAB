@@ -14,7 +14,8 @@ const openAI = {
   },
   generate(fetcher, operation, model, options) {
     return fetcher(this.base + this.paths[operation], {
-      ...options, method: 'POST', redirect: 'manual',
+      ...options, method: 'POST', redirect: 'error', cache: 'no-store',
+      credentials: 'omit', referrerPolicy: 'no-referrer',
       body: JSON.stringify({ ...JSON.parse(options.body), model })
     });
   }
@@ -49,7 +50,7 @@ export function selectModel(profile, prices, available, preferred) {
 // Workers resolve per request and never share authenticated results between users.
 let browserList;
 async function listAvailable(adapter, fetcher, auth, signal) {
-  const options = {headers: {Authorization: auth}, signal, cache: 'no-store', redirect: 'manual'};
+  const options = {headers: {Authorization: auth}, signal, cache: 'no-store', redirect: 'error', credentials: 'omit', referrerPolicy: 'no-referrer'};
   if (typeof window === 'undefined') return adapter.models(fetcher, options);
   const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(auth));
   const account = Array.from(new Uint8Array(bytes)).join(',');
@@ -67,7 +68,7 @@ export async function discoverAI(options, {
   if (!adapter) throw Error('未対応のAPI提供元です。');
   const {signal} = options;
   const policyResponse = await (loadPolicy ? loadPolicy(signal) :
-    fetch(new URL('./policy.json', import.meta.url), { signal, cache: 'no-store', credentials: 'omit', redirect: 'manual' }));
+    fetch(new URL('./policy.json', import.meta.url), { signal, cache: 'no-store', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer' }));
   if (!policyResponse.ok) throw Error('モデルの利用条件を読み込めませんでした。');
   const {profiles, prices} = await policyResponse.json();
   const auth = new Headers(options.headers).get('Authorization');
