@@ -175,3 +175,46 @@ jobs:
           except Exception as e:
               print('SOURCE_COMPARISON_UNAVAILABLE',type(e).__name__,getattr(e,'code',''))
           PY
+      - name: Diagnose historical application differences without exporting source
+        env:
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TOKEN: ${{ secrets.CLOUDFLARE_MAINTENANCE_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json,os,re,urllib.request,difflib,hashlib
+          from email import policy
+          from email.parser import BytesParser
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs):return None
+          opener=urllib.request.build_opener(NoRedirect())
+          def get(url,token=None):
+              headers={'Accept-Encoding':'identity'}
+              if token:headers['Authorization']='Bearer '+token
+              with opener.open(urllib.request.Request(url,headers=headers),timeout=25) as r:
+                  b=r.read(16000001)
+                  if len(b)>16000000:raise ValueError('oversized')
+                  return r.headers.get('Content-Type',''),b
+          root='https://api.cloudflare.com/client/v4/accounts/'+os.environ['ACCOUNT']+'/workers/scripts/tangocho2-notifications'
+          ct,body=get(root,os.environ['TOKEN'])
+          if not ct.lower().startswith('multipart/'):raise SystemExit('MULTIPART_UNAVAILABLE')
+          msg=BytesParser(policy=policy.default).parsebytes(b'Content-Type: '+ct.encode('ascii')+b'\r\nMIME-Version: 1.0\r\n\r\n'+body)
+          sources=[]
+          for p in msg.iter_parts():
+              b=p.get_payload(decode=True)
+              try:
+                  m=json.loads(b)
+                  if m.get('version')==3:sources.extend(c for s,c in zip(m.get('sources',[]),m.get('sourcesContent',[])) if isinstance(c,str) and re.search(r'(^|/)worker\.mjs$',s))
+              except Exception:pass
+          if len(sources)!=1:raise SystemExit('SOURCE_MAP_WORKER_NOT_UNIQUE')
+          remote=sources[0].replace('\r\n','\n').strip()
+          baseline=get('https://raw.githubusercontent.com/Masato-Nasu/TANGO-CHO2/b50b603a38cb5b93692c1019d7d40be77ce477df/notifications/worker.mjs')[1].decode().replace('\r\n','\n').strip()
+          for rev in ['2e6da0ffdea9e846da9f273b790e7edcd6d0b3ea','fe131a10b47b63b5c54cc9591567e1b104ce0504','b50b603a38cb5b93692c1019d7d40be77ce477df']:
+              expected=get('https://raw.githubusercontent.com/Masato-Nasu/TANGO-CHO2/'+rev+'/notifications/worker.mjs')[1].decode().replace('\r\n','\n').strip()
+              print('HISTORY_MATCH',rev[:8],remote==expected)
+          a=baseline.splitlines();b=remote.splitlines()
+          ops=[(tag,i+1,j,k+1,l) for tag,i,j,k,l in difflib.SequenceMatcher(a=a,b=b,autojunk=False).get_opcodes() if tag!='equal']
+          print('BASELINE_LINE_COUNT',len(a),'MAPPED_LINE_COUNT',len(b),'DIFF_RANGES',len(ops))
+          if len(ops)<=25:print('DIFF_BASELINE_AND_MAPPED_LINE_RANGES',json.dumps(ops))
+          markers={'custom_schedules':'scheduleVersion:2','default_times':"['08:45','18:15']", 'token_auth':'token_hash','push_no_redirect':"redirect:'error'",'strict_media':"application/jsonx",'every_minute_slot':'notificationSlot','registration_route':"pathname==='/subscriptions'",'stream_body':'getReader()'}
+          for name,marker in markers.items():print('KNOWN_MARKER',name,marker in remote)
+          PY
