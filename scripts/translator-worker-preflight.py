@@ -11,6 +11,9 @@ from email.parser import BytesParser
 MAX=16*1024*1024
 BASELINE='234e7eebc1fb5b7e359c77a515b3475592a1dc78'
 BLOB='5409e09a8921839c5368e29e217d43d45f251267'
+# Public baseline dry-run, Wrangler 4.172.1, run 48459696979.
+BUNDLE='b889e9e82609e3c6510ff3177648466c67b308604e62cf1c80d660a3f44fa537'
+BUNDLE_NO_MAP='da20d67e2050e541118d6567da61d1d5914a4f723ec1ce20bfa28ad50bb22129'
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,*args,**kwargs):
@@ -38,6 +41,11 @@ def modules(content_type,body):
         return [(content_type.split(';')[0].lower(),body)]
     raise ValueError('unexpected content type')
 
+def bundle_matches(data, expected_hash=BUNDLE, stripped_hash=BUNDLE_NO_MAP):
+    exact=hashlib.sha256(data).hexdigest()==expected_hash
+    stripped=re.sub(rb'(?m)^//[#@] sourceMappingURL=[^\r\n]*(?:\r?\n)?\Z',b'',data)
+    return exact,hashlib.sha256(stripped).hexdigest()==stripped_hash
+
 def compare(content_type,body,expected):
     parts=modules(content_type,body)
     scripts=[data for kind,data in parts if kind in ('application/javascript','text/javascript','application/octet-stream','text/plain') and isinstance(data,bytes)]
@@ -50,7 +58,8 @@ def compare(content_type,body,expected):
                 obj=json.loads(base64.b64decode(m.group(1),validate=True))
                 source_map_match |= any(isinstance(s,str) and s.encode()==expected for s in obj.get('sourcesContent',[]))
             except (ValueError,TypeError,AttributeError): pass
-    return {'exact_single_module_match':exact,'embedded_source_map_match':source_map_match,'script_module_count':len(scripts)}
+    bundle_exact,bundle_no_map=bundle_matches(scripts[0]) if len(parts)==1 and len(scripts)==1 else (False,False)
+    return {'exact_single_module_match':exact,'embedded_source_map_match':source_map_match,'script_module_count':len(scripts),'wrangler_bundle_exact_match':bundle_exact,'wrangler_bundle_without_terminal_map_match':bundle_no_map}
 
 def main():
     account=os.environ.get('CLOUDFLARE_ACCOUNT_ID','')
@@ -71,7 +80,7 @@ def main():
     result['other_binding_count']=sum(b.get('name')!='ASSETS' for b in bindings)
     result['production_change_performed']=False
     print(json.dumps(result,sort_keys=True))
-    if not result['exact_single_module_match']: print('Executable equality remains unverified; no deployment authorized.')
+    if not (result['exact_single_module_match'] or result['wrangler_bundle_exact_match']): print('Executable equality remains unverified; no deployment authorized.')
 
 if __name__=='__main__':
     try: main()
