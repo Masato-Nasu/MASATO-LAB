@@ -1,0 +1,5 @@
+# KUSUDAMA quota release
+
+The pinned revision aede631d73da8d69c057b07a7f8194c3b1dabb71 adds atomic creation limits and bounded request bodies. The production workflow first checks the existing Pages project and DB binding, then checks the D1 identity and expected gifts schema and owner index. If the creation-time index is missing, a Time Travel bookmark must be available before applying the single additive index. It checks the index after creation. No user rows are read, exported, deleted or updated by the migration. A missing D1 permission or unexpected schema stops deployment. The existing mirror release is unchanged and is also rebuilt by this shared workflow.
+
+The limits are 30 per owner per hour and 300 overall per hour; a new owner cookie bypasses only the per-owner limit. These are coarse creation quotas, not strict network-level request or billing caps. Existing gifts remain readable. Roll back by republishing the prior KUSUDAMA revision; the additive index can remain. Do not use database restore automatically because it can discard later gifts.
