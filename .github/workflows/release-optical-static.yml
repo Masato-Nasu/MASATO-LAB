@@ -1,0 +1,160 @@
+name: Publish reviewed optical static releases
+on:
+  push:
+    branches: [release/optical-static-20261210]
+permissions:
+  contents: read
+concurrency:
+  group: optical-static-production-release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: afterlight
+            repo: AFTERLIGHT
+            revision: eb7116887a21e64104f590ec87dd033ab26ee243
+            host: afterlight-3kh.pages.dev
+            old_cache: afterlight-ripple-pwa-v1
+            new_cache: afterlight-ripple-pwa-v2
+          - project: phi-code
+            repo: MASATO-LAB
+            revision: d72e7e3c2d2586828346823842c2fb641960af56
+            host: phi-code.pages.dev
+            old_cache: phi-code-v0.7.1
+            new_cache: phi-code-v0.7.4
+    env:
+      PROJECT: ${{ matrix.project }}
+      SOURCE_REPO: ${{ matrix.repo }}
+      REVISION: ${{ matrix.revision }}
+      PUBLIC_HOST: ${{ matrix.host }}
+      OLD_CACHE: ${{ matrix.old_cache }}
+      NEW_CACHE: ${{ matrix.new_cache }}
+    steps:
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Stage reviewed files and test without deployment credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          src="$RUNNER_TEMP/optical-source"
+          stage="$RUNNER_TEMP/optical-stage"
+          mkdir -p "$src" "$stage"
+          git init -q "$src"
+          git -C "$src" fetch -q --depth=1 "https://github.com/Masato-Nasu/$SOURCE_REPO.git" "$REVISION"
+          git -C "$src" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$src" rev-parse HEAD)" = "$REVISION"
+          if [ "$PROJECT" = afterlight ]; then
+            (cd "$src" && npm test && node --test tests/security.test.mjs)
+            git -C "$src" archive HEAD index.html restore.html style.css ripple README.md docs | tar -x -C "$stage"
+          elif [ "$PROJECT" = phi-code ]; then
+            (cd "$src" && node --test tests/phi-code-security.mjs)
+            git -C "$src" archive HEAD apps/phi-code | tar -x --strip-components=2 -C "$stage"
+          else
+            exit 1
+          fi
+          python3 - <<'PY'
+          import os,re,hashlib,base64
+          from pathlib import Path
+          stage=Path(os.environ['RUNNER_TEMP'])/'optical-stage'
+          hashes=[]
+          for html in stage.rglob('*.html'):
+              for attrs,body in re.findall(rb'<script\b([^>]*)>(.*?)</script>',html.read_bytes(),re.I|re.S):
+                  if not re.search(rb'\bsrc\s*=',attrs,re.I):
+                      hashes.append("'sha256-"+base64.b64encode(hashlib.sha256(body).digest()).decode()+"'")
+          policy="default-src 'none'; script-src 'self'"+(' '+' '.join(sorted(set(hashes))) if hashes else '')+"; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
+          sw='/ripple/sw.js' if os.environ['PROJECT']=='afterlight' else '/sw.js'
+          manifest='/ripple/manifest.webmanifest' if os.environ['PROJECT']=='afterlight' else '/manifest.webmanifest'
+          (stage/'_headers').write_text("/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  Permissions-Policy: camera=(self), microphone=(), geolocation=()\n  Content-Security-Policy: "+policy+"\n\n"+sw+"\n  Cache-Control: no-cache\n\n"+manifest+"\n  Cache-Control: no-cache\n")
+          if not (stage/sw.lstrip('/')).is_file():raise SystemExit('Expected worker missing')
+          if os.environ['NEW_CACHE'] not in (stage/sw.lstrip('/')).read_text():raise SystemExit('Unexpected staged version')
+          print('STAGED_REVIEWED_RELEASE_AND_HEADERS')
+          PY
+          npm install --prefix "$RUNNER_TEMP/wrangler-cli" --ignore-scripts --no-audit --no-fund wrangler@4.172.1
+      - name: Preflight, deploy the exact existing project and verify public assets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os,re,json,subprocess,time,urllib.request,urllib.error
+          from pathlib import Path
+          e=os.environ
+          project=e['PROJECT']; host=e['PUBLIC_HOST']
+          allowed={'afterlight':'afterlight-3kh.pages.dev','phi-code':'phi-code.pages.dev'}
+          if allowed.get(project)!=host:raise SystemExit('PROJECT_TARGET_MISMATCH')
+          account=e.get('CLOUDFLARE_ACCOUNT_ID',''); token=e.get('CLOUDFLARE_API_TOKEN','')
+          if not token or not re.fullmatch('[a-fA-F0-9]{32}',account):raise SystemExit('EXISTING_CREDENTIALS_UNAVAILABLE')
+          url='https://api.cloudflare.com/client/v4/accounts/'+account+'/pages/projects/'+project
+          stage=Path(e['RUNNER_TEMP'])/'optical-stage'
+          binding_keys=('kv_namespaces','d1_databases','r2_buckets','durable_object_namespaces','queues','services','analytics_engine_datasets','ai','vectorize','hyperdrive','env_vars','secrets','dispatch_namespace','mtls_certificates','workflows')
+          def project_read():
+              try:
+                  req=urllib.request.Request(url,headers={'Authorization':'Bearer '+token,'Accept':'application/json'})
+                  with urllib.request.urlopen(req,timeout=15) as r: data=json.load(r)
+              except urllib.error.HTTPError as ex:raise SystemExit('CLOUDFLARE_READ_HTTP_'+str(ex.code))
+              except Exception:raise SystemExit('CLOUDFLARE_READ_FAILED')
+              if not data.get('success'):raise SystemExit('CLOUDFLARE_READ_REJECTED')
+              p=data['result']
+              config=p.get('deployment_configs',{}).get('production',{}) or {}
+              if p.get('name')!=project or p.get('subdomain')!=host or p.get('production_branch')!='main':raise SystemExit('PROJECT_IDENTITY_CHANGED')
+              if (p.get('source') or {}).get('type') or (p.get('build_config') or {}).get('build_command') or any(config.get(k) for k in binding_keys):raise SystemExit('UNEXPECTED_BUILD_OR_BINDINGS')
+              dep=p.get('canonical_deployment') or {}
+              if not dep.get('id') or (dep.get('latest_stage') or {}).get('status')!='success':raise SystemExit('CANONICAL_DEPLOYMENT_NOT_HEALTHY')
+              return dep['id'],config
+          public='https://'+host+'/'
+          prefix='ripple/' if project=='afterlight' else ''
+          def get(path):
+              req=urllib.request.Request(public+path,headers={'Cache-Control':'no-cache','User-Agent':'MASATO-LAB-release-verification'})
+              with urllib.request.urlopen(req,timeout=15) as r:
+                  if not r.geturl().startswith(public):raise ValueError('Unexpected redirect')
+                  data=r.read(8388609)
+                  if len(data)>8388608:raise ValueError('Oversized response')
+                  return data,r.headers
+          swpath=prefix+'sw.js'
+          policy=next(l.split(': ',1)[1] for l in (stage/'_headers').read_text().splitlines() if 'Content-Security-Policy:' in l)
+          previous,config=project_read()
+          live,_=get(swpath)
+          match=re.search(rb"(?:phi-code-v|afterlight-ripple-pwa-v)[0-9.]+",live)
+          if not match:raise SystemExit('PUBLIC_BASELINE_UNKNOWN')
+          version=match.group().decode()
+          if version not in (e['OLD_CACHE'],e['NEW_CACHE']):raise SystemExit('UNEXPECTED_PUBLIC_VERSION')
+          if version==e['NEW_CACHE'] and live!=(stage/swpath).read_bytes():raise SystemExit('NEW_VERSION_CONTENT_MISMATCH')
+          print('VERIFIED_EXISTING_STATIC_PROJECT_AND_BASELINE',flush=True)
+          def verify():
+              for f in sorted(stage.rglob('*')):
+                  if not f.is_file() or f.name in ('_headers','README.md'):continue
+                  name=f.relative_to(stage).as_posix()
+                  path={'index.html':'','ripple/index.html':'ripple/','restore.html':'restore'}.get(name,name)
+                  data,h=get(path)
+                  if data!=f.read_bytes():raise ValueError('Public file mismatch: '+name)
+                  if name.endswith('.html'):
+                      if h.get('Content-Security-Policy')!=policy:raise ValueError('CSP mismatch: '+name)
+                      if h.get('X-Content-Type-Options')!='nosniff' or h.get('Referrer-Policy')!='no-referrer' or 'camera=(self)' not in (h.get('Permissions-Policy') or ''):raise ValueError('Security headers mismatch: '+name)
+              print('ALL_REVIEWED_PUBLIC_ASSETS_AND_HEADERS_VERIFIED',flush=True)
+          if version==e['NEW_CACHE']:
+              try: verify()
+              except Exception:raise SystemExit('NEW_RELEASE_PRESENT_BUT_NOT_FULLY_VERIFIED; NO REDEPLOY')
+              print('ALREADY_LIVE_NO_DEPLOY');raise SystemExit(0)
+          if project_read()!=(previous,config):raise SystemExit('PRODUCTION_CHANGED_DURING_PREFLIGHT')
+          cli=Path(e['RUNNER_TEMP'])/'wrangler-cli/node_modules/.bin/wrangler'
+          result=subprocess.run([str(cli),'pages','deploy',str(stage),'--project-name='+project,'--branch=main','--commit-hash='+e['REVISION']],cwd=stage,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=420)
+          if result.returncode:raise SystemExit('WRANGLER_DEPLOY_FAILED; OUTPUT_WITHHELD')
+          print('DEPLOY_COMMAND_SUCCEEDED',flush=True)
+          for attempt in range(8):
+              try:
+                  current,current_config=project_read()
+                  if current==previous or current_config!=config:raise ValueError('Deployment or configuration not verified')
+                  verify()
+                  print('PRODUCTION_RELEASE_VERIFIED_NO_DATABASE_WRITES',flush=True)
+                  break
+              except (Exception,SystemExit) as ex:
+                  if attempt==7:raise SystemExit('POST_DEPLOY_VERIFICATION_FAILED: '+str(ex)[:160])
+                  time.sleep(5)
+          PY
