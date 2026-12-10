@@ -82,3 +82,50 @@ jobs:
               except Exception:service=False
               print(label,'HTTP',status,'WORKER_FORBIDDEN_BODY',b.strip()==b'Forbidden','HTML',b.lstrip().lower().startswith((b'<!doctype html',b'<html')),'CORS_MATCH',h.get('Access-Control-Allow-Origin')==origin,'SERVICE_MATCH',service)
           PY
+      - name: Pin the reviewed active version and database without outputting identifiers
+        env:
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TOKEN: ${{ secrets.CLOUDFLARE_MAINTENANCE_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json,os,re,hashlib,urllib.request,urllib.error
+          account=os.environ['ACCOUNT'];token=os.environ['TOKEN']
+          if not re.fullmatch('[a-fA-F0-9]{32}',account) or not token:raise SystemExit('Credentials unavailable')
+          root='https://api.cloudflare.com/client/v4/accounts/'+account
+          worker='/workers/scripts/tangocho2-notifications'
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs):return None
+          opener=urllib.request.build_opener(NoRedirect())
+          def call(path,sql=None):
+              headers={'Authorization':'Bearer '+token,'Accept':'application/json'}
+              data=None
+              if sql is not None:headers['Content-Type']='application/json';data=json.dumps({'sql':sql}).encode()
+              try:
+                  with opener.open(urllib.request.Request(root+path,headers=headers,data=data),timeout=25) as r:obj=json.load(r)
+              except urllib.error.HTTPError as e:raise SystemExit('READ_HTTP_'+str(e.code))
+              if not obj.get('success'):raise SystemExit('READ_REJECTED')
+              return obj['result']
+          def digest(s):return hashlib.sha256(s.encode()).hexdigest()
+          deployments=call(worker+'/deployments')
+          if isinstance(deployments,dict):deployments=deployments['deployments']
+          active=max(deployments,key=lambda x:x['created_on'])['versions']
+          if len(active)!=1 or active[0]['percentage']!=100:raise SystemExit('SPLIT_DEPLOYMENT')
+          vid=active[0]['version_id']
+          v=call(worker+'/versions/'+vid)
+          resources=v.get('resources',{});runtime=resources.get('script_runtime',{})
+          byname={b['name']:b for b in resources.get('bindings',[])}
+          expected={'DB':'d1','ALLOWED_ORIGIN':'plain_text','VAPID_SUBJECT':'plain_text','VAPID_PUBLIC_KEY':'secret_text','VAPID_PRIVATE_KEY':'secret_text'}
+          if {k:b.get('type') for k,b in byname.items()}!=expected:raise SystemExit('BINDINGS_UNEXPECTED')
+          db=byname['DB'].get('id') or byname['DB'].get('database_id')
+          if not re.fullmatch('[a-fA-F0-9-]{36}',db or ''):raise SystemExit('DB_ID_UNEXPECTED')
+          if runtime.get('compatibility_date')!='2026-11-04' or runtime.get('compatibility_flags')!=['nodejs_compat']:raise SystemExit('RUNTIME_UNEXPECTED')
+          if byname['ALLOWED_ORIGIN'].get('text')!='https://masato-nasu.github.io' or byname['VAPID_SUBJECT'].get('text')!='https://masato-nasu.github.io/TANGO-CHO2/':raise SystemExit('PUBLIC_CONFIG_UNEXPECTED')
+          info=call('/d1/database/'+db)
+          if info.get('name')!='tangocho2-notifications':raise SystemExit('DATABASE_NAME_UNEXPECTED')
+          for table,expected_cols in [('subscriptions',{'id','endpoint','subscription','token_hash','last_slot','created_at'}),('schedules',{'subscription_id','times'})]:
+              rows=call('/d1/database/'+db+'/query','PRAGMA table_info('+table+')')
+              if len(rows)!=1 or not rows[0].get('success') or {x['name'] for x in rows[0]['results']}!=expected_cols:raise SystemExit('SCHEMA_UNEXPECTED')
+          print('BASELINE_VERSION_SHA256',digest(vid))
+          print('BASELINE_D1_SHA256',digest(db))
+          print('REQUIRED_SCHEMA_VERIFIED_WITHOUT_ROW_READ')
+          PY
