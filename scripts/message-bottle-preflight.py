@@ -4,6 +4,8 @@ import hashlib
 from email import policy
 from email.parser import BytesParser
 import os
+import subprocess
+from pathlib import Path
 import re
 import urllib.request
 import urllib.error
@@ -37,6 +39,29 @@ def bundle_without_map_matches(content_type,body):
     data=re.sub(rb'(?m)^//[#@] sourceMappingURL=[^\r\n]*(?:\r?\n)?\Z',b'',data)
     return hashlib.sha256(data).hexdigest()==BASELINE_WITHOUT_MAP
 
+def compare_public_candidates(content_type,body):
+    data=script_bytes(content_type,body)
+    result={'production_single_script':data is not None,'candidate_exact_matches':[],'candidate_normalized_matches':[],'candidate_comparison_available':False}
+    path=os.environ.get('BOTTLE_PUBLIC_CANDIDATES')
+    if data is None or not path: return result
+    try:
+        candidates=[json.loads(line) for line in Path(path).read_text().splitlines()]
+        allowed={'da47d40996b5c44751bcf47c39f1d2387042cead','1605cfb6c7d0d16c634a94da112decbf62a82bd4'}
+        for c in candidates:
+            if c['candidate'].rsplit('-',1)[0] not in allowed or c['candidate'].rsplit('-',1)[1] not in ('default','minified') or not all(re.fullmatch('[0-9a-f]{64}',c[k]) for k in ('exact','normalized')):
+                raise ValueError('invalid public candidate')
+        result['candidate_exact_matches']=[c['candidate'] for c in candidates if c['exact']==hashlib.sha256(data).hexdigest()]
+        # Do not pass Cloudflare credentials to the parser subprocess.
+        env={k:os.environ[k] for k in ('PATH','BOTTLE_ESBUILD_PACKAGE') if k in os.environ}
+        script=Path(__file__).with_name('message-bottle-normalize.mjs')
+        p=subprocess.run(['node',str(script)],input=data,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,env=env,timeout=30,check=True)
+        normalized=p.stdout.decode().strip()
+        if not re.fullmatch('[0-9a-f]{64}',normalized): raise ValueError('invalid parser output')
+        result['candidate_normalized_matches']=[c['candidate'] for c in candidates if c['normalized']==normalized]
+        result['candidate_comparison_available']=True
+    except (OSError,ValueError,TypeError,KeyError,subprocess.SubprocessError): pass
+    return result
+
 def run(call):
     result={}
     settings=call('/workers/scripts/'+WORKER+'/settings')
@@ -48,6 +73,7 @@ def run(call):
         raise ValueError('Invalid DB binding')
     result['db_binding_verified']=True
     content_type,body=call('/workers/scripts/'+WORKER,raw=True)
+    result.update(compare_public_candidates(content_type,body))
     result['historical_worker_bundle_exact_match']=bundle_matches(content_type,body)
     result['historical_worker_without_terminal_map_match']=bundle_without_map_matches(content_type,body)
     result['compatibility_date_matches']=settings.get('compatibility_date')=='2026-11-06'

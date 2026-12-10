@@ -53,3 +53,22 @@ class Preflight(unittest.TestCase):
    self.assertTrue(m.bundle_without_map_matches('application/javascript',code+b'//# sourceMappingURL=example.map\n'))
    self.assertFalse(m.bundle_without_map_matches('application/javascript',code+b'//# sourceMappingURL=example.map\nconsole.log(1)'))
    self.assertFalse(m.bundle_without_map_matches('application/json',code))
+
+ def test_candidate_no_secret_env_or_source_output(self):
+  from unittest.mock import patch
+  import hashlib,json,tempfile,os
+  code=b'export default {}'
+  digest=hashlib.sha256(code).hexdigest()
+  candidate='da47d40996b5c44751bcf47c39f1d2387042cead-default'
+  with tempfile.TemporaryDirectory() as d:
+   p=Path(d)/'candidates'
+   p.write_text(json.dumps({'candidate':candidate,'exact':digest,'normalized':digest}))
+   with patch.dict(os.environ,{'BOTTLE_PUBLIC_CANDIDATES':str(p),'CLOUDFLARE_API_TOKEN':'fixture-never-pass'}):
+    with patch.object(m.subprocess,'run') as call:
+     call.return_value.stdout=digest.encode()
+     result=m.compare_public_candidates('application/javascript',code)
+     self.assertEqual(result['candidate_exact_matches'],[candidate])
+     self.assertEqual(result['candidate_normalized_matches'],[candidate])
+     self.assertTrue(result['candidate_comparison_available'])
+     self.assertNotIn('CLOUDFLARE_API_TOKEN',call.call_args.kwargs['env'])
+     self.assertNotIn(digest,str(result))
