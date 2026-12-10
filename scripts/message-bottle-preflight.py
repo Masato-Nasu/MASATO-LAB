@@ -91,6 +91,50 @@ def compare_public_candidates(content_type,body):
     except (OSError,ValueError,TypeError,KeyError,subprocess.SubprocessError): pass
     return result
 
+
+def version_shape(call,settings):
+    """Report only fixed structural booleans/counts; never emit identifiers or binding values."""
+    prefix='/workers/scripts/'+WORKER
+    deployments=call(prefix+'/deployments')
+    if isinstance(deployments,dict): deployments=deployments.get('deployments')
+    if not isinstance(deployments,list) or not deployments: raise ValueError('deployment list unavailable')
+    latest=max(deployments,key=lambda x:x['created_on'])
+    active=latest.get('versions',[])
+    if len(active)!=1 or active[0].get('percentage')!=100: raise ValueError('split deployment')
+    vid=active[0].get('version_id','')
+    if not isinstance(vid,str) or not re.fullmatch(r'[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}',vid): raise ValueError('invalid version id')
+    v=call(prefix+'/versions/'+vid)
+    if not isinstance(v,dict): raise ValueError('invalid version')
+    resources=v.get('resources')
+    if not isinstance(resources,dict): return {'resources_object':False}
+    runtime=resources.get('script_runtime')
+    bindings=resources.get('bindings')
+    out={'resources_object':True,'runtime_object':isinstance(runtime,dict),'bindings_array':isinstance(bindings,list),'version_id_matches':v.get('id')==vid}
+    if isinstance(runtime,dict):
+        out['compatibility_date_matches']=runtime.get('compatibility_date')==settings.get('compatibility_date')
+        out['compatibility_flags_match']=sorted(runtime.get('compatibility_flags') or [])==sorted(settings.get('compatibility_flags') or [])
+    if isinstance(bindings,list):
+        out['all_bindings_objects']=all(isinstance(b,dict) for b in bindings)
+        if not out['all_bindings_objects']: return out
+        out['binding_count']=len(bindings)
+        out['named_binding_count']=sum(isinstance(b.get('name'),str) for b in bindings)
+        byname={b.get('name'):b for b in bindings}
+        current={b.get('name'):b for b in settings.get('bindings',[])}
+        out['names_match']=set(byname)==set(current)
+        out['types_match']=all(byname.get(k,{}).get('type')==b.get('type') for k,b in current.items())
+        db=byname.get('DB',{})
+        ref=current.get('DB',{}).get('id')
+        out['db_id_string']=isinstance(db.get('id'),str)
+        out['database_id_string']=isinstance(db.get('database_id'),str)
+        out['db_id_matches_settings']=bool(ref and db.get('id')==ref)
+        out['database_id_matches_settings']=bool(ref and db.get('database_id')==ref)
+        out['line_text_present']=isinstance(byname.get('LINE_OFFICIAL_ID',{}).get('text'),str)
+        out['line_text_matches_settings']=bool(current.get('LINE_OFFICIAL_ID',{}).get('text') and byname.get('LINE_OFFICIAL_ID',{}).get('text')==current['LINE_OFFICIAL_ID']['text'])
+        out['model_text_matches']=byname.get('OPENAI_MODEL',{}).get('text')=='gpt-5-mini'
+        out['assets_present']=byname.get('ASSETS',{}).get('type')=='assets'
+        out['required_secrets_present']=REQUIRED <= {k for k,b in byname.items() if b.get('type')=='secret_text'}
+    return out
+
 def run(call):
     result={}
     settings=call('/workers/scripts/'+WORKER+'/settings')
@@ -101,6 +145,8 @@ def run(call):
     if not re.fullmatch(r'[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}',db,re.I):
         raise ValueError('Invalid DB binding')
     result['db_binding_verified']=True
+    try: result['version_shape']=version_shape(call,settings)
+    except (RuntimeError,ValueError,KeyError,TypeError,AttributeError): result['version_shape']={'unavailable':True}
     content_type,body=call('/workers/scripts/'+WORKER,raw=True)
     result.update(format_diagnostics(content_type,body))
     result.update(compare_public_candidates(content_type,body))
