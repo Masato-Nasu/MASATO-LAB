@@ -27,23 +27,31 @@ jobs:
               try:
                   with urllib.request.urlopen(q,timeout=15) as r: data=json.load(r)
               except urllib.error.HTTPError as e:
-                  print('CLOUDFLARE_READ_HTTP_STATUS',e.code);raise SystemExit(1)
+                  print('CLOUDFLARE_READ_HTTP_STATUS',e.code);return None
               except Exception:
                   print('CLOUDFLARE_READ_FAILED');raise SystemExit(1)
               if not data.get('success'):print('CLOUDFLARE_READ_REJECTED');raise SystemExit(1)
               return data
           wanted={'afterlight-3kh.pages.dev','phi-code.pages.dev'}
           found={}
-          for page in range(1,21):
-              result=get('?per_page=100&page='+str(page))
-              for item in result['result']:
-                  if item.get('subdomain') in wanted: found[item['subdomain']]=item['name']
-              if len(found)==len(wanted) or page>=result.get('result_info',{}).get('total_pages',page):break
+          for name in ('afterlight-3kh','afterlight','phi-code'):
+              result=get('/'+name)
+              if result and result.get('result',{}).get('subdomain') in wanted:
+                  item=result['result'];found[item['subdomain']]=item['name']
+          if len(found)!=len(wanted):
+              for page in range(1,21):
+                  result=get('' if page==1 else '?page='+str(page))
+                  if not result: break
+                  for item in result['result']:
+                      if item.get('subdomain') in wanted: found[item['subdomain']]=item['name']
+                  if len(found)==len(wanted) or page>=result.get('result_info',{}).get('total_pages',page):break
           for host in sorted(wanted):
               if host not in found: print('PROJECT_NOT_FOUND',host);continue
               name=found[host]
               if not re.fullmatch('[a-z0-9-]+',name):print('PROJECT_NAME_UNEXPECTED',host);continue
-              p=get('/'+name)['result']
+              response=get('/'+name)
+              if not response: raise SystemExit(1)
+              p=response['result']
               production=p.get('deployment_configs',{}).get('production',{}) or {}
               binding_keys=('kv_namespaces','d1_databases','r2_buckets','durable_object_namespaces','queues','services','analytics_engine_datasets','ai','vectorize','hyperdrive','env_vars','secrets','dispatch_namespace','mtls_certificates','workflows')
               bindings=sum(bool(production.get(k)) for k in binding_keys)
