@@ -80,3 +80,26 @@ test('within-budget compatible models take priority, with the most recent releas
   await requestAI(profile,options,config);
   assert.equal(posts[0].model,'next');
 });
+
+test('grammar tutor rejects oversized streamed JSON before API discovery',async()=>{
+ const original=globalThis.fetch;let count=0;
+ globalThis.fetch=async()=>{count++;throw Error('unexpected upstream')};
+ const url='https://test/apps/grammar-studio/api/tutor';
+ const headers={Authorization:'Bearer sk-123456789012345','Content-Type':'application/json'};
+ try{
+  for(const [extra,body,status] of [
+   [{'Content-Length':'20001'},'{}',413],
+   [{},JSON.stringify({message:'あ'.repeat(7000)}),413],
+   [{'Origin':'https://other.test'},'{}',403],
+   [{'Sec-Fetch-Site':'cross-site'},'{}',403],
+   [{'Content-Type':'application/jsonx'},'{}',415],
+   [{},'[]',400]
+  ]){
+   const response=await worker.fetch(new Request(url,{method:'POST',headers:{...headers,...extra},body}),{});
+   assert.equal(response.status,status);assert.equal(response.headers.get('Cache-Control'),'no-store');
+  }
+  const body=new ReadableStream({start(c){c.enqueue(new Uint8Array(11000));c.enqueue(new Uint8Array(11000));c.close()}});
+  assert.equal((await worker.fetch(new Request(url,{method:'POST',headers,body,duplex:'half'}),{})).status,413);
+  assert.equal(count,0);
+ }finally{globalThis.fetch=original}
+});
