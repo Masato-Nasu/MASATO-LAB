@@ -65,4 +65,35 @@ jobs:
               files=[p for p in (Path(os.environ['RUNNER_TEMP'])/('bundle-'+rev)).rglob('*') if p.is_file() and p.suffix in ('.js','.mjs','.cjs')]
               local=[p.read_bytes() for p in files]
               print('HISTORICAL_BUNDLE',rev[:8],'LOCAL_MODULES',len(local),'EXACT',sorted(executable)==sorted(local),'STRIPPED',sorted(map(strip,executable))==sorted(map(strip,local)))
+          def normalized(b):
+              return strip(b).replace(b'\r\n',b'\n').strip()
+          def app_tail(b):
+              b=normalized(b)
+              # esbuild source section marker: don't emit the path or code.
+              matches=list(re.finditer(rb'(?m)^// (?:[^\r\n]*/)?worker\.mjs\s*
+          PY
+,b))
+              return b[matches[-1].end():].strip() if matches else None
+          def maps(b):
+              try:
+                  m=json.loads(b)
+                  if m.get('version')!=3:return []
+                  return [(s,c) for s,c in zip(m.get('sources',[]),m.get('sourcesContent',[])) if isinstance(s,str) and isinstance(c,str)]
+              except Exception:return []
+          remote_worker_sources=[c for b in modules for s,c in maps(b) if re.search(r'(^|/)worker\.mjs
+          PY
+,s)]
+          print('REMOTE_MAP_WORKER_SOURCE_COUNT',len(remote_worker_sources))
+          for rev in ['5bf56b48ce0e1b0533f0f761a27d28f03b94b94c','b50b603a38cb5b93692c1019d7d40be77ce477df']:
+              root=Path(os.environ['RUNNER_TEMP'])
+              src=(root/rev/'notifications/worker.mjs').read_bytes()
+              local=[p.read_bytes() for p in (root/('bundle-'+rev)).rglob('*') if p.is_file() and p.suffix in ('.js','.mjs','.cjs')]
+              mapped=any(normalized(c.encode())==normalized(src) for c in remote_worker_sources)
+              tail1=app_tail(executable[0]) if len(executable)==1 else None
+              tail2=app_tail(local[0]) if len(local)==1 else None
+              print('APPLICATION_COMPARISON',rev[:8],'NORMALIZED_MAP_MATCH',mapped,'APP_TAIL_PRESENT',bool(tail1 and tail2),'APP_TAIL_MATCH',bool(tail1 and tail2 and tail1==tail2),'NORMALIZED_FULL_MATCH',sorted(map(normalized,executable))==sorted(map(normalized,local)))
+              # Compare app suffix by whitespace normalization only as a diagnostic, not proof of semantic equivalence.
+              if tail1 and tail2:
+                  print('APP_TAIL_WHITESPACE_MATCH',rev[:8],re.sub(rb'\s+',b' ',tail1)==re.sub(rb'\s+',b' ',tail2))
+
           PY
