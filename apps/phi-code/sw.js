@@ -1,1 +1,25 @@
-const CACHE='phi-code-v0.7.2';const ASSETS=['./','./index.html','./style.css?v=07','./app.mjs?v=07','./protocol.mjs?v=07','./vision.mjs?v=07','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon.svg'];self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('phi-code-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch',e=>{if(e.request.method==='GET'&&new URL(e.request.url).origin===self.location.origin)e.respondWith((async()=>{try{const r=await fetch(e.request);if(r.ok){const c=await caches.open(CACHE);await c.put(e.request,r.clone());}return r;}catch{const c=await caches.match(e.request);if(c)return c;if(e.request.mode==='navigate')return caches.match('./index.html');return Response.error();}})());});
+const CACHE='phi-code-v0.7.3';
+const ASSETS=['./','./index.html','./style.css?v=07','./app.mjs?v=07','./protocol.mjs?v=07','./vision.mjs?v=07','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon.svg'];
+const urls=ASSETS.map(p=>new URL(p,self.location).href), allowed=new Set(urls);
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+ const cache=await caches.open(CACHE);
+ for(const url of urls){
+  const response=await fetch(new Request(url,{cache:'reload',credentials:'same-origin',redirect:'error'}));
+  if(!response.ok||response.redirected)throw Error('App asset unavailable');
+  const type=response.headers.get('content-type')||'';
+  if(new URL(url).pathname.endsWith('.mjs')&&type.includes('text/html'))throw Error('Invalid module response');
+  await cache.put(url,response);
+ }
+})()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+ for(const key of await caches.keys())if(key.startsWith('phi-code-')&&key!==CACHE)await caches.delete(key);
+ await self.clients.claim();
+})()));
+self.addEventListener('fetch',e=>{
+ const r=e.request;
+ if(r.method!=='GET'||!allowed.has(r.url))return;
+ e.respondWith((async()=>{
+  const cache=await caches.open(CACHE);
+  return await cache.match(r.url)||fetch(r);
+ })());
+});
