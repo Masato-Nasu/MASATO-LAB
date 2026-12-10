@@ -70,9 +70,7 @@ jobs:
           def app_tail(b):
               b=normalized(b)
               # esbuild source section marker: don't emit the path or code.
-              matches=list(re.finditer(rb'(?m)^// (?:[^\r\n]*/)?worker\.mjs\s*
-          PY
-,b))
+              matches=list(re.finditer(rb'(?m)^// (?:[^\r\n]*/)?worker\.mjs\s*$',b))
               return b[matches[-1].end():].strip() if matches else None
           def maps(b):
               try:
@@ -80,9 +78,7 @@ jobs:
                   if m.get('version')!=3:return []
                   return [(s,c) for s,c in zip(m.get('sources',[]),m.get('sourcesContent',[])) if isinstance(s,str) and isinstance(c,str)]
               except Exception:return []
-          remote_worker_sources=[c for b in modules for s,c in maps(b) if re.search(r'(^|/)worker\.mjs
-          PY
-,s)]
+          remote_worker_sources=[c for b in modules for s,c in maps(b) if re.search(r'(^|/)worker\.mjs$',s)]
           print('REMOTE_MAP_WORKER_SOURCE_COUNT',len(remote_worker_sources))
           for rev in ['5bf56b48ce0e1b0533f0f761a27d28f03b94b94c','b50b603a38cb5b93692c1019d7d40be77ce477df']:
               root=Path(os.environ['RUNNER_TEMP'])
