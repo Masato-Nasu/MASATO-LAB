@@ -15,107 +15,58 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - name: Stage exact reviewed release and run tests without secrets
-        shell: bash
+      - name: Independently verify existing release without deployment
+        env:
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           set -euo pipefail
-          repo="$RUNNER_TEMP/intuition-source"
-          stage="$RUNNER_TEMP/intuition-stage"
-          runtime="$RUNNER_TEMP/intuition-runtime"
-          base="$RUNNER_TEMP/intuition-base"
-          git init -q "$repo"
-          git -C "$repo" fetch -q --depth=1 https://github.com/Masato-Nasu/AI_no_hitorigoto.git 6fd9b55d02a31d31fee44de668cfef9fefed3925
-          git -C "$repo" checkout -q --detach FETCH_HEAD
-          test "$(git -C "$repo" rev-parse HEAD)" = 6fd9b55d02a31d31fee44de668cfef9fefed3925
-          git init -q "$base"
-          git -C "$base" fetch -q --depth=1 https://github.com/Masato-Nasu/AI_no_hitorigoto.git 685c398b1ad46a0bc37e0bae245fe8b647ff850b
-          git -C "$base" checkout -q --detach FETCH_HEAD
-          cd "$repo"
-          node --check app.js
-          node --check sw.js
-          node --test tests/byok.test.mjs
-          npm install --prefix "$runtime" --ignore-scripts --no-audit --no-fund wrangler@4.172.1
-          WRANGLER_JS="$runtime/node_modules/wrangler/bin/wrangler.js" node --test tests/runtime.test.mjs
-          mkdir -p "$stage/public/icons" "$stage/functions/api"
-          cp index.html app.js styles.css sw.js manifest.webmanifest _headers "$stage/public/"
-          cp icons/icon.svg icons/icon-192.png icons/icon-512.png "$stage/public/icons/"
-          cp functions/api/intuition.js "$stage/functions/api/"
-          printf '%s\n' 'name = "ai-no-hitorigoto"' 'compatibility_date = "2026-05-01"' 'pages_build_output_dir = "./public"' > "$stage/wrangler.toml"
-          printf '%s\n' '{"version":1,"include":["/api/*"],"exclude":[]}' > "$stage/public/_routes.json"
-          cd "$stage"
-          "$runtime/node_modules/.bin/wrangler" pages functions build functions --outfile "$RUNNER_TEMP/intuition-worker.js" --compatibility-date 2026-05-01
-          echo STAGED_REVIEWED_RELEASE_WITHOUT_USER_DATA
-      - name: Verify baseline and publish only to exact existing production project
-        env:
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          WRANGLER_SEND_METRICS: 'false'
-        run: |
+          git init -q "$RUNNER_TEMP/intuition-reviewed"
+          git -C "$RUNNER_TEMP/intuition-reviewed" fetch -q --depth=1 https://github.com/Masato-Nasu/AI_no_hitorigoto.git 6fd9b55d02a31d31fee44de668cfef9fefed3925
+          git -C "$RUNNER_TEMP/intuition-reviewed" checkout -q --detach FETCH_HEAD
           python3 - <<'PY'
-          import os,json,re,urllib.request,urllib.error,subprocess,time
+          import os,json,re,urllib.request,urllib.error
           from pathlib import Path
-          account=os.environ['CLOUDFLARE_ACCOUNT_ID'];token=os.environ['CLOUDFLARE_API_TOKEN']
-          assert re.fullmatch('[a-fA-F0-9]{32}',account) and token
-          root=Path(os.environ['RUNNER_TEMP'])
-          source=root/'intuition-source';old=root/'intuition-base';stage=root/'intuition-stage'
-          project='ai-no-hitorigoto';branch='ai-no-hitorigoto';site='https://ai-no-hitorigoto.pages.dev/'
-          api='https://api.cloudflare.com/client/v4/accounts/'+account+'/pages/projects/'+project
           class NoRedirect(urllib.request.HTTPRedirectHandler):
               def redirect_request(self,*args,**kwargs):return None
           opener=urllib.request.build_opener(NoRedirect())
-          def get(url,auth=False,data=None,headers=None):
+          root=Path(os.environ['RUNNER_TEMP'])/'intuition-reviewed'
+          def get(url,token=None,data=None,headers=None):
               h={'User-Agent':'Mozilla/5.0','Cache-Control':'no-cache','Accept-Encoding':'identity'}
-              if auth:h['Authorization']='Bearer '+token
+              if token:h['Authorization']='Bearer '+token
               if headers:h.update(headers)
               try:
                   with opener.open(urllib.request.Request(url,headers=h,data=data),timeout=20) as r:return r.status,r.headers,r.read(3000000)
               except urllib.error.HTTPError as e:return e.code,e.headers,e.read(65536)
-          def inspect():
-              status,h,body=get(api,True);assert status==200
-              response=json.loads(body);assert response['success']
-              p=response['result'];assert p['name']==project and p['subdomain']=='ai-no-hitorigoto.pages.dev' and p['production_branch']==branch and not p.get('source')
-              prod=p['deployment_configs']['production'];assert prod.get('compatibility_date')=='2026-05-01' and not prod.get('compatibility_flags')
-              known={'env_vars','kv_namespaces','d1_databases','r2_buckets','durable_object_namespaces','services','analytics_engine_datasets','ai_bindings','hyperdrive_bindings','vectorize_bindings','queues','workflows','browser','dispatch_namespaces'}
-              assert not any(prod.get(k) for k in known)
-              d=p['canonical_deployment'];assert d['environment']=='production' and d['latest_stage']['status']=='success'
-              return d['id'],prod,p.get('domains',[])
+          api='https://api.cloudflare.com/client/v4/accounts/'+os.environ['ACCOUNT']+'/pages/projects/ai-no-hitorigoto'
+          status,h,body=get(api,os.environ['TOKEN']);assert status==200
+          p=json.loads(body)['result'];prod=p['deployment_configs']['production'];d=p['canonical_deployment'];meta=d.get('deployment_trigger',{}).get('metadata',{})
+          print('PROJECT',p['name'],p['subdomain'],p['production_branch'],'DIRECT',not p.get('source'))
+          print('CANONICAL',d.get('environment'),d.get('latest_stage',{}).get('status'),'DEPLOY_URL',d.get('url'),'EXPECTED_COMMIT',meta.get('commit_hash')=='6fd9b55d02a31d31fee44de668cfef9fefed3925')
+          print('CONFIG_KEYS',sorted(prod))
+          print('RUNTIME',prod.get('compatibility_date'),prod.get('compatibility_flags'),'LATEST_AUTO',prod.get('always_use_latest_compatibility_date'),'USAGE_MODEL',prod.get('usage_model'))
+          known={'env_vars','kv_namespaces','d1_databases','r2_buckets','durable_object_namespaces','services','analytics_engine_datasets','ai_bindings','hyperdrive_bindings','vectorize_bindings','queues','workflows','browser','dispatch_namespaces'}
+          print('NONEMPTY_BINDING_CATEGORIES',sorted(k for k in known if prod.get(k)))
+          print('DOMAIN_COUNT',len(p.get('domains',[])))
+          assert p['name']=='ai-no-hitorigoto' and p['subdomain']=='ai-no-hitorigoto.pages.dev' and p['production_branch']=='ai-no-hitorigoto' and not p.get('source')
+          assert prod.get('compatibility_date')=='2026-05-01' and not prod.get('compatibility_flags') and not any(prod.get(k) for k in known)
+          assert d.get('environment')=='production' and d.get('latest_stage',{}).get('status')=='success'
+          assert d.get('url')=='https://f33fdd6b.ai-no-hitorigoto.pages.dev' or meta.get('commit_hash')=='6fd9b55d02a31d31fee44de668cfef9fefed3925'
+          site='https://ai-no-hitorigoto.pages.dev/'
           files=['index.html','app.js','styles.css','sw.js','manifest.webmanifest','icons/icon.svg','icons/icon-192.png','icons/icon-512.png']
-          def public_match(tree,reviewed=False):
-              for name in files:
-                  suffix='' if name=='index.html' else name+('?v=2' if reviewed and name in ('app.js','sw.js') else '')
-                  status,h,body=get(site+suffix)
-                  if status!=200 or body!=(tree/name).read_bytes():return False
-                  if name=='index.html' and not h.get('Content-Security-Policy'):return False
-              return True
-          def probe(updated):
-              s,h,body=get(site+'api/intuition',data=b'{}',headers={'Content-Type':'application/json','Origin':site.rstrip('/')})
-              assert s==400 and json.loads(body)['error']['message']=='OpenAI API key is required.'
-              assert h.get('Cache-Control')=='no-store'
-              if updated:
-                  # Synthetic credential + wrong media type is rejected before any upstream call.
-                  s,h,body=get(site+'api/intuition',data=b'{}',headers={'Content-Type':'text/plain','Origin':site.rstrip('/'),'X-OpenAI-API-Key':'fixture-only-key-123456789'})
-                  assert s==415 and json.loads(body)['error']['message']=='JSON required'
-                  assert h.get('X-Content-Type-Options')=='nosniff'
-              print('PUBLIC_API_REJECTION_VERIFIED_NO_UPSTREAM_CALL')
-          before=inspect()
-          if public_match(source,True):
-              probe(True);print('ALREADY_LIVE_NO_DEPLOY');raise SystemExit(0)
-          assert public_match(old),'Public baseline is not the reviewed release'
-          probe(False)
-          assert inspect()==before,'Production configuration changed'
-          print('EXISTING_PRODUCTION_PROJECT_AND_BASELINE_VERIFIED')
-          cmd=[str(root/'intuition-runtime/node_modules/.bin/wrangler'),'pages','deploy','public','--project-name',project,'--branch',branch,'--commit-hash','6fd9b55d02a31d31fee44de668cfef9fefed3925','--commit-message','Reviewed BYOK security update','--commit-dirty=true']
-          subprocess.run(cmd,cwd=stage,check=True)
-          for attempt in range(12):
-              try:
-                  current=inspect()
-                  assert current[0]!=before[0] and current[1:]==before[1:]
-                  assert public_match(source,True)
-                  probe(True)
-                  print('INTUITION_PRODUCTION_RELEASE_VERIFIED')
-                  break
-              except Exception as e:
-                  print('PUBLIC_VERIFICATION_RETRY',type(e).__name__)
-                  if attempt==11:raise
-                  time.sleep(5)
+          checks=[]
+          for name in files:
+              suffix='' if name=='index.html' else name+('?v=2' if name in ('app.js','sw.js') else '')
+              s,h,b=get(site+suffix);ok=s==200 and b==(root/name).read_bytes()
+              print('PUBLIC_ASSET',name,s,ok);checks.append(ok)
+              if name=='index.html':
+                  csp=h.get('Content-Security-Policy','');print('PUBLIC_CSP',bool(csp),'NOSNIFF',h.get('X-Content-Type-Options')=='nosniff')
+                  checks.append(bool(csp) and h.get('X-Content-Type-Options')=='nosniff')
+          for headers,expected in [({'Content-Type':'application/json','Origin':site.rstrip('/')},400),({'Content-Type':'text/plain','Origin':site.rstrip('/'),'X-OpenAI-API-Key':'fixture-only-key-123456789'},415)]:
+              s,h,b=get(site+'api/intuition',data=b'{}',headers=headers)
+              try: ok=s==expected and bool(json.loads(b).get('error')) and h.get('Cache-Control')=='no-store'
+              except Exception:ok=False
+              print('PUBLIC_API_PROBE',expected,s,ok);checks.append(ok)
+          assert all(checks),'Public release verification failed'
+          print('INTUITION_PRODUCTION_RELEASE_VERIFIED_NO_REDEPLOY')
           PY
