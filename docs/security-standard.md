@@ -25,3 +25,5 @@ Existing weekly public-repository audit covers the explicit inventory and npm lo
 6. Record remaining risks and manual device tests. Never claim tests that were not run.
 
 ELEVATOR uses a same-origin script/image/worker policy with dynamic styles permitted for the photographed control panel. Its versioned offline shell requires the matching live policy before installation and retains it in the offline response. Existing journey state is untouched. Mobile interaction, audio and offline navigation require manual device verification.
+
+SANA TIME externalizes the existing inline script and stylesheet without changing the clock geometry, timing, links, or speech logic. The app uses a same-origin script and stylesheet policy and disables app network connections and forms. The browser's speech synthesis provider is browser-managed; this CSP does not establish offline speech availability. Manual voice and autoplay checks remain necessary.

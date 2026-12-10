@@ -93,3 +93,23 @@ jobs:
                   print(error)
                   time.sleep(5)
           PY
+
+      - name: Verify SANA TIME public CSP and extracted assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://masato-lab.pages.dev/apps/sana-time/
+          for attempt in {1..6}; do
+            if curl -fsSL --max-time 15 "$base" -D "$RUNNER_TEMP/sana-time-headers.txt" -o "$RUNNER_TEMP/sana-time.html" &&
+               grep -i '^content-security-policy:' "$RUNNER_TEMP/sana-time-headers.txt" | grep -Fq "script-src 'self'; style-src 'self'" &&
+               grep -Fq 'src="station.js"' "$RUNNER_TEMP/sana-time.html" &&
+               curl -fsSL --max-time 15 "${base}station.js" -o "$RUNNER_TEMP/sana-time-station.js" &&
+               curl -fsSL --max-time 15 "${base}style.css" -o "$RUNNER_TEMP/sana-time-style.css" &&
+               cmp -s "$PAGES_STAGE/apps/sana-time/station.js" "$RUNNER_TEMP/sana-time-station.js" &&
+               cmp -s "$PAGES_STAGE/apps/sana-time/style.css" "$RUNNER_TEMP/sana-time-style.css"; then
+              echo "Verified SANA TIME public policy and assets"
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
