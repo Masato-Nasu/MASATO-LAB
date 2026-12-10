@@ -127,9 +127,9 @@ jobs:
           if version not in (e['OLD_CACHE'],e['NEW_CACHE']):raise SystemExit('UNEXPECTED_PUBLIC_VERSION')
           if version==e['NEW_CACHE'] and live!=(stage/swpath).read_bytes():raise SystemExit('NEW_VERSION_CONTENT_MISMATCH')
           print('VERIFIED_EXISTING_STATIC_PROJECT_AND_BASELINE',flush=True)
+          reviewed_files=tuple(f for f in sorted(stage.rglob('*')) if f.is_file() and f.name not in ('_headers','README.md') and not any(part.startswith('.') for part in f.relative_to(stage).parts))
           def verify():
-              for f in sorted(stage.rglob('*')):
-                  if not f.is_file() or f.name in ('_headers','README.md'):continue
+              for f in reviewed_files:
                   name=f.relative_to(stage).as_posix()
                   path={'index.html':'','ripple/index.html':'ripple/','restore.html':'restore'}.get(name,name)
                   data,h=get(path)
@@ -137,14 +137,19 @@ jobs:
                   if name.endswith('.html'):
                       if h.get('Content-Security-Policy')!=policy:raise ValueError('CSP mismatch: '+name)
                       if h.get('X-Content-Type-Options')!='nosniff' or h.get('Referrer-Policy')!='no-referrer' or 'camera=(self)' not in (h.get('Permissions-Policy') or ''):raise ValueError('Security headers mismatch: '+name)
+              try:
+                  internal,ih=get('.wrangler/cache/pages.json')
+                  if 'application/json' in (ih.get('Content-Type') or '').lower():raise ValueError('Unexpected internal JSON response')
+              except urllib.error.HTTPError as ex:
+                  if ex.code not in (403,404):raise
               print('ALL_REVIEWED_PUBLIC_ASSETS_AND_HEADERS_VERIFIED',flush=True)
           if version==e['NEW_CACHE']:
               try: verify()
               except Exception:raise SystemExit('NEW_RELEASE_PRESENT_BUT_NOT_FULLY_VERIFIED; NO REDEPLOY')
-              print('ALREADY_LIVE_NO_DEPLOY');raise SystemExit(0)
+              print('ALREADY_LIVE_NO_DEPLOY');print('PRODUCTION_RELEASE_VERIFIED_NO_DATABASE_WRITES');raise SystemExit(0)
           if project_read()!=(previous,config):raise SystemExit('PRODUCTION_CHANGED_DURING_PREFLIGHT')
           cli=Path(e['RUNNER_TEMP'])/'wrangler-cli/node_modules/.bin/wrangler'
-          result=subprocess.run([str(cli),'pages','deploy',str(stage),'--project-name='+project,'--branch=main','--commit-hash='+e['REVISION']],cwd=stage,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=420)
+          result=subprocess.run([str(cli),'pages','deploy',str(stage),'--project-name='+project,'--branch=main','--commit-hash='+e['REVISION']],cwd=Path(e['RUNNER_TEMP']),stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=420)
           if result.returncode:raise SystemExit('WRANGLER_DEPLOY_FAILED; OUTPUT_WITHHELD')
           print('DEPLOY_COMMAND_SUCCEEDED',flush=True)
           for attempt in range(8):
