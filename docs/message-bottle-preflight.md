@@ -1,0 +1,3 @@
+# MESSAGE BOTTLE production preflight
+
+Read-only inspection of the existing Worker and D1 binding, required secret binding names, table schema, and D1 Time Travel availability. No letter rows, secret values, account IDs, database IDs or recovery bookmarks are logged. No migration, deployment, key change, Cron change or LINE/OpenAI request is performed. A listed encryption secret does not verify the value or its recoverability. Time Travel is not an independently retained backup. A secure private backup, key continuity and a test environment delivery check remain required by MESSAGE-BOTTLE/SECURITY-ROLLOUT.md before production publication. No pre-encryption rollback after accepting encrypted content.

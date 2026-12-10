@@ -1,0 +1,66 @@
+"""Read-only rollout metadata checks. Never read letter rows or secret values."""
+import json
+import os
+import re
+import urllib.request
+import urllib.error
+
+WORKER='message-bottle'
+REQUIRED={'BOTTLE_KEY_ENCRYPTION_SECRET','LINE_CHANNEL_SECRET','LINE_CHANNEL_ACCESS_TOKEN','LINE_LOGIN_CHANNEL_ID','LINE_LOGIN_CHANNEL_SECRET'}
+
+def run(call):
+    result={}
+    settings=call('/workers/scripts/'+WORKER+'/settings')
+    bindings=settings.get('bindings',[])
+    dbs=[b for b in bindings if b.get('type')=='d1' and b.get('name')=='DB']
+    if len(dbs)!=1: raise ValueError('DB binding unavailable or ambiguous')
+    db=dbs[0].get('id','')
+    if not re.fullmatch(r'[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}',db,re.I):
+        raise ValueError('Invalid DB binding')
+    result['db_binding_verified']=True
+    secrets=call('/workers/scripts/'+WORKER+'/secrets')
+    names={s.get('name') for s in secrets}
+    result['required_secret_bindings_present']=REQUIRED <= names
+    # A listed binding does not establish the correctness or recoverability of its value.
+    result['key_value_verified']=False
+    path='/d1/database/'+db
+    info=call(path)
+    result['database_identity_verified']=(info.get('uuid') or info.get('id'))==db and info.get('name')==WORKER
+    if not result['database_identity_verified']:
+        raise ValueError('Unexpected database identity')
+    rows=call(path+'/query',{'sql':'PRAGMA table_info(bottles)'})
+    if len(rows)!=1 or not rows[0].get('success'): raise ValueError('Schema query not confirmed')
+    columns={r.get('name') for r in rows[0].get('results',[])}
+    result['base_schema_present']={'id','message','reply','state','api_key_ciphertext'} <= columns
+    result['content_ciphertext_columns_present']={'message_ciphertext','reply_ciphertext'} <= columns
+    result['partial_content_schema']=len(columns & {'message_ciphertext','reply_ciphertext'})==1
+    recovery=call(path+'/time_travel/bookmark')
+    result['recovery_bookmark_available']=bool(recovery.get('bookmark'))
+    result['private_backup_verified']=False
+    result['real_line_delivery_verified']=False
+    return result
+
+def call(path,body=None):
+    account=os.environ.get('CLOUDFLARE_ACCOUNT_ID','')
+    token=os.environ.get('CLOUDFLARE_API_TOKEN','')
+    if not re.fullmatch(r'[0-9a-fA-F]{32}',account) or not token: raise RuntimeError('Cloudflare credentials unavailable')
+    # No arbitrary query can be sent by this preflight.
+    if body is not None and body!={'sql':'PRAGMA table_info(bottles)'}: raise ValueError('Non-schema query refused')
+    data=json.dumps(body).encode() if body is not None else None
+    req=urllib.request.Request('https://api.cloudflare.com/client/v4/accounts/'+account+path,data=data,headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'})
+    try:
+        with urllib.request.urlopen(req,timeout=40) as r: response=json.load(r)
+    except (OSError,ValueError,urllib.error.URLError):
+        raise RuntimeError('Cloudflare read-only API request unavailable') from None
+    if not response.get('success'): raise RuntimeError('Cloudflare read-only request refused')
+    return response['result']
+
+if __name__=='__main__':
+    try:
+        result=run(call)
+        print(json.dumps(result,sort_keys=True))
+        if not all(result[k] for k in ('db_binding_verified','required_secret_bindings_present','database_identity_verified','base_schema_present','recovery_bookmark_available')) or result['partial_content_schema']:
+            raise SystemExit(1)
+    except (RuntimeError,ValueError,TypeError,KeyError,AttributeError):
+        print('Preflight could not verify required production metadata; no changes made')
+        raise SystemExit(1)
