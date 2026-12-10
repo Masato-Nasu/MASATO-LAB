@@ -10,10 +10,24 @@ permissions:
 jobs:
   security-tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
-      - run: node --test tests/omikuji-csp.test.mjs tests/safe-link.test.mjs tests/image-proxy.test.mjs tests/byok-session.test.mjs tests/admiral-metrics.test.mjs tests/image-upload.test.mjs tests/admin-access.test.mjs tests/admin-routes.test.mjs tests/secret-room.test.mjs
+      - name: Test the same staged site as production (no deployment credentials)
+        shell: bash
+        run: |
+          set -euo pipefail
+          stage="$(mktemp -d "$RUNNER_TEMP/masato-lab-check.XXXXXX")"
+          git archive HEAD | tar -x -C "$stage"
+          cd "$stage"
+          rm -rf .github
+          python3 scripts/prepare-migrated-apps.py "$stage"
+          python3 scripts/prepare-grammar-studio.py "$stage"
+          node --test tests/*.mjs
+      - name: Run Python security regression tests
+        run: python3 -m unittest discover -s tests -p 'test_*.py'
