@@ -22,3 +22,9 @@ class TestTriage(unittest.TestCase):
   self.assertEqual(m.semantic_context('const apiKey="fixture";','fixture'),'credential_named_literal')
   self.assertEqual(m.semantic_context('const digest="fixture";','fixture'),'hash_or_seed_named_literal')
   self.assertEqual(m.semantic_context('const KEY="fixture"; localStorage.getItem(KEY); Authorization: KEY','fixture'),'ambiguous_credential_usage')
+
+ def test_detailed_usage(self):
+  self.assertEqual(m.detailed_usage('const API_KEY="fixture";\nfetch(url,{headers:{"x-api-key":API_KEY}})','fixture'),'possible_network_auth')
+  self.assertEqual(m.detailed_usage('const KEY="fixture";\nlocalStorage.getItem(KEY);','fixture'),'storage_identifier')
+  self.assertEqual(m.detailed_usage('const KEY="fixture";\ncrypto.subtle.importKey("raw",KEY);','fixture'),'possible_hash_seed_or_crypto')
+  self.assertEqual(m.detailed_usage('const KEY="fixture";','fixture'),'unused_named_literal')
