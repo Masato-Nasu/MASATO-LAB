@@ -17,8 +17,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
       - name: Prepare and test the published site
@@ -41,7 +43,7 @@ jobs:
         run: |
           set -euo pipefail
           cd "$PAGES_STAGE"
-          npx --yes wrangler@4 pages deploy "$PAGES_STAGE" --project-name=masato-lab --branch=main
+          npx --yes wrangler@4.172.1 pages deploy "$PAGES_STAGE" --project-name=masato-lab --branch=main
       - name: Verify the public OMIKUJI page and service worker
         shell: bash
         run: |
