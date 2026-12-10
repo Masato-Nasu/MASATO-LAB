@@ -1,0 +1,26 @@
+import importlib.util
+import unittest
+from pathlib import Path
+spec=importlib.util.spec_from_file_location('m',Path(__file__).resolve().parents[1]/'scripts/message-bottle-preflight.py')
+m=importlib.util.module_from_spec(spec)
+spec.loader.exec_module(m)
+class Preflight(unittest.TestCase):
+ def test_only_schema_metadata(self):
+  db='12345678-1234-1234-1234-123456789abc'
+  def call(path,body=None):
+   if path.endswith('/settings'):return {'bindings':[{'name':'DB','type':'d1','id':db}]}
+   if path.endswith('/secrets'):return [{'name':x} for x in m.REQUIRED]
+   if path.endswith('/query'):
+    self.assertEqual(body,{'sql':'PRAGMA table_info(bottles)'})
+    return [{'success':True,'results':[{'name':x} for x in ('id','message','reply','state','api_key_ciphertext')]}]
+   if path.endswith('/bookmark'):return {'bookmark':'synthetic-bookmark'}
+   if path.endswith(db):return {'uuid':db,'name':'message-bottle'}
+   self.fail('Unexpected request')
+  r=m.run(call)
+  self.assertTrue(r['base_schema_present'])
+  self.assertTrue(r['required_secret_bindings_present'])
+  self.assertFalse(r['content_ciphertext_columns_present'])
+  self.assertFalse(r['key_value_verified'])
+  self.assertFalse(r['private_backup_verified'])
+ def test_wrong_binding_fails(self):
+  with self.assertRaises(ValueError):m.run(lambda path:{'bindings':[]})
