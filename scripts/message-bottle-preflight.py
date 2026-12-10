@@ -1,5 +1,8 @@
 """Read-only rollout metadata checks. Never read letter rows or secret values."""
 import json
+import hashlib
+from email import policy
+from email.parser import BytesParser
 import os
 import re
 import urllib.request
@@ -7,6 +10,21 @@ import urllib.error
 
 WORKER='message-bottle'
 REQUIRED={'BOTTLE_RECOVERY_KEY_V2','BOTTLE_KEY_ENCRYPTION_SECRET','LINE_CHANNEL_SECRET','LINE_CHANNEL_ACCESS_TOKEN','LINE_LOGIN_CHANNEL_ID','LINE_LOGIN_CHANNEL_SECRET'}
+
+# Public historical source reconstructed with Wrangler 4.172.1 in run 48463778389.
+BASELINE_BUNDLE='a2803874dee93b79a13fab5fc82b3622e737c26769818cc15f1c7f02f48c5c67'
+MAX_SCRIPT_BYTES=16*1024*1024
+
+def bundle_matches(content_type, body):
+    if content_type.lower().startswith('multipart/form-data'):
+        if '\r' in content_type or '\n' in content_type: raise ValueError('invalid content type')
+        msg=BytesParser(policy=policy.default).parsebytes(b'Content-Type: '+content_type.encode('ascii')+b'\r\nMIME-Version: 1.0\r\n\r\n'+body)
+        if not msg.is_multipart() or msg.defects: raise ValueError('invalid multipart')
+        parts=[(p.get_content_type(),p.get_payload(decode=True)) for p in msg.iter_parts()]
+    else:
+        parts=[(content_type.split(';')[0].lower(),body)]
+    types=('application/javascript','text/javascript','application/octet-stream','text/plain')
+    return len(parts)==1 and parts[0][0] in types and isinstance(parts[0][1],bytes) and hashlib.sha256(parts[0][1]).hexdigest()==BASELINE_BUNDLE
 
 def run(call):
     result={}
@@ -18,6 +36,8 @@ def run(call):
     if not re.fullmatch(r'[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}',db,re.I):
         raise ValueError('Invalid DB binding')
     result['db_binding_verified']=True
+    content_type,body=call('/workers/scripts/'+WORKER,raw=True)
+    result['historical_worker_bundle_exact_match']=bundle_matches(content_type,body)
     result['compatibility_date_matches']=settings.get('compatibility_date')=='2026-11-06'
     result['assets_binding_present']=any(b.get('name')=='ASSETS' and b.get('type')=='assets' for b in bindings)
     result['legacy_key_binding_present']=any(b.get('name')=='BOTTLE_KEY_ENCRYPTION_SECRET' and b.get('type')=='secret_text' for b in bindings)
@@ -51,7 +71,7 @@ def run(call):
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,*args,**kwargs): return None
 
-def call(path,body=None):
+def call(path,body=None,raw=False):
     account=os.environ.get('CLOUDFLARE_ACCOUNT_ID','')
     token=os.environ.get('CLOUDFLARE_API_TOKEN','')
     if not re.fullmatch(r'[0-9a-fA-F]{32}',account) or not token: raise RuntimeError('Cloudflare credentials unavailable')
@@ -60,7 +80,13 @@ def call(path,body=None):
     data=json.dumps(body).encode() if body is not None else None
     req=urllib.request.Request('https://api.cloudflare.com/client/v4/accounts/'+account+path,data=data,headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'})
     try:
-        with urllib.request.build_opener(NoRedirect()).open(req,timeout=40) as r: response=json.load(r)
+        with urllib.request.build_opener(NoRedirect()).open(req,timeout=40) as r:
+            if raw:
+                if path!='/workers/scripts/'+WORKER or body is not None: raise ValueError('Unexpected raw request')
+                payload=r.read(MAX_SCRIPT_BYTES+1)
+                if len(payload)>MAX_SCRIPT_BYTES: raise ValueError('Response too large')
+                return r.headers.get('Content-Type',''),payload
+            response=json.load(r)
     except urllib.error.HTTPError as error:
         # Only numeric status and a fixed stage label, never a URL or response body.
         stage = 'worker metadata' if path.endswith('/settings') else 'secret names' if path.endswith('/secrets') else 'D1 schema' if path.endswith('/query') else 'D1 recovery' if path.endswith('/bookmark') else 'D1 identity'

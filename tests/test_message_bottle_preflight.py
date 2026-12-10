@@ -7,7 +7,11 @@ spec.loader.exec_module(m)
 class Preflight(unittest.TestCase):
  def test_only_schema_metadata(self):
   db='12345678-1234-1234-1234-123456789abc'
-  def call(path,body=None):
+  def call(path,body=None,raw=False):
+   if raw:
+    self.assertEqual(path,'/workers/scripts/message-bottle')
+    self.assertIsNone(body)
+    return 'application/javascript',b'fixture'
    if path.endswith('/settings'):return {'compatibility_date':'2026-11-06','bindings':[{'name':'DB','type':'d1','id':db},{'name':'ASSETS','type':'assets'},{'name':'LINE_OFFICIAL_ID','type':'plain_text','text':'@fixture'},{'name':'OPENAI_MODEL','type':'plain_text','text':'gpt-5-mini'}]+[{'name':x,'type':'secret_text'} for x in m.REQUIRED]}
    if path.endswith('/schedules'):return {'schedules':[{'cron':'* * * * *'}]}
    if path.endswith('/secrets'):return [{'name':x} for x in m.REQUIRED]
@@ -19,6 +23,7 @@ class Preflight(unittest.TestCase):
    self.fail('Unexpected request')
   r=m.run(call)
   self.assertTrue(r['base_schema_present'])
+  self.assertFalse(r['historical_worker_bundle_exact_match'])
   for k in ('compatibility_date_matches','assets_binding_present','legacy_key_binding_present','v2_key_binding_present','line_id_configured','expected_model_configured','expected_cron_configured'): self.assertTrue(r[k])
   self.assertTrue(r['required_secret_bindings_present'])
   self.assertFalse(r['content_ciphertext_columns_present'])
@@ -26,3 +31,16 @@ class Preflight(unittest.TestCase):
   self.assertFalse(r['private_backup_verified'])
  def test_wrong_binding_fails(self):
   with self.assertRaises(ValueError):m.run(lambda path:{'bindings':[]})
+
+ def test_bundle_comparison(self):
+  import hashlib
+  from unittest.mock import patch
+  code=b'export default {}'
+  with patch.object(m,'BASELINE_BUNDLE',hashlib.sha256(code).hexdigest()):
+   self.assertTrue(m.bundle_matches('application/javascript',code))
+   self.assertFalse(m.bundle_matches('application/javascript',b'changed'))
+   self.assertFalse(m.bundle_matches('application/json',code))
+   part=b'--x\r\nContent-Type: application/javascript\r\n\r\n'+code+b'\r\n--x--\r\n'
+   self.assertTrue(m.bundle_matches('multipart/form-data; boundary=x',part))
+   extra=b'--x\r\nContent-Type: application/javascript\r\n\r\n'+code+b'\r\n--x\r\nContent-Type: text/plain\r\n\r\nextra\r\n--x--\r\n'
+   self.assertFalse(m.bundle_matches('multipart/form-data; boundary=x',extra))
