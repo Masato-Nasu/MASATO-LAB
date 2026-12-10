@@ -1,0 +1,64 @@
+name: TANGO notification Worker read-only preflight
+on:
+  push:
+    branches: [audit/tango-notifications-20261210]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Inspect existing Worker identity, configuration and public status
+        env:
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          MAINTENANCE: ${{ secrets.CLOUDFLARE_MAINTENANCE_TOKEN }}
+          PAGES: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json,os,re,urllib.request,urllib.error
+          account=os.environ.get('ACCOUNT','')
+          if not re.fullmatch('[a-fA-F0-9]{32}',account):raise SystemExit('Account unavailable')
+          worker='tangocho2-notifications'
+          base='https://api.cloudflare.com/client/v4/accounts/'+account+'/workers/scripts/'+worker
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs):return None
+          opener=urllib.request.build_opener(NoRedirect())
+          def get(url,token=None,origin=None):
+              h={'Accept':'application/json'}
+              if token:h['Authorization']='Bearer '+token
+              if origin:h['Origin']=origin
+              try:
+                  with opener.open(urllib.request.Request(url,headers=h),timeout=20) as r:return r.status,json.load(r)
+              except urllib.error.HTTPError as e:return e.code,None
+              except Exception:return 0,None
+          for label in ('MAINTENANCE','PAGES'):
+              token=os.environ.get(label)
+              if not token:print(label,'UNAVAILABLE');continue
+              status,data=get(base+'/settings',token)
+              print(label,'SETTINGS_HTTP',status)
+              if status!=200 or not data.get('success'):continue
+              c=data['result'];print('COMPATIBILITY_DATE',c.get('compatibility_date'))
+              print('COMPATIBILITY_FLAGS',','.join(c.get('compatibility_flags') or []))
+              bindings=c.get('bindings') or []
+              allowed={'DB','ALLOWED_ORIGIN','VAPID_SUBJECT','VAPID_PUBLIC_KEY','VAPID_PRIVATE_KEY'}
+              print('BINDINGS',[(b.get('name') if b.get('name') in allowed else 'OTHER',b.get('type')) for b in bindings])
+              print('ORIGIN_EXPECTED',any(b.get('name')=='ALLOWED_ORIGIN' and b.get('text')=='https://masato-nasu.github.io' for b in bindings))
+              print('SUBJECT_EXPECTED',any(b.get('name')=='VAPID_SUBJECT' and b.get('text')=='https://masato-nasu.github.io/TANGO-CHO2/' for b in bindings))
+              status,d=get(base+'/deployments',token)
+              print('DEPLOYMENTS_HTTP',status)
+              if status==200 and d.get('success'):
+                  result=d.get('result') or {}
+                  entries=result.get('deployments',[]) if isinstance(result,dict) else result
+                  versions=entries[0].get('versions',[]) if entries else []
+                  print('ACTIVE_VERSION_COUNT',len(versions),'SINGLE_FULL_TRAFFIC',len(versions)==1 and versions[0].get('percentage')==100)
+              status,d=get(base+'/schedules',token)
+              print('SCHEDULES_HTTP',status)
+              if status==200 and d.get('success'):
+                  result=d.get('result') or {}
+                  schedules=result.get('schedules',[]) if isinstance(result,dict) else result
+                  print('EVERY_MINUTE_CRON_ONLY',len(schedules)==1 and schedules[0].get('cron')=='* * * * *')
+          host='https://tangocho2-notifications.1bitexist.workers.dev/config'
+          status,data=get(host,origin='https://masato-nasu.github.io')
+          print('PUBLIC_CONFIG_HTTP',status,'SERVICE_EXPECTED',bool(isinstance(data,dict) and data.get('service')=='tangocho2-notifications' and data.get('scheduleVersion')==2 and data.get('publicKey')))
+          PY
