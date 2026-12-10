@@ -2,7 +2,10 @@ export const dummismHtml = "<!doctype html><html lang=\"ja\"><head><meta charset
 export const dummismMemory = {
   "slug": "dummism",
   "title": "DUMMISM — 駄無主義",
-  "date": "2026-11-30",
+  "date": "261130",
+  "image": "/images/dummism-cover.webp",
+  "imageRatio": "4:3",
+  "imageFit": "contain",
   "comment": "無用にも有用にも、自性がない。\n存在に価値や能力による正当化は必要ない。",
   "tags": [
     "Philosophy",
@@ -17,6 +20,20 @@ export function ensureDummismMemory(data) {
     if (index < 0) data.memory.unshift({...dummismMemory});
     else { data.memory[index] = {...data.memory[index], ...dummismMemory, url: '', urls: []}; data.memory = data.memory.filter((item,i) => i === index || !matches(item)); }
     data.site[key] = true;
+  }
+  // One-time cover migration for records already saved by the editor.
+  const coverKey = 'dummismCoverSeeded20261210';
+  if (!data.site[coverKey]) {
+    const item = data.memory.find(item => item && item.slug === 'dummism');
+    if (item) {
+      if (!item.image) {
+        item.image = dummismMemory.image;
+        item.imageRatio = dummismMemory.imageRatio;
+        item.imageFit = dummismMemory.imageFit;
+      }
+      if (item.date === '2026-11-30') item.date = dummismMemory.date;
+      data.site[coverKey] = true;
+    }
   }
   return data;
 }
