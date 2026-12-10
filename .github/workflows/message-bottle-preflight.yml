@@ -3,16 +3,16 @@ on:
   workflow_dispatch:
   push:
     branches: [main, 'security/message-bottle-preflight-*', 'security/stateful-releases-maintenance-*']
-    paths: ['.github/workflows/message-bottle-preflight.yml', 'scripts/message-bottle-preflight.py', 'tests/test_message_bottle_preflight.py']
+    paths: ['.github/workflows/message-bottle-preflight.yml', 'scripts/message-bottle-preflight.py', 'tests/test_message_bottle_preflight.py','scripts/message-bottle-normalize.mjs','scripts/message-bottle-public-candidates.sh']
   pull_request:
     branches: [main]
-    paths: ['.github/workflows/message-bottle-preflight.yml', 'scripts/message-bottle-preflight.py', 'tests/test_message_bottle_preflight.py']
+    paths: ['.github/workflows/message-bottle-preflight.yml', 'scripts/message-bottle-preflight.py', 'tests/test_message_bottle_preflight.py','scripts/message-bottle-normalize.mjs','scripts/message-bottle-public-candidates.sh']
 permissions:
   contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -27,6 +27,11 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: Prepare public candidates without Cloudflare credentials
+        run: bash scripts/message-bottle-public-candidates.sh
       - name: Read-only production metadata verification
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_MAINTENANCE_TOKEN }}
