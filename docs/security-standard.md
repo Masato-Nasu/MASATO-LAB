@@ -23,3 +23,5 @@ Existing weekly public-repository audit covers the explicit inventory and npm lo
 4. Verify on staging or equivalent isolated environment.
 5. Deploy the reviewed exact revision and check production assets and relevant read-only endpoints.
 6. Record remaining risks and manual device tests. Never claim tests that were not run.
+
+ELEVATOR uses a same-origin script/image/worker policy with dynamic styles permitted for the photographed control panel. Its versioned offline shell requires the matching live policy before installation and retains it in the offline response. Existing journey state is untouched. Mobile interaction, audio and offline navigation require manual device verification.
