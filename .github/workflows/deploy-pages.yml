@@ -67,8 +67,12 @@ jobs:
           from pathlib import Path
           app = Path(os.environ['PAGES_STAGE']) / 'apps/elevator'
           base = 'https://masato-lab.pages.dev/apps/elevator/'
+          expected = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
           for attempt in range(6):
               try:
+                  response_headers = subprocess.check_output(['curl','-fsSL','--max-time','20','-D','-','-o','/dev/null',base]).decode()
+                  if not any(line.lower().startswith('content-security-policy:') and line.split(':',1)[1].strip() == expected for line in response_headers.splitlines()):
+                      raise ValueError('ELEVATOR security policy not verified')
                   for file in sorted(app.rglob('*')):
                       if not file.is_file():
                           continue
