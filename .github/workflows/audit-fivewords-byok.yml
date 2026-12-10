@@ -142,3 +142,27 @@ jobs:
                   print('NO_CREDENTIAL_PROBE',route,status,'JSON_OBJECT',isinstance(data,dict),'ERROR_PRESENT',bool(data.get('error')),'CACHE_NO_STORE',h.get('Cache-Control')=='no-store')
               except Exception:print('NO_CREDENTIAL_PROBE',route,status,'JSON_OBJECT',False)
           PY
+      - name: Compare deployed learning state contract with GitHub without accessing any user data
+        run: |
+          python3 - <<'PY'
+          import urllib.request,re,os,hashlib
+          from pathlib import Path
+          root=Path(os.environ['RUNNER_TEMP'])/'fivewords-baseline'
+          with urllib.request.urlopen(urllib.request.Request('https://five-words-3d0.pages.dev/',headers={'User-Agent':'Mozilla/5.0'}),timeout=20) as res:
+              raw=res.read(3000000)
+          assert hashlib.sha256(raw).hexdigest()=='1367091c39b3ec8682551edd3df3f677f42e08db43b9e2f03a7f9177305da75f'
+          html=raw.decode()
+          public=re.search(r'<script(?:\s[^>]*)?>([\s\S]*?)</script>',html,re.I).group(1)
+          local='\n'.join((root/p).read_text() for p in ['app-core.js','app-lesson.js','app-calendar.js','app-learned.js'])
+          for name,s in [('PUBLIC',public),('GITHUB',local)]:
+              print(name+'_STORAGE_CONSTANTS',re.findall(r'''(?:const|let|var)\s+(API_KEY_STORAGE|IMAGE_CACHE)\s*=\s*['"]([A-Za-z0-9_.:-]+)['"]''',s))
+              print(name+'_STATE_FIELDS',sorted(set(re.findall(r'\bstate\.([A-Za-z0-9_]+)',s))))
+              print(name+'_LESSON_FIELDS',sorted(set(re.findall(r'\blesson\.([A-Za-z0-9_]+)',s))))
+              print(name+'_FUNCTIONS',sorted(set(re.findall(r'\bfunction\s+([A-Za-z0-9_]+)\(',s))))
+          norm=lambda s:re.sub(r'\s+','',s)
+          # Show only matching known public function names and equality, not source or data.
+          for func in ['saveLessonImage','loadLessonImage','imageCacheRequest','save','allLearnedWords','learnedCount','renderLesson','generateImage','renderCalendar','courseStudyDayNumber','phaseFor','byokFetch']:
+              pat=r'(?:async\s+)?function\s+'+func+r'\([^)]*\)\s*\{[\s\S]*?(?=\n(?:async\s+)?function\s|\Z)'
+              a=re.search(pat,public);b=re.search(pat,local)
+              print('FUNCTION_COMPARISON',func,'PRESENT_BOTH',bool(a and b),'TEXT_MATCH',bool(a and b and norm(a.group())==norm(b.group())))
+          PY
