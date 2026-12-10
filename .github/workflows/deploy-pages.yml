@@ -119,3 +119,19 @@ jobs:
             sleep 5
           done
           exit 1
+
+      - name: Verify public ONE-TIME VAULT Phase II release links
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in {1..6}; do
+            if curl -fsSL --max-time 20 https://masato-lab.pages.dev/tools/one-time-vault -o "$RUNNER_TEMP/vault-phase2.html" &&
+               grep -Fq 'ONE-TIME VAULT — PHASE II' "$RUNNER_TEMP/vault-phase2.html" &&
+               grep -Fq '/releases/download/v0.1.13/ONE-TIME-VAULT-DESKTOP-v0.1.13.zip' "$RUNNER_TEMP/vault-phase2.html" &&
+               grep -Fq '/releases/tag/v0.1.12' "$RUNNER_TEMP/vault-phase2.html"; then
+              echo "Verified public ONE-TIME VAULT Phase II and both release links"
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
