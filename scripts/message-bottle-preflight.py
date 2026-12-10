@@ -30,9 +30,20 @@ def script_parts(content_type, body):
         parts=[(content_type.split(';')[0].lower(),body)]
     return parts
 
+def valid_source_map(data):
+    if not isinstance(data,bytes): return False
+    try:
+        obj=json.loads(data)
+        return isinstance(obj,dict) and obj.get('version')==3 and isinstance(obj.get('sources'),list) and isinstance(obj.get('mappings'),str) and all(isinstance(x,str) for x in obj['sources'])
+    except (ValueError,TypeError): return False
+
 def script_bytes(content_type,body):
     parts=script_parts(content_type,body)
-    return parts[0][1] if len(parts)==1 and parts[0][0] in SCRIPT_TYPES and isinstance(parts[0][1],bytes) else None
+    # Cloudflare documents application/source-map as non-executable build metadata.
+    # Never ignore unknown parts or additional executable modules.
+    scripts=[v for k,v in parts if k in SCRIPT_TYPES and isinstance(v,bytes)]
+    maps=[v for k,v in parts if k=='application/source-map']
+    return scripts[0] if len(scripts)==1 and len(parts)==1+len(maps) and all(valid_source_map(v) for v in maps) else None
 
 def format_diagnostics(content_type,body):
     parts=script_parts(content_type,body)
@@ -42,7 +53,9 @@ def format_diagnostics(content_type,body):
         'javascript_part_count':sum(k in SCRIPT_TYPES for k,v in parts),
         'explicit_module_part_count':sum(k in ('application/javascript+module','text/javascript+module') for k,v in parts),
         'json_part_count':sum(k=='application/json' for k,v in parts),
-        'unrecognized_part_count':sum(k not in SCRIPT_TYPES and k!='application/json' for k,v in parts),
+        'source_map_part_count':sum(k=='application/source-map' for k,v in parts),
+        'valid_source_map_count':sum(k=='application/source-map' and valid_source_map(v) for k,v in parts),
+        'unrecognized_part_count':sum(k not in SCRIPT_TYPES and k not in ('application/json','application/source-map') for k,v in parts),
     }
 
 def bundle_matches(content_type, body):

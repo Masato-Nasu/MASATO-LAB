@@ -88,3 +88,16 @@ class Preflight(unittest.TestCase):
    self.assertEqual(d['explicit_module_part_count'],1)
    self.assertEqual(d['json_part_count'],1)
    self.assertEqual(d['unrecognized_part_count'],0)
+
+ def test_only_documented_valid_source_map_may_be_excluded(self):
+  import hashlib
+  from unittest.mock import patch
+  code=b'export default {}'
+  def multi(kind,payload):
+   return b'--x\r\nContent-Type: application/javascript\r\n\r\n'+code+b'\r\n--x\r\nContent-Type: '+kind+b'\r\n\r\n'+payload+b'\r\n--x--\r\n'
+  source_map=b'{"version":3,"sources":["worker.mjs"],"mappings":""}'
+  with patch.object(m,'BASELINE_BUNDLE',hashlib.sha256(code).hexdigest()):
+   self.assertTrue(m.bundle_matches('multipart/form-data; boundary=x',multi(b'application/source-map',source_map)))
+   self.assertFalse(m.bundle_matches('multipart/form-data; boundary=x',multi(b'application/source-map',b'not a map')))
+   self.assertFalse(m.bundle_matches('multipart/form-data; boundary=x',multi(b'application/wasm',source_map)))
+   self.assertFalse(m.bundle_matches('multipart/form-data; boundary=x',multi(b'application/javascript',code)))
