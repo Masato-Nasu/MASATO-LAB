@@ -17,7 +17,17 @@ document.addEventListener('keydown',e=>{if(['SELECT','INPUT','BUTTON'].includes(
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);go(/^\d+$/.test(h)?Number(h):h);});
 function setupPrint(){const nodes=[];for(const k of keys){const d=document.createElement('div');d.className='print-leaf';d.append(leaf(k));nodes.push(d);if(k===toc.at(-1)){if(toc.length%2===0){const blank=document.createElement('div');blank.className='print-leaf';nodes.push(blank);}}if(k==='cover'){const blank=document.createElement('div');blank.className='print-leaf';nodes.push(blank);const title=document.createElement('div');title.className='print-leaf';title.append(leaf('title'));nodes.push(title);}}if(pages.length%2){const blank=document.createElement('div');blank.className='print-leaf';nodes.push(blank);}$('print-volume').replaceChildren(...nodes);}
 $('print').disabled=true;$('print').onclick=async()=>{await Promise.all([...$('print-volume').querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));window.print();};
-fetch('catalog.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('Catalog unavailable');return r.json();}).then(d=>{pages=d.pages;toc=Array.from({length:Math.max(1,Math.ceil(pages.length/10))},(_,i)=>i===0?'contents':'contents-'+String(i+1).padStart(2,'0'));keys=['cover',...toc,...pages.map(p=>p.number)];for(const k of toc.slice(1)){const o=document.createElement('option');o.value=k;o.textContent=pageLabel(k);$('jump').append(o);}for(const p of pages){const o=document.createElement('option');o.value=p.number;o.textContent=pageLabel(p.number);$('jump').append(o);}setupPrint();$('total').textContent=String(pages.length);$('print').disabled=false;const h=location.hash.slice(1),k=/^\d+$/.test(h)?Number(h):h;if(keys.includes(k))current=k;render();}).catch(()=>{$('status').innerHTML=uiSymbol('error',85);$('previous').disabled=$('next').disabled=true;});
+function validateCatalog(d){
+ if(!d||!Array.isArray(d.pages))throw Error('Invalid catalog');
+ const ids=new Set();
+ for(let index=0;index<d.pages.length;index++){
+  const p=d.pages[index];
+  if(!p||p.number!==index+1||typeof p.id!=='string'||!p.id||ids.has(p.id)||!Array.isArray(p.references)||!p.references.every(id=>typeof id==='string'))throw Error('Invalid catalog entry');
+  ids.add(p.id);
+ }
+ return d.pages;
+}
+fetch('catalog.json',{cache:'no-cache',redirect:'error',credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>{if(!r.ok)throw Error('Catalog unavailable');return r.json();}).then(d=>{pages=validateCatalog(d);toc=Array.from({length:Math.max(1,Math.ceil(pages.length/10))},(_,i)=>i===0?'contents':'contents-'+String(i+1).padStart(2,'0'));keys=['cover',...toc,...pages.map(p=>p.number)];for(const k of toc.slice(1)){const o=document.createElement('option');o.value=k;o.textContent=pageLabel(k);$('jump').append(o);}for(const p of pages){const o=document.createElement('option');o.value=p.number;o.textContent=pageLabel(p.number);$('jump').append(o);}setupPrint();$('total').textContent=String(pages.length);$('print').disabled=false;const h=location.hash.slice(1),k=/^\d+$/.test(h)?Number(h):h;if(keys.includes(k))current=k;render();}).catch(()=>{$('status').innerHTML=uiSymbol('error',85);$('previous').disabled=$('next').disabled=true;});
 
 // A horizontal drag turns the leaf. Vertical touch scrolling remains native.
 const reader=$('reader');let gesture=null,turnTimer=null;
