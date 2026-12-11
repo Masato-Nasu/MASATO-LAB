@@ -823,6 +823,126 @@
         }
       ],
       "section": "kukaali no nzeshiro"
+    },
+    {
+      "number": 36,
+      "id": "SE-000036",
+      "revision": 1,
+      "title": "shiiaro no bekaro no ramuro",
+      "body": "nakione nitaro no wagauryoro la shiiaro no bekaro ga ruase. tobitohiro na bekaro no kanaro la eiro mu rukutsuse.\n\neiro na sakataro no runatokose shobaro la buranase. eiro te eiro na ndaikaro ya wanaro no shiharo le busumuse-vapa.\n\nnitaro no tashiro la na zumiro ga rureganase. ramuro no euro la na rasoro no neuro mu tsumose kiro ga ruehase.",
+      "references": [
+        "SE-000026",
+        "SE-000033",
+        "SE-000034"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-36.svg",
+          "caption_sana": "nitaro no wagauryoro la ruase ramuro",
+          "labels": [
+            "eiro",
+            "shiharo",
+            "nitaro"
+          ]
+        }
+      ],
+      "section": "kukaali no kabunro"
+    },
+    {
+      "number": 37,
+      "id": "SE-000037",
+      "revision": 1,
+      "title": "shiiaro no chimiro no shirushiro",
+      "body": "shiiaro no bekaro no ramuro la na isoholi chimiro ga ioli. tobitohiro na chimiro no rurekawaase shobaro la shiiaro no tairo mu kuose.\n\ntairo la na tagakukasanro no shirushiro ga ruase. tagakukasanro no kisaro na gitsuro no eiro no ukouhoro mu sumeshise.\n\ntairo no tashiro la na nasachili irumali naaro ga ruase. kono naaro no zukaro na eiro made no ndaikaro no zukaro mu sumeshise.",
+      "references": [
+        "SE-000002",
+        "SE-000033",
+        "SE-000036"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-37.svg",
+          "caption_sana": "chimiro no rurekawaase shobaro te shiiaro no tairo",
+          "labels": [
+            "chimiro",
+            "tagakukasanro",
+            "naaro"
+          ]
+        }
+      ],
+      "section": "kukaali no kabunro"
+    },
+    {
+      "number": 38,
+      "id": "SE-000038",
+      "revision": 1,
+      "title": "nitaro no zuchiro",
+      "body": "ramuro no tobitohiro na nitaro no chitakaro mu mikaro la kukaise. zumiro no rureganase shobaro mu chiiiro nohonne nsero le sumeshise.\n\neiro no shobaro na nasachili ikeuhoisero le sumeshise. shiharo no shobaro la na niro nohonne nsero mu kukaise.\n\nzuchiro mu rumise-veka ramuro no kanaro no chimiro mu buraese tokoaro ga rukidease.",
+      "references": [
+        "SE-000006",
+        "SE-000034",
+        "SE-000036"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-38.svg",
+          "caption_sana": "nitaro no zuchiro te eiro no chiiro",
+          "labels": [
+            "zumiro",
+            "eiro",
+            "shiharo"
+          ]
+        }
+      ],
+      "section": "kukaali no kabunro"
+    },
+    {
+      "number": 39,
+      "id": "SE-000039",
+      "revision": 1,
+      "title": "haro no watsuuro no shi2ro",
+      "body": "ramuro no kanaro la na tobitohiro ga rumatsuase irohili shobaro ga ruase. kiro no idaro no euro la haro no watsuuro mu ruberanase.\n\ntobitohiro na sakioro no runatokose watsuuro mu ruyochimose. watsuuro te nomobetaro mu rusukanukose.\n\nwatsuuro no naaro mu rujitose kiro no nseuro mo kokoro le rukutsuse-vapa.",
+      "references": [
+        "SE-000030",
+        "SE-000033",
+        "SE-000036"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-39.svg",
+          "caption_sana": "kiro no idaro la ruberanase-veta watsuuro",
+          "labels": [
+            "idaro",
+            "watsuuro",
+            "nseuro"
+          ]
+        }
+      ],
+      "section": "kukaali no kabunro"
+    },
+    {
+      "number": 40,
+      "id": "SE-000040",
+      "revision": 1,
+      "title": "nitaro no tooro",
+      "body": "ramuro no ikatali shobaro la na nakione kiro no tairo ga ruase. tairo na wanaro le surutsuase. tobitohiro na kiro no uboro le tairo mu tsuuse.\n\ntairo no tooro na nitaro mu ruekoase-veni wagaitahanro no ramuro made kudotose. saaro la na tairo mu nsaro ikaro tsuuse.\n\ntobitohiro na kono tooro mu kukise-veni haro no watsuuro no shi2ro mu kurahise.",
+      "references": [
+        "SE-000033",
+        "SE-000036",
+        "SE-000039"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-40.svg",
+          "caption_sana": "tooro mu sudase kiro no tairo te uboro",
+          "labels": [
+            "tairo",
+            "uboro",
+            "wanaro"
+          ]
+        }
+      ],
+      "section": "kukaali no kabunro"
     }
   ]
 }
