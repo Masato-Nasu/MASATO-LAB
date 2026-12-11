@@ -232,7 +232,7 @@
     {
       "number": 11,
       "id": "SE-000011",
-      "revision": 1,
+      "revision": 2,
       "title": "nedaro",
       "body": "nmeihero euro la runatokose tsutafuaro no ntearo mu kuose. kono niro ntearo mu nteushoro te buyose. uhouryoro no nteushoro kara no rikyoro no waaro ga iteiro core ntearo mu rumetsuase. sono waaro ga tsutafuaro no nteushoro no maro no rikyoro yori idaaro rukekiase-veka nedaro ga rurewaraase.\n\nnedaro la na tsutafuaro no ushoitauro no kujiro ga ruase. upoiro no kujiro na tsutafuaro no nteushoro mu rutoase. tsutafuaro no kujiro na nshichuro le niigatane kuchoisuli la ruwajimase.\n\ntsutafuaro no nteushoro mu runesakase te neiro la runaase.",
       "references": [
@@ -255,7 +255,7 @@
     {
       "number": 12,
       "id": "SE-000012",
-      "revision": 1,
+      "revision": 2,
       "title": "ngearo",
       "body": "shuenaro euro la tsutafuaro no runatokose ntearo mu kuose. kono niro ntearo mu busumuse nbusenro mu neiro no ngearo te buyose.\n\nneiro no nshichuro mu rutoase ngearo na ikechoro core. ikechoro na neiro no ngearo no kanaro le motomone iganali.\n\nngearo no kanaro ntearo te neiro no nshichuro mu busumuse nsekuchoro na ngearo la kuchoisuli core. sudataase-vami ngearo ga ikechoro no ibaro, kanaro ntearo te nshichuro na runasakase.",
       "references": [
@@ -278,7 +278,7 @@
     {
       "number": 13,
       "id": "SE-000013",
-      "revision": 1,
+      "revision": 2,
       "title": "nteikaro",
       "body": "nmeihero euro no nteiuro mu nshichuro fote ikezuro mu suwamase. kono kuto9se-vami ikezuro no chitakaro te sakioro na nu ruwakase.\n\nikezuro euro no tebesuro no ntearo te nshichuro feno rikyoro na nu ruwakase. nshichuro no riwamaro no neiro la usose-veni jinaoli dokukaro dake rusuudoise.\n\nnshichuro no riwamaro mu rusushuise te ikezuro na tomoro no chiiro la rudomose.",
       "references": [
@@ -301,7 +301,7 @@
     {
       "number": 14,
       "id": "SE-000014",
-      "revision": 1,
+      "revision": 2,
       "title": "ukoiheli udoiro",
       "body": "nmeihero euro no ikezuro no tebesuro no ntearo mu jinaoli ukouhoro la jinaoli rikyoro dake rusuudoise-vaca. kono udoiro mu ukoiheli udoiro te buyose.\n\nudoiro no emaro te detoane ikezuro no chitakaro te sakioro na nu ruwakase. uoitase niro ntearo mu busumuse nbusenro na niigatane ukoiheli core-vami, saganaro na shitohiali.\n\nikezuro no nhearo no ukouhoro mo nu ruwakase.",
       "references": [
@@ -324,7 +324,7 @@
     {
       "number": 15,
       "id": "SE-000015",
-      "revision": 1,
+      "revision": 2,
       "title": "uhyozaro",
       "body": "nmeihero euro la niigatane kuchoisuli adna tsutafuaro no nsekuchoro mu kuhise. kono tsutafuaro no nsekuchoro mu kujiro te buyose. kujiro ga ruwajimase ntearo mu ntegenaro te buyose.\n\ntsutafuaro no kujiro la jinaoli kukakanaro le rimomeiro mu ruketsuise. ntegenaro kara no koyoro te tetaro no chiiro mu tsutafuaro no zukaro le suwaraase tokoaro ga rukidease.\n\ngimiro te euro mu iseoro no ukouhoro rusutose. ridahiro te tashiro na fuiro no ukouhoro core. ntearo no chiiro mu sumeshise kono tsutafuaro no zukaro mu uhyozaro te buyose.",
       "references": [
@@ -699,6 +699,126 @@
             "watsuuro",
             "naaro",
             "nseuro"
+          ]
+        }
+      ],
+      "section": "kukaali no nzeshiro"
+    },
+    {
+      "number": 31,
+      "id": "SE-000031",
+      "revision": 1,
+      "title": "zumiro mu rumetsuase watsuuro",
+      "body": "shiiaro no bekaro la tsumiaro no watsuuro mu geujoro la ruketsuritose. watsuuro no nshichuro la na naaro ga ruase.\n\nmearo no zumiro na euro no watsuuro kara tashiro no watsuuro lo rureganase. watsuuro no maro la na ikajimili dakuro ga ruase.\n\ntobitohiro na nbachiine tashiro no watsuuro kara zumiro mu rutose. haro no watsuuro te jinaoli foni naaro mu ukatsuse.",
+      "references": [
+        "SE-000026",
+        "SE-000027",
+        "SE-000030"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-31.svg",
+          "caption_sana": "tsumiaro no watsuuro te dakuro",
+          "labels": [
+            "watsuuro",
+            "dakuro",
+            "naaro"
+          ]
+        }
+      ],
+      "section": "kukaali no nzeshiro"
+    },
+    {
+      "number": 32,
+      "id": "SE-000032",
+      "revision": 1,
+      "title": "zumiro mu euro lo bukohase guudoro",
+      "body": "shiiaro no bekaro no euro la kiro no marukuro mu ruketsuritose. marukuro la na iganali wanaro mu sutose.\n\nwanaro no ntauryoro la na haro no watsuuro ga ruase. upoiro no watsuuro ga tashiro lo kugouse te uhotaro no watsuuro ga euro lo kugouse.\n\ntobitohiro na kono guudoro le zumiro mu euro lo bukohase.",
+      "references": [
+        "SE-000026",
+        "SE-000030",
+        "SE-000031"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-32.svg",
+          "caption_sana": "marukuro te wanaro te tsutafuaro no watsuuro",
+          "labels": [
+            "marukuro",
+            "wanaro",
+            "watsuuro"
+          ]
+        }
+      ],
+      "section": "kukaali no nzeshiro"
+    },
+    {
+      "number": 33,
+      "id": "SE-000033",
+      "revision": 1,
+      "title": "shiiaro no bekaro no eiro",
+      "body": "tobitohiro na shiiaro no bekaro no kanaro la yahero mu rukutsuse. yahero no emaro la na kiro no kayuro ga ruase.\n\ntosoro no ndaikaro kara yahero la ruihase. mearo no zumiro mu rumetsuase watsuuro na yahero no tosoro la ruase.\n\nzumiro na watsuuro kara eiro no kanaro lo bukohase-vapa.",
+      "references": [
+        "SE-000026",
+        "SE-000031",
+        "SE-000032"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-33.svg",
+          "caption_sana": "eiro no itazenro te yahero",
+          "labels": [
+            "yahero",
+            "kayuro",
+            "ndaikaro"
+          ]
+        }
+      ],
+      "section": "kukaali no nzeshiro"
+    },
+    {
+      "number": 34,
+      "id": "SE-000034",
+      "revision": 1,
+      "title": "wanaro no shiharo",
+      "body": "tsutafuaro no shiiaro no bekaro no maro la wanaro mu sutawase. wanaro no euro la na kiro no tairo mu ruberanase.\n\nwanaro na wagauryoro no itofuli kiro la busumuse. tobitohiro na kiro no tairo no euro mu kuruase.\n\nshiharo na shiiaro no bekaro no eiro te eiro mu busumuse.",
+      "references": [
+        "SE-000026",
+        "SE-000032",
+        "SE-000033"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-34.svg",
+          "caption_sana": "shiharo no itazenro te wanaro no shihaaro",
+          "labels": [
+            "wanaro",
+            "tairo",
+            "kiro"
+          ]
+        }
+      ],
+      "section": "kukaali no nzeshiro"
+    },
+    {
+      "number": 35,
+      "id": "SE-000035",
+      "revision": 1,
+      "title": "zumiro no iketoro",
+      "body": "tsutafuaro no watsuuro mu geujoro la kuose. euro no watsuuro no naaro kara zumiro ga shikosune tsuzuro tashiro no watsuuro la rureganase.\n\ntashiro no watsuuro no kanaro la na zumiro la kuuase kiro ga ruase. zumiro ga ruefuse te kiro na euro lo kugouse.\n\nkiro no chiiro mu rumise-veni nkajiro mu rushise. haro no watsuuro mu ukatsuse tokoaro mo ruase.",
+      "references": [
+        "SE-000027",
+        "SE-000030",
+        "SE-000031"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-35.svg",
+          "caption_sana": "tsutafuaro no watsuuro te zumiro la kuuase kiro",
+          "labels": [
+            "watsuuro",
+            "naaro",
+            "kiro"
           ]
         }
       ],
