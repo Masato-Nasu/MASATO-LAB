@@ -82,3 +82,14 @@ assert.equal((await call('/api/save',{auth:true,method:'POST',body:'x',origin:'h
 console.log('PASS: 17 protected works; public API/data; every detail/image/proxy; stable links; login/session/expiry/CSRF; editor protection; gallery and entrance.');
 
 assert.equal((await call('/secret-room/login',{method:'POST',origin:'https://masato-lab.pages.dev',body:'password='+('あ'.repeat(1500))})).response.status,413);
+
+// Browser form submissions need a real Origin; retain strict CSRF checks.
+const loginDocument=(await call('/secret-room/login')).response;
+assert.equal(loginDocument.headers.get('referrer-policy'),'same-origin');
+assert.equal((await call('/secret-room',{auth:true})).response.headers.get('referrer-policy'),'same-origin');
+assert.equal((await call('/secret-room/data',{auth:true})).response.headers.get('referrer-policy'),'no-referrer');
+for(const origin of [undefined,'null','https://evil.example']){
+  assert.equal((await call('/secret-room/login',{method:'POST',origin,body:'password='+env.SECRET_ROOM_PASSWORD})).response.status,403);
+  assert.equal((await call('/secret-room/logout',{method:'POST',origin,auth:true})).response.status,403);
+}
+assert.equal((await call('/secret-room/logout',{method:'POST',origin:'https://masato-lab.pages.dev',auth:true})).response.status,303);
