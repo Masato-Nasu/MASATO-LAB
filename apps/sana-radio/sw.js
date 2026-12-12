@@ -1,8 +1,8 @@
-const CACHE='sana-radio-v2.4.37-security1',VERSION='2.4.37';
+const CACHE='sana-radio-v2.4.38-security1',VERSION='2.4.38';
 const scope=self.registration.scope;
 const shell=new URL('./',scope).href;
-const versioned=["news.js","program.js","radio.js","pwa.js","radio.css"];
-const files=['./',...versioned.map(path=>path+'?v='+VERSION),'narrator.js','sana-numerals.js','speech-numerals.js','memory.json','weather.js','dub.js','voice.js','voice-bank.js','voice-bank-slt.js','music.js','singing.js','subtitles.js','engine.js','glyphs.js','demos.json','manifest.webmanifest','icon-192.png?v=2','icon-512.png?v=2','../toto-nippo/core.mjs?v=0.4.2','../toto-nippo/store.mjs?v=0.4.2'];
+const versioned=["news.js","program.js","radio.js","pwa.js","radio.css","narrator.js"];
+const files=['./',...versioned.map(path=>path+'?v='+VERSION),'sana-numerals.js','speech-numerals.js','memory.json','weather.js','dub.js','voice.js','voice-bank.js','voice-bank-slt.js','music.js','singing.js','subtitles.js','engine.js','glyphs.js','demos.json','manifest.webmanifest','icon-192.png?v=2','icon-512.png?v=2','../toto-nippo/core.mjs?v=0.4.2','../toto-nippo/store.mjs?v=0.4.2'];
 const allowed=new Set(files.map(path=>new URL(path,scope).href));
 const shellPath=new URL(shell).pathname,indexPath=new URL('index.html',scope).pathname;
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(files.map(path=>new Request(new URL(path,scope),{cache:'reload'})));await self.skipWaiting()})()));

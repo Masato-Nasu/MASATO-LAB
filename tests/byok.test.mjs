@@ -41,11 +41,6 @@ for(const cost of [{...replacement.cost,output:50},{}]){
     assert.equal(posts.length,1);
   });
 }
-test('text model cannot replace the SANA voice',async()=>{
-  const {config,posts}=fixture(['next'],{next:replacement});
-  await assert.rejects(requestAI('sana-voice',options,config));
-  assert.equal(posts.length,0);
-});
 test('discovery rejection never starts generation',async()=>{
   const {config,posts}=fixture([]);
   config.fetcher=async()=>new Response('',{status:401});

@@ -336,6 +336,7 @@ $('volume').oninput=volume;$('subtitle').onclick=()=>{sub=!sub;$('subtitle').set
 $('settings').onclick=()=>{
  $('key').value=apiKey;
  $('voiceAccent').value=voiceAccent;
+ $('weatherAiVoice').checked=weatherAiVoice;
 
  $('remember').checked=keyStorage.has();
  $('dialog').showModal()
@@ -347,6 +348,7 @@ $('keyForm').onsubmit=e=>{
  const oldKey=apiKey,oldAccent=voiceAccent,oldWeatherAi=weatherAiVoice;
  apiKey=$('key').value.trim();
  voiceAccent=$('voiceAccent').value;
+ weatherAiVoice=Boolean(apiKey&&$('weatherAiVoice').checked);
 
  weatherAiUnavailable=false;
  try{

@@ -92,17 +92,9 @@ function narrate(line,station,voice,advance,recover){
 
 async function synthesizeWeather(line,key,accent,signal){
  const dialect=accent==='en-GB'?'British English':'American English';
- const {requestAI}=await import('../../shared/ai/client.mjs');
- const response=await requestAI('sana-voice',{
-  method:'POST',
-  signal:AbortSignal.any([signal,AbortSignal.timeout(12000)]),
-  headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
-  body:JSON.stringify({
-   voice:'onyx',response_format:'mp3',
-   input:sanaSpeechPlan(line.sana).text,
-   instructions:'Read the supplied SANA words without translating, adding or spelling out letters. Use the rhythm of a calm male radio weather presenter speaking '+dialect+'. Pronounce the vowels consistently and clearly, use light stress, and connect parts joined by hyphens. Brief pauses at commas; finish the sentence naturally.'
-  })
- });
- if(!response.ok)throw Error('Audio HTTP '+response.status);
- return response.arrayBuffer()
+ const {synthesizeRealtimeSpeech}=await import('../../shared/ai/realtime-speech.mjs');
+ return synthesizeRealtimeSpeech({
+  key,signal,input:sanaSpeechPlan(line.sana).text,
+  instructions:'Read only the supplied SANA words aloud. Do not translate, introduce or spell out the words. Use the rhythm of a calm male radio weather presenter speaking '+dialect+'. Pronounce the vowels consistently and clearly, use light stress, and connect parts joined by hyphens. Brief pauses at commas; finish the sentence naturally.'
+ })
 }

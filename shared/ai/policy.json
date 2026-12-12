@@ -2,24 +2,10 @@
   "units": "USD per million tokens, standard pricing",
   "prices": {
     "openai": {
-      "gpt-4o-mini": {
-        "textInput": 0.15,
-        "textOutput": 0.6,
-        "cachedInput": 0.075
-      },
-      "gpt-4o-mini-tts": {
-        "textInput": 0.6,
-        "audioOutput": 12
-      },
       "gpt-5.4-mini": {
         "textInput": 0.75,
         "textOutput": 4.5,
         "cachedInput": 0.075
-      },
-      "gpt-4.1-mini": {
-        "textInput": 0.4,
-        "cachedInput": 0.1,
-        "textOutput": 1.6
       },
       "gpt-6.1-sol": {
         "textInput": 2,
@@ -81,17 +67,6 @@
         "gpt-6-luna"
       ],
       "structured": true
-    },
-    "sana-voice": {
-      "provider": "openai",
-      "operation": "speech",
-      "ceiling": {
-        "textInput": 0.6,
-        "audioOutput": 12
-      },
-      "approved": [
-        "gpt-4o-mini-tts"
-      ]
     },
     "toto-issue": {
       "provider": "openai",
