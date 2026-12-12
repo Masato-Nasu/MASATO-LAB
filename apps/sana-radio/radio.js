@@ -86,6 +86,25 @@ function rememberEdition(station,index){
  try{localStorage.setItem('sana-radio-last-editions',JSON.stringify(lastEditions))}catch{}
 }
 function message(s){$('message').textContent=s}
+function showWeatherVoice(text){
+ const status=$('weatherVoiceStatus');
+ status.hidden=!text;
+ if(status.textContent!==text)status.textContent=text;
+}
+function weatherVoiceError(error){
+ const details={
+  'http-400':'リクエストの形式',
+  'http-401':'APIキー認証',
+  'http-403':'API利用権限',
+  'http-404':'モデルまたはAPIが利用できません',
+  'http-429':'利用上限または混雑',
+  connection:'Realtime接続',
+  response:'Realtime応答',
+  timeout:'タイムアウト',
+  audio:'音声データ'
+ };
+ return details[error?.code]||(error?.name==='TimeoutError'?'タイムアウト':'通信または音声処理');
+}
 function glyph(s){if(s!==lastGlyph){renderSeg($('glyphs'),s);lastGlyph=s}}
 function caption(s){lastCaption=s;$('caption').textContent=sub?s:'字幕はオフです。'}
 function presetUI(){
@@ -151,6 +170,8 @@ function playDub(current){
 }
 async function play(nextBulletin,preferWorld=true){
  stopVoice();activeWorldIndex=null;$('nextWorldNews').hidden=true;message('');setSubtitleLines([]);$('origin').replaceChildren();const current=epoch;radioNoise();
+ if(!on||station!==1)showWeatherVoice('');
+ else if(!weatherAiVoice||!apiKey)showWeatherVoice(weatherAiVoice?'端末音声 · APIキー未設定':'端末音声 · AI音声オフ');
  if(!on){glyph('sana');caption('POWERを入れると放送が始まります。');return}
  if(station<0){glyph('');caption('局間ノイズ');return}
  glyph('');caption('受信中…');
@@ -200,7 +221,8 @@ async function play(nextBulletin,preferWorld=true){
  function prepareWeatherAudio(index){
   if(!weatherAudio.has(index)){
    const promise=synthesizeWeather(lines[index],apiKey,voiceAccent,weatherController.signal)
-    .then(bytes=>audio.decodeAudioData(bytes)).catch(()=>null);
+    .then(bytes=>audio.decodeAudioData(bytes))
+    .then(buffer=>({buffer}),error=>({failure:weatherVoiceError(error)}));
    weatherAudio.set(index,promise)
   }
   return weatherAudio.get(index)
@@ -231,17 +253,18 @@ async function play(nextBulletin,preferWorld=true){
   }
   if(weatherController&&!weatherAiUnavailable){
    const index=n,line=lines[index];
-   message('WEATHER · AI音声を準備中…');
-   prepareWeatherAudio(index).then(buffer=>{
+   if(!$('weatherVoiceStatus').textContent.includes('AI合成音声'))showWeatherVoice('WEATHER · AI音声を準備中…');
+   prepareWeatherAudio(index).then(({buffer,failure})=>{
     if(current!==epoch)return;
     weatherAudio.delete(index);
     if(!buffer){
+     showWeatherVoice('端末音声に切替 · '+failure);
      weatherAiUnavailable=true;
      weatherController.abort();
      speakLine();
      return
     }
-    message('WEATHER · AI合成音声');
+    showWeatherVoice('WEATHER · AI合成音声');
     if(index+1<lines.length&&!document.hidden)prepareWeatherAudio(index+1);
     const plan=sanaSpeechPlan(line.sana);
     const total=Math.max(1,plan.text.length);
@@ -336,6 +359,7 @@ $('volume').oninput=volume;$('subtitle').onclick=()=>{sub=!sub;$('subtitle').set
 $('settings').onclick=()=>{
  $('key').value=apiKey;
  $('voiceAccent').value=voiceAccent;
+ $('weatherAiVoice').checked=weatherAiVoice;
 
  $('remember').checked=keyStorage.has();
  $('dialog').showModal()
@@ -345,8 +369,10 @@ $('dialog').addEventListener('close',()=>{$('key').value=''});
 $('keyForm').onsubmit=e=>{
  e.preventDefault();
  const oldKey=apiKey,oldAccent=voiceAccent,oldWeatherAi=weatherAiVoice;
+ const retryWeather=weatherAiUnavailable;
  apiKey=$('key').value.trim();
  voiceAccent=$('voiceAccent').value;
+ weatherAiVoice=$('weatherAiVoice').checked;
 
  weatherAiUnavailable=false;
  try{
@@ -359,7 +385,7 @@ $('keyForm').onsubmit=e=>{
  $('dialog').close();
  tuneUI();
  const restartVoice=station>=0&&station<4&&oldAccent!==voiceAccent;
- const restartWeather=station===1&&oldWeatherAi!==weatherAiVoice;
+ const restartWeather=station===1&&(oldWeatherAi!==weatherAiVoice||retryWeather&&weatherAiVoice);
  const restartApi=station>=0&&station!==3&&oldKey!==apiKey;
  if(on&&(restartVoice||restartWeather||restartApi))play();
  prepareEnglish()

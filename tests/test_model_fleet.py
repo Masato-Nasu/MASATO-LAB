@@ -14,3 +14,26 @@ class Tests(unittest.TestCase):
         rows=fleet.findings("tests/test.js","SECRET_FIXTURE gpt-5","2026-12-12")
         self.assertEqual(rows[0]["kind"],"reference")
         self.assertNotIn("SECRET_FIXTURE",str(rows))
+
+    def test_both_official_tables_and_earliest_date(self):
+        upcoming = '| **Dec 11, 2026** | `gpt-5` | Deprecated | replacement | June |'
+        upcoming += '\n' + '\n'.join(f'| Jan 14, 2027 | `gpt-new-{i}` | Deprecated | replacement | June |' for i in range(20))
+        past = '| Oct 23, 2026 | `gpt-5`, `gpt-4.1-nano` | replacement | April |'
+        past += '\n' + '\n'.join(f'| Oct 23, 2026 | `gpt-old-{i}` | replacement | April |' for i in range(25))
+        dates = fleet.parse_official_dates('## Upcoming deprecations\n' + upcoming + '\n## Past deprecations\n' + past)
+        self.assertEqual(dates['gpt-5'], '2026-10-23')
+        self.assertEqual(dates['gpt-4.1-nano'], '2026-10-23')
+        with self.assertRaises(ValueError):
+            fleet.parse_official_dates('## Upcoming deprecations\n' + upcoming)
+
+    def test_normalizer_cannot_hide_a_runtime_literal_on_the_same_line(self):
+        line = r"""model: /^(?:gpt-4\.1-mini(?:-2025-04-14)?)?$/i.test(config) ? 'gpt-6-luna' : config; other = 'gpt-4.1-mini';"""
+        rows = fleet.findings("src/api.js", line, "2026-12-12")
+        self.assertEqual({r['model']: r['kind'] for r in rows},
+                         {'gpt-4.1-mini': 'runtime_candidate', 'gpt-4.1-mini-2025-04-14': 'migration_reference'})
+
+    def test_discovered_repository_scanned_once(self):
+        groups = [['Existing'], ['Other']]
+        discovered = {'existing', 'Other', 'New'}
+        batches = [fleet.audit_group(groups, i, discovered) for i in range(len(groups))]
+        self.assertCountEqual([n for batch in batches for n in batch], ['Existing', 'Other', 'New'])
