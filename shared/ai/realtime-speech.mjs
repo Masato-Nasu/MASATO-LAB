@@ -6,6 +6,13 @@ const RATE = 24000;
 const MAX_FRAMES = RATE * 30;
 const FAILED = 'Realtime weather audio is unavailable.';
 
+class RealtimeSpeechError extends Error {
+  constructor(code) {
+    super(FAILED);
+    this.code = code;
+  }
+}
+
 function wav(chunks, size) {
   const bytes = new Uint8Array(44 + size);
   const view = new DataView(bytes.buffer);
@@ -44,11 +51,12 @@ export async function synthesizeRealtimeSpeech({ input, instructions, key, signa
       type: 'realtime', model: MODEL, output_modalities: ['audio'],
       audio: {
         input: { turn_detection: null },
-        output: { voice: 'onyx', format: { type: 'audio/pcm', rate: RATE } }
+        output: { voice: 'cedar', format: { type: 'audio/pcm', rate: RATE } }
       }
     } })
   });
-  if (!response.ok || response.redirected) throw Error(FAILED);
+  if (response.redirected) throw new RealtimeSpeechError('connection');
+  if (!response.ok) throw new RealtimeSpeechError('http-' + response.status);
   const { value } = await response.json();
   if (typeof value !== 'string' || !/^ek_[A-Za-z0-9_-]{1,512}$/.test(value)) throw Error(FAILED);
   stop.throwIfAborted();
@@ -61,16 +69,16 @@ export async function synthesizeRealtimeSpeech({ input, instructions, key, signa
     let size = 0;
     let requested = false;
     let responseId;
-    function finish(buffer) {
+    function finish(buffer, code) {
       stop.removeEventListener('abort', fail);
       socket.removeEventListener('message', receive);
       socket.removeEventListener('error', fail);
       socket.removeEventListener('close', fail);
       socket.close();
       if (buffer) resolve(buffer);
-      else reject(Error(FAILED));
+      else reject(new RealtimeSpeechError(code));
     }
-    function fail() { finish(); }
+    function fail() { finish(undefined, stop.aborted ? 'timeout' : 'connection'); }
     function receive(message) {
       try {
         const event = JSON.parse(message.data);
@@ -91,10 +99,11 @@ export async function synthesizeRealtimeSpeech({ input, instructions, key, signa
           if (size > 2 * MAX_FRAMES) return fail();
           chunks.push(chunk);
         } else if (event.type === 'response.done' && responseId && event.response?.id === responseId) {
-          if (event.response.status !== 'completed' || !size || size % 2) return fail();
+          if (event.response.status !== 'completed' || !size || size % 2)
+            return finish(undefined, 'audio');
           finish(wav(chunks, size));
         } else if (event.type === 'error') {
-          fail();
+          finish(undefined, 'response');
         }
       } catch {
         fail();

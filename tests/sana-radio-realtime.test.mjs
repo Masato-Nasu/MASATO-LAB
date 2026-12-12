@@ -27,6 +27,7 @@ function fixture(signal = new AbortController().signal) {
     assert.equal(body.expires_after.seconds, 30);
     assert.equal(body.session.audio.input.turn_detection, null);
     assert.equal(body.session.audio.output.format.rate, 24000);
+    assert.equal(body.session.audio.output.voice, 'cedar');
     return Response.json({value: 'ek_fixture'});
   };
   const promise = synthesizeRealtimeSpeech({
@@ -77,4 +78,14 @@ test('failed or truncated output is discarded for native narration fallback', as
   socket.event({type: 'response.done', response: {id: 'voice', status: 'incomplete'}});
   await rejected;
   assert.equal(socket.closed, true);
+});
+
+
+test('client secret rejection exposes only a fixed message and the HTTP status', async () => {
+  const request = {input: 'sana ka', instructions: 'Read SANA aloud.', key: 'fixture-project-key',
+    signal: new AbortController().signal};
+  await assert.rejects(synthesizeRealtimeSpeech(request, {
+    Socket: class { constructor() { assert.fail('socket must not open'); } },
+    fetcher: async () => new Response('private raw response', {status: 403})
+  }), error => error.code === 'http-403' && error.message === 'Realtime weather audio is unavailable.');
 });
