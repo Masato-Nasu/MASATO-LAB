@@ -24,7 +24,7 @@ test('existing model wins and original prompt is preserved', async()=>{
   const current=policy.profiles[profile].approved[0];
   const {config,posts}=fixture([current,'next'],{next:replacement});
   await requestAI(profile,options,config);
-  assert.deepEqual(posts,[{...JSON.parse(options.body),model:current}]);
+  assert.deepEqual(posts,[{...JSON.parse(options.body),model:current,reasoning_effort:'none',max_completion_tokens:4096}]);
 });
 test('new, previously unreviewed compatible model is used automatically within the unit caps',async()=>{
   const {config,posts}=fixture(['next'],{next:replacement});
@@ -164,4 +164,10 @@ test('shared server transport refuses provider redirects without forwarding Loca
   assert.deepEqual(await response.json(),{error:'Unexpected upstream redirect.'});
   assert.equal(calls.length,stage==='models'?1:2);
  }
+});
+
+test('retired model is excluded even when OpenAI lists it; dream uses Luna with bounded reasoning',async()=>{
+ const {config,posts}=fixture(['gpt-5-mini','gpt-6-luna']);
+ await requestAI('dream-single',{...options,body:JSON.stringify({input:'fixture',store:false})},config);
+ assert.deepEqual(posts,[{input:'fixture',store:false,model:'gpt-6-luna',reasoning:{effort:'none'},max_output_tokens:4096}]);
 });

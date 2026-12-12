@@ -16,11 +16,6 @@
         "textOutput": 4.5,
         "cachedInput": 0.075
       },
-      "gpt-5-mini": {
-        "textInput": 0.25,
-        "cachedInput": 0.025,
-        "textOutput": 2
-      },
       "gpt-4.1-mini": {
         "textInput": 0.4,
         "cachedInput": 0.1,
@@ -31,14 +26,19 @@
         "cachedInput": 0.1,
         "textOutput": 10,
         "cacheWrite30m": 2.5,
-        "cacheWrite12h": 5.0
+        "cacheWrite12h": 5
       },
       "gpt-6-astra": {
         "textInput": 10,
         "cachedInput": 1,
         "textOutput": 50,
         "cacheWrite30m": 12.5,
-        "cacheWrite12h": 25.0
+        "cacheWrite12h": 25
+      },
+      "gpt-6-luna": {
+        "textInput": 0.1,
+        "textOutput": 0.5,
+        "cachedInput": 0.01
       }
     }
   },
@@ -52,7 +52,7 @@
         "cachedInput": 0.075
       },
       "approved": [
-        "gpt-4o-mini"
+        "gpt-6-luna"
       ],
       "structured": true
     },
@@ -65,7 +65,7 @@
         "cachedInput": 0.075
       },
       "approved": [
-        "gpt-4o-mini"
+        "gpt-6-luna"
       ],
       "structured": true
     },
@@ -78,7 +78,7 @@
         "cachedInput": 0.075
       },
       "approved": [
-        "gpt-4o-mini"
+        "gpt-6-luna"
       ],
       "structured": true
     },
@@ -131,7 +131,7 @@
         "textOutput": 2
       },
       "approved": [
-        "gpt-5-mini"
+        "gpt-6-luna"
       ],
       "structured": true
     },
@@ -144,7 +144,7 @@
         "textOutput": 2
       },
       "approved": [
-        "gpt-5-mini"
+        "gpt-6-luna"
       ],
       "structured": true
     },
@@ -157,7 +157,7 @@
         "textOutput": 1.6
       },
       "approved": [
-        "gpt-4.1-mini"
+        "gpt-6-luna"
       ],
       "image": true
     },
@@ -169,7 +169,7 @@
         "cachedInput": 0.1,
         "textOutput": 10,
         "cacheWrite30m": 2.5,
-        "cacheWrite12h": 5.0
+        "cacheWrite12h": 5
       },
       "approved": [
         "gpt-6.1-sol"
@@ -187,7 +187,7 @@
         "cachedInput": 1,
         "textOutput": 50,
         "cacheWrite30m": 12.5,
-        "cacheWrite12h": 25.0
+        "cacheWrite12h": 25
       },
       "approved": [
         "gpt-6-astra"
@@ -206,11 +206,33 @@
         "textOutput": 1.6
       },
       "approved": [
+        "gpt-6-luna",
         "gpt-4.1-mini"
       ],
       "image": true,
       "structured": true,
       "minOutput": 6000
     }
+  },
+  "retired": {
+    "gpt-5-mini": "2026-12-11",
+    "gpt-5-mini-2025-08-07": "2026-12-11",
+    "gpt-5": "2026-12-11",
+    "gpt-5-2025-08-07": "2026-12-11",
+    "gpt-5-nano": "2026-12-11",
+    "gpt-5-nano-2025-08-07": "2026-12-11",
+    "gpt-5-pro": "2026-12-11",
+    "gpt-5-pro-2025-10-06": "2026-12-11",
+    "o3": "2026-12-11",
+    "o3-2025-04-16": "2026-12-11",
+    "o3-pro": "2026-12-11",
+    "o3-pro-2025-06-10": "2026-12-11",
+    "gpt-4o-mini": "2027-01-14",
+    "gpt-4o-mini-2024-07-18": "2027-01-14",
+    "gpt-4.1-mini": "2027-01-14",
+    "gpt-4.1-mini-2025-04-14": "2027-01-14",
+    "gpt-4o-mini-tts": "2027-01-06",
+    "gpt-4o-mini-tts-2025-03-20": "2027-01-06",
+    "gpt-4o-mini-tts-2025-12-15": "2027-01-06"
   }
 }

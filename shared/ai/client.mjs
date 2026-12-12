@@ -21,10 +21,15 @@ const openAI = {
     return new Set(data.map(entry => entry.id));
   },
   async generate(fetcher, operation, model, options) {
+    const body = {...JSON.parse(options.body),model};
+    if(model==='gpt-6-luna') {
+      if(operation==='chat') { body.reasoning_effort ??= 'none'; body.max_completion_tokens ??= 4096; }
+      if(operation==='responses') { body.reasoning ??= {effort:'none'}; body.max_output_tokens ??= 4096; }
+    }
     return refuseRedirect(await fetcher(this.base + this.paths[operation], {
       ...options, method: 'POST', redirect: redirectMode(), cache: 'no-store',
       credentials: 'omit', referrerPolicy: 'no-referrer',
-      body: JSON.stringify({ ...JSON.parse(options.body), model })
+      body: JSON.stringify(body)
     }));
   }
 };
@@ -78,11 +83,13 @@ export async function discoverAI(options, {
   const policyResponse = await (loadPolicy ? loadPolicy(signal) :
     fetch(new URL('./policy.json', import.meta.url), { signal, cache: 'no-store', credentials: 'omit', redirect: redirectMode(), referrerPolicy: 'no-referrer' }));
   if (!policyResponse.ok) throw Error('モデルの利用条件を読み込めませんでした。');
-  const {profiles, prices} = await policyResponse.json();
+  const {profiles, prices, retired = {}} = await policyResponse.json();
   const auth = new Headers(options.headers).get('Authorization');
   if (!auth) throw Error('APIキーを設定してください。');
-  const available = await listAvailable(adapter, fetcher, auth, signal);
-  if (available instanceof Response) return available;
+  const discovered = await listAvailable(adapter, fetcher, auth, signal);
+  if (discovered instanceof Response) return discovered;
+  const today = new Date().toISOString().slice(0,10);
+  const available = new Set([...discovered].filter(id=>!retired[id] || retired[id]>today));
   return {
     available,
     previousProfile(id, prefix) {
