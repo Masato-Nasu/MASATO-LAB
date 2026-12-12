@@ -1,0 +1,36 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const html=readFileSync(new URL('../apps/sana-search/index.html',import.meta.url),'utf8');
+const line=prefix=>{const s=html.split('\n').find(x=>x.startsWith(prefix));assert.ok(s,prefix);return s};
+test('changing or forgetting the key cancels the old generation without starting another paid request',()=>{
+ const elements=new Map(),calls=[],writes=[];
+ const $=id=>{if(!elements.has(id))elements.set(id,{value:'',checked:false,close(){}});return elements.get(id)};
+ const controller={abort(){calls.push('abort')}};
+ const sandbox={$,controller,apiKey:'old-key',ticket:3,showMode(){},route:null,keyStorage:{write:(...args)=>writes.push(args)},calls};
+ vm.createContext(sandbox);
+ vm.runInContext(line('function cancelGeneration()')+'\n'+line('function refreshKeyMode()')+'\n'+line('function route('),sandbox);
+ sandbox.location={hash:'#site=test'};
+ sandbox.sites={test:{id:'test'}};
+ sandbox.view=()=>calls.push('view');
+ sandbox.openSite=()=>calls.push('paid');
+ const bindings=line('$("settings").onclick=').split(';window.addEventListener("hashchange"')[0];
+ vm.runInContext(bindings,sandbox);
+ $('forget').onclick();
+ assert.equal(sandbox.apiKey,'');assert.equal(sandbox.controller,null);
+ assert.equal(sandbox.ticket,4);assert.deepEqual(calls,['abort','view']);
+ assert.deepEqual(writes,[['',false]]);
+ sandbox.controller=controller;$('key').value='new-key';
+ $('keyForm').onsubmit({preventDefault(){}});
+ assert.equal(sandbox.apiKey,'new-key');assert.equal(sandbox.ticket,5);
+ assert.deepEqual(calls,['abort','view','abort','view']);
+ assert.deepEqual(writes[1],['new-key',false]);
+ sandbox.route();assert.equal(calls.at(-1),'paid');
+});
+test('obsolete paid results cannot update the site and forgotten keys cannot request more results',()=>{
+ assert.match(line('async function moreSites('),/if\(!apiKey\|\|n!==ticket\|\|button.disabled\)return/);
+ assert.match(line('async function moreSites('),/await indexAI\(q,controller.signal,previous\);if\(n!==ticket\)return/);
+ assert.match(html,/await ai\(s.query,controller.signal,s\);if\(n!==ticket\)return/);
+ assert.equal((html.match(/redirect:"error",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer"/g)||[]).length,2);
+});
