@@ -1,6 +1,8 @@
 import {isSecret, slugs, projectData, readData, assetPaths, token, authenticated, privateHeaders, json, safeNext, loginPage} from './_secret-room.js';
 import {adminAuthenticated, requireAdmin} from './_admin-access.js';
-const html = (body,status=200) => new Response(body,{status,headers:{...privateHeaders,'content-type':'text/html; charset=utf-8','content-security-policy':"frame-ancestors 'none'; form-action 'self'; base-uri 'self'"}});
+// Native same-origin form POSTs need their real Origin; no-referrer makes it null.
+// same-origin still suppresses referrers to every external origin.
+const html = (body,status=200) => new Response(body,{status,headers:{...privateHeaders,'referrer-policy':'same-origin','content-type':'text/html; charset=utf-8','content-security-policy':"frame-ancestors 'none'; form-action 'self'; base-uri 'self'"}});
 const redirect = (location,cookie) => new Response(null,{status:303,headers:{...privateHeaders,location,...(cookie?{'set-cookie':cookie}:{})}});
 const allowedOrigin = request => request.headers.get('origin') === new URL(request.url).origin;
 async function loginForm(request){
