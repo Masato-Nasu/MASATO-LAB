@@ -1,3 +1,4 @@
+import {ensureZic} from '../_zic.js';
 import {safeLink} from '../../lib/safe-link.mjs';
 import {ensureSanaTime} from '../_sana-time.js';
 import {ensureSanaSearch} from '../_sana-search.js';
@@ -179,6 +180,7 @@ export async function onRequestGet(context) {
   data = ensureSequenceMicroscope(data);
   data = ensureSanaTime(ensureSanaSearch(ensureElevator(data)));
   data = ensurePhiCode(ensureAdmiralIndustries(ensureSanaRadio(ensureUnnecessaryBeing(ensureTotoNippo(data)))));
+  data = ensureZic(data || {});
   const items = Array.isArray(data?.tools) ? data.tools : [];
   // The public listing appends the hosted DUB RIDDIM launch item on API reads.
   // Add it here as well, since detail pages normally load KV directly.
