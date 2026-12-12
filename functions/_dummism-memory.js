@@ -3,7 +3,7 @@ export const dummismMemory = {
   "slug": "dummism",
   "title": "DUMMISM — 駄無主義",
   "date": "261130",
-  "image": "/images/dummism-cover.webp",
+  "image": "/images/dummism-cover.svg",
   "imageRatio": "4:3",
   "imageFit": "contain",
   "comment": "無用にも有用にも、自性がない。\n存在に価値や能力による正当化は必要ない。",
@@ -34,6 +34,11 @@ export function ensureDummismMemory(data) {
       if (item.date === '2026-11-30') item.date = dummismMemory.date;
       data.site[coverKey] = true;
     }
+  }
+  // Upgrade the original cover without replacing a custom editor image.
+  const cover = data.memory.find(item => item && item.slug === 'dummism');
+  if (cover && /^(?:https:\/\/masato-lab\.pages\.dev\/|\/)?images\/dummism-cover\.webp(?:\?.*)?$/.test(String(cover.image || ''))) {
+    cover.image = dummismMemory.image;
   }
   return data;
 }
