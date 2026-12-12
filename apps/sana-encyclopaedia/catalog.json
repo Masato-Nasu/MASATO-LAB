@@ -943,6 +943,126 @@
         }
       ],
       "section": "kukaali no kabunro"
+    },
+    {
+      "number": 41,
+      "id": "SE-000041",
+      "revision": 1,
+      "title": "rasoro mu rutawase marukuro",
+      "body": "shiiaro no bekaro te shiiaro no bekaro no maro la iganali wanaro ga ruase. tohiro na wanaro no tashiro la ruase marukuro la runose.\n\nmarukuro no euro la na tsutafuaro no nasachili marukuro ga ruase. kono tsutafuaro no marukuro na wanaro no euro mu kugouse.\n\ntobitohiro na haro no watsuuro ya nomobetaro mu bukohase. nitaro no tashiro lo nu ruriose-veni mo wagaitahanro lo kuise tokoaro ga rukidease.",
+      "references": [
+        "SE-000032",
+        "SE-000034",
+        "SE-000036"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-41.svg",
+          "caption_sana": "rasoro mu rutawase marukuro no itazenro",
+          "labels": [
+            "wanaro",
+            "marukuro",
+            "nitaro"
+          ]
+        }
+      ],
+      "section": "nomorinoro te guudoro"
+    },
+    {
+      "number": 42,
+      "id": "SE-000042",
+      "revision": 1,
+      "title": "zekaro no nefuro",
+      "body": "nitaro no euro mu butose nefuro ga ruase. nefuro no euro la na nakione haro no chitakaro mu se-veta nonuro ga ruase.\n\nnonuro la na haro no jisuaro no uyo2ne adna nsero ga ruase. tohiro na nefuro no kanaro la ruwasuse.\n\nramuro hadene zekaro no nefuro ga nitaro no euro mu rutoase kitoro la kiro no tairo mu tsuuse.",
+      "references": [
+        "SE-000027",
+        "SE-000036",
+        "SE-000040"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-42.svg",
+          "caption_sana": "nefuro te haro no chitakaro no nonuro",
+          "labels": [
+            "nefuro",
+            "nonuro",
+            "nitaro"
+          ]
+        }
+      ],
+      "section": "nomorinoro te guudoro"
+    },
+    {
+      "number": 43,
+      "id": "SE-000043",
+      "revision": 1,
+      "title": "wakaaro mu rutawase nefuro",
+      "body": "nitaro no tashiro la na zumiro ga rureganase-vira. tobitohiro na nasachili kiro no nefuro le wakaaro mu rutawase.\n\nnefuro la na raitali adna kayuro ga ruase. iganali uboro mu tsumose tohiro ga nefuro no euro la tsutase.\n\nwakaaro no wagauryoro la na shiiaro no ndaikaro ga ruase. nefuro kara ruriose-veta tohiro na kono ndaikaro mu rubonose.",
+      "references": [
+        "SE-000033",
+        "SE-000036",
+        "SE-000038"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-43.svg",
+          "caption_sana": "wakaaro no nefuro te shiiaro no ndaikaro",
+          "labels": [
+            "nefuro",
+            "uboro",
+            "ndaikaro"
+          ]
+        }
+      ],
+      "section": "nomorinoro te guudoro"
+    },
+    {
+      "number": 44,
+      "id": "SE-000044",
+      "revision": 1,
+      "title": "kitsuro no nkeero",
+      "body": "ramuro no irohili yahero la iroshili shiiaro no nkeero ga kuose-vapa-vira. nkeero no kisaro na irumali.\n\nnkeero no nmeuhyoro la na isoholi kitsuro no chitakaro ga ruase. nkeero na kiro no idaro la kuose-vapa-vira.\n\nshi2ro ga kurahise hiaro la na tobitohiro ga kitsuro no chitakaro mu rumise-vami la rukuse.",
+      "references": [
+        "SE-000033",
+        "SE-000036",
+        "SE-000039"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-44.svg",
+          "caption_sana": "shiiaro no nkeero te kitsuro no chitakaro",
+          "labels": [
+            "nkeero",
+            "kitsuro",
+            "idaro"
+          ]
+        }
+      ],
+      "section": "nomorinoro te guudoro"
+    },
+    {
+      "number": 45,
+      "id": "SE-000045",
+      "revision": 1,
+      "title": "haro no tetaaro",
+      "body": "shiiaro no bekaro no ramuro la na nakione haro no chitakaro no tetaaro ga ruase. tetaaro la na haro no isoholi jisuaro ga rukonose.\n\nuhyoro la na tagakukasanro no shirushiro ga ruase. kono shirushiro na chimiro no shiiaro no tairo la mo rumise-vapa.\n\ntaro no ramuro kara rukuse-veta tohiro na nmoaro no emaro le tetaaro no shirushiro mu rumise.",
+      "references": [
+        "SE-000027",
+        "SE-000036",
+        "SE-000037"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-45.svg",
+          "caption_sana": "haro no tetaaro te ramuro no nmoaro",
+          "labels": [
+            "tetaaro",
+            "shirushiro",
+            "nmoaro"
+          ]
+        }
+      ],
+      "section": "nomorinoro te guudoro"
     }
   ]
 }
