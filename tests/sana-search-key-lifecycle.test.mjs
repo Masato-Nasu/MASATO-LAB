@@ -6,7 +6,7 @@ const html=readFileSync(new URL('../apps/sana-search/index.html',import.meta.url
 const line=prefix=>{const s=html.split('\n').find(x=>x.startsWith(prefix));assert.ok(s,prefix);return s};
 test('changing or forgetting the key cancels the old generation without starting another paid request',()=>{
  const elements=new Map(),calls=[],writes=[];
- const $=id=>{if(!elements.has(id))elements.set(id,{value:'',checked:false,close(){}});return elements.get(id)};
+ const $=id=>{if(!elements.has(id))elements.set(id,{value:'',checked:false,close(){},addEventListener(){}});return elements.get(id)};
  const controller={abort(){calls.push('abort')}};
  const sandbox={$,controller,apiKey:'old-key',ticket:3,showMode(){},route:null,keyStorage:{write:(...args)=>writes.push(args)},calls};
  vm.createContext(sandbox);
