@@ -206,8 +206,7 @@
         "textOutput": 1.6
       },
       "approved": [
-        "gpt-6-luna",
-        "gpt-4.1-mini"
+        "gpt-6-luna"
       ],
       "image": true,
       "structured": true,
