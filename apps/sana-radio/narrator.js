@@ -91,10 +91,15 @@ function narrate(line,station,voice,advance,recover){
 }
 
 async function synthesizeWeather(line,key,accent,signal){
- const dialect=accent==='en-GB'?'British English':'American English';
+ const dialect=accent==='en-GB'?'Standard Southern British English':'General American English';
  const {synthesizeRealtimeSpeech}=await import('../../shared/ai/realtime-speech.mjs');
  return synthesizeRealtimeSpeech({
   key,signal,input:sanaSpeechPlan(line.sana).text,
-  instructions:'Read only the supplied SANA words aloud. Do not translate, introduce or spell out the words. Use the rhythm of a calm male radio weather presenter speaking '+dialect+'. Pronounce the vowels consistently and clearly, use light stress, and connect parts joined by hyphens. Brief pauses at commas; finish the sentence naturally.'
+  instructions:[
+   'Read the supplied SANA script exactly as written, with no introduction, translation, or extra words.',
+   'Use the accent and delivery of a male '+dialect+' radio presenter reading a short weather bulletin.',
+   'Use a steady speaking pace and a restrained pitch range. Group words into short phrases, pause briefly at commas, and let the pitch fall gently at the end of each sentence.',
+   'Keep the supplied SANA vowel sounds and expanded number words. Connect the syllables smoothly and keep them clear without spelling them out or replacing them with English numbers.'
+  ].join(' ')
  })
 }
