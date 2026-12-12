@@ -3,6 +3,7 @@ const nativeSpeech=window.speechSynthesis;
 let activeNarration=null;
 nativeSpeech?.getVoices();
 const nameOf=voice=>voice.name.replace(/[_-]/g,' ');
+const matchesAccent=voice=>voice.lang.replace('_','-').toLowerCase()===voiceAccent.toLowerCase();
 const male=/\b(male|alex|daniel|fred|arthur|oliver|tom|reed|ralph|jorge|gordon|mark|david|guy|ryan|eric|christopher|brian|andrew|steffan|aaron|evan|nathan|lee|malcolm)\b/i;
 const female=/\b(female|samantha|zira|jenny|aria|libby|sonia|victoria|karen|moira|ava|allison|serena)\b/i;
 const basicVoice=/\b(fred|compact|robotic|espeak|whisper|zarvox|bubbles|trinoids)\b/i;
@@ -18,7 +19,7 @@ function englishVoices(station){
   const preferred=station===1||station===3?station:0;
   const preference=station===1?(gender===1?128:gender===3?64:0)
    :preferred?(gender===preferred?32:gender===0?16:0):0;
-  const accent=voice.lang.replace('_','-').toLowerCase()===voiceAccent.toLowerCase()?16:0;
+  const accent=matchesAccent(voice)?(station===1?256:16):0;
   const quality=/natural|neural|enhanced|premium/i.test(name)?12:0;
   const basic=basicVoice.test(name)?-24:0;
   return preference+accent+quality+basic+(/google/i.test(name)?6:0)+(voice.localService?2:0)
@@ -28,7 +29,7 @@ function englishVoices(station){
 }
 function waitForEnglishVoices(station){
  const ready=englishVoices(station);
- const hasPreferred=voices=>station===1?voices.some(voice=>voiceGender(voice)===1):voices.length>0;
+ const hasPreferred=voices=>station===1?voices.some(voice=>matchesAccent(voice)&&voiceGender(voice)===1):voices.length>0;
  if(hasPreferred(ready)||!nativeSpeech?.addEventListener)return Promise.resolve(ready);
  return new Promise(resolve=>{
   const timer=setTimeout(finish,1200);
@@ -97,8 +98,8 @@ async function synthesizeWeather(line,key,accent,signal){
   key,signal,input:sanaSpeechPlan(line.sana).text,
   instructions:[
    'Read the supplied SANA script exactly as written, with no introduction, translation, or extra words.',
-   'Use the accent and delivery of a male '+dialect+' radio presenter reading a short weather bulletin.',
-   'Use a steady speaking pace and a restrained pitch range. Group words into short phrases, pause briefly at commas, and let the pitch fall gently at the end of each sentence.',
+   'Speak SANA with the consonants and stress timing of a native '+dialect+' male radio presenter giving a short weather bulletin. Use English consonants and avoid tapped or rolled r sounds.',
+   'Give each short phrase one clear stress, with lighter unstressed syllables between the stresses. Use a restrained pitch range, pause briefly at commas, and end each sentence with a gentle fall without holding the last vowel.',
    'Keep the supplied SANA vowel sounds and expanded number words. Connect the syllables smoothly and keep them clear without spelling them out or replacing them with English numbers.'
   ].join(' ')
  })

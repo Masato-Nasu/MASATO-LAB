@@ -29,7 +29,7 @@ for(const path of apps){
  if(path.endsWith('radio.js'))test('radio script parses',()=>{new vm.Script(source)});
 }
 test('PWA releases invalidate old app caches',()=>{
- for(const [folder,v] of [['toto-nippo','0.4.2'],['sana-radio','2.4.40']]){
+ for(const [folder,v] of [['toto-nippo','0.4.2'],['sana-radio','2.4.41']]){
   const html=readFileSync(new URL('../apps/'+folder+'/index.html',import.meta.url),'utf8');
   const sw=readFileSync(new URL('../apps/'+folder+'/sw.js',import.meta.url),'utf8');
   assert.ok(html.includes('?v='+v));assert.ok(sw.includes(v));
