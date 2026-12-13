@@ -1,0 +1,13 @@
+group,metric,value,p_or_bound
+P,ones,131226,0.0
+P,changes,524287,0.0
+P,longest,65,1.4209147096780339e-14
+P,digit_chi,104094.68795013429,0.0
+F,ones,130317,0.0
+F,changes,524287,0.0
+F,longest,64,2.8418348403669302e-14
+F,digit_chi,105019.07546234132,0.0
+S,ones,130834,0.0
+S,changes,524287,0.0
+S,longest,65,1.4209147096780339e-14
+S,digit_chi,104993.64928436281,0.0
