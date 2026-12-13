@@ -1,0 +1,27 @@
+// Public test vectors only: command-line arguments are visible to other processes.
+import assert from 'node:assert/strict'
+import {execFileSync} from 'node:child_process'
+import {mkdtemp,readFile,rm} from 'node:fs/promises'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import {performance} from 'node:perf_hooks'
+import {generatePureZeta} from '../../apps/pure-zeta/recurrence.mjs'
+const dir=await mkdtemp(join(tmpdir(),'decimal-loop-native-'))
+try{
+  const exe=join(dir,'native-gmp'),out=join(dir,'vector.bin')
+  execFileSync('g++',['-O3','-DNDEBUG','-std=c++17','research/pure-zeta/native-gmp.cpp','-lgmpxx','-lgmp','-o',exe],{stdio:'inherit'})
+  for(const [key,bits,bytes] of [
+    ['0',128,2048],['1',128,2048],['ffffffffffffffffffffffffffffffff',128,2048],
+    ['1',1,2048],['8abcde0123456789abcdef0123456789',128,65536],
+    ['deadbeefdeadbeef0123456789abcdef',128,69634],
+    ['80000000000000000000000000000000',128,65536]
+  ]){
+    const t=performance.now()
+    const expected=generatePureZeta(BigInt('0x'+key),bits,bytes*8,40)
+    const jsMs=performance.now()-t
+    const native=execFileSync(exe,[key,String(bits),String(bytes),out],{encoding:'utf8'}).trim()
+    assert.deepEqual(await readFile(out),Buffer.from(expected))
+    console.log('BYTE MATCH',key,bits,bytes,'JS ms',jsMs.toFixed(2),'native',native)
+  }
+  console.log('PASS: GMP exact byte comparison (seven public keys)')
+}finally{await rm(dir,{recursive:true,force:true})}
