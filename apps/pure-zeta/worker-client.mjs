@@ -1,6 +1,6 @@
 // One worker per lane, reused only within a single operation.
-export function createPureZetaSession() {
-  const worker = new Worker(new URL('./worker.mjs?v=2', import.meta.url), { type: 'module' })
+export function createPureZetaSession(workerURL = new URL('./worker.mjs?v=2', import.meta.url)) {
+  const worker = new Worker(workerURL, { type: 'module' })
   let pending, closed = false
   function finish(error, value) {
     const task = pending
