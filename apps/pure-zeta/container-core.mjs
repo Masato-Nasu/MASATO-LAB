@@ -1,4 +1,4 @@
-import { runPureZeta } from './worker-client.mjs?v=4'
+import { createPureZetaSession } from './worker-client.mjs?v=4'
 
 const encoder = new TextEncoder()
 const textDecoder = new TextDecoder('utf-8', { fatal: true })
@@ -88,7 +88,9 @@ async function transform(bytes, version, numericKey, progress, signal) {
   let next = 0
   let firstError
   async function lane() {
+    let session
     try {
+      session = createPureZetaSession()
       while (next < count) {
         workerSignal.throwIfAborted()
         const index = next++
@@ -105,7 +107,7 @@ async function transform(bytes, version, numericKey, progress, signal) {
             progress(reported, total)
           }
         }
-        const transformed = await runPureZeta(chunk, key, report, workerSignal)
+        const transformed = await session.run(chunk, key, report, workerSignal)
         try {
           workerSignal.throwIfAborted()
           result.set(transformed, offset)
@@ -118,6 +120,8 @@ async function transform(bytes, version, numericKey, progress, signal) {
       firstError ??= error
       controller.abort(error)
       throw error
+    } finally {
+      session?.close()
     }
   }
   try {
