@@ -5,7 +5,9 @@ import vm from 'node:vm';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const book=read('apps/sana-encyclopaedia/book.js');
 const html=read('apps/sana-encyclopaedia/index.html');
-const validate=vm.runInNewContext('('+book.slice(book.indexOf('function validateCatalog('),book.indexOf("fetch('catalog.json'")).trim()+')');
+const validationSource=book.match(/^function validateCatalog\(d\)\{[\s\S]*?^\}/m)?.[0];
+assert.ok(validationSource,'Expected catalogue validator');
+const validate=vm.runInNewContext('('+validationSource+')');
 test('encyclopaedia catalog validates all published pages and rejects unsafe page selectors',()=>{
  const data=JSON.parse(read('apps/sana-encyclopaedia/catalog.json'));
  assert.equal(validate(data).length,data.pages.length);
@@ -14,7 +16,7 @@ test('encyclopaedia catalog validates all published pages and rejects unsafe pag
   assert.throws(()=>validate(bad),/Invalid catalog/);
  }
  assert.equal(validate({pages:[entry]}).length,1);
- assert.match(book,/pages=validateCatalog\(d\)/);
+ assert.match(book,/pages=validateCatalog\(await r\.json\(\)\)/);
 });
 test('reader limits resources to the same origin and denies unnecessary permissions',()=>{
  const block=read('_headers').split('\n/apps/sana-encyclopaedia/*\n')[1].split('\n/')[0];
