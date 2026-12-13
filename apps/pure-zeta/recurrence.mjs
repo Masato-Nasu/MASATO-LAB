@@ -43,18 +43,33 @@ function makeIntervals(precision) {
   const log2 = logRatio(2n, 1n)
   // Split log(n/factor) into a public grid point and a small remainder.
   const grid = Array.from({length:256}, (_,i) => logRatio(BigInt(256+i), 256n))
+  // Exact rational range reduction: each residual ratio is at least one
+  // and less than 1 + 1/d. Hence the next digit is in [0,255].
+  const extraGrids = Array.from({length:3}, (_,i) => {
+    const d=1n<<BigInt(16+8*i)
+    return Array.from({length:256},(_,j)=>logRatio(d+BigInt(j),d))
+  })
   function logarithm(n) {
     const shift = 31 - Math.clz32(n)
     const factor = 1n << BigInt(shift)
     const j = Math.floor(n * 256 / Number(factor)) - 256
     const base = grid[j]
-    const tail = logRatio(BigInt(n) * 256n, factor * BigInt(256+j))
-    const interval = [base[0] + tail[0], base[1] + tail[1]]
+    let a=BigInt(n)*256n,b=factor*BigInt(256+j)
+    let lo=base[0],hi=base[1]
+    for(let i=0;i<extraGrids.length;i++){
+      const d=1n<<BigInt(16+8*i)
+      const digit=(a-b)*d/b
+      const part=extraGrids[i][Number(digit)]
+      lo+=part[0];hi+=part[1]
+      a*=d;b*=d+digit
+    }
+    const tail=logRatio(a,b)
+    const interval=[lo+tail[0],hi+tail[1]]
     const k = BigInt(shift)
     return [log2[0] * k + interval[0], log2[1] * k + interval[1]]
   }
 
-  function exponential([lo, hi]) {
+  function exponentialSlow([lo, hi]) {
     if (hi === 0n) return one
     let squares = 0
     // A smaller reduced argument needs fewer Taylor terms; the same
@@ -82,6 +97,29 @@ function makeIntervals(precision) {
     return result
   }
 
+  // Public tables enclose exp(j * 2^(-8*i)); all products round outwards.
+  let expTables
+  function exponential([lo, hi]) {
+    if (hi === 0n) return one
+    if (!expTables) {
+      expTables = []
+      for (let i = 0; i <= 8; i++) {
+        const step = unit >> BigInt(8*i)
+        const factor = exponentialSlow([step,step])
+        const table = [one]
+        for (let j = 1; j <= (i===0 ? 4 : 255); j++) table.push(multiply(table[j-1],factor))
+        expTables.push(table)
+      }
+    }
+    const shift = shiftBits - 64n
+    const grid = (lo >> shift) << shift
+    let product = expTables[0][Number(lo >> shiftBits)]
+    for(let i=1; i<=8; i++) {
+      const digit = Number((lo >> (shiftBits - BigInt(8*i))) & 255n)
+      if (digit) product = multiply(product, expTables[i][digit])
+    }
+    return multiply(product, exponentialSlow([lo-grid,hi-grid]))
+  }
   return { unit, one, multiply, logarithm, exponential }
 }
 
@@ -140,7 +178,7 @@ function runRecurrence(k, bits, steps, precision, factors, emit, progress) {
         a = integer * SCALE
       }
     }
-    const q = D * a / (G * (D + state))
+    const q = (D / G) * a / (D + state)
     state = q % D
     emit(n, Number((state / BAND) % 2n), a, state)
     if (progress && (n % 512 === 0 || n === steps)) progress(n, steps)
