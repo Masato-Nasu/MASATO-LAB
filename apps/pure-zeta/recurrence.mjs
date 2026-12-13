@@ -9,7 +9,9 @@ function ceilDiv(x, y) {
 }
 
 function makeIntervals(precision) {
-  const unit = 1n << BigInt(precision)
+  const shiftBits = BigInt(precision)
+  const unit = 1n << shiftBits
+  const mask = unit - 1n
   const one = [unit, unit]
 
   function rational(n, d) {
@@ -18,7 +20,7 @@ function makeIntervals(precision) {
   }
 
   function multiply([lo, hi], [otherLo, otherHi]) {
-    return [lo * otherLo / unit, ceilDiv(hi * otherHi, unit)]
+    return [(lo * otherLo) >> shiftBits, (hi * otherHi + mask) >> shiftBits]
   }
 
   function logRatio(n, d) {
@@ -39,10 +41,15 @@ function makeIntervals(precision) {
   }
 
   const log2 = logRatio(2n, 1n)
+  // Split log(n/factor) into a public grid point and a small remainder.
+  const grid = Array.from({length:256}, (_,i) => logRatio(BigInt(256+i), 256n))
   function logarithm(n) {
     const shift = 31 - Math.clz32(n)
     const factor = 1n << BigInt(shift)
-    const interval = logRatio(BigInt(n), factor)
+    const j = Math.floor(n * 256 / Number(factor)) - 256
+    const base = grid[j]
+    const tail = logRatio(BigInt(n) * 256n, factor * BigInt(256+j))
+    const interval = [base[0] + tail[0], base[1] + tail[1]]
     const k = BigInt(shift)
     return [log2[0] * k + interval[0], log2[1] * k + interval[1]]
   }
@@ -50,7 +57,9 @@ function makeIntervals(precision) {
   function exponential([lo, hi]) {
     if (hi === 0n) return one
     let squares = 0
-    while (hi > unit / 2n) {
+    // A smaller reduced argument needs fewer Taylor terms; the same
+    // outward rounding and tail bound remain valid.
+    while (hi > unit / 2048n) {
       lo /= 2n
       hi = ceilDiv(hi, 2n)
       squares++
@@ -102,8 +111,10 @@ function exactIntegerPower(n, factors, numerator, denominator) {
 }
 
 function runRecurrence(k, bits, steps, precision, factors, emit, progress) {
-  const { unit, one, multiply, logarithm, exponential } = makeIntervals(precision)
-  const denominator = 1n << BigInt(bits + 2)
+  const { one, multiply, logarithm, exponential } = makeIntervals(precision)
+  const exponentShift = BigInt(bits + 2)
+  const denominator = 1n << exponentShift
+  const shiftBits = BigInt(precision)
   const numerator = 2n * denominator + k
   const powers = [null, one]
   let state = D / 2n
@@ -118,12 +129,12 @@ function runRecurrence(k, bits, steps, precision, factors, emit, progress) {
         powers[n] = multiply(powers[p], powers[n / p])
       } else {
         const log = logarithm(n)
-        powers[n] = exponential([k * log[0] / denominator, ceilDiv(k * log[1], denominator)])
+        powers[n] = exponential([(k * log[0]) >> exponentShift, (k * log[1] + denominator - 1n) >> exponentShift])
       }
       const [lo, hi] = powers[n]
       const coefficientScale = SCALE * square
-      a = lo * coefficientScale / unit
-      if (a !== hi * coefficientScale / unit) {
+      a = (lo * coefficientScale) >> shiftBits
+      if (a !== ((hi * coefficientScale) >> shiftBits)) {
         const integer = exactIntegerPower(n, factors, numerator, denominator)
         if (integer === null) return n
         a = integer * SCALE
