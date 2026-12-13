@@ -205,7 +205,7 @@ export function generatePureZeta(k, keyBits, count, warmup, onProgress, trace) {
   const steps = count + warmup
   const factors = smallestFactors(steps)
   let failure
-  for (const precision of trace ? [320, 384, 448, 512] : [208, 256, 320, 384, 448, 512]) {
+  for (const precision of trace ? [320, 384, 448, 512] : [224, 256, 320, 384, 448, 512]) {
     const result = new Uint8Array(Math.ceil(count / 8))
     const detail = trace ? [] : null
     failure = runRecurrence(k, keyBits, steps, precision, factors, (n, bit, a, state) => {
