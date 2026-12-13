@@ -24,8 +24,27 @@ static uint64_t reciprocal_estimate(uint64_t t,uint64_t m){
  return b*d+(x>>32)+(y>>32)+(((p>>32)+(uint32_t)x+(uint32_t)y)>>32);
 }
 #endif
+#ifdef DECIMAL_NATIVE_DIV64
+#include <gmp.h>
+_Static_assert(GMP_NUMB_BITS==64 && GMP_NAIL_BITS==0,"64-bit GMP limbs required");
+static void div5_native(const uint32_t*a,const uint32_t*v,uint32_t*q,uint32_t*r){
+ mp_limb_t u[5],d[3],z[5]={0},rem[3]={0};
+ for(unsigned i=0;i<5;i++)u[i]=(uint64_t)a[2*i]|((uint64_t)a[2*i+1]<<32);
+ d[0]=(uint64_t)v[0]|((uint64_t)v[1]<<32);
+ d[1]=(uint64_t)v[2]|((uint64_t)v[3]<<32);
+ d[2]=v[4];
+ unsigned n=5;while(n&&!u[n-1])n--;
+ if(n<3){for(unsigned i=0;i<n;i++)rem[i]=u[i];}
+ else mpn_tdiv_qr(z,rem,0,u,n,d,3);
+ for(unsigned i=0;i<5;i++){q[2*i]=(uint32_t)z[i];q[2*i+1]=(uint32_t)(z[i]>>32);}
+ for(unsigned i=0;i<5;i++)r[i]=(uint32_t)(rem[i/2]>>(32*(i%2)));
+}
+#endif
 /* Normalized base-2^32 division with five-limb divisor. */
 static void div5(const uint32_t*a,const uint32_t*v,uint32_t*q,uint32_t*r){
+#ifdef DECIMAL_NATIVE_DIV64
+ if(v[4]){div5_native(a,v,q,r);return;}
+#endif
  uint32_t u[N+1],w[5];zero(q,N);unsigned n=N;while(n&&a[n-1]==0)n--;
  if(n<5){zero(r,5);copy(r,a,n);return;}
  unsigned s=__builtin_clz(v[4]);uint32_t c=0;

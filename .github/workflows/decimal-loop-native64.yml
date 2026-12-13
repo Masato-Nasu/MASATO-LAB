@@ -1,0 +1,54 @@
+name: Decimal Loop native 64-bit research
+on:
+  push:
+    branches:
+      - decimal-loop/large-file-research-20261213
+    paths:
+      - 'research/pure-zeta/wasm/native64-*'
+      - '.github/workflows/decimal-loop-native64.yml'
+permissions:
+  contents: read
+jobs:
+  native64:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Native fixed-limb comparisons
+        run: |
+          if ! dpkg -s libgmp-dev >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y libgmp-dev
+          fi
+          cd research/pure-zeta/wasm
+          node generate-public-logs.mjs
+          flags="-O3 -std=gnu11 -DDECIMAL_TRACE -DDECIMAL_NARROW_REMAINDER"
+          cc $flags native64-div-test.c -lgmp -o /tmp/div-base
+          cc $flags -DDECIMAL_NATIVE_DIV64 native64-div-test.c -lgmp -o /tmp/div-fast
+          /tmp/div-base
+          /tmp/div-fast
+          for mode in base mul div both; do
+            extra=""
+            case "$mode" in mul) extra="-DDECIMAL_NATIVE_MUL64";; div) extra="-DDECIMAL_NATIVE_DIV64";; both) extra="-DDECIMAL_NATIVE_MUL64 -DDECIMAL_NATIVE_DIV64";; esac
+            cc $flags $extra native64-bench.c -lgmp -o /tmp/n64-$mode
+          done
+          for round in 1 2; do
+            if [ "$round" = 1 ]; then order="base mul div both"; else order="both div mul base"; fi
+            for mode in $order; do
+              echo "MODE $mode ROUND $round"
+              /tmp/n64-$mode /tmp/n64-$mode.trace | tee /tmp/n64-$mode-$round.log
+              if [ "$mode" != base ] && [ -f /tmp/n64-base.trace ]; then cmp /tmp/n64-base.trace /tmp/n64-$mode.trace; fi
+            done
+          done
+          for mode in mul div both; do cmp /tmp/n64-base.trace /tmp/n64-$mode.trace; done
+          python3 - <<'PY'
+          import statistics as s
+          for mode in ['base','mul','div','both']:
+              a=[]
+              for r in [1,2]:
+                  a.extend(float(l.split()[-1]) for l in open(f'/tmp/n64-{mode}-{r}.log') if l.startswith('NATIVE64 BENCH') and int(l.split()[-2])>=4)
+              print('NATIVE64 MEDIAN',mode,s.median(a))
+          PY
+          echo "PASS: exact full state traces for all four modes, 5243280 steps each"

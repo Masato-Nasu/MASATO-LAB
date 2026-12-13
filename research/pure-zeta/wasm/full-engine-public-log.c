@@ -44,7 +44,29 @@ static U plus(U a,U b){U old=a;add(a.w,b.w,8);if(cmp(a.w,old.w,8)<0)overflow=1;r
 static U minus(U a,U b){if(cmp(a.w,b.w,8)<0){overflow=1;return small(0);}sub(a.w,b.w,8);return a;}
 static U times(U a,unsigned k){if(mul_small(a.w,8,k))overflow=1;return a;}
 static U divsmall(U a,unsigned k,int up){uint64_t r=0;for(int i=7;i>=0;i--){uint64_t v=(r<<32)|a.w[i];a.w[i]=(uint32_t)(v/k);r=v%k;}if(up&&r)a=plus(a,small(1));return a;}
-static void product(const uint32_t*a,unsigned an,const uint32_t*b,unsigned bn,uint32_t*t){zero(t,an+bn);for(unsigned i=0;i<an;i++){uint64_t c=0;for(unsigned j=0;j<bn;j++){uint64_t v=(uint64_t)a[i]*b[j]+t[i+j]+c;t[i+j]=(uint32_t)v;c=v>>32;}t[i+bn]=(uint32_t)c;}}
+#ifdef DECIMAL_NATIVE_MUL64
+/* Exact same integer product, regrouped into 64-bit limbs. */
+static void product64(const uint32_t*a,unsigned an,const uint32_t*b,unsigned bn,uint32_t*t){
+ uint64_t x[4]={0},y[4]={0},z[8]={0};
+ for(unsigned i=0;i<an;i++)x[i/2]|=(uint64_t)a[i]<<(32*(i%2));
+ for(unsigned i=0;i<bn;i++)y[i/2]|=(uint64_t)b[i]<<(32*(i%2));
+ unsigned na=(an+1)/2,nb=(bn+1)/2;
+ for(unsigned i=0;i<na;i++){
+  __uint128_t carry=0;
+  for(unsigned j=0;j<nb;j++){
+   __uint128_t p=(__uint128_t)x[i]*y[j]+z[i+j]+carry;
+   z[i+j]=(uint64_t)p;carry=p>>64;
+  }
+  z[i+nb]=(uint64_t)carry;
+ }
+ for(unsigned i=0;i<an+bn;i++)t[i]=(uint32_t)(z[i/2]>>(32*(i%2)));
+}
+#endif
+static void product(const uint32_t*a,unsigned an,const uint32_t*b,unsigned bn,uint32_t*t){
+#ifdef DECIMAL_NATIVE_MUL64
+ if(an<=8&&bn<=8){product64(a,an,b,bn,t);return;}
+#endif
+zero(t,an+bn);for(unsigned i=0;i<an;i++){uint64_t c=0;for(unsigned j=0;j<bn;j++){uint64_t v=(uint64_t)a[i]*b[j]+t[i+j]+c;t[i+j]=(uint32_t)v;c=v>>32;}t[i+bn]=(uint32_t)c;}}
 static U shift(const uint32_t*t,unsigned n,unsigned b,int up){U out={{0}};unsigned word=b/32,bits=b%32;for(unsigned i=0;i<8;i++){unsigned j=word+i;if(j<n){out.w[i]=t[j]>>bits;if(bits&&j+1<n)out.w[i]|=t[j+1]<<(32-bits);}}unsigned high=word+8;if(bits&&high<n){if(t[high]>>bits)overflow=1;high++;}for(unsigned i=high;i<n;i++)if(t[i])overflow=1;if(up){uint32_t discarded=0;for(unsigned i=0;i<word&&i<n;i++)discarded|=t[i];if(bits&&word<n)discarded|=t[word]&((1u<<bits)-1);if(discarded)out=plus(out,small(1));}return out;}
 static U mul(U a,U b,int up){uint32_t t[16];product(a.w,8,b.w,8,t);return shift(t,16,224,up);}
 #ifdef DECIMAL_SIMD
