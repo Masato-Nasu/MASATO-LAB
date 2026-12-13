@@ -1,7 +1,7 @@
 export function runPureZeta(bytes, key, progress, signal) {
   return new Promise((resolve, reject) => {
     signal?.throwIfAborted()
-    const worker = new Worker(new URL('./worker.mjs', import.meta.url), { type: 'module' })
+    const worker = new Worker(new URL('./worker.mjs?v=2', import.meta.url), { type: 'module' })
     function finish(callback, value) {
       signal?.removeEventListener('abort', abort)
       worker.terminate()
