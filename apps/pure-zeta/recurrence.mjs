@@ -198,8 +198,9 @@ function runRecurrence(k, bits, steps, precision, factors, emit, progress, exact
       if (a !== upper && !exactCoefficient) {
         const divisor = D + state
         const lowQ = (D / G) * a / divisor
-        const highQ = (D / G) * upper / divisor
-        if (lowQ === highQ) q = lowQ
+        // The upper endpoint is in the same quotient interval exactly
+        // when its numerator lies below the next quotient boundary.
+        if ((D / G) * upper < (lowQ + 1n) * divisor) q = lowQ
       }
       if (a !== upper && q === undefined) {
         const integer = exactIntegerPower(n, factors, numerator, denominator)
