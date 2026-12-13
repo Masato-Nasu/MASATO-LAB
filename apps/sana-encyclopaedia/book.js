@@ -7,8 +7,31 @@ const pageLabel=k=>typeof k==='number'?String(k).padStart(3,'0'):k==='cover'?'�
 function uiSymbol(k,w){return '<svg class="ui-glyph" viewBox="0 0 '+w+' 10" aria-hidden="true"><use href="ui.svg#'+k+'"/></svg>';}
 function leaf(k){if(k===null){let d=document.createElement('div');d.className='blank';d.setAttribute('aria-hidden','true');return d;}let img=document.createElement('img');img.className='leaf'+(k==='cover'?' cover':'');img.src=src(k);img.alt=k==='cover'?'shiuhyoro':k==='title'?'ntejikahyaro':toc.includes(k)?'jikumoro '+pageLabel(k):'jipero '+pageLabel(k);img.draggable=false;img.width=190;img.height=260;return img;}
 function pair(){if(current==='cover')return ['cover'];if(single)return [current];if(toc.length>1&&toc.includes(current))return [current];if(toc.length>1&&current===1)return [null,1];if(current==='contents'||current===1)return ['contents',pages.length?1:null];let n=Number(current);if(n%2)n--;return [n,pages.some(p=>p.number===n+1)?n+1:null];}
+let indexedPages=null,referenceIndex=null;
+function buildReferenceIndex(entries){
+ const byNumber=new Map(),byId=new Map(),incoming=new Map();
+ for(const page of entries){
+  byNumber.set(page.number,page);byId.set(page.id,page);
+  for(const id of new Set(page.references)){
+   if(!incoming.has(id))incoming.set(id,[]);
+   incoming.get(id).push(page.id);
+  }
+ }
+ return {byNumber,byId,incoming};
+}
+function referencesForSpread(spread){
+ if(indexedPages!==pages){referenceIndex=buildReferenceIndex(pages);indexedPages=pages;}
+ const {byNumber,byId,incoming}=referenceIndex,ids=new Set();
+ for(const number of spread){
+  const page=byNumber.get(number);
+  if(!page)continue;
+  for(const id of page.references)ids.add(id);
+  for(const id of incoming.get(page.id)||[])ids.add(id);
+ }
+ return [...ids].map(id=>byId.get(id)).filter(page=>page&&!spread.includes(page.number));
+}
 function render(){const pp=pair(),d=document.createElement('div');d.className='spread'+(pp.length===1?' single':'')+(current==='cover'?' closed':'');pp.forEach(k=>d.append(leaf(k)));$('reader').replaceChildren(d);$('jump').value=String(current);$('mode').innerHTML=uiSymbol(single?'spread':'single',single?155:130);$('mode').setAttribute('aria-label',single?'kurahimise-vami':'chiiiro jipero');$('mode').setAttribute('aria-pressed',String(single));
-const a=navKeys(),index=a.indexOf(activeKey());$('previous').disabled=index<=0;$('next').disabled=index>=a.length-1;$('status').textContent=pp.filter(x=>x!==null).map(pageLabel).join(' — ');const ref=$('references');ref.replaceChildren();let rr=new Set();for(const k of pp){const p=pages.find(x=>x.number===k);for(const id of p?.references||[])rr.add(id);if(p)for(const other of pages)if(other.references.includes(p.id))rr.add(other.id);}if(rr.size){const label=document.createElement('span');label.innerHTML=uiSymbol('references',95);label.setAttribute('aria-label','ushosanro');ref.append(label);for(const id of rr){const target=pages.find(x=>x.id===id);if(!target||pp.includes(target.number))continue;const a=document.createElement('a');a.href='#'+target.number;a.textContent=pageLabel(target.number);a.addEventListener('click',e=>{e.preventDefault();go(target.number);});ref.append(a);}}}
+const a=navKeys(),index=a.indexOf(activeKey());$('previous').disabled=index<=0;$('next').disabled=index>=a.length-1;$('status').textContent=pp.filter(x=>x!==null).map(pageLabel).join(' — ');const ref=$('references');ref.replaceChildren();const rr=referencesForSpread(pp);if(rr.length){const label=document.createElement('span');label.innerHTML=uiSymbol('references',95);label.setAttribute('aria-label','ushosanro');ref.append(label);for(const target of rr){const a=document.createElement('a');a.href='#'+target.number;a.textContent=pageLabel(target.number);a.addEventListener('click',e=>{e.preventDefault();go(target.number);});ref.append(a);}}}
 function activeKey(){if(single||current==='cover'||(toc.length>1&&(toc.includes(current)||current===1)))return current;if(current==='contents'||current===1)return 'contents';return current-current%2;}
 function navKeys(){return single?keys:keys.filter(k=>typeof k!=='number'||k%2===0||(toc.length>1&&k===1));}
 function go(k){if(!catalogReady||!keys.includes(k))return;current=k;history.replaceState(null,'','#'+k);render();}
