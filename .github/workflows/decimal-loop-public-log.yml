@@ -29,4 +29,5 @@ jobs:
           flags="--target=wasm32 -O3 -nostdlib -fno-builtin -DDECIMAL_TRACE -Wl,--no-entry -Wl,--export-memory -Wl,--export=key_ptr -Wl,--export=result_ptr -Wl,--export=generate -Wl,--export=clear_private -Wl,--export=trace_ptr"
           clang $flags full-engine-cubic.c -o full-engine-cubic.wasm
           clang $flags full-engine-public-log.c -o full-engine-public-log.wasm
+          clang $flags -DDECIMAL_NARROW_REMAINDER -Wl,--export=narrow_check full-engine-public-log.c -o full-engine-public-log-narrow.wasm
           node public-log-test.mjs

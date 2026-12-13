@@ -84,10 +84,52 @@ static I exp_slow(I t){I unity={one,one};if(iszero(t.hi))return unity;unsigned s
 // The table covers 64 fractional bits. For 0<=r<=2^-63,
 // exp(r)=1+r+r^2/2+r^3/6+R with 0<=R<=r^4/12.
 // In the 224-bit scale, R < 1 unit. Use directed rounding.
+#ifdef DECIMAL_NARROW_REMAINDER
+/* After the residual guard: r <= 2^-63, so its scaled integer
+ * uses <=6 limbs (161st bit); r^2 <= 2^-126 uses <=4 limbs.
+ * Compute the identical full integer products with leading zero
+ * limbs omitted, then apply the original directed shift. */
+static I narrow_mul(I a,unsigned an,I b,unsigned bn){
+ uint32_t lo[16],hi[16];
+ product(a.lo.w,an,b.lo.w,bn,lo);
+ product(a.hi.w,an,b.hi.w,bn,hi);
+ return (I){shift(lo,an+bn,224,0),shift(hi,an+bn,224,1)};
+}
+#if defined(DECIMAL_TRACE)
+static uint32_t narrow_rng=0x654321abu;
+static uint32_t narrow_random(void){
+ narrow_rng^=narrow_rng<<13;narrow_rng^=narrow_rng>>17;narrow_rng^=narrow_rng<<5;return narrow_rng;
+}
+static int same_interval(I a,I b){return cmp(a.lo.w,b.lo.w,8)==0&&cmp(a.hi.w,b.hi.w,8)==0;}
+uint32_t narrow_check(void){
+ overflow=0;U limit=small(0);limit.w[5]=2;
+ for(unsigned i=0;i<10004;i++){
+  I r={small(0),small(0)};
+  if(i==1)r.hi=limit;
+  else if(i==2){r.lo=minus(limit,small(1));r.hi=limit;}
+  else if(i==3)r.lo=r.hi=limit;
+  else if(i>=4){
+   for(unsigned j=0;j<5;j++)r.lo.w[j]=narrow_random();
+   r.lo.w[5]=narrow_random()&1;
+   r.hi=plus(r.lo,small(narrow_random()));
+   if(cmp(r.hi.w,limit.w,8)>0)r.hi=limit;
+  }
+  I x=imul(r,r),u=narrow_mul(r,6,r,6);
+  I z=imul(x,r),v=narrow_mul(u,4,r,6);
+  if(overflow||!same_interval(x,u)||!same_interval(z,v))return i+1;
+ }
+ return 0;
+}
+#endif
+#endif
 static I exp_remainder(I r){
  U limit=small(0);limit.w[5]=2;
  if(cmp(r.hi.w,limit.w,8)>0)return exp_slow(r);
+#ifdef DECIMAL_NARROW_REMAINDER
+ I r2=narrow_mul(r,6,r,6),r3=narrow_mul(r2,4,r,6);
+#else
  I r2=imul(r,r),r3=imul(r2,r);
+#endif
  U lo=plus(plus(plus(one,r.lo),divsmall(r2.lo,2,0)),divsmall(r3.lo,6,0));
  U hi=plus(plus(plus(one,r.hi),divsmall(r2.hi,2,1)),divsmall(r3.hi,6,1));
  return (I){lo,plus(hi,small(1))};
