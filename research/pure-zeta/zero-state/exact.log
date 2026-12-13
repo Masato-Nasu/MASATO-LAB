@@ -1,0 +1,19 @@
+PASS zero-preimage criterion: 4 precisions x 64 steps
+n 1 all zero preimages 1 nonzero 0
+n 2 all zero preimages 2 nonzero 1
+n 3 all zero preimages 5 nonzero 4
+n 4 all zero preimages 2 nonzero 1
+n 5 all zero preimages 3 nonzero 2
+n 10 all zero preimages 7 nonzero 6
+n 41 all zero preimages 9 nonzero 8
+n 100 all zero preimages 13 nonzero 12
+n 256 all zero preimages 10 nonzero 9
+n 512 all zero preimages 8 nonzero 7
+n 1024 all zero preimages 19 nonzero 18
+40-digit direct k=0 0 0 a9bb6477fa5206e85fe68e51303d43023dad5068e5054c753872ffea01166ff0
+digits 1 remaining 1 absorbed 10 normal 0
+digits 2 remaining 1 absorbed 100 normal 0
+digits 3 remaining 1 absorbed 1000 normal 0
+digits 4 remaining 23 absorbed 5227 normal 0
+digits 5 remaining 357 absorbed 9120 normal 49515
+digits 6 remaining 3777 absorbed 12518 normal 547388
