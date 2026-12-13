@@ -1,5 +1,7 @@
-"""Read-only audit of the explicit public repository inventory. Never run repository code."""
+"""Read-only audit of public repositories, including newly discovered ones. Never run repository code."""
+import hashlib
 import json
+import urllib.request
 import os
 from pathlib import Path, PurePosixPath
 import re
@@ -114,17 +116,60 @@ def scan(name):
                        '--exit-code=42','--ignore-gitleaks-allow','--report-format=json','--report-path=/report/findings.json','--no-banner','/repo'],timeout=240)
                 result['secret_scan']={0:'no_matches',42:'candidates'}.get(p.returncode,'error')
                 result['secret_rules']=secret_rule_counts(report/'findings.json')
+                if result['secret_rules'] is None or (result['secret_scan']=='no_matches' and result['secret_rules']) or (result['secret_scan']=='candidates' and not result['secret_rules']):
+                    result['secret_scan']='error'
             except subprocess.TimeoutExpired: pass
             try: result['dependencies']=dependency_scan(repo,work)
             except (OSError, RuntimeError, UnicodeError, subprocess.TimeoutExpired): pass
     except (OSError, subprocess.TimeoutExpired): pass
     return result
 
+def discover_repositories():
+    names = set()
+    for page in range(1, 101):
+        url = f'https://api.github.com/users/{OWNER}/repos?type=owner&per_page=100&page={page}'
+        request = urllib.request.Request(url, headers={'Accept':'application/vnd.github+json',
+                                                       'User-Agent':'MASATO-LAB security fleet audit'})
+        with urllib.request.urlopen(request, timeout=25) as response:
+            if response.geturl() != url:
+                raise ValueError('Unexpected inventory URL')
+            raw = response.read(10_000_001)
+        if len(raw) > 10_000_000:
+            raise ValueError('Inventory too large')
+        entries = json.loads(raw)
+        if not isinstance(entries,list) or len(entries)>100:
+            raise ValueError('Invalid inventory')
+        for entry in entries:
+            name = entry['name']
+            if (entry['owner']['login'].lower()!=OWNER.lower() or entry['private'] is not False
+                or not isinstance(name,str) or not SAFE.fullmatch(name) or name in ('.','..')):
+                raise ValueError('Invalid inventory entry')
+            names.add(name)
+        if len(entries)<100:
+            if not names:
+                raise ValueError('Empty inventory')
+            return names
+    raise ValueError('Inventory pagination limit exceeded')
+
+def audit_group(groups,index,discovered):
+    configured = {name.lower() for group in groups for name in group}
+    extras = [name for name in sorted(discovered) if name.lower() not in configured
+              and int.from_bytes(hashlib.sha256(name.lower().encode()).digest(),'big') % len(groups)==index]
+    return [*groups[index],*extras]
+
 def main():
     groups=json.loads((ROOT/'security/public-repositories.json').read_text())
-    names=groups[int(sys.argv[1])]
+    index=int(sys.argv[1])
+    inventory_error=False
+    try:
+        names=audit_group(groups,index,discover_repositories())
+    except (OSError,ValueError,KeyError,TypeError,AttributeError):
+        names=groups[index]
+        inventory_error=True
+        print('PUBLIC_INVENTORY_UNVERIFIED: scanning configured repositories only',flush=True)
+    print('PUBLIC_REPOSITORIES_IN_GROUP='+str(len(names)),flush=True)
     if run(['docker','pull',IMAGE],timeout=180).returncode: raise SystemExit('Scanner image unavailable')
-    errors=False
+    errors=inventory_error
     for name in names:
         result=scan(name)
         # Never print scanner output, findings, source, package names or credentials.
