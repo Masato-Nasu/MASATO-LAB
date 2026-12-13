@@ -17,6 +17,8 @@ globalThis.Worker = class {
     this.worker = new NodeWorker(`
       const {parentPort,workerData}=require('node:worker_threads');
       globalThis.self={postMessage:(value,transfer)=>parentPort.postMessage(value,transfer)};
+      const origFetch=globalThis.fetch;
+      globalThis.fetch=async(url,options)=>{if(url.protocol==='file:'&&url.pathname.endsWith('/full-engine.wasm')){const {readFile}=require('node:fs/promises');return new Response(await readFile(url));}return origFetch(url,options)};
       import(workerData).then(()=>parentPort.on('message',data=>self.onmessage({data})));
     `, {eval:true,workerData:url.href})
     this.worker.on('message', data=>this.onmessage?.({data}))
@@ -197,3 +199,46 @@ const invalidLanes=stagedSink()
 await assert.rejects(encryptStream(fixture(1),invalidLanes,password,progress(),undefined,5),/invalid-concurrency/)
 assert.ok(invalidLanes.stats.aborted&&!invalidLanes.stats.closed)
 console.log('PASS: PZ49 serial/parallel cross-compatibility and parallel rollback')
+
+if(process.env.DECIMAL_LOOP_WASM==='1'){
+  const {createPureZetaSession}=await import('../../apps/pure-zeta/worker-client.mjs')
+  const {createWasmGenerator}=await import('./wasm/wasm-generator.mjs')
+  const wasmFactory=()=>createPureZetaSession(new URL('./wasm/wasm-worker.mjs',import.meta.url))
+  const built=await readFile(new URL('./wasm/full-engine.wasm',import.meta.url))
+  const generate=createWasmGenerator(async()=>built)
+  const check=await generate(0x8abcde0123456789abcdef0123456789n,65536)
+  assert.equal(check.backend,'wasm')
+  const missing=createWasmGenerator(async()=>{throw Error('unavailable')})
+  const fallback=await missing(1n,257)
+  const {generatePureZeta}=await import('../../apps/pure-zeta/recurrence.mjs')
+  assert.equal(fallback.backend,'js')
+  assert.deepEqual(fallback.bytes,generatePureZeta(1n,128,257*8,40))
+  // Force an unresolved status with a module returning 1, independently
+  // of whether any particular public key happens to need higher precision.
+  const oldInstantiate=WebAssembly.instantiate
+  try{
+    WebAssembly.instantiate=async()=>({instance:{exports:{memory:new WebAssembly.Memory({initial:2}),max_bytes:()=>69634,key_ptr:()=>0,result_ptr:()=>16,generate:()=>1,clear_private:()=>{}}}})
+    const unresolved=createWasmGenerator(async()=>built)
+    const v=await unresolved(1n,257)
+    assert.equal(v.backend,'js')
+    assert.deepEqual(v.bytes,fallback.bytes)
+  }finally{WebAssembly.instantiate=oldInstantiate}
+  const {createHash}=await import('node:crypto')
+  const data=fixture(4*blockBytes+7),enc=stagedSink(),dec=stagedSink()
+  let t=Date.now()
+  await encryptStream(data,enc,password,progress(),undefined,2,wasmFactory)
+  console.log('WASM stream encrypt ms',Date.now()-t)
+  await decryptStream(enc.blob,dec,password,progress(),undefined,1)
+  assert.equal(await digest(dec.blob),await digest(data))
+  const jsEnc=stagedSink(),wasmDec=stagedSink()
+  await encryptStream(data,jsEnc,password,progress(),undefined,1)
+  t=Date.now()
+  await decryptStream(jsEnc.blob,wasmDec,password,progress(),undefined,2,wasmFactory)
+  console.log('WASM stream decrypt ms',Date.now()-t)
+  assert.equal(await digest(wasmDec.blob),await digest(data))
+  const bad=new Uint8Array(await enc.blob.arrayBuffer());bad[bad.length-1]^=1
+  const rejected=stagedSink()
+  await assert.rejects(decryptStream(new Blob([bad]),rejected,password,progress(),undefined,2,wasmFactory),/authentication-failed/)
+  assert.ok(rejected.stats.aborted&&!rejected.stats.closed&&rejected.stats.pieces===0)
+  console.log('PASS: WASM worker PZ49 cross-compatibility, fallback and rollback')
+}
