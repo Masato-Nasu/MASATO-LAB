@@ -1,0 +1,31 @@
+name: Decimal Loop endurance and state trace
+on:
+  push:
+    branches:
+      - decimal-loop/large-file-research-20261213
+    paths:
+      - 'research/pure-zeta/wasm/**'
+      - 'apps/pure-zeta/recurrence.mjs'
+      - '.github/workflows/decimal-loop-endurance.yml'
+permissions:
+  contents: read
+jobs:
+  endurance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build and verify
+        run: |
+          if ! command -v clang >/dev/null || ! command -v wasm-ld >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y clang lld
+          fi
+          cd research/pure-zeta/wasm
+          flags="--target=wasm32 -O3 -nostdlib -fno-builtin -Wl,--no-entry -Wl,--export-memory -Wl,--export=key_ptr -Wl,--export=result_ptr -Wl,--export=max_bytes -Wl,--export=generate -Wl,--export=clear_private"
+          clang $flags full-engine-delta.c -o full-engine-delta.wasm
+          clang $flags full-engine-cubic.c -o full-engine-cubic.wasm
+          clang $flags -DDECIMAL_TRACE -Wl,--export=trace_ptr full-engine-cubic.c -o full-engine-trace.wasm
+          node endurance-test.mjs
