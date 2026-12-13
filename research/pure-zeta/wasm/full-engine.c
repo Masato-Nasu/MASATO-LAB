@@ -1,0 +1,75 @@
+/* DECIMAL LOOP research: full key-dependent 224-bit interval engine.
+ * Any uncertified step fails closed; caller must use higher-precision reference.
+ * Only public logarithms and exponential tables persist as reusable state. */
+#define input_ptr state_input_ptr
+#define output_ptr state_output_ptr
+#define bits_ptr state_bits_ptr
+#define capacity state_capacity
+#define reset state_reset
+#define run_batch state_run_batch
+#include "state-kernel.c"
+#undef input_ptr
+#undef output_ptr
+#undef bits_ptr
+#undef capacity
+#undef reset
+#undef run_batch
+#define MAX_BYTES 69634u
+#define MAX_STEPS (8u*MAX_BYTES+40u)
+#define PRIME_CAP 50000u
+typedef struct {uint32_t w[8];} U;
+typedef struct {U lo,hi;} I;
+static U one;
+static I powers[MAX_STEPS+1],logs[PRIME_CAP],exp_table[9][256],log2;
+static uint32_t factors[MAX_STEPS+1],prime_index[MAX_STEPS+1];
+static uint8_t log_ready[PRIME_CAP],result[MAX_BYTES];
+static uint32_t key[4],s75[10];
+static int ready,overflow;
+uint32_t* key_ptr(void){return key;}
+uint8_t* result_ptr(void){return result;}
+uint32_t max_bytes(void){return MAX_BYTES;}
+static U small(unsigned x){U r={{0}};r.w[0]=x;return r;}
+static int iszero(U a){return cmp(a.w,small(0).w,8)==0;}
+static U plus(U a,U b){U old=a;add(a.w,b.w,8);if(cmp(a.w,old.w,8)<0)overflow=1;return a;}
+static U minus(U a,U b){if(cmp(a.w,b.w,8)<0){overflow=1;return small(0);}sub(a.w,b.w,8);return a;}
+static U times(U a,unsigned k){if(mul_small(a.w,8,k))overflow=1;return a;}
+static U divsmall(U a,unsigned k,int up){uint64_t r=0;for(int i=7;i>=0;i--){uint64_t v=(r<<32)|a.w[i];a.w[i]=(uint32_t)(v/k);r=v%k;}if(up&&r)a=plus(a,small(1));return a;}
+static void product(const uint32_t*a,unsigned an,const uint32_t*b,unsigned bn,uint32_t*t){zero(t,an+bn);for(unsigned i=0;i<an;i++){uint64_t c=0;for(unsigned j=0;j<bn;j++){uint64_t v=(uint64_t)a[i]*b[j]+t[i+j]+c;t[i+j]=(uint32_t)v;c=v>>32;}t[i+bn]=(uint32_t)c;}}
+static U shift(const uint32_t*t,unsigned n,unsigned b,int up){U out={{0}};unsigned word=b/32,bits=b%32;for(unsigned i=0;i<8;i++){unsigned j=word+i;if(j<n){out.w[i]=t[j]>>bits;if(bits&&j+1<n)out.w[i]|=t[j+1]<<(32-bits);}}unsigned high=word+8;if(bits&&high<n){if(t[high]>>bits)overflow=1;high++;}for(unsigned i=high;i<n;i++)if(t[i])overflow=1;if(up){uint32_t discarded=0;for(unsigned i=0;i<word&&i<n;i++)discarded|=t[i];if(bits&&word<n)discarded|=t[word]&((1u<<bits)-1);if(discarded)out=plus(out,small(1));}return out;}
+static U mul(U a,U b,int up){uint32_t t[16];product(a.w,8,b.w,8,t);return shift(t,16,224,up);}
+static I imul(I a,I b){return (I){mul(a.lo,b.lo,0),mul(a.hi,b.hi,1)};}
+static I logratio(unsigned n,unsigned d){if(n==d)return (I){small(0),small(0)};U a=times(one,n-d);I z={divsmall(a,n+d,0),divsmall(a,n+d,1)},z2=imul(z,z),term=z;U lo=small(0),hi=small(0);for(unsigned odd=1;;odd+=2){lo=plus(lo,divsmall(term.lo,odd,0));hi=plus(hi,divsmall(term.hi,odd,1));term=imul(term,z2);if(cmp(term.hi.w,small(2).w,8)<=0)return (I){times(lo,2),times(plus(hi,divsmall(times(term.hi,9),8,1)),2)};}}
+static I logarithm(unsigned n){unsigned idx=prime_index[n];if(idx>=PRIME_CAP){overflow=1;return (I){small(0),small(0)};}if(!log_ready[idx]){unsigned sh=31-__builtin_clz(n);I t=logratio(n,1u<<sh);logs[idx]=(I){plus(t.lo,times(log2.lo,sh)),plus(t.hi,times(log2.hi,sh))};log_ready[idx]=1;}return logs[idx];}
+static I exp_slow(I t){I unity={one,one};if(iszero(t.hi))return unity;unsigned squares=0;U limit=divsmall(one,2048,0);while(cmp(t.hi.w,limit.w,8)>0){t.lo=divsmall(t.lo,2,0);t.hi=divsmall(t.hi,2,1);squares++;}I term=unity,r=unity;for(unsigned i=1;;i++){term=imul(term,t);term.lo=divsmall(term.lo,i,0);term.hi=divsmall(term.hi,i,1);if(cmp(term.hi.w,small(1).w,8)<=0){r.hi=plus(r.hi,times(term.hi,2));break;}r.lo=plus(r.lo,term.lo);r.hi=plus(r.hi,term.hi);}while(squares--)r=imul(r,r);return r;}
+static I exponential(I t){if(iszero(t.hi))return (I){one,one};unsigned integer=t.lo.w[7];if(integer>4){overflow=1;return (I){one,one};}I p=exp_table[0][integer];for(unsigned i=1;i<=8;i++){unsigned b=224-8*i,j=(t.lo.w[b/32]>>(b%32))&255;if(j)p=imul(p,exp_table[i][j]);}U grid=t.lo;zero(grid.w,5);return imul(p,exp_slow((I){minus(t.lo,grid),minus(t.hi,grid)}));}
+static void initialize(void){if(ready)return;one=small(0);one.w[7]=1;log2=logratio(2,1);for(unsigned i=2;i*i<=MAX_STEPS;i++)if(!factors[i])for(unsigned j=i*i;j<=MAX_STEPS;j+=i)if(!factors[j])factors[j]=i;unsigned idx=0;for(unsigned i=2;i<=MAX_STEPS;i++)if(!factors[i])prime_index[i]=idx++;if(idx>PRIME_CAP){overflow=1;return;}for(unsigned i=0;i<=8;i++){U step=small(0);unsigned b=224-8*i;step.w[b/32]=1u<<(b%32);I f=exp_slow((I){step,step});exp_table[i][0]=(I){one,one};for(unsigned j=1;j<=(i?255:4);j++)exp_table[i][j]=imul(exp_table[i][j-1],f);}zero(s75,10);s75[0]=1;for(unsigned i=0;i<75;i++)if(mul_small(s75,10,10))overflow=1;if(!overflow)ready=1;}
+static U keylog(U l,unsigned shiftbits,int up){uint32_t t[12];product(key,4,l.w,8,t);return shift(t,12,shiftbits,up);}
+static void coefficient(U power,const uint32_t*sc,uint32_t*a){uint32_t t[18];product(power.w,8,sc,10,t);copy(a,t+7,10);if(t[17])overflow=1;}
+/* Return 0 only for fully certified output. Positive index = unresolved step;
+ * negative = invalid parameters or overflow. Do not use partial output. */
+int generate(uint32_t bytes,uint32_t keybits){
+ if(bytes<1||bytes>MAX_BYTES||keybits<1||keybits>128)return -1;
+ for(unsigned i=keybits;i<128;i++)if(key[i/32]&(1u<<(i%32)))return -1;
+ overflow=0;initialize();if(overflow)return -2;
+ state_reset();for(unsigned i=0;i<bytes;i++)result[i]=0;
+ unsigned steps=8*bytes+40;int zero_key=!(key[0]|key[1]|key[2]|key[3]);powers[1]=(I){one,one};
+ for(unsigned n=1;n<=steps;n++){
+  uint64_t square=(uint64_t)n*n;uint32_t sq[2]={(uint32_t)square,(uint32_t)(square>>32)},sc[12],a[10],upper[10];product(s75,10,sq,2,sc);if(sc[10]||sc[11])return -2;
+  if(n==1||zero_key){copy(a,sc,10);copy(upper,sc,10);}else{
+   unsigned p=factors[n];if(p)powers[n]=imul(powers[p],powers[n/p]);else{I l=logarithm(n);powers[n]=exponential((I){keylog(l.lo,keybits+2,0),keylog(l.hi,keybits+2,1)});}
+   coefficient(powers[n].lo,sc,a);coefficient(powers[n].hi,sc,upper);
+  }
+  if(overflow)return -2;
+  uint32_t den[5],q[10],tmp[10],rem[5];copy(den,scale,5);add(den,state,5);
+  if(mul_small(a,10,100000)||mul_small(upper,10,100000))return -2;
+  div5(a,den,q,rem);
+  if(cmp(a,upper,10)!=0){
+   sub(upper,a,10);uint32_t room[5];copy(room,den,5);sub(room,rem,5);
+   for(unsigned j=5;j<10;j++)if(upper[j])return (int)n;
+   if(cmp(upper,room,5)>=0)return (int)n;
+  }
+  div5(q,scale,tmp,state);
+  if(n>40){uint32_t digit[5];copy(digit,state,5);unsigned d=0;while(cmp(digit,band,5)>=0){sub(digit,band,5);d++;}unsigned b=n-41;result[b>>3]|=(d&1)<<(7-(b&7));}
+ }
+ return 0;
+}
