@@ -7,7 +7,7 @@ export async function loadMetadata(signal) {
   });
   if (!response.ok) throw Error('新モデルの仕様と参考料金を取得できません。');
   const models = (await response.json()).openai?.models;
-  if (!models) throw Error('新モデルの仕様を読み込めませんでした。');
+  if (!models || typeof models !== 'object' || Array.isArray(models)) throw Error('新モデルの仕様を読み込めませんでした。');
   cachedMetadata = {models, until: Date.now() + 15 * 60000};
   return models;
 }
@@ -17,36 +17,42 @@ const costFields = { textInput:'input', textOutput:'output', cachedInput:'cache_
 
 function candidatePrice(model, profile) {
   const price = {};
-  for (const unit of Object.keys(profile.ceiling)) {
+  const units = Object.keys(profile.ceiling);
+  if (!units.length || units.some(unit => !Object.hasOwn(costFields,unit) || !Number.isFinite(profile.ceiling[unit]) || profile.ceiling[unit] < 0)) return null;
+  for (const unit of units) {
     const value = model.cost?.[costFields[unit]];
     if (!Number.isFinite(value) || value < 0) return null;
     price[unit] = value;
   }
   // Tiered or modality-specific rates need separate review before automatic use.
-  if (Object.keys(model.cost || {}).some(k => !Object.values(costFields).includes(k))) return null;
+  const allowed = new Set(units.map(unit => costFields[unit]));
+  if (Object.keys(model.cost || {}).some(k => !allowed.has(k))) return null;
   return price;
 }
 
 function supports(model, profile) {
-  if (!model || ['deprecated','alpha','beta'].includes(model.status)) return false;
+  if (!model || typeof model.id !== 'string' || (model.status != null && !['stable','ga','active'].includes(model.status))) return false;
   if (/preview|realtime|transcrib|healthcare|search-preview|codex|embedding|moderation/i.test(model.id)) return false;
-  const has = (kind, type) => model.modalities?.[kind]?.some(s => s === type || s.startsWith(type+'/'));
+  const has = (kind, type) => Array.isArray(model.modalities?.[kind]) && model.modalities[kind].some(s => typeof s === 'string' && (s === type || s.startsWith(type+'/')));
   if (!has('input','text') || !has('output',profile.operation === 'speech' ? 'audio' : 'text')) return false;
   if (profile.operation === 'speech' && !/tts|speech/i.test(model.id+' '+model.name)) return false;
   if (profile.image && !has('input','image')) return false;
   if (profile.structured && model.structured_output !== true) return false;
   if (profile.reasoning && model.reasoning !== true) return false;
-  return !profile.minOutput || model.limit?.output >= profile.minOutput;
+  return !profile.minOutput || (Number.isFinite(model.limit?.output) && model.limit.output >= profile.minOutput);
 }
 
 export function chooseSuccessor(profile, available, specs) {
   const candidates = [];
   for (const id of available) {
+    if (typeof id !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/.test(id) || !specs || !Object.hasOwn(specs,id)) continue;
     const spec = specs[id];
-    if (profile.approved.includes(id) || !supports(spec, profile)) continue;
+    if (profile.approved.includes(id) || spec?.id !== id || !supports(spec, profile)) continue;
     const price = candidatePrice(spec, profile);
-    const within = price && Object.entries(profile.ceiling).every(([k, limit]) => price[k] <= limit);
-    candidates.push({id, price, within: Boolean(within), released: spec.release_date || ''});
+    if (!price) continue;
+    const within = Object.entries(profile.ceiling).every(([k, limit]) => price[k] <= limit);
+    const released = typeof spec.release_date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(spec.release_date) ? spec.release_date : '';
+    candidates.push({id, price, within, released});
   }
   candidates.sort((a,b) => Number(b.within)-Number(a.within) || Number(!!b.price)-Number(!!a.price)
     || b.released.localeCompare(a.released) || a.id.localeCompare(b.id));
