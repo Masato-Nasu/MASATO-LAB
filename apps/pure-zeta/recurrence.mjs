@@ -8,7 +8,10 @@ function ceilDiv(x, y) {
   return (x + y - 1n) / y
 }
 
+// Retain only public, key-independent tables in this worker.
+const intervalCache = new Map()
 function makeIntervals(precision) {
+  if (intervalCache.has(precision)) return intervalCache.get(precision)
   const shiftBits = BigInt(precision)
   const unit = 1n << shiftBits
   const mask = unit - 1n
@@ -49,7 +52,16 @@ function makeIntervals(precision) {
     const d=1n<<BigInt(16+8*i)
     return Array.from({length:256},(_,j)=>logRatio(d+BigInt(j),d))
   })
+  const logCache = new Map()
   function logarithm(n) {
+    const cached = logCache.get(n)
+    if (cached) return cached
+    const result = computeLogarithm(n)
+    // A fixed bound also covers all primes in the largest allowed block.
+    if (logCache.size < 50000) logCache.set(n, result)
+    return result
+  }
+  function computeLogarithm(n) {
     const shift = 31 - Math.clz32(n)
     const factor = 1n << BigInt(shift)
     const j = Math.floor(n * 256 / Number(factor)) - 256
@@ -120,15 +132,21 @@ function makeIntervals(precision) {
     }
     return multiply(product, exponentialSlow([lo-grid,hi-grid]))
   }
-  return { unit, one, multiply, logarithm, exponential }
+  const context = { unit, one, multiply, logarithm, exponential }
+  // Most blocks use 224 bits. Avoid retaining all rare fallback tables.
+  if (precision === 224) intervalCache.set(precision, context)
+  return context
 }
 
+let cachedFactors
 function smallestFactors(steps) {
+  if (cachedFactors && cachedFactors.length > steps) return cachedFactors
   const table = new Uint32Array(steps + 1)
   for (let prime = 2; prime * prime <= steps; prime++) {
     if (table[prime]) continue
     for (let n = prime * prime; n <= steps; n += prime) if (!table[n]) table[n] = prime
   }
+  cachedFactors = table
   return table
 }
 
