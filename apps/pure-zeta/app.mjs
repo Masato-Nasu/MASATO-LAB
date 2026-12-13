@@ -1,4 +1,5 @@
 import { decryptFile, encryptFile } from './container-core.mjs'
+import { translate as t } from './language.mjs'
 
 const $ = id => document.getElementById(id)
 const form = $('experiment')
@@ -7,14 +8,34 @@ const source = $('source')
 const password = $('password')
 const output = $('output')
 const result = $('result')
-const status = $('status')
 const file = $('file')
 const download = $('download')
 const copy = $('copy')
-const maxPacket = 6 + 32 + 2 + 4096 + 64 * 1024 + 32
+const tabs = [$('encrypt-tab'), $('decrypt-tab')]
+const drafts = { encrypt: '', decrypt: '' }
+const maxFile = 64 * 1024
+const maxPacket = 6 + 32 + 2 + 4096 + maxFile + 32
 const prefix = 'PZ47.'
 const textDecoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true })
+let mode = 'encrypt'
+let status = ['', '']
 let downloadUrl
+
+function setStatus(ja, en = ja) {
+  status = [ja, en]
+  $('status').textContent = t(...status)
+}
+
+function updateLanguage() {
+  $('source-label').textContent = mode === 'encrypt' ? t('文章', 'Message') : t('暗号文', 'Ciphertext')
+  source.placeholder = mode === 'encrypt'
+    ? t('ここに文章を入力', 'Type your message')
+    : t('PZ47. で始まる暗号文を貼り付け', 'Paste ciphertext starting with PZ47.')
+  $('submit').textContent = mode === 'encrypt' ? t('暗号化', 'Encrypt') : t('復号', 'Decrypt')
+  $('status').textContent = t(...status)
+}
+updateLanguage()
+document.addEventListener('pure-zeta-language', updateLanguage)
 
 function encode(bytes) {
   let binary = ''
@@ -27,10 +48,10 @@ function decode(value) {
   const payload = token.slice(prefix.length)
   if (!token.startsWith(prefix) || payload.length > Math.ceil(maxPacket * 4 / 3) ||
       !/^[A-Za-z0-9_-]+$/.test(payload) || payload.length % 4 === 1) {
-    throw new Error('PZ47. で始まる暗号文を貼り付けてください。')
+    throw new Error('invalid-token')
   }
   const bytes = Uint8Array.from(atob(payload.replaceAll('-', '+').replaceAll('_', '/')), c => c.charCodeAt(0))
-  if (encode(bytes) !== token) throw new Error('暗号文の形式が正しくありません。')
+  if (encode(bytes) !== token) throw new Error('invalid-token')
   return new File([bytes], 'message.pzexp')
 }
 
@@ -43,74 +64,142 @@ function resetOutput() {
   downloadUrl = undefined
   download.removeAttribute('href')
 }
-const type = () => form.elements.inputType.value
-form.addEventListener('change', event => {
-  if (event.target.name !== 'inputType') return
-  $('text-input').hidden = type() !== 'text'
-  $('file-input').hidden = type() !== 'file'
+
+function selectTab(next) {
+  if (fields.disabled || mode === next) return
+  drafts[mode] = source.value
+  if (mode === 'encrypt' && !result.hidden && output.value.startsWith(prefix)) {
+    drafts.decrypt = drafts.decrypt || output.value
+  }
+  mode = next
+  source.value = drafts[mode]
+  if (form.elements.inputType.value === 'file') file.value = ''
+  const chosen = tabs.find(tab => tab.id === mode + '-tab')
+  for (const tab of tabs) {
+    tab.setAttribute('aria-selected', String(tab === chosen))
+    tab.tabIndex = tab === chosen ? 0 : -1
+  }
+  $('panel').setAttribute('aria-labelledby', chosen.id)
   resetOutput()
-  status.textContent = ''
+  setStatus('')
+  updateLanguage()
+}
+
+for (const [index, tab] of tabs.entries()) {
+  tab.addEventListener('click', () => selectTab(index ? 'decrypt' : 'encrypt'))
+  tab.addEventListener('keydown', event => {
+    const next = { ArrowLeft: 1 - index, ArrowRight: 1 - index, Home: 0, End: 1 }[event.key]
+    if (!Number.isInteger(next) || fields.disabled) return
+    event.preventDefault()
+    selectTab(next ? 'decrypt' : 'encrypt')
+    tabs[next].focus()
+  })
+}
+$('input-type').addEventListener('change', () => {
+  const text = form.elements.inputType.value === 'text'
+  $('text-input').hidden = !text
+  $('file-input').hidden = text
+  resetOutput()
+  setStatus('')
 })
+
+function reportError(error, type) {
+  const message = error.message
+  if (message === 'invalid-token') {
+    setStatus('PZ47. で始まる暗号文を確認してください。', 'Check that the ciphertext starts with PZ47.')
+  } else if (message.includes('64 KiB')) {
+    setStatus('64 KiB以下の入力を使ってください。', 'Use an input of 64 KiB or less.')
+  } else if (message.includes('ファイル名が長すぎ')) {
+    setStatus('ファイル名が長すぎます。', 'The file name is too long.')
+  } else if (message.includes('.pzexp')) {
+    setStatus('PURE ZETA研究版の暗号データを選んでください。', 'Choose a PURE ZETA research edition packet.')
+  } else if (message.includes('復号できません')) {
+    setStatus('復号できません。合言葉と暗号データを確認してください。', 'Could not decrypt. Check the passphrase and encrypted data.')
+  } else if (error instanceof TypeError && type === 'text' && mode === 'decrypt') {
+    setStatus('文字として読めません。元がファイルの場合は「ファイル」を選んでください。', 'The result is not text. If you encrypted a file, select File.')
+  } else {
+    setStatus('処理に失敗しました。入力を確認してください。', 'Processing failed. Check your input.')
+  }
+}
 
 form.addEventListener('submit', async event => {
   event.preventDefault()
-  const mode = type()
-  const operation = event.submitter?.value || 'encrypt'
   if (fields.disabled) return
   resetOutput()
   if (!globalThis.crypto?.subtle) {
-    status.textContent = 'HTTPSで開いてください。'
+    setStatus('HTTPSで開いてください。', 'Open this page over HTTPS.')
     return
   }
+  if (!password.value) {
+    setStatus('合言葉を入力してください。', 'Enter a passphrase.')
+    return
+  }
+  const type = form.elements.inputType.value
   fields.disabled = true
-  status.textContent = '処理中…'
-  const progress = (done, total) => { status.textContent = `処理中… ${Math.floor(100 * done / total)}%` }
+  for (const tab of tabs) tab.disabled = true
+  setStatus('処理中…', 'Working…')
+  const progress = (done, total) => {
+    const percentage = Math.floor(100 * done / total)
+    setStatus(`処理中… ${percentage}%`, `Working… ${percentage}%`)
+  }
   try {
-    if (!password.value) throw new Error('合言葉を入力してください。')
     let input
-    if (mode === 'file') {
+    if (type === 'file') {
       input = file.files[0]
-      if (!input) throw new Error('ファイルを選んでください。')
-    } else if (operation === 'encrypt') {
-      if (!source.value) throw new Error('文章を入力してください。')
+      if (!input) {
+        setStatus('ファイルを選んでください。', 'Choose a file.')
+        return
+      }
+    } else if (mode === 'encrypt') {
+      if (!source.value) {
+        setStatus('文章を入力してください。', 'Enter a message.')
+        return
+      }
       input = new File([source.value], 'message.txt')
+      if (input.size > maxFile) throw new Error('64 KiB')
     } else {
       input = decode(source.value)
     }
-    const processed = operation === 'encrypt'
+    const processed = mode === 'encrypt'
       ? await encryptFile(input, password.value, progress)
       : await decryptFile(input, password.value, progress)
-    if (mode === 'file') {
+    if (type === 'file') {
       downloadUrl = URL.createObjectURL(processed.blob)
       download.href = downloadUrl
       download.download = processed.name
       download.hidden = false
-      status.textContent = operation === 'encrypt' ? '暗号化ファイルを保存できます。' : '復号したファイルを保存できます。'
+      setStatus('結果を保存できます。', 'The result is ready to save.')
     } else {
       const bytes = new Uint8Array(await processed.blob.arrayBuffer())
-      output.value = operation === 'encrypt' ? encode(bytes) : textDecoder.decode(bytes)
+      output.value = mode === 'encrypt' ? encode(bytes) : textDecoder.decode(bytes)
       result.hidden = false
       copy.hidden = false
-      status.textContent = operation === 'encrypt' ? '暗号化しました。' : '復号しました。'
+      if (mode === 'encrypt') setStatus('暗号化しました。', 'Encrypted.')
+      else setStatus('復号しました。', 'Decrypted.')
       output.focus()
     }
   } catch (error) {
-    status.textContent = error instanceof TypeError && mode === 'text' && operation === 'decrypt'
-      ? '復号結果を文字として読めません。元がファイルの場合は「ファイル」を選んでください。'
-      : error.message
+    reportError(error, type)
   } finally {
     fields.disabled = false
+    for (const tab of tabs) tab.disabled = false
   }
 })
 
 copy.addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(output.value)
-    status.textContent = '結果をコピーしました。'
+    setStatus('結果をコピーしました。', 'Copied.')
   } catch {
     output.focus()
     output.select()
-    status.textContent = '結果を選択しました。端末のコピー操作を使ってください。'
+    setStatus('結果を選択しました。端末のコピー操作を使ってください。', 'Result selected. Use your device’s copy command.')
   }
 })
 window.addEventListener('pagehide', () => { if (downloadUrl) resetOutput() })
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(error => {
+    console.warn('PURE ZETA offline setup:', error)
+  })
+}

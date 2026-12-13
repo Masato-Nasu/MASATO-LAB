@@ -90,6 +90,8 @@ function renderPage(site, item, items = [], slugs = []) {
   const siteName = escapeHtml(site?.name || 'MASATO NASU');
   const tagline = escapeHtml(site?.tagline || 'Product Design · Computational Experiments · Personal Lab');
   const title = escapeHtml(item.title || 'Untitled');
+  const isZicArchive = String(item.slug || '').toLowerCase() === 'zeta-iteration-cipher' || String(item.title || '').trim().toUpperCase() === 'ZETA ITERATION CIPHER';
+  const archiveNote = isZicArchive ? '<p>旧研究版です。この記事は、ゼータ関数を使って計算回数を暗号文にする方式の記録です。</p>' : '';
   // The CODE 904 GitHub app now uses BYOK instead of a shared passphrase.
   // Keep legacy KV-authored descriptions accurate without rewriting unrelated tool entries.
   let descriptionText = String(item.description || '');
@@ -124,7 +126,8 @@ function renderPage(site, item, items = [], slugs = []) {
   const tagsHtml = tags.length ? `<div class="tags">${tags.map(tag => `<span class="tag">#${escapeHtml(tag)}</span>`).join('')}</div>` : '';
   const releaseUpdate = vaultPhaseTwo(item);
   const links = [
-    appUrl ? `<a class="btn primary" href="${escapeHtml(appUrl)}" target="_blank" rel="noopener noreferrer">${isVault(item) ? 'PROJECT SITE' : 'OPEN APP'}</a>` : '',
+    isZicArchive ? '<a class="btn primary" href="/pure-zeta/">現在の PURE ZETA を読む</a>' : '',
+    appUrl ? `<a class="btn${isZicArchive ? '' : ' primary'}" href="${escapeHtml(appUrl)}" target="_blank" rel="noopener noreferrer">${isZicArchive ? '旧研究版を開く' : isVault(item) ? 'PROJECT SITE' : 'OPEN APP'}</a>` : '',
     repoUrl ? `<a class="btn" href="${escapeHtml(repoUrl)}" target="_blank" rel="noopener noreferrer">GITHUB</a>` : '',
     `<a class="btn" href="${backUrl}">${backLabel}</a>`,
     `<a class="btn" href="/apps/sana-search/#search=${encodeURIComponent(String(item.title||""))}">SANA SEARCH</a>`
@@ -151,7 +154,7 @@ function renderPage(site, item, items = [], slugs = []) {
     <nav class="nav" aria-label="Main navigation"><a href="/">Home</a><a href="/portfolio.html">Portfolio</a><a href="/memory.html">Peripheral Memory</a><a href="/tools.html" class="active">Tools</a><a href="/dummism/">DUMMISM</a><a href="/about.html">About</a></nav>
     <div class="eyebrow">${tagline}</div><br>
     <a class="back" href="${backUrl}">← ${backLabel}</a>
-    <article class="detail"><div class="kicker">TOOLS</div><h2>${title}</h2>${media}${description ? `<div class="description">${description}</div>` : ''}${tagsHtml}${releaseUpdate}<div class="actions">${links}</div></article>
+    <article class="detail"><div class="kicker">${isZicArchive ? '旧研究版' : 'TOOLS'}</div><h2>${title}</h2>${archiveNote}${media}${description ? `<div class="description">${description}</div>` : ''}${tagsHtml}${releaseUpdate}<div class="actions">${links}</div></article>
   </div>
 </body>
 </html>`;

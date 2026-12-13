@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="前の答えを次の計算に使う暗号の研究作品 PURE ZETA の紹介。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>PURE ZETA | MASATO LAB</title>
+<link rel="stylesheet" href="/apps/pure-zeta/style.css">
+<script type="module" src="/apps/pure-zeta/language.mjs"></script>
+</head>
+<body class="introduction">
+<header class="site">
+  <a class="brand" href="/">MASATO LAB</a>
+  <div class="site-actions"><a href="/tools">Tools</a><button id="language" type="button" class="plain" lang="en">English</button></div>
+</header>
+<main>
+  <h1>PURE ZETA</h1>
+  <p data-en="PURE ZETA is a cipher experiment. It turns a passphrase into a string of zeros and ones by feeding each answer into the next calculation.">前の答えを次の計算に使い、合言葉から0と1の列を作る。PURE ZETAは、その列で文章を隠せるかを調べた暗号の研究作品です。</p>
+  <a class="primary" href="/apps/pure-zeta/" data-language-link data-en="Open the app">アプリを開く</a>
+  <section aria-labelledby="how">
+    <h2 id="how" data-en="How does it work?">どんな仕組み？</h2>
+    <ol class="steps">
+      <li><strong data-en="A passphrase changes the calculation">合言葉が計算を変える</strong><p data-en="The app turns the passphrase into a number that changes the rule slightly. Each time you encrypt, it adds fresh randomness.">合言葉から数を作り、その数で計算のルールを少し変えます。暗号化するたびに別の乱数も混ぜます。</p></li>
+      <li><strong data-en="The decimal part becomes the next input">小数部分が次の材料になる</strong><p data-en="After each calculation, the app discards the whole-number part and feeds the decimal part back in. After 40 warm-up steps, it reads the first decimal digit: even gives 0, odd gives 1.">答えの整数部分を捨て、小数部分を次の計算に使います。最初の40回は準備です。その後、小数点のすぐ右が偶数なら0、奇数なら1として、長い列を作ります。</p></li>
+      <li><strong data-en="Repeat the flips to get the message back">同じ列でもとに戻す</strong><p data-en="A computer represents text as zeros and ones. The app flips the bits where its generated string has a 1. The same passphrase and the randomness stored with the ciphertext recreate that string. Flipping those bits again brings the text back.">文章もコンピューターの中では0と1です。作った列が1の場所だけ、文章の0と1を反転します。同じ合言葉と暗号文に入った乱数で列を作り直し、同じ場所をもう一度反転すると、文章が戻ります。</p></li>
+    </ol>
+  </section>
+  <section aria-labelledby="results">
+    <h2 id="results" data-en="What did the experiments show?">何を確かめたか</h2>
+    <p data-en="Independent implementations agreed on the tested inputs. Apparent statistical patterns were rechecked on fresh data. A sequence can look random in these tests and still fail to protect secrets. This is a research demo for sample text.">別々に書いたプログラムで出力を照合し、偏りが見えたときは別のデータで追試しました。数字の並びがランダムに見えることだけでは、秘密を守れるかは判断できません。サンプル文で試す研究用のアプリです。</p>
+    <a href="https://github.com/Masato-Nasu/MASATO-LAB/tree/main/research/pure-zeta" data-en="Research archive on GitHub">GitHubで実験の記録を読む</a>
+  </section>
+</main>
+</body>
+</html>

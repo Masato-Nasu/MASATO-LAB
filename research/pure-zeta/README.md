@@ -1,6 +1,6 @@
 # PURE ZETA 研究アーカイブ
 
-[MASATO LABのやさしい解説・文章入力デモ](https://masato-lab.pages.dev/apps/pure-zeta/)
+[MASATO LABのやさしい解説](https://masato-lab.pages.dev/pure-zeta/) · [文章入力PWA](https://masato-lab.pages.dev/apps/pure-zeta/)
 
 PURE ZETAは、ゼータ関数の計算から始まった個人の暗号研究です。第3〜34次は複数の旧方式を含み、第35次以降は前の状態を次の分母に入れる漸化式を主に評価しました。現在のデモは後者の研究用実装です。機密データの保護には使わないでください。
 
