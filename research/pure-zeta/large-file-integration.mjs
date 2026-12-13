@@ -70,3 +70,64 @@ try {
   if(process.env.DECIMAL_LOOP_FULL_10MIB==='1') await roundtrip(current.maxFileBytes)
   console.log('PASS: real workers, roundtrips, legacy PZ47/PZ48, tamper, wrong password, limit and abort')
 } finally { await rm(dir,{recursive:true,force:true}) }
+
+const {streamPlan,encryptStream,decryptStream,maxStreamBytes,blockBytes}=await import('./stream-container.mjs')
+for(const size of [0,1,65535,65536,65537,100_000_000_000,maxStreamBytes]){
+  const p=streamPlan(size)
+  if(p.count){
+    const last=p.block(p.count-1)
+    assert.equal(last.offset+last.length,size)
+    assert.equal(last.packetOffset+last.length+32,p.packetBytes)
+    assert.ok(last.length<=blockBytes)
+  }
+  console.log('stream-plan',size,'bytes',p.count,'blocks',p.packetBytes,'packet bytes')
+}
+assert.throws(()=>streamPlan(maxStreamBytes+1),/invalid-size/)
+
+function stagedSink(){
+  const pieces=[]
+  let closed=false,aborted=false,maxWrite=0
+  return {
+    async write(bytes){assert.ok(!closed&&!aborted);maxWrite=Math.max(maxWrite,bytes.length);pieces.push(bytes.slice())},
+    async close(){assert.ok(!aborted);closed=true},
+    async abort(){aborted=true;pieces.length=0},
+    get blob(){assert.ok(closed&&!aborted);return new Blob(pieces)},
+    get stats(){return {closed,aborted,maxWrite,pieces:pieces.length}}
+  }
+}
+let samplePacket,sample
+for(const size of [0,1,65537,131073]){
+  const file=fixture(size), encrypted=stagedSink(), decrypted=stagedSink()
+  const start=Date.now()
+  await encryptStream(file,encrypted,password)
+  assert.equal(encrypted.blob.size,streamPlan(size).packetBytes)
+  await decryptStream(encrypted.blob,decrypted,password)
+  assert.equal(await digest(decrypted.blob),await digest(file))
+  assert.ok(encrypted.stats.maxWrite<=blockBytes+32)
+  assert.ok(decrypted.stats.maxWrite<=blockBytes)
+  console.log('stream-roundtrip',size,'bytes',Date.now()-start,'ms')
+  samplePacket=encrypted.blob;sample=file
+}
+for(const [label,offset] of [['header',6],['first-record',78],['last-record',samplePacket.size-1]]){
+  const bytes=new Uint8Array(await samplePacket.arrayBuffer());bytes[offset]^=1
+  const sink=stagedSink()
+  await assert.rejects(decryptStream(new Blob([bytes]),sink,password))
+  assert.ok(sink.stats.aborted&&!sink.stats.closed&&sink.stats.pieces===0)
+  console.log('stream-rejected',label)
+}
+for(const bad of [samplePacket.slice(0,-1),new Blob([samplePacket,new Uint8Array(1)])]){
+  const sink=stagedSink()
+  await assert.rejects(decryptStream(bad,sink,password))
+  assert.ok(sink.stats.aborted&&!sink.stats.closed)
+}
+const badPassword=stagedSink()
+await assert.rejects(decryptStream(samplePacket,badPassword,'wrong'),/authentication-failed/)
+assert.ok(badPassword.stats.aborted&&!badPassword.stats.closed)
+const aborter=new AbortController(),cancelled=stagedSink()
+await assert.rejects(encryptStream(sample,cancelled,password,()=>aborter.abort(),aborter.signal))
+assert.ok(cancelled.stats.aborted&&!cancelled.stats.closed&&cancelled.stats.pieces===0)
+const failing=stagedSink()
+failing.write=async()=>{throw Error('disk-write-failure')}
+await assert.rejects(encryptStream(sample,failing,password),/disk-write-failure/)
+assert.ok(failing.stats.aborted&&!failing.stats.closed)
+console.log('PASS: PZ49 stream bounds, real recurrence roundtrips, authentication, truncation, cancellation and write failure')
