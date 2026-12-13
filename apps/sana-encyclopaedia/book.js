@@ -1,7 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 let pages=[],toc=['contents'],keys=['cover','contents'],current='cover',single=matchMedia('(max-width:800px), (pointer:coarse) and (orientation:portrait)').matches;
-let catalogReady=false,catalogLoading=false;
+let catalogReady=false,catalogLoading=false,printPrepared=false,printBusy=false;
 const src=k=>'pages/'+(typeof k==='number'?String(k).padStart(3,'0'):k)+'.svg'+(k==='cover'?'?v=20261206g':k==='contents-04'?'?v=20261212a':k==='contents-03'?'?v=20261207a':k==='title'?'?v=20261206d':typeof k==='number'&&k>=1&&k<=10?'?v=20261206h':typeof k==='number'&&k>=11&&k<=15?'?v=20261211a':typeof k==='number'&&k>=16&&k<=25?'?v=20261206f':'');
 const pageLabel=k=>typeof k==='number'?String(k).padStart(3,'0'):k==='cover'?'◆':k==='contents'?'≡ 1':k==='title'?'◇':'≡ '+Number(k.slice(9));
 function uiSymbol(k,w){return '<svg class="ui-glyph" viewBox="0 0 '+w+' 10" aria-hidden="true"><use href="ui.svg#'+k+'"/></svg>';}
@@ -17,7 +17,21 @@ $('previous').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('cover').oncl
 document.addEventListener('keydown',e=>{if(['SELECT','INPUT','BUTTON'].includes(e.target.tagName))return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);go(/^\d+$/.test(h)?Number(h):h);});
 function setupPrint(){const nodes=[];for(const k of keys){const d=document.createElement('div');d.className='print-leaf';d.append(leaf(k));nodes.push(d);if(k===toc.at(-1)){if(toc.length%2===0){const blank=document.createElement('div');blank.className='print-leaf';nodes.push(blank);}}if(k==='cover'){const blank=document.createElement('div');blank.className='print-leaf';nodes.push(blank);const title=document.createElement('div');title.className='print-leaf';title.append(leaf('title'));nodes.push(title);}}if(pages.length%2){const blank=document.createElement('div');blank.className='print-leaf';nodes.push(blank);}$('print-volume').replaceChildren(...nodes);}
-$('print').disabled=true;$('print').onclick=async()=>{await Promise.all([...$('print-volume').querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));window.print();};
+function preparePrint(){
+ if(!catalogReady||printPrepared)return;
+ setupPrint();printPrepared=true;
+}
+$('print').disabled=true;
+$('print').onclick=async()=>{
+ if(!catalogReady||printBusy)return;
+ printBusy=true;$('print').disabled=true;
+ try{
+  preparePrint();
+  await Promise.all([...$('print-volume').querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
+  window.print();
+ }finally{printBusy=false;$('print').disabled=!catalogReady;}
+};
+window.addEventListener('beforeprint',preparePrint);
 function validateCatalog(d){
  if(!d||!Array.isArray(d.pages))throw Error('Invalid catalog');
  const ids=new Set();
@@ -44,7 +58,7 @@ async function loadCatalog(){
   $('jump').options.length=2;
   for(const k of toc.slice(1)){const o=document.createElement('option');o.value=k;o.textContent=pageLabel(k);$('jump').append(o);}
   for(const p of pages){const o=document.createElement('option');o.value=p.number;o.textContent=pageLabel(p.number);$('jump').append(o);}
-  setupPrint();
+  printPrepared=false;
   $('total').textContent=String(pages.length);
   const h=location.hash.slice(1),k=/^\d+$/.test(h)?Number(h):h;
   current=keys.includes(k)?k:'cover';
