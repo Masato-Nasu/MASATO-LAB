@@ -33,6 +33,20 @@
     </div>
     <p data-en="Read the first digit after the decimal point. An even digit gives 0 and an odd digit gives 1. The digits in the example are 6, 4 and 4. All three are even, so the bits are 000. The actual app skips the first 40 steps.">小数点のすぐ右の数字を読み、偶数なら0、奇数なら1にします。この例では6、4、4と、どれも偶数です。得られるのは「000」です。実際のアプリでは最初の40回分は使いません。</p>
   </section>
+  <section aria-labelledby="features">
+    <h2 id="features" data-en="What makes this formula interesting?">この数式の特徴</h2>
+    <div class="example">
+      <p><code>x<sub>n</sub> = {n<sup>α</sup> ÷ (1 + x<sub>n−1</sub>)}</code></p>
+      <p><code>x<sub>0</sub> = 0.5,　2 ≤ α &lt; 2.25</code></p>
+    </div>
+    <p data-en="Here, the braces mean that only the fractional part is kept. The exponent α is fixed for each calculation sequence.">ここで波括弧 { } は小数部分だけを取り出すことを表します。指数αは一つの数列を生成する間は一定です。</p>
+    <p data-en="Simplicity. A power, division and extraction of the fractional part are enough to define the entire sequence."><strong>構造がシンプル。</strong> べき乗、割り算、小数部分の抽出だけで数列全体を定義できます。</p>
+    <p data-en="Feedback. Each answer becomes part of the next calculation, so the sequence depends on its own past."><strong>自己参照性。</strong> 前回の答えが次の計算に戻されるため、それまでの計算結果が以降の数列に影響します。</p>
+    <p data-en="Amplification of small differences. As the step number increases, the division before extracting the fractional part becomes increasingly sensitive to small changes in the previous value. A tiny difference can grow or lead to a very different fractional part."><strong>微小な差の増幅。</strong> 計算回数が増えるほど、小数部分を取り出す前の割り算は前回の値のわずかな違いに敏感になります。小さな差が増幅され、異なる小数部分につながることがあります。</p>
+    <p data-en="Bounded state. Removing the integer part keeps the value passed to the next step between 0 (inclusive) and 1 (exclusive), even as the numerator grows. Adding 1 also keeps the divisor away from zero."><strong>値の範囲が一定。</strong> 分子が大きくなっても、整数部分を捨てることで次に渡す値は常に0以上1未満に収まります。また、1を足すことで0に近い数で割ることも避けられます。</p>
+    <p data-en="Reproducibility. With the same initial value, exponent, numerical precision and calculation procedure, the same sequence can be generated again."><strong>再現性。</strong> 初期値、指数、計算精度、計算手順が同じなら、同じ数列を再現できます。</p>
+    <p data-en="The appeal of DECIMAL LOOP is that amplification and boundedness coexist within one short formula. A simple deterministic rule can generate complex-looking changes. These mathematical properties alone do not guarantee cryptographic security.">変化を増幅する仕組みと、変化を一定の範囲に閉じ込める仕組みが、一つの短い数式に共存していることがDECIMAL LOOPの魅力です。単純な決定論的規則から複雑に見える変化を生み出せます。ただし、これらの数学的特徴だけで暗号としての安全性が保証されるわけではありません。</p>
+  </section>
   <section aria-labelledby="passphrase">
     <h2 id="passphrase" data-en="How the passphrase changes the exponent">合言葉で指数がどう変わる？</h2>
     <p data-en="Each time you encrypt, the app generates a random value called a salt. It uses the passphrase and salt together to make a number from 0 up to, but not including, 1. Divide that number by 4 and add 2. The result is at least 2 and less than 2.25.">暗号化するたびに、アプリは「ソルト」と呼ぶ乱数を新しく作ります。合言葉とソルトの組み合わせから、0以上1未満の数を作ります。その数を4で割って2を足すと、指数は2以上2.25未満になります。</p>
