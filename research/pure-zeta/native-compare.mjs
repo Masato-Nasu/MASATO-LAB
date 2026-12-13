@@ -37,4 +37,9 @@ try{
   const fixedKeys=['8abcde0123456789abcdef0123456789','deadbeefdeadbeef0123456789abcdef','80000000000000000000000000000000','ffffffffffffffffffffffffffffffff','1','0','8abcde0123456789abcdef0123456789']
   assert.deepEqual(fixedBytes,Buffer.concat(fixedKeys.map(k=>Buffer.from(generatePureZeta(BigInt('0x'+k),128,65536*8,40)))))
   console.log('PASS: fixed native vs JavaScript, seven complete blocks')
+  const expFixed=join(dir,'native-fixed-exp')
+  execFileSync('g++',['-O3','-DNDEBUG','-std=c++17','research/pure-zeta/native-fixed-exp.cpp','-lgmpxx','-lgmp','-o',expFixed],{stdio:'inherit'})
+  const expFixedBytes=execFileSync(expFixed,[],{maxBuffer:1024*1024,stdio:['ignore','pipe','inherit']})
+  assert.deepEqual(expFixedBytes,fixedBytes)
+  console.log('PASS: fixed exponential native vs fixed and JavaScript, seven complete blocks')
 }finally{await rm(dir,{recursive:true,force:true})}
