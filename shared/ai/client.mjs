@@ -1,4 +1,4 @@
-import {browserQuotes, rememberQuote} from './confirm.mjs';
+import {browserQuotes, rememberQuote, withAIRequestGuard} from './confirm.mjs';
 import {chooseSuccessor, loadMetadata, ModelConsent} from './successor.mjs';
 // Older Cloudflare runtimes reject redirect:"error". Manual mode never
 // follows redirects; discard redirect responses before returning to consumers.
@@ -137,10 +137,12 @@ export async function discoverAI(options, {
 }
 
 export async function requestAI(profileName, options, config = {}) {
-  const catalog = await discoverAI(options, config);
-  if (catalog instanceof Response) return catalog;
-  const {operation, model} = await catalog.resolve(profileName, config.preferred);
-  return catalog.generate(operation, model, options);
+  return withAIRequestGuard('provider:'+(config.provider || 'openai')+':'+profileName+':'+(config.preferred || ''), options, async()=>{
+    const catalog = await discoverAI(options, config);
+    if (catalog instanceof Response) return catalog;
+    const {operation, model} = await catalog.resolve(profileName, config.preferred);
+    return catalog.generate(operation, model, options);
+  });
 }
 
 export function readConsent(request) {
