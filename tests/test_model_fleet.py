@@ -1,6 +1,8 @@
 import importlib.util
 from pathlib import Path
 import unittest
+from unittest.mock import patch
+from tempfile import TemporaryDirectory
 spec=importlib.util.spec_from_file_location("fleet",Path(__file__).resolve().parents[1]/"scripts/model-fleet.py")
 fleet=importlib.util.module_from_spec(spec);spec.loader.exec_module(fleet)
 class Tests(unittest.TestCase):
@@ -37,3 +39,20 @@ class Tests(unittest.TestCase):
         discovered = {'existing', 'Other', 'New'}
         batches = [fleet.audit_group(groups, i, discovered) for i in range(len(groups))]
         self.assertCountEqual([n for batch in batches for n in batch], ['Existing', 'Other', 'New'])
+
+    def test_job_summary_distinguishes_runtime_and_reference(self):
+        results = [
+            {"repository": "Example", "status": "ok",
+             "matches": fleet.findings("app.js", 'gpt-5-mini gpt-4o-mini-tts', "2026-12-12")
+                        + fleet.findings("README.md", 'gpt-5-mini', "2026-12-12")},
+            {"repository": "Partial", "status": "partial", "matches": []},
+        ]
+        with TemporaryDirectory() as directory:
+            destination = Path(directory) / "summary.md"
+            with patch.dict(fleet.os.environ, {"GITHUB_STEP_SUMMARY": str(destination)}):
+                fleet.write_job_summary(results, True)
+            summary = destination.read_text(encoding="utf-8")
+        self.assertIn("Review required", summary)
+        self.assertIn("| Example | ok | 1 | 1 |", summary)
+        self.assertIn("| Partial | partial | 0 | 0 |", summary)
+        self.assertNotIn("gpt-5-mini", summary)
