@@ -178,3 +178,22 @@ try {
     console.log('PASS: PZ49 real disk incremental I/O and staged output cleanup')
   }finally{await reader.close()}
 }finally{await rm(diskDir,{recursive:true,force:true})}
+
+const parallelFixture=fixture(4*blockBytes+7)
+const serialOut=stagedSink(),parallelOut=stagedSink()
+await encryptStream(parallelFixture,serialOut,password,progress(),undefined,1)
+await decryptStream(serialOut.blob,parallelOut,password,progress(),undefined,4)
+assert.equal(await digest(parallelOut.blob),await digest(parallelFixture))
+const parallelEncrypted=stagedSink(),serialRestored=stagedSink()
+await encryptStream(parallelFixture,parallelEncrypted,password,progress(),undefined,4)
+await decryptStream(parallelEncrypted.blob,serialRestored,password,progress(),undefined,1)
+assert.equal(await digest(serialRestored.blob),await digest(parallelFixture))
+const lastRecordTamper=new Uint8Array(await parallelEncrypted.blob.arrayBuffer())
+lastRecordTamper[lastRecordTamper.length-1]^=1
+const discarded=stagedSink()
+await assert.rejects(decryptStream(new Blob([lastRecordTamper]),discarded,password,progress(),undefined,4),/authentication-failed/)
+assert.ok(discarded.stats.aborted&&!discarded.stats.closed&&discarded.stats.pieces===0)
+const invalidLanes=stagedSink()
+await assert.rejects(encryptStream(fixture(1),invalidLanes,password,progress(),undefined,5),/invalid-concurrency/)
+assert.ok(invalidLanes.stats.aborted&&!invalidLanes.stats.closed)
+console.log('PASS: PZ49 serial/parallel cross-compatibility and parallel rollback')
