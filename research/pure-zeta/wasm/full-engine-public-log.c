@@ -98,7 +98,27 @@ static I imul(I a,I b){
  return (I){shift(lo,16,224,0),shift(hi,16,224,1)};
 }
 #else
+#ifdef DECIMAL_NATIVE_CROSS64
+/* Exact upper product from lower plus a.lo*(b.hi-b.lo)
+ * and b.hi*(a.hi-a.lo). Widths beyond one word use baseline. */
+static void add_word_product(uint32_t*t,const uint32_t*a,uint32_t b){
+ uint64_t carry=0;
+ for(unsigned i=0;i<8;i++){uint64_t v=(uint64_t)a[i]*b+t[i]+carry;t[i]=(uint32_t)v;carry=v>>32;}
+ for(unsigned i=8;i<16&&carry;i++){uint64_t v=(uint64_t)t[i]+carry;t[i]=(uint32_t)v;carry=v>>32;}
+ if(carry)overflow=1;
+}
+static I imul(I a,I b){
+ U da=minus(a.hi,a.lo),db=minus(b.hi,b.lo);
+ uint32_t wide=0;for(unsigned i=1;i<8;i++)wide|=da.w[i]|db.w[i];
+ if(wide)return (I){mul(a.lo,b.lo,0),mul(a.hi,b.hi,1)};
+ uint32_t t[16];product(a.lo.w,8,b.lo.w,8,t);
+ U lo=shift(t,16,224,0);
+ add_word_product(t,a.lo.w,db.w[0]);add_word_product(t,b.hi.w,da.w[0]);
+ return (I){lo,shift(t,16,224,1)};
+}
+#else
 static I imul(I a,I b){return (I){mul(a.lo,b.lo,0),mul(a.hi,b.hi,1)};}
+#endif
 #endif
 static I logratio(unsigned n,unsigned d){if(n==d)return (I){small(0),small(0)};U a=times(one,n-d);I z={divsmall(a,n+d,0),divsmall(a,n+d,1)},z2=imul(z,z),term=z;U lo=small(0),hi=small(0);for(unsigned odd=1;;odd+=2){lo=plus(lo,divsmall(term.lo,odd,0));hi=plus(hi,divsmall(term.hi,odd,1));term=imul(term,z2);if(cmp(term.hi.w,small(2).w,8)<=0)return (I){times(lo,2),times(plus(hi,divsmall(times(term.hi,9),8,1)),2)};}}
 

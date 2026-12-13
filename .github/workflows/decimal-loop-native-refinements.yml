@@ -1,0 +1,52 @@
+name: Decimal Loop native arithmetic refinements
+on:
+  push:
+    branches:
+      - decimal-loop/large-file-research-20261213
+    paths:
+      - 'research/pure-zeta/wasm/native-refinement-test.c'
+      - '.github/workflows/decimal-loop-native-refinements.yml'
+permissions:
+  contents: read
+jobs:
+  refinement:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Compare exact native refinements
+        run: |
+          if ! dpkg -s libgmp-dev >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y libgmp-dev
+          fi
+          cd research/pure-zeta/wasm
+          node generate-public-logs.mjs
+          flags="-O3 -std=gnu11 -DDECIMAL_TRACE -DDECIMAL_NARROW_REMAINDER -DDECIMAL_NATIVE_MUL64 -DDECIMAL_NATIVE_DIV64"
+          cc $flags -DDECIMAL_NATIVE_MOD64 -DDECIMAL_NATIVE_CROSS64 native-refinement-test.c -lgmp -o /tmp/refinement-test
+          /tmp/refinement-test
+          for mode in base mod cross both; do
+            extra=""
+            case "$mode" in mod) extra="-DDECIMAL_NATIVE_MOD64";; cross) extra="-DDECIMAL_NATIVE_CROSS64";; both) extra="-DDECIMAL_NATIVE_MOD64 -DDECIMAL_NATIVE_CROSS64";; esac
+            cc $flags $extra native64-bench.c -lgmp -o /tmp/ref-$mode
+          done
+          for round in 1 2; do
+            if [ "$round" = 1 ]; then order="base mod cross both"; else order="both cross mod base"; fi
+            for mode in $order; do
+              echo "MODE $mode ROUND $round"
+              /tmp/ref-$mode /tmp/ref-$mode.trace | tee /tmp/ref-$mode-$round.log
+              if [ "$mode" != base ] && [ -f /tmp/ref-base.trace ]; then cmp /tmp/ref-base.trace /tmp/ref-$mode.trace; fi
+            done
+          done
+          for mode in mod cross both; do cmp /tmp/ref-base.trace /tmp/ref-$mode.trace; done
+          python3 - <<'PY'
+          import statistics as s
+          for mode in ['base','mod','cross','both']:
+              a=[]
+              for r in [1,2]:
+                  a.extend(float(l.split()[-1]) for l in open(f'/tmp/ref-{mode}-{r}.log') if l.startswith('NATIVE64 BENCH') and int(l.split()[-2])>=4)
+              print('REFINEMENT MEDIAN',mode,s.median(a))
+          PY
+          echo "PASS: all four modes exact full-state traces"
