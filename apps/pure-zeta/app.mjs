@@ -1,4 +1,4 @@
-import { decryptFile, encryptFile, maxFileBytes, maxPacketBytes, packetVersion } from './container-core.mjs?v=3'
+import { decryptFile, encryptFile, maxFileBytes, maxTextBytes, maxPacketBytes, packetVersion } from './container-core.mjs?v=4'
 import { translate as t } from './language.mjs'
 
 const $ = id => document.getElementById(id)
@@ -9,6 +9,11 @@ const password = $('password')
 const output = $('output')
 const result = $('result')
 const copy = $('copy')
+const kind = $('input-kind')
+const fileSource = $('file-source')
+const fileResult = $('file-result')
+const download = $('download')
+let downloadUrl
 const tabs = [$('encrypt-tab'), $('decrypt-tab')]
 const drafts = { encrypt: '', decrypt: '' }
 const tokenPrefix = /^PZ4[78]\./
@@ -28,6 +33,7 @@ function updateLanguage() {
   source.placeholder = mode === 'encrypt'
     ? t('ここに文章を入力', 'Type your message')
     : t('暗号文を貼り付け', 'Paste your ciphertext')
+  $('file-label').textContent = mode === 'encrypt' ? t('元のファイル', 'Source file') : t('暗号化ファイル', 'Encrypted file')
   $('submit').textContent = mode === 'encrypt' ? t('暗号化', 'Encrypt') : t('復号', 'Decrypt')
   $('status').textContent = t(...status)
 }
@@ -43,7 +49,7 @@ function encode(bytes) {
 function decode(value) {
   const token = value.trim()
   const payload = token.slice(5)
-  if (!tokenPrefix.test(token) || payload.length > Math.ceil(maxPacketBytes * 4 / 3) ||
+  if (!tokenPrefix.test(token) || payload.length > Math.ceil((maxTextBytes + (maxPacketBytes - maxFileBytes)) * 4 / 3) ||
       !/^[A-Za-z0-9_-]+$/.test(payload) || payload.length % 4 === 1) {
     throw new Error('invalid-token')
   }
@@ -53,11 +59,28 @@ function decode(value) {
 }
 
 function resetOutput() {
+  if (downloadUrl) URL.revokeObjectURL(downloadUrl)
+  downloadUrl = undefined
+  download.removeAttribute('href')
+  download.removeAttribute('download')
+  fileResult.hidden = true
   result.hidden = true
   output.value = ''
   copy.hidden = true
 }
 
+function updateInputKind() {
+  const isFile = kind.value === 'file'
+  $('file-input').hidden = !isFile
+  $('text-input').hidden = isFile
+  fileSource.accept = mode === 'decrypt' ? '.pzexp' : ''
+  resetOutput()
+  setStatus('')
+}
+kind.addEventListener('change', updateInputKind)
+window.addEventListener('pagehide', event => {
+  if (!event.persisted && downloadUrl) URL.revokeObjectURL(downloadUrl)
+})
 function selectTab(next) {
   if (fields.disabled || mode === next) return
   drafts[mode] = source.value
@@ -65,6 +88,8 @@ function selectTab(next) {
     drafts.decrypt = drafts.decrypt || output.value
   }
   mode = next
+  fileSource.value = ''
+  fileSource.accept = mode === 'decrypt' ? '.pzexp' : ''
   source.value = drafts[mode]
   const chosen = tabs.find(tab => tab.id === mode + '-tab')
   for (const tab of tabs) {
@@ -92,7 +117,8 @@ function reportError(error) {
   if (message === 'invalid-token') {
     setStatus('PZ47. または PZ48. で始まる暗号文を入力してください。', 'Enter ciphertext starting with PZ47. or PZ48.')
   } else if (message === 'input-too-large') {
-    setStatus('1 MiB以下の入力を使ってください。', 'Use an input of 1 MiB or less.')
+    if (kind.value === 'file') setStatus('10 MiB以下のファイルを使ってください。', 'Use a file of 10 MiB or less.')
+    else setStatus('1 MiB以下の文章を使ってください。', 'Use text of 1 MiB or less.')
   } else if (message.includes('.pzexp')) {
     setStatus('DECIMAL LOOP研究版の暗号データを選んでください。', 'Choose a DECIMAL LOOP research edition packet.')
   } else if (message.includes('復号できません')) {
@@ -127,26 +153,44 @@ form.addEventListener('submit', async event => {
   }
   try {
     let input
-    if (mode === 'encrypt') {
+    const isFile = kind.value === 'file'
+    if (isFile) {
+      input = fileSource.files[0]
+      if (!input) {
+        setStatus('ファイルを選んでください。', 'Choose a file.')
+        return
+      }
+      if (mode === 'encrypt' && input.size > maxFileBytes) throw new Error('input-too-large')
+    } else if (mode === 'encrypt') {
       if (!source.value) {
         setStatus('文章を入力してください。', 'Enter a message.')
         return
       }
       input = new File([source.value], 'message.txt')
-      if (input.size > maxFileBytes) throw new Error('input-too-large')
+      if (input.size > maxTextBytes) throw new Error('input-too-large')
     } else {
       input = decode(source.value)
     }
     const processed = mode === 'encrypt'
       ? await encryptFile(input, password.value, progress, active.signal)
       : await decryptFile(input, password.value, progress, active.signal)
-    const bytes = new Uint8Array(await processed.blob.arrayBuffer())
-    output.value = mode === 'encrypt' ? encode(bytes) : textDecoder.decode(bytes)
-    result.hidden = false
-    copy.hidden = false
+    active.signal.throwIfAborted()
+    if (isFile) {
+      downloadUrl = URL.createObjectURL(processed.blob)
+      download.href = downloadUrl
+      download.download = processed.name
+      fileResult.hidden = false
+    } else {
+      const bytes = new Uint8Array(await processed.blob.arrayBuffer())
+      active.signal.throwIfAborted()
+      output.value = mode === 'encrypt' ? encode(bytes) : textDecoder.decode(bytes)
+      result.hidden = false
+      copy.hidden = false
+    }
     if (mode === 'encrypt') setStatus('暗号化しました。', 'Encrypted.')
     else setStatus('復号しました。', 'Decrypted.')
-    output.focus()
+    if (isFile) download.focus()
+    else output.focus()
   } catch (error) {
     if (active.signal.aborted) setStatus('中止しました。', 'Cancelled.')
     else reportError(error)
