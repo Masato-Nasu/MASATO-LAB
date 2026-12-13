@@ -45,6 +45,9 @@ jobs:
           clang --target=wasm32 -O3 -nostdlib -fno-builtin -Wl,--no-entry -Wl,--export-memory -Wl,--export=key_ptr -Wl,--export=result_ptr -Wl,--export=max_bytes -Wl,--export=generate -Wl,--export=clear_private full-engine-delta.c -o full-engine-delta.wasm
           clang --target=wasm32 -O3 -nostdlib -fno-builtin -Wl,--no-entry -Wl,--export-memory -Wl,--export=key_ptr -Wl,--export=result_ptr -Wl,--export=max_bytes -Wl,--export=generate -Wl,--export=clear_private full-engine-cross.c -o full-engine-cross.wasm
           node full-engine-test.mjs
+          clang --target=wasm32 -O3 -nostdlib -fno-builtin -Wl,--no-entry -Wl,--export-memory -Wl,--export=key_ptr -Wl,--export=result_ptr -Wl,--export=max_bytes -Wl,--export=generate -Wl,--export=clear_private full-engine-mod.c -o full-engine-mod.wasm
+          clang --target=wasm32 -O3 -nostdlib -fno-builtin -Wl,--no-entry -Wl,--export-memory -Wl,--export=values_ptr -Wl,--export=results_ptr -Wl,--export=reset -Wl,--export=mod_batch mod-test.c -o mod-test.wasm
+          node mod-test.mjs
           node compact-compare.mjs
           cd ../../..
           DECIMAL_LOOP_WASM=1 node research/pure-zeta/large-file-integration.mjs
