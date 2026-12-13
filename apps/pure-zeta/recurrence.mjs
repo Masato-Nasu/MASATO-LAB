@@ -148,7 +148,7 @@ function exactIntegerPower(n, factors, numerator, denominator) {
   return value
 }
 
-function runRecurrence(k, bits, steps, precision, factors, emit, progress) {
+function runRecurrence(k, bits, steps, precision, factors, emit, progress, exactCoefficient) {
   const { one, multiply, logarithm, exponential } = makeIntervals(precision)
   const exponentShift = BigInt(bits + 2)
   const denominator = 1n << exponentShift
@@ -158,7 +158,7 @@ function runRecurrence(k, bits, steps, precision, factors, emit, progress) {
   let state = D / 2n
   for (let n = 1; n <= steps; n++) {
     const square = BigInt(n) ** 2n
-    let a
+    let a, q
     if (n === 1 || k === 0n) {
       a = SCALE * square
     } else {
@@ -172,13 +172,24 @@ function runRecurrence(k, bits, steps, precision, factors, emit, progress) {
       const [lo, hi] = powers[n]
       const coefficientScale = SCALE * square
       a = (lo * coefficientScale) >> shiftBits
-      if (a !== ((hi * coefficientScale) >> shiftBits)) {
+      const upper = (hi * coefficientScale) >> shiftBits
+      // A is enclosed by [a, upper]. The integer quotient is monotone in A.
+      // If both endpoint quotients agree, every possible exact A gives
+      // precisely the same next state. Full coefficient traces still use
+      // the original exact-coefficient path.
+      if (a !== upper && !exactCoefficient) {
+        const divisor = D + state
+        const lowQ = (D / G) * a / divisor
+        const highQ = (D / G) * upper / divisor
+        if (lowQ === highQ) q = lowQ
+      }
+      if (a !== upper && q === undefined) {
         const integer = exactIntegerPower(n, factors, numerator, denominator)
         if (integer === null) return n
         a = integer * SCALE
       }
     }
-    const q = (D / G) * a / (D + state)
+    q ??= (D / G) * a / (D + state)
     state = q % D
     emit(n, Number((state / BAND) % 2n), a, state)
     if (progress && (n % 512 === 0 || n === steps)) progress(n, steps)
@@ -194,7 +205,7 @@ export function generatePureZeta(k, keyBits, count, warmup, onProgress, trace) {
   const steps = count + warmup
   const factors = smallestFactors(steps)
   let failure
-  for (const precision of [320, 384, 448, 512]) {
+  for (const precision of trace ? [320, 384, 448, 512] : [208, 256, 320, 384, 448, 512]) {
     const result = new Uint8Array(Math.ceil(count / 8))
     const detail = trace ? [] : null
     failure = runRecurrence(k, keyBits, steps, precision, factors, (n, bit, a, state) => {
@@ -203,7 +214,7 @@ export function generatePureZeta(k, keyBits, count, warmup, onProgress, trace) {
         result[offset >> 3] |= bit << (7 - (offset & 7))
       }
       if (detail) detail.push({ n, bit, a, state })
-    }, onProgress)
+    }, onProgress, Boolean(trace))
     if (!failure) {
       if (trace) for (const row of detail) trace(row)
       return result
