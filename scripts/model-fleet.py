@@ -200,14 +200,15 @@ def audit_group(groups, index, discovered):
     extras = [name for name in sorted(new) if int.from_bytes(hashlib.sha256(name.lower().encode()).digest()) % len(groups) == index]
     return [*groups[index], *extras]
 
-def report(result):
+def report(result, early_warning=False):
     print(json.dumps(result, ensure_ascii=True), flush=True)
     runtime = [r for r in result["matches"] if r["kind"] == "runtime_candidate"]
     for row in runtime:
         if 0 < row["days_until_shutdown"] <= 30:
             print(f'Upcoming retirement: {result["repository"]} {row["path"]}:{row["line"]} '
                   f'{row["model"]} ({row["date"]})', file=sys.stderr, flush=True)
-    return result["status"] != "ok" or any(r["status"] == "retired" for r in runtime)
+    return (result["status"] != "ok" or any(r["status"] == "retired" for r in runtime)
+            or (early_warning and any(0 < r["days_until_shutdown"] <= 30 for r in runtime)))
 
 def write_job_summary(results, bad):
     """Show audit coverage and urgent candidates without exposing source text."""
@@ -217,10 +218,10 @@ def write_job_summary(results, bad):
     lines = [
         "## Model retirement audit",
         "",
-        "Result: **" + ("Review required" if bad else "No retired runtime candidates detected") + "**",
+        "Result: **" + ("Review required" if bad else "No blocking runtime candidates detected") + "**",
         "",
         "Counts are lexical candidates, not confirmed live API calls. "
-        "A partial/error scan or an unverified official table is not a clean result.",
+        "A partial/error scan or an unverified official table is not a clean result. Scheduled and manual fleet audits also require review for runtime candidates due within 30 days.",
         "",
         "| Repository | Scan | Retired candidates | Due in 1–30 days |",
         "| --- | --- | ---: | ---: |",
@@ -272,7 +273,7 @@ def main():
         with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
             for result in pool.map(lambda name: scan(name, today), audit_group(groups, args.group, discovered)):
                 results.append(result)
-                bad = report(result) or bad
+                bad = report(result, early_warning=True) or bad
     write_job_summary(results, bad)
     if bad:
         raise SystemExit(1)

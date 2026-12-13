@@ -56,3 +56,19 @@ class Tests(unittest.TestCase):
         self.assertIn("| Example | ok | 1 | 1 |", summary)
         self.assertIn("| Partial | partial | 0 | 0 |", summary)
         self.assertNotIn("gpt-5-mini", summary)
+
+    def test_early_warning_is_blocking_only_for_fleet_review(self):
+        runtime = fleet.findings("app.js", "gpt-4o-mini-tts", "2026-12-12")
+        result = {"repository": "Example", "status": "ok", "matches": runtime}
+        with patch("builtins.print"):
+            self.assertFalse(fleet.report(result))
+            self.assertTrue(fleet.report(result, early_warning=True))
+            result["matches"] = fleet.findings("README.md", "gpt-4o-mini-tts", "2026-12-12")
+            self.assertFalse(fleet.report(result, early_warning=True))
+            result["matches"] = fleet.findings("app.js", "gpt-4o-mini-tts", "2026-12-06")
+            self.assertFalse(fleet.report(result, early_warning=True))
+            result["matches"] = fleet.findings("app.js", "gpt-4o-mini-tts", "2026-12-07")
+            self.assertTrue(fleet.report(result, early_warning=True))
+            result["matches"] = fleet.findings("app.js", "gpt-5-mini", "2026-12-12")
+            self.assertTrue(fleet.report(result))
+            self.assertTrue(fleet.report(result, early_warning=True))
