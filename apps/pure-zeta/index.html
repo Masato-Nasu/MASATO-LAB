@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="PURE ZETAは、前の答えを次の計算に使って0と1の列を作る暗号の研究作品です。ブラウザーで文章を直接入力して試せます。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>PURE ZETA | MASATO LAB</title>
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.mjs"></script>
+</head>
+<body>
+<header class="site"><a href="../../">MASATO LAB</a><a href="../../tools">Tools</a></header>
+<main>
+  <header class="intro">
+    <h1>PURE ZETA</h1>
+    <p>前の答えを次の計算に使い、合言葉から0と1の列を作る。PURE ZETAは、その列で文章を隠せるかを調べた暗号の研究作品です。</p>
+    <a class="jump" href="#experiment">文章を入力して試す ↓</a>
+  </header>
+  <section aria-labelledby="how">
+    <h2 id="how">どんな仕組み？</h2>
+    <ol class="steps">
+      <li><strong>合言葉が計算を変える</strong><p>合言葉から数を作り、その数で計算のルールを少し変えます。暗号化するたびに別の乱数も混ぜます。</p></li>
+      <li><strong>小数部分が次の材料になる</strong><p>答えの整数部分を捨てて、小数部分を次の計算に使います。最初の40回は準備に使います。小数点のすぐ右の数字が偶数なら0、奇数なら1。それを繰り返して長い列を作ります。</p></li>
+      <li><strong>同じ列でもとに戻す</strong><p>文章もコンピューターの中では0と1の列です。作った列が1の場所だけ文章の0と1を反転します。同じ合言葉と暗号文に入っている乱数から列を作り直し、同じ場所をもう一度反転すると、文章が戻ります。</p></li>
+    </ol>
+  </section>
+  <section class="workbench" aria-labelledby="try">
+    <h2 id="try">暗号化・復号</h2>
+    <p id="use-note">研究用です。個人情報や機密データは入力しないでください。文章と合言葉はブラウザー内で処理します。</p>
+    <form id="experiment" aria-describedby="use-note">
+      <fieldset id="controls">
+        <legend class="sr-only">暗号化・復号の入力</legend>
+        <div class="choices">
+          <label><input type="radio" name="inputType" value="text" checked> 文章</label>
+          <label><input type="radio" name="inputType" value="file"> ファイル</label>
+        </div>
+        <div id="text-input" class="input-row">
+          <label for="source">文章または暗号文</label>
+          <textarea id="source" rows="6" spellcheck="false" placeholder="ここに文章を書きます。復号するときは、PZ47. で始まる暗号文を貼り付けます。"></textarea>
+        </div>
+        <div id="file-input" class="input-row" hidden>
+          <label for="file">ファイル</label><input id="file" type="file">
+        </div>
+        <div class="input-row">
+          <label for="password">合言葉</label>
+          <input id="password" type="password" maxlength="4096" autocomplete="off">
+        </div>
+        <div class="actions">
+          <button type="submit" value="encrypt">暗号化</button>
+          <button type="submit" value="decrypt">復号</button>
+        </div>
+      </fieldset>
+      <p id="status" role="status" aria-live="polite"></p>
+      <div id="result" class="input-row" hidden>
+        <label for="output">結果</label>
+        <textarea id="output" rows="5" readonly spellcheck="false"></textarea>
+        <button type="button" id="copy" hidden>結果をコピー</button>
+      </div>
+      <a id="download" hidden>結果を保存</a>
+    </form>
+  </section>
+  <section aria-labelledby="checked">
+    <h2 id="checked">何を確かめたか</h2>
+    <p>別々に書いたプログラムで、同じ入力から同じ結果が出ることを照合しました。偏りが見えたときは、条件を固定して別のデータで確かめ直しました。数字の並びがランダムに見えることだけでは、秘密を守れるかは判断できません。PURE ZETAの暗号としての強さは未評価です。</p>
+    <a href="https://github.com/Masato-Nasu/MASATO-LAB/tree/main/research/pure-zeta">GitHubで実験の記録を読む ↗</a>
+  </section>
+</main>
+</body>
+</html>

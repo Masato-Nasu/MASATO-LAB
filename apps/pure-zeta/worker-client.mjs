@@ -1,0 +1,20 @@
+export function runPureZeta(bytes, key, progress) {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(new URL('./worker.mjs', import.meta.url), { type: 'module' })
+    function finish(callback, value) {
+      worker.terminate()
+      callback(value)
+    }
+    worker.onmessage = ({ data }) => {
+      if (data.error) finish(reject, new Error(data.error))
+      else if (data.bytes) finish(resolve, new Uint8Array(data.bytes))
+      else progress(data.done, data.total)
+    }
+    worker.onerror = () => finish(reject, new Error('数値計算を開始できませんでした。'))
+    try {
+      worker.postMessage({ key: key.toString(), bytes: bytes.buffer }, [bytes.buffer])
+    } catch (error) {
+      finish(reject, error)
+    }
+  })
+}

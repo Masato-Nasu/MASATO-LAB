@@ -1,0 +1,37 @@
+:root{color-scheme:dark;--background:#111512;--paper:#1b231e;--text:#f4f4ec;--muted:#c2cec2;--line:#49584e;--accent:#d8f38d;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--background);color:var(--text);font-size:1rem;line-height:1.8}
+[hidden]{display:none!important}
+a{color:var(--accent);text-underline-offset:.22em}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.site,main{max-width:62rem;margin:auto;padding-inline:clamp(1rem,4vw,3rem)}
+.site{display:flex;justify-content:space-between;gap:1rem;padding-block:1.1rem;border-bottom:1px solid var(--line);font-family:ui-monospace,monospace}
+.site a{color:var(--text)}
+main{padding-bottom:4rem}
+.intro{padding-block:clamp(2.4rem,7vw,5rem) 1rem}
+h1,h2,p{margin:0}
+h1{font-family:ui-monospace,monospace;font-size:clamp(2.7rem,10vw,7rem);line-height:1.05;letter-spacing:-.075em}
+h2{font-size:clamp(1.35rem,3vw,2rem);line-height:1.3}
+p{color:var(--muted);margin-block:.8rem}
+.intro p{max-width:38rem;font-size:clamp(1rem,2vw,1.22rem)}
+.jump{display:inline-block;margin-top:.5rem}
+section{margin-top:2.7rem}
+.steps{padding-left:1.6rem;display:grid;gap:1rem;margin-bottom:0}
+.steps li::marker{color:var(--accent);font-family:ui-monospace,monospace}
+.steps p{margin:.2rem 0 0}
+.workbench{background:var(--paper);border:1px solid var(--line);border-radius:.65rem;padding:clamp(1rem,4vw,2rem)}
+fieldset{min-width:0;border:0;padding:0;margin:0}
+.choices,.actions{display:flex;flex-wrap:wrap;gap:.6rem 1rem}
+.choices label{padding:.35rem .8rem;border:1px solid var(--line);border-radius:.25rem}
+input[type=radio]{accent-color:var(--accent)}
+.input-row{display:grid;min-width:0;gap:.3rem;margin-top:1rem}
+textarea,input[type=password]{background:var(--background);border:1px solid var(--line);border-radius:.25rem;color:var(--text);font:inherit;padding:.5rem .7rem;width:100%;resize:vertical}
+input[type=file]{max-width:100%;font:inherit}
+.actions{margin-top:1rem}
+button,#download{font:inherit;color:var(--text);background:transparent;border:1px solid var(--line);border-radius:.25rem;padding:.45rem 1rem;cursor:pointer}
+button[value=encrypt]{color:#172012;background:var(--accent);border-color:var(--accent);font-weight:700}
+button:disabled{opacity:.65;cursor:wait}
+#copy{justify-self:start}
+#download{display:inline-block;color:var(--accent)}
+#status{min-height:1.5em}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
