@@ -1,4 +1,4 @@
-import { runPureZeta } from './worker-client.mjs?v=3'
+import { runPureZeta } from './worker-client.mjs?v=4'
 
 const encoder = new TextEncoder()
 const textDecoder = new TextDecoder('utf-8', { fatal: true })
@@ -12,7 +12,8 @@ const iterations = 600000
 const tagSize = 32
 const maxName = 4096
 const chunkSize = 64 * 1024
-export const maxFileBytes = 1024 * 1024
+export const maxTextBytes = 1024 * 1024
+export const maxFileBytes = 10 * 1024 * 1024
 export const maxPacketBytes = headerSize + tagSize + 2 + maxName + maxFileBytes
 
 function join(...arrays) {
@@ -65,33 +66,70 @@ async function derive(password, salt, version, operation) {
   }
 }
 
+// At most two full-size recurrence workers: their BigInt tables consume memory.
+function parallelism() {
+  const cores = globalThis.navigator?.hardwareConcurrency ?? 2
+  const memory = globalThis.navigator?.deviceMemory
+  return cores >= 4 && (memory === undefined || memory >= 4) ? 2 : 1
+}
+
 async function transform(bytes, version, numericKey, progress, signal) {
   const result = new Uint8Array(bytes.length)
   const step = version === 'PZ47' ? bytes.length : chunkSize
+  const count = Math.ceil(bytes.length / step)
   const total = bytes.length * 8
+  const controller = new AbortController()
+  const abort = () => controller.abort(signal.reason)
+  signal?.addEventListener('abort', abort, {once:true})
+  if (signal?.aborted) abort()
+  const workerSignal = controller.signal
+  const completed = new Uint32Array(count)
   let reported = 0
-  try {
-    for (let offset = 0, index = 0; offset < bytes.length; offset += step, index++) {
-      signal?.throwIfAborted()
-      const key = await numericKey(index)
-      const chunk = bytes.slice(offset, offset + step)
-      const chunkBits = chunk.length * 8
-      const transformed = await runPureZeta(chunk, key, done => {
-        const current = offset * 8 + Math.min(chunkBits, Math.max(0, done - 40))
-        if (current > reported) {
-          reported = current
-          progress(current, total)
+  let next = 0
+  let firstError
+  async function lane() {
+    try {
+      while (next < count) {
+        workerSignal.throwIfAborted()
+        const index = next++
+        const offset = index * step
+        const key = await numericKey(index)
+        workerSignal.throwIfAborted()
+        const chunk = bytes.slice(offset, offset + step)
+        const chunkBits = chunk.length * 8
+        const report = done => {
+          const current = Math.min(chunkBits, Math.max(0, done - 40))
+          if (current > completed[index]) {
+            reported += current - completed[index]
+            completed[index] = current
+            progress(reported, total)
+          }
         }
-      }, signal)
-      result.set(transformed, offset)
-      transformed.fill(0)
+        const transformed = await runPureZeta(chunk, key, report, workerSignal)
+        try {
+          workerSignal.throwIfAborted()
+          result.set(transformed, offset)
+          report(chunkBits + 40)
+        } finally {
+          transformed.fill(0)
+        }
+      }
+    } catch (error) {
+      firstError ??= error
+      controller.abort(error)
+      throw error
     }
-    signal?.throwIfAborted()
+  }
+  try {
+    await Promise.allSettled(Array.from({length: Math.min(count, parallelism())}, lane))
+    if (firstError) throw firstError
+    workerSignal.throwIfAborted()
     return result
   } catch (error) {
     result.fill(0)
     throw error
   } finally {
+    signal?.removeEventListener('abort', abort)
     bytes.fill(0)
   }
 }
