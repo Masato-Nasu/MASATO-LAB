@@ -281,7 +281,9 @@
         try{
           const res=await fetch(url,{cache:'no-store'});
           if(!res.ok) throw new Error(`Failed to load ${url}`);
-          return await res.json();
+          const data=await res.json();
+          if(!data||typeof data!=='object'||!Array.isArray(data.tools)) throw new Error(`Invalid tools data: ${url}`);
+          return data;
         }catch(error){lastError=error;}
       }
       throw lastError||new Error('Failed to load data');
@@ -445,7 +447,7 @@
       __synthetic:true
     };
 
-    const state={items:[],genre:'all',platforms:new Set(),query:''};
+    const state={items:[],genre:'all',platforms:new Set(),query:'',phase:'loading'};
     const grid=document.getElementById('toolsGrid');
     const searchInput=document.getElementById('searchInput');
     const clearSearch=document.getElementById('clearSearch');
@@ -468,6 +470,7 @@
     }
 
     function render(){
+      if(state.phase!=='ready') return;
       const query=state.query.trim().toLowerCase();
       const visible=state.items.filter(tool=>genreMatch(tool,state.genre)&&platformMatch(tool,state.platforms)&&(!query||searchableText(tool).includes(query)));
       grid.innerHTML=visible.length?visible.map(toolCard).join(''):'<div class="empty">該当するToolがありません。検索語またはフィルターを変更してください。</div>';
@@ -505,6 +508,9 @@
     }));
 
     async function main(){
+      state.phase='loading';
+      grid.innerHTML='<div class="empty" role="status">Tools を読み込み中…</div>';
+      resultCount.textContent='';projectCount.textContent='';resetBtn.hidden=true;
       try{
         const data=await loadSiteData();
         const site=normalizeSite(data.site||{});
@@ -541,11 +547,14 @@
         }
         state.items=otherPage ? otherItems : mainItems;
         document.getElementById('otherToolsCount').textContent=`${otherItems.length}件のアプリを見る →`;
+        state.phase='ready';
         render();
       }catch(error){
         console.error(error);
-        grid.innerHTML='<div class="empty">Tools の読み込みに失敗しました。/api/data または data.json を確認してください。</div>';
-        resultCount.textContent='';projectCount.textContent='';
+        state.phase='error';state.items=[];
+        grid.innerHTML='<div class="empty"><p role="alert">Tools の読み込みに失敗しました。</p><button class="filter" type="button" id="retryTools">再読み込み</button></div>';
+        document.getElementById('retryTools').addEventListener('click',main,{once:true});
+        resultCount.textContent='';projectCount.textContent='';resetBtn.hidden=true;
       }
     }
 
