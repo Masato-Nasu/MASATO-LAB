@@ -1,0 +1,35 @@
+name: Decimal Loop reciprocal division research
+on:
+  push:
+    branches:
+      - decimal-loop/large-file-research-20261213
+    paths:
+      - 'research/pure-zeta/wasm/state-kernel.c'
+      - 'research/pure-zeta/wasm/division-vector.c'
+      - 'research/pure-zeta/wasm/division-reciprocal-test.mjs'
+      - '.github/workflows/decimal-loop-reciprocal.yml'
+permissions:
+  contents: read
+jobs:
+  reciprocal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Compare exact division and full-state throughput
+        run: |
+          if ! command -v clang >/dev/null || ! command -v wasm-ld >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y clang lld
+          fi
+          cd research/pure-zeta/wasm
+          node generate-public-logs.mjs
+          flags="--target=wasm32 -O3 -nostdlib -fno-builtin -Wl,--no-entry -Wl,--export-memory"
+          clang $flags -Wl,--export=vector_ptr -Wl,--export=vector_div division-vector.c -o division-baseline.wasm
+          clang $flags -DDECIMAL_RECIPROCAL_DIV -Wl,--export=vector_ptr -Wl,--export=vector_div division-vector.c -o division-reciprocal.wasm
+          full="-DDECIMAL_TRACE -DDECIMAL_NARROW_REMAINDER -Wl,--export=key_ptr -Wl,--export=result_ptr -Wl,--export=generate -Wl,--export=clear_private -Wl,--export=trace_ptr"
+          clang $flags $full full-engine-public-log.c -o division-full-baseline.wasm
+          clang $flags $full -DDECIMAL_RECIPROCAL_DIV full-engine-public-log.c -o division-full-reciprocal.wasm
+          node division-reciprocal-test.mjs

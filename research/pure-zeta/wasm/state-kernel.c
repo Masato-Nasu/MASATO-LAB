@@ -15,16 +15,33 @@ static uint32_t mul_small(uint32_t*a,unsigned n,uint32_t k){uint64_t c=0;for(uns
 static int cmp(const uint32_t*a,const uint32_t*b,unsigned n){while(n--){if(a[n]!=b[n])return a[n]>b[n]?1:-1;}return 0;}
 static void sub(uint32_t*a,const uint32_t*b,unsigned n){uint64_t c=0;for(unsigned i=0;i<n;i++){uint64_t t=(uint64_t)b[i]+c;uint32_t old=a[i];a[i]=old-(uint32_t)t;c=(uint64_t)old<t;}}
 static void add(uint32_t*a,const uint32_t*b,unsigned n){uint64_t c=0;for(unsigned i=0;i<n;i++){uint64_t z=(uint64_t)a[i]+b[i]+c;a[i]=(uint32_t)z;c=z>>32;}}
+#ifdef DECIMAL_RECIPROCAL_DIV
+/* m=floor((2^64-1)/d). High half of t*m underestimates
+ * floor(t/d) by at most one; exact residual corrects it. */
+static uint64_t reciprocal_estimate(uint64_t t,uint64_t m){
+ uint64_t a=(uint32_t)t,b=t>>32,c=(uint32_t)m,d=m>>32;
+ uint64_t p=a*c,x=a*d,y=b*c;
+ return b*d+(x>>32)+(y>>32)+(((p>>32)+(uint32_t)x+(uint32_t)y)>>32);
+}
+#endif
 /* Normalized base-2^32 division with five-limb divisor. */
 static void div5(const uint32_t*a,const uint32_t*v,uint32_t*q,uint32_t*r){
  uint32_t u[N+1],w[5];zero(q,N);unsigned n=N;while(n&&a[n-1]==0)n--;
  if(n<5){zero(r,5);copy(r,a,n);return;}
  unsigned s=__builtin_clz(v[4]);uint32_t c=0;
  for(unsigned i=0;i<5;i++){uint64_t z=((uint64_t)v[i]<<s)|c;w[i]=(uint32_t)z;c=z>>32;}
+#ifdef DECIMAL_RECIPROCAL_DIV
+ uint64_t reciprocal=UINT64_MAX/w[4];
+#endif
  c=0;for(unsigned i=0;i<n;i++){uint64_t z=((uint64_t)a[i]<<s)|c;u[i]=(uint32_t)z;c=z>>32;}u[n]=c;
  for(int j=(int)n-5;j>=0;j--){
   uint64_t top=((uint64_t)u[j+5]<<32)|u[j+4];
+#ifdef DECIMAL_RECIPROCAL_DIV
+  uint64_t qh=reciprocal_estimate(top,reciprocal),rh=top-qh*w[4];
+  if(rh>=w[4]){qh++;rh-=w[4];}
+#else
   uint64_t qh=top/w[4],rh=top%w[4];
+#endif
   if(qh>=0x100000000ull){qh=0xffffffffull;rh=top-qh*w[4];}
   while(rh<0x100000000ull&&qh*w[3]>(rh<<32)+u[j+3]){--qh;rh+=w[4];}
   uint64_t carry=0,borrow=0;
