@@ -102,6 +102,7 @@ std::vector<uint8_t> fixed_generate(const Z&k,unsigned bits,unsigned bytes,const
  if(fail)throw std::runtime_error("rounding unresolved");
  return out;
 }
+#ifndef DECIMAL_LOOP_NO_BENCH_MAIN
 int main(){
  try{
   // Independent exact check of limb multiplication and upward rounding.
@@ -132,3 +133,5 @@ int main(){
   return std::cout?0:1;
  }catch(const std::exception&e){std::cerr<<e.what()<<"\n";return 1;}
 }
+
+#endif
