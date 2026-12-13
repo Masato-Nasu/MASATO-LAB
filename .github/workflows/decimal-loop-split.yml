@@ -4,7 +4,7 @@ on:
     branches:
       - decimal-loop/large-file-research-20261213
     paths:
-      - 'research/pure-zeta/wasm/full-engine-split.c'
+      - 'research/pure-zeta/wasm/full-engine-split*.c'
       - 'research/pure-zeta/wasm/split-test.mjs'
       - '.github/workflows/decimal-loop-split.yml'
 permissions:
@@ -27,4 +27,5 @@ jobs:
           flags="--target=wasm32 -O3 -nostdlib -fno-builtin -Wl,--no-entry -Wl,--export-memory -Wl,--export=key_ptr -Wl,--export=result_ptr -Wl,--export=clear_private"
           clang $flags -Wl,--export=generate full-engine-cubic.c -o full-engine-cubic.wasm
           clang $flags -Wl,--export=prepare -Wl,--export=finish full-engine-split.c -o full-engine-split.wasm
+          clang $flags -Wl,--export=prepare -Wl,--export=finish full-engine-split-compact.c -o full-engine-split-compact.wasm
           node split-test.mjs
