@@ -1,16 +1,16 @@
 const prefix = 'masato-pure-zeta-'
-const cacheName = prefix + 'v2'
+const cacheName = prefix + 'v3'
 const base = self.registration.scope
 const shell = [
-  './', './app.mjs', './language.mjs', './style.css', './container-core.mjs',
-  './worker-client.mjs', './worker.mjs', './recurrence.mjs', './manifest.webmanifest',
-  './icon-192.png', './icon-512.png',
+  './', './app.mjs?v=3', './language.mjs', './style.css?v=3', './container-core.mjs?v=3',
+  './worker-client.mjs?v=3', './worker.mjs', './recurrence.mjs', './manifest.webmanifest?v=3',
+  './icon-192.png?v=3', './icon-512.png?v=3',
 ].map(path => new URL(path, base).href)
 const routes = new Set(shell)
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache =>
-    cache.addAll(shell.map(url => new Request(url, { cache: 'reload' })))))
+    cache.addAll(shell.map(url => new Request(url, { cache: 'reload' })))).then(() => self.skipWaiting()))
 })
 
 self.addEventListener('activate', event => {

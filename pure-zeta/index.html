@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="前の答えを次の計算に使う暗号の研究作品 PURE ZETA の紹介。">
+<meta name="description" content="簡単な計算を繰り返して暗号を作る PURE ZETA の研究紹介。">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
 <title>PURE ZETA | MASATO LAB</title>
-<link rel="stylesheet" href="/apps/pure-zeta/style.css">
+<link rel="stylesheet" href="/apps/pure-zeta/style.css?v=3">
 <script type="module" src="/apps/pure-zeta/language.mjs"></script>
 </head>
 <body class="introduction">
@@ -16,19 +16,32 @@
 </header>
 <main>
   <h1>PURE ZETA</h1>
-  <p data-en="PURE ZETA is a cipher experiment. It turns a passphrase into a string of zeros and ones by feeding each answer into the next calculation.">前の答えを次の計算に使い、合言葉から0と1の列を作る。PURE ZETAは、その列で文章を隠せるかを調べた暗号の研究作品です。</p>
+  <p class="lead" data-en="The answer to one calculation becomes part of the next. Repeat that simple rule, and a long string of zeros and ones grows out of it. PURE ZETA is an experiment in using that string to hide a message.">ひとつ前の答えが、次の問題の一部になる。その簡単なルールを繰り返すだけで、長い0と1の列が生まれます。PURE ZETAは、それを使って文章を隠す暗号の実験です。</p>
   <a class="primary" href="/apps/pure-zeta/" data-language-link data-en="Open the app">アプリを開く</a>
   <section aria-labelledby="how">
-    <h2 id="how" data-en="How does it work?">どんな仕組み？</h2>
-    <ol class="steps">
-      <li><strong data-en="A passphrase changes the calculation">合言葉が計算を変える</strong><p data-en="The app turns the passphrase into a number that changes the rule slightly. Each time you encrypt, it adds fresh randomness.">合言葉から数を作り、その数で計算のルールを少し変えます。暗号化するたびに別の乱数も混ぜます。</p></li>
-      <li><strong data-en="The decimal part becomes the next input">小数部分が次の材料になる</strong><p data-en="After each calculation, the app discards the whole-number part and feeds the decimal part back in. After 40 warm-up steps, it reads the first decimal digit: even gives 0, odd gives 1.">答えの整数部分を捨て、小数部分を次の計算に使います。最初の40回は準備です。その後、小数点のすぐ右が偶数なら0、奇数なら1として、長い列を作ります。</p></li>
-      <li><strong data-en="Repeat the flips to get the message back">同じ列でもとに戻す</strong><p data-en="A computer represents text as zeros and ones. The app flips the bits where its generated string has a 1. The same passphrase and the randomness stored with the ciphertext recreate that string. Flipping those bits again brings the text back.">文章もコンピューターの中では0と1です。作った列が1の場所だけ、文章の0と1を反転します。同じ合言葉と暗号文に入った乱数で列を作り直し、同じ場所をもう一度反転すると、文章が戻ります。</p></li>
-    </ol>
+    <h2 id="how" data-en="One answer changes the next">答えが次の計算を変える</h2>
+    <p data-en="Start with 0.5. Divide the square of the step number by 1 plus the decimal part you kept last time. Keep only the decimal part of the new answer. For this example, the exponent stays at 2.">0.5から始めます。「何回目か」を2乗し、1に前回の小数部分を足した数で割ります。答えの整数部分は捨てて、小数部分だけを次に渡します。ここでは指数を2に固定します。</p>
+    <div class="example" aria-label="Calculation example">
+      <p><span data-en="First step">1回目</span> <code>1² ÷ (1 + 0.5) = 2/3 = 0.666…</code></p>
+      <p><span data-en="Second step">2回目</span> <code>2² ÷ (1 + 2/3) = 12/5 = 2.4 → 0.4</code></p>
+    </div>
+    <p data-en="Read the first digit after the decimal point. An even digit gives 0 and an odd digit gives 1. The digits in the example are 6 and 4, so the first two bits here are 00. The actual app varies the exponent slightly using the passphrase and skips the first 40 steps.">小数点のすぐ右の数字を読み、偶数なら0、奇数なら1にします。この例では6と4なので、得られるのは「00」です。実際のアプリでは合言葉で指数を少し変え、最初の40回分は使いません。</p>
+  </section>
+  <section aria-labelledby="cipher">
+    <h2 id="cipher" data-en="How does this hide a message?">どうやって暗号になる？</h2>
+    <p data-en="Computers store text as zeros and ones. Line up those bits with the ones from the calculation. Keep each bit where the generated bit is 0, and flip it where it is 1. Here, the calculated string is 0110.">コンピューターの中では、文章も0と1の列です。その下に計算で作った列を並べ、下の列が0ならそのまま、1なら上の0と1をひっくり返します。計算で「0110」ができた場合を見てみます。</p>
+    <div class="example">
+      <dl class="bit-table">
+        <dt data-en="Original message">元の文章</dt><dd><code>1010</code></dd>
+        <dt data-en="Calculated string">計算で作った列</dt><dd><code>0110</code></dd>
+        <dt data-en="After flipping">ひっくり返した結果</dt><dd><code>1100</code></dd>
+      </dl>
+    </div>
+    <p data-en="To decrypt, recreate the same string using the passphrase and the random value stored with the ciphertext. Flip the same places again and 1100 goes back to 1010. The random value changes each time you encrypt, so the same message and passphrase can produce different ciphertext.">復号するときは、同じ合言葉と暗号文に添えた乱数から同じ列を作り直します。同じ場所をもう一度ひっくり返せば、「1100」は「1010」に戻ります。暗号化のたびに乱数を変えるので、同じ文章と合言葉でも暗号文は変わります。</p>
   </section>
   <section aria-labelledby="results">
     <h2 id="results" data-en="What did the experiments show?">何を確かめたか</h2>
-    <p data-en="Independent implementations agreed on the tested inputs. Apparent statistical patterns were rechecked on fresh data. A sequence can look random in these tests and still fail to protect secrets. This is a research demo for sample text.">別々に書いたプログラムで出力を照合し、偏りが見えたときは別のデータで追試しました。数字の並びがランダムに見えることだけでは、秘密を守れるかは判断できません。サンプル文で試す研究用のアプリです。</p>
+    <p data-en="Independent implementations agreed on the tested inputs. Apparent patterns were rechecked on fresh data. Looking random in a test does not establish that a cipher can protect secrets. Use sample text in this research app.">別々に書いたプログラムで出力を照合し、偏りが見えたときは別のデータで追試しました。この試験で乱数らしく見えても、秘密を守れるかは未確定です。アプリにはサンプル文をお使いください。</p>
     <a href="https://github.com/Masato-Nasu/MASATO-LAB/tree/main/research/pure-zeta" data-en="Research archive on GitHub">GitHubで実験の記録を読む</a>
   </section>
 </main>

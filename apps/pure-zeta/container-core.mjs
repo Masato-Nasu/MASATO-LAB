@@ -1,15 +1,19 @@
-import { runPureZeta } from './worker-client.mjs'
+import { runPureZeta } from './worker-client.mjs?v=3'
 
 const encoder = new TextEncoder()
 const textDecoder = new TextDecoder('utf-8', { fatal: true })
-const magic = encoder.encode('PZ47\0\x01')
+const versions = {
+  PZ47: encoder.encode('PZ47\0\x01'),
+  PZ48: encoder.encode('PZ48\0\x01'),
+}
 const saltSize = 32
-const headerSize = magic.length + saltSize
+const headerSize = versions.PZ47.length + saltSize
 const iterations = 600000
 const tagSize = 32
 const maxName = 4096
-const maxFileBytes = 64 * 1024
-const defaultOutputName = 'restored-file'
+const chunkSize = 64 * 1024
+export const maxFileBytes = 1024 * 1024
+export const maxPacketBytes = headerSize + tagSize + 2 + maxName + maxFileBytes
 
 function join(...arrays) {
   const result = new Uint8Array(arrays.reduce((size, bytes) => size + bytes.length, 0))
@@ -24,11 +28,15 @@ function join(...arrays) {
 function safeName(name) {
   const clean = name.replace(/[\u0000-\u001f\u007f\/\\<>:"|?*\u202a-\u202e\u2066-\u2069]/gu, '_')
     .replace(/[. ]+$/u, '')
-  if (!clean) return defaultOutputName
+  if (!clean) return 'restored-file'
   return /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/iu.test(clean) ? '_' + clean : clean
 }
 
-async function derive(password, salt, operation) {
+export function packetVersion(bytes) {
+  return Object.keys(versions).find(version => versions[version].every((value, index) => bytes[index] === value))
+}
+
+async function derive(password, salt, version, operation) {
   const secret = encoder.encode(password)
   let master
   try {
@@ -38,59 +46,97 @@ async function derive(password, salt, operation) {
     ))
     const root = await crypto.subtle.importKey('raw', master, 'HKDF', false, ['deriveBits','deriveKey'])
     const parameters = label => ({ name:'HKDF', salt, hash:'SHA-256', info:encoder.encode(label) })
-    const numeric = new Uint8Array(await crypto.subtle.deriveBits(parameters('PZ47:numeric-key'), root, 128))
-    let key = 0n
-    for (const byte of numeric) key = (key << 8n) | BigInt(byte)
-    numeric.fill(0)
     const authKey = await crypto.subtle.deriveKey(
-      parameters('PZ47:outer-authentication'), root, {name:'HMAC', hash:'SHA-256', length:256},
+      parameters(version + ':outer-authentication'), root, {name:'HMAC', hash:'SHA-256', length:256},
       false, [operation],
     )
-    return { key, authKey }
+    async function numericKey(index) {
+      const label = version === 'PZ47' ? 'PZ47:numeric-key' : `PZ48:numeric-key:${index}`
+      const numeric = new Uint8Array(await crypto.subtle.deriveBits(parameters(label), root, 128))
+      let key = 0n
+      for (const byte of numeric) key = (key << 8n) | BigInt(byte)
+      numeric.fill(0)
+      return key
+    }
+    return { numericKey, authKey }
   } finally {
     secret.fill(0)
     if (master) master.fill(0)
   }
 }
 
-export async function encryptFile(file, password, progress = () => {}) {
-  if (file.size > maxFileBytes) throw new Error('研究版では64 KiB以下のファイルを選んでください。')
+async function transform(bytes, version, numericKey, progress, signal) {
+  const result = new Uint8Array(bytes.length)
+  const step = version === 'PZ47' ? bytes.length : chunkSize
+  const total = bytes.length * 8
+  let reported = 0
+  try {
+    for (let offset = 0, index = 0; offset < bytes.length; offset += step, index++) {
+      signal?.throwIfAborted()
+      const key = await numericKey(index)
+      const chunk = bytes.slice(offset, offset + step)
+      const chunkBits = chunk.length * 8
+      const transformed = await runPureZeta(chunk, key, done => {
+        const current = offset * 8 + Math.min(chunkBits, Math.max(0, done - 40))
+        if (current > reported) {
+          reported = current
+          progress(current, total)
+        }
+      }, signal)
+      result.set(transformed, offset)
+      transformed.fill(0)
+    }
+    signal?.throwIfAborted()
+    return result
+  } catch (error) {
+    result.fill(0)
+    throw error
+  } finally {
+    bytes.fill(0)
+  }
+}
+
+export async function encryptFile(file, password, progress = () => {}, signal) {
+  if (file.size > maxFileBytes) throw new Error('input-too-large')
   const name = encoder.encode(safeName(file.name))
   if (name.length > maxName) throw new Error('ファイル名が長すぎます。')
+  const version = file.size <= chunkSize ? 'PZ47' : 'PZ48'
   const length = new Uint8Array(2)
   new DataView(length.buffer).setUint16(0, name.length)
   const salt = crypto.getRandomValues(new Uint8Array(saltSize))
-  const header = join(magic, salt)
-  const {key, authKey} = await derive(password, salt, 'sign')
+  const header = join(versions[version], salt)
+  const {numericKey, authKey} = await derive(password, salt, version, 'sign')
+  signal?.throwIfAborted()
   const source = new Uint8Array(await file.arrayBuffer())
   const clear = join(length, name, source)
   source.fill(0)
-  const ciphertext = await runPureZeta(clear, key, progress)
+  const ciphertext = await transform(clear, version, numericKey, progress, signal)
   const authenticated = join(header, ciphertext)
   const tag = await crypto.subtle.sign('HMAC', authKey, authenticated)
+  signal?.throwIfAborted()
   return { blob:new Blob([authenticated, tag]), name:'pure-zeta.pzexp' }
 }
 
-export async function decryptFile(file, password, progress = () => {}) {
-  const size = file.size
-  if (size < headerSize + tagSize + 2 || size > headerSize + tagSize + 2 + maxName + maxFileBytes) {
-    throw new Error('PURE ZETA研究版で作った .pzexp ファイルを選んでください。')
-  }
+export async function decryptFile(file, password, progress = () => {}, signal) {
+  const formatError = 'PURE ZETA研究版で作った .pzexp ファイルを選んでください。'
+  if (file.size < headerSize + tagSize + 2 || file.size > maxPacketBytes) throw new Error(formatError)
   const packet = new Uint8Array(await file.arrayBuffer())
-  if (!magic.every((value, index) => packet[index] === value)) {
-    throw new Error('PURE ZETA研究版で作った .pzexp ファイルを選んでください。')
-  }
-  const salt = packet.slice(magic.length, headerSize)
-  const {key, authKey} = await derive(password, salt, 'verify')
+  const version = packetVersion(packet)
+  const maxPayload = version === 'PZ47' ? chunkSize : maxFileBytes
+  if (!version || file.size > headerSize + tagSize + 2 + maxName + maxPayload) throw new Error(formatError)
+  signal?.throwIfAborted()
+  const salt = packet.slice(versions[version].length, headerSize)
+  const {numericKey, authKey} = await derive(password, salt, version, 'verify')
   const authenticated = packet.subarray(0, packet.length - tagSize)
   const tag = packet.subarray(packet.length - tagSize)
   if (!await crypto.subtle.verify('HMAC', authKey, tag, authenticated)) {
     throw new Error('復号できません。パスフレーズまたはファイルの内容を確認してください。')
   }
-  const clear = await runPureZeta(authenticated.slice(headerSize),key,progress)
+  signal?.throwIfAborted()
+  const clear = await transform(authenticated.slice(headerSize), version, numericKey, progress, signal)
   try {
     const size = new DataView(clear.buffer).getUint16(0)
-    if (size > maxName || size + 2 > clear.length || clear.length-size-2 > maxFileBytes) {
+    if (size > maxName || size + 2 > clear.length || clear.length - size - 2 > maxPayload) {
       throw new Error('復号したファイルの形式が不正です。')
     }
     const name = safeName(textDecoder.decode(clear.subarray(2,size+2)))

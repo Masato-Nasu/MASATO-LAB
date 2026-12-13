@@ -1,10 +1,14 @@
-export function runPureZeta(bytes, key, progress) {
+export function runPureZeta(bytes, key, progress, signal) {
   return new Promise((resolve, reject) => {
+    signal?.throwIfAborted()
     const worker = new Worker(new URL('./worker.mjs', import.meta.url), { type: 'module' })
     function finish(callback, value) {
+      signal?.removeEventListener('abort', abort)
       worker.terminate()
       callback(value)
     }
+    const abort = () => finish(reject, signal.reason)
+    signal?.addEventListener('abort', abort, {once:true})
     worker.onmessage = ({ data }) => {
       if (data.error) finish(reject, new Error(data.error))
       else if (data.bytes) finish(resolve, new Uint8Array(data.bytes))

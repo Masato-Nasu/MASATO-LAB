@@ -1,4 +1,4 @@
-import { decryptFile, encryptFile } from './container-core.mjs'
+import { decryptFile, encryptFile, maxFileBytes, maxPacketBytes, packetVersion } from './container-core.mjs?v=3'
 import { translate as t } from './language.mjs'
 
 const $ = id => document.getElementById(id)
@@ -13,13 +13,13 @@ const download = $('download')
 const copy = $('copy')
 const tabs = [$('encrypt-tab'), $('decrypt-tab')]
 const drafts = { encrypt: '', decrypt: '' }
-const maxFile = 64 * 1024
-const maxPacket = 6 + 32 + 2 + 4096 + maxFile + 32
-const prefix = 'PZ47.'
+const tokenPrefix = /^PZ4[78]\./
+const cancel = $('cancel')
 const textDecoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true })
 let mode = 'encrypt'
 let status = ['', '']
 let downloadUrl
+let active
 
 function setStatus(ja, en = ja) {
   status = [ja, en]
@@ -30,7 +30,7 @@ function updateLanguage() {
   $('source-label').textContent = mode === 'encrypt' ? t('文章', 'Message') : t('暗号文', 'Ciphertext')
   source.placeholder = mode === 'encrypt'
     ? t('ここに文章を入力', 'Type your message')
-    : t('PZ47. で始まる暗号文を貼り付け', 'Paste ciphertext starting with PZ47.')
+    : t('暗号文を貼り付け', 'Paste your ciphertext')
   $('submit').textContent = mode === 'encrypt' ? t('暗号化', 'Encrypt') : t('復号', 'Decrypt')
   $('status').textContent = t(...status)
 }
@@ -40,13 +40,13 @@ document.addEventListener('pure-zeta-language', updateLanguage)
 function encode(bytes) {
   let binary = ''
   for (const byte of bytes) binary += String.fromCharCode(byte)
-  return prefix + btoa(binary).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '')
+  return packetVersion(bytes) + '.' + btoa(binary).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '')
 }
 
 function decode(value) {
   const token = value.trim()
-  const payload = token.slice(prefix.length)
-  if (!token.startsWith(prefix) || payload.length > Math.ceil(maxPacket * 4 / 3) ||
+  const payload = token.slice(5)
+  if (!tokenPrefix.test(token) || payload.length > Math.ceil(maxPacketBytes * 4 / 3) ||
       !/^[A-Za-z0-9_-]+$/.test(payload) || payload.length % 4 === 1) {
     throw new Error('invalid-token')
   }
@@ -68,7 +68,7 @@ function resetOutput() {
 function selectTab(next) {
   if (fields.disabled || mode === next) return
   drafts[mode] = source.value
-  if (mode === 'encrypt' && !result.hidden && output.value.startsWith(prefix)) {
+  if (mode === 'encrypt' && !result.hidden && tokenPrefix.test(output.value)) {
     drafts.decrypt = drafts.decrypt || output.value
   }
   mode = next
@@ -106,9 +106,9 @@ $('input-type').addEventListener('change', () => {
 function reportError(error, type) {
   const message = error.message
   if (message === 'invalid-token') {
-    setStatus('PZ47. で始まる暗号文を確認してください。', 'Check that the ciphertext starts with PZ47.')
-  } else if (message.includes('64 KiB')) {
-    setStatus('64 KiB以下の入力を使ってください。', 'Use an input of 64 KiB or less.')
+    setStatus('PZ47. または PZ48. で始まる暗号文を入力してください。', 'Enter ciphertext starting with PZ47. or PZ48.')
+  } else if (message === 'input-too-large') {
+    setStatus('1 MiB以下の入力を使ってください。', 'Use an input of 1 MiB or less.')
   } else if (message.includes('ファイル名が長すぎ')) {
     setStatus('ファイル名が長すぎます。', 'The file name is too long.')
   } else if (message.includes('.pzexp')) {
@@ -135,6 +135,8 @@ form.addEventListener('submit', async event => {
     return
   }
   const type = form.elements.inputType.value
+  active = new AbortController()
+  cancel.hidden = false
   fields.disabled = true
   for (const tab of tabs) tab.disabled = true
   setStatus('処理中…', 'Working…')
@@ -156,13 +158,13 @@ form.addEventListener('submit', async event => {
         return
       }
       input = new File([source.value], 'message.txt')
-      if (input.size > maxFile) throw new Error('64 KiB')
+      if (input.size > maxFileBytes) throw new Error('input-too-large')
     } else {
       input = decode(source.value)
     }
     const processed = mode === 'encrypt'
-      ? await encryptFile(input, password.value, progress)
-      : await decryptFile(input, password.value, progress)
+      ? await encryptFile(input, password.value, progress, active.signal)
+      : await decryptFile(input, password.value, progress, active.signal)
     if (type === 'file') {
       downloadUrl = URL.createObjectURL(processed.blob)
       download.href = downloadUrl
@@ -179,12 +181,17 @@ form.addEventListener('submit', async event => {
       output.focus()
     }
   } catch (error) {
-    reportError(error, type)
+    if (active.signal.aborted) setStatus('中止しました。', 'Cancelled.')
+    else reportError(error, type)
   } finally {
+    active = undefined
+    cancel.hidden = true
     fields.disabled = false
     for (const tab of tabs) tab.disabled = false
   }
 })
+
+cancel.addEventListener('click', () => active?.abort())
 
 copy.addEventListener('click', async () => {
   try {
