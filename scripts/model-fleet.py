@@ -209,6 +209,36 @@ def report(result):
                   f'{row["model"]} ({row["date"]})', file=sys.stderr, flush=True)
     return result["status"] != "ok" or any(r["status"] == "retired" for r in runtime)
 
+def write_job_summary(results, bad):
+    """Show audit coverage and urgent candidates without exposing source text."""
+    destination = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not destination:
+        return
+    lines = [
+        "## Model retirement audit",
+        "",
+        "Result: **" + ("Review required" if bad else "No retired runtime candidates detected") + "**",
+        "",
+        "Counts are lexical candidates, not confirmed live API calls. "
+        "A partial/error scan or an unverified official table is not a clean result.",
+        "",
+        "| Repository | Scan | Retired candidates | Due in 1–30 days |",
+        "| --- | --- | ---: | ---: |",
+    ]
+    for result in results:
+        name = result["repository"]
+        if not re.fullmatch(r"[A-Za-z0-9_.-]+", name):
+            name = "(invalid repository name)"
+        status = result["status"]
+        if status not in {"ok", "partial", "error"}:
+            status = "unknown"
+        runtime = [row for row in result["matches"] if row["kind"] == "runtime_candidate"]
+        retired = sum(row["status"] == "retired" for row in runtime)
+        upcoming = sum(0 < row["days_until_shutdown"] <= 30 for row in runtime)
+        lines.append(f"| {name} | {status} | {retired} | {upcoming} |")
+    with open(destination, "a", encoding="utf-8") as handle:
+        handle.write("\n".join(lines) + "\n")
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("group", type=int, nargs="?")
@@ -218,13 +248,16 @@ def main():
         parser.error("specify one group or --local")
     today = dt.datetime.now(dt.timezone.utc).date().isoformat()
     bad = False
+    results = []
     try:
         print("OFFICIAL_MODEL_TABLE_ENTRIES=" + str(update_official_dates()), flush=True)
     except (OSError, ValueError):
         print("OFFICIAL_MODEL_TABLE_UNVERIFIED; using known dates", flush=True)
         bad = True
     if args.local:
-        bad = report(scan_tree("MASATO-LAB", today, ["-C", str(ROOT)])) or bad
+        result = scan_tree("MASATO-LAB", today, ["-C", str(ROOT)])
+        results.append(result)
+        bad = report(result) or bad
     else:
         groups = json.loads((ROOT / "security/public-repositories.json").read_text())
         if not 0 <= args.group < len(groups):
@@ -238,7 +271,9 @@ def main():
             bad = True
         with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
             for result in pool.map(lambda name: scan(name, today), audit_group(groups, args.group, discovered)):
+                results.append(result)
                 bad = report(result) or bad
+    write_job_summary(results, bad)
     if bad:
         raise SystemExit(1)
 
