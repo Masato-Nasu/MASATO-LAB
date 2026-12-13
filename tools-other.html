@@ -31,6 +31,7 @@
     .filter-label{font-size:11px;font-weight:750;letter-spacing:.08em;color:var(--muted);padding:11px 0 0 2px;text-transform:uppercase}
     .filters{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:1px}.filters::-webkit-scrollbar{display:none}
     .filter{flex:0 0 auto;min-height:38px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:#fff;color:#333;cursor:pointer;font-size:12px;font-weight:650;letter-spacing:.01em}
+    .filter:focus-visible,.search-clear:focus-visible,.reset:focus-visible{outline:2px solid #111;outline-offset:2px}
     .filter:hover{border-color:#aaa}.filter.active{background:#111;color:#fff;border-color:#111}
     .status-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 14px}
     .result-count{font-size:13px;color:var(--muted)}
@@ -92,33 +93,33 @@
       <div class="filter-row">
         <div class="filter-label">Genre</div>
         <div class="filters" id="genreFilters" role="group" aria-label="Filter tools by genre">
-          <button class="filter active" type="button" data-genre="all">ALL</button>
-          <button class="filter" type="button" data-genre="language-learning">LANGUAGE・LEARNING</button>
-          <button class="filter" type="button" data-genre="photo-camera">PHOTO・CAMERA</button>
-          <button class="filter" type="button" data-genre="music-sound">MUSIC・SOUND</button>
-          <button class="filter" type="button" data-genre="life-utility">LIFE・UTILITY</button>
-          <button class="filter" type="button" data-genre="cipher-security">CIPHER・SECURITY</button>
-          <button class="filter" type="button" data-genre="visual-math">VISUAL・MATH</button>
-          <button class="filter" type="button" data-genre="6seg">6SEG</button>
-          <button class="filter" type="button" data-genre="game">GAME</button>
-          <button class="filter" type="button" data-genre="art-concept">ART・CONCEPT</button>
+          <button class="filter active" type="button" data-genre="all" aria-pressed="true">ALL</button>
+          <button class="filter" type="button" data-genre="language-learning" aria-pressed="false">LANGUAGE・LEARNING</button>
+          <button class="filter" type="button" data-genre="photo-camera" aria-pressed="false">PHOTO・CAMERA</button>
+          <button class="filter" type="button" data-genre="music-sound" aria-pressed="false">MUSIC・SOUND</button>
+          <button class="filter" type="button" data-genre="life-utility" aria-pressed="false">LIFE・UTILITY</button>
+          <button class="filter" type="button" data-genre="cipher-security" aria-pressed="false">CIPHER・SECURITY</button>
+          <button class="filter" type="button" data-genre="visual-math" aria-pressed="false">VISUAL・MATH</button>
+          <button class="filter" type="button" data-genre="6seg" aria-pressed="false">6SEG</button>
+          <button class="filter" type="button" data-genre="game" aria-pressed="false">GAME</button>
+          <button class="filter" type="button" data-genre="art-concept" aria-pressed="false">ART・CONCEPT</button>
         </div>
       </div>
       <div class="filter-row">
         <div class="filter-label">Platform</div>
         <div class="filters" id="platformFilters" role="group" aria-label="Filter tools by platform. Multiple selections are allowed.">
-          <button class="filter active" type="button" data-platform="all">ALL</button>
-          <button class="filter" type="button" data-platform="web">WEB・PWA</button>
-          <button class="filter" type="button" data-platform="android">ANDROID</button>
-          <button class="filter" type="button" data-platform="linux">LINUX</button>
-          <button class="filter" type="button" data-platform="windows">WINDOWS</button>
-          <button class="filter" type="button" data-platform="mac">MAC</button>
-          <button class="filter" type="button" data-platform="ai">AI</button>
+          <button class="filter active" type="button" data-platform="all" aria-pressed="true">ALL</button>
+          <button class="filter" type="button" data-platform="web" aria-pressed="false">WEB・PWA</button>
+          <button class="filter" type="button" data-platform="android" aria-pressed="false">ANDROID</button>
+          <button class="filter" type="button" data-platform="linux" aria-pressed="false">LINUX</button>
+          <button class="filter" type="button" data-platform="windows" aria-pressed="false">WINDOWS</button>
+          <button class="filter" type="button" data-platform="mac" aria-pressed="false">MAC</button>
+          <button class="filter" type="button" data-platform="ai" aria-pressed="false">AI</button>
         </div>
       </div>
     </section>
     <div class="status-row">
-      <div class="result-count" id="resultCount"></div>
+      <div class="result-count" id="resultCount" role="status" aria-live="polite" aria-atomic="true"></div>
       <button id="resetBtn" class="reset" type="button" hidden>Reset filters</button>
     </div>
     <div id="toolsGrid" class="grid"></div>
@@ -421,10 +422,15 @@
     const genreButtons=[...document.querySelectorAll('[data-genre]')];
     const platformButtons=[...document.querySelectorAll('[data-platform]')];
 
+    function setFilterActive(button, active){
+      button.classList.toggle('active',active);
+      button.setAttribute('aria-pressed',String(active));
+    }
+
     function syncPlatformButtons(){
       platformButtons.forEach(btn=>{
         const platform=btn.dataset.platform||'all';
-        btn.classList.toggle('active',platform==='all'?state.platforms.size===0:state.platforms.has(platform));
+        setFilterActive(btn,platform==='all'?state.platforms.size===0:state.platforms.has(platform));
       });
     }
 
@@ -439,7 +445,7 @@
 
     function reset(){
       state.genre='all';state.platforms.clear();state.query='';searchInput.value='';
-      genreButtons.forEach(btn=>btn.classList.toggle('active',btn.dataset.genre==='all'));
+      genreButtons.forEach(btn=>setFilterActive(btn,btn.dataset.genre==='all'));
       syncPlatformButtons();
       render();
     }
@@ -449,7 +455,7 @@
     resetBtn.addEventListener('click',reset);
     genreButtons.forEach(btn=>btn.addEventListener('click',()=>{
       state.genre=btn.dataset.genre||'all';
-      genreButtons.forEach(b=>b.classList.toggle('active',b===btn));
+      genreButtons.forEach(b=>setFilterActive(b,b===btn));
       render();
     }));
     platformButtons.forEach(btn=>btn.addEventListener('click',()=>{
