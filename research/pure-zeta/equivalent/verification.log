@@ -1,0 +1,10 @@
+lower
+retries 0
+grid
+retries 0
+reduce
+retries 0
+forced
+retries 2
+PASS JS trace >=320 bits vs candidates: 524328 states, 65536 bytes
+PASS JS trace >=320 bits vs candidates: 524328 states, 65536 bytes

@@ -1,0 +1,24 @@
+raw.log
+base cold 6 min/median/max ms 200.918 210.205 344.891 median speedup 1.0 faster pairs 0
+base warm 48 min/median/max ms 178.468 187.307 273.063 median speedup 1.0 faster pairs 0
+lower cold 6 min/median/max ms 220.335 234.752 314.437 median speedup 0.8954 faster pairs 1
+lower warm 48 min/median/max ms 209.039 264.145 306.688 median speedup 0.7091 faster pairs 1
+reduce cold 6 min/median/max ms 222.848 236.415 256.067 median speedup 0.8891 faster pairs 1
+reduce warm 48 min/median/max ms 211.346 263.956 503.146 median speedup 0.7096 faster pairs 0
+timed retries incl. cold {'lower': 54, 'reduce': 54}
+final.log
+base cold 4 min/median/max ms 198.896 231.66 298.079 median speedup 1.0 faster pairs 0
+base warm 32 min/median/max ms 175.296 187.112 259.28 median speedup 1.0 faster pairs 0
+lower cold 4 min/median/max ms 153.877 169.285 186.714 median speedup 1.3685 faster pairs 4
+lower warm 32 min/median/max ms 141.527 150.382 224.615 median speedup 1.2442 faster pairs 30
+grid cold 4 min/median/max ms 206.232 213.981 472.7 median speedup 1.0826 faster pairs 2
+grid warm 32 min/median/max ms 118.878 192.028 356.479 median speedup 0.9744 faster pairs 14
+reduce cold 4 min/median/max ms 180.612 205.98 291.609 median speedup 1.1247 faster pairs 3
+reduce warm 32 min/median/max ms 162.484 182.757 297.745 median speedup 1.0238 faster pairs 21
+timed retries incl. cold {'lower': 0, 'grid': 24, 'reduce': 0}
+relative.log
+base cold 4 min/median/max ms 207.082 260.364 296.368 median speedup 1.0 faster pairs 0
+base warm 32 min/median/max ms 186.985 237.964 574.319 median speedup 1.0 faster pairs 0
+grid cold 4 min/median/max ms 173.167 188.34 273.999 median speedup 1.3824 faster pairs 4
+grid warm 32 min/median/max ms 122.885 138.054 275.139 median speedup 1.7237 faster pairs 29
+timed retries incl. cold {'grid': 0}
