@@ -31,4 +31,10 @@ try{
   const expected=Buffer.concat(keys.map(k=>Buffer.from(generatePureZeta(BigInt('0x'+k),128,65536*8,40))))
   assert.deepEqual(actual,expected)
   console.log('PASS: native persistent cache, four consecutive blocks, byte exact')
+  const fixed=join(dir,'native-fixed')
+  execFileSync('g++',['-O3','-DNDEBUG','-std=c++17','research/pure-zeta/native-fixed.cpp','-lgmpxx','-lgmp','-o',fixed],{stdio:'inherit'})
+  const fixedBytes=execFileSync(fixed,[],{maxBuffer:1024*1024,stdio:['ignore','pipe','inherit']})
+  const fixedKeys=['8abcde0123456789abcdef0123456789','deadbeefdeadbeef0123456789abcdef','80000000000000000000000000000000','ffffffffffffffffffffffffffffffff','1','0','8abcde0123456789abcdef0123456789']
+  assert.deepEqual(fixedBytes,Buffer.concat(fixedKeys.map(k=>Buffer.from(generatePureZeta(BigInt('0x'+k),128,65536*8,40)))))
+  console.log('PASS: fixed native vs JavaScript, seven complete blocks')
 }finally{await rm(dir,{recursive:true,force:true})}
