@@ -46,7 +46,37 @@ static U divsmall(U a,unsigned k,int up){uint64_t r=0;for(int i=7;i>=0;i--){uint
 static void product(const uint32_t*a,unsigned an,const uint32_t*b,unsigned bn,uint32_t*t){zero(t,an+bn);for(unsigned i=0;i<an;i++){uint64_t c=0;for(unsigned j=0;j<bn;j++){uint64_t v=(uint64_t)a[i]*b[j]+t[i+j]+c;t[i+j]=(uint32_t)v;c=v>>32;}t[i+bn]=(uint32_t)c;}}
 static U shift(const uint32_t*t,unsigned n,unsigned b,int up){U out={{0}};unsigned word=b/32,bits=b%32;for(unsigned i=0;i<8;i++){unsigned j=word+i;if(j<n){out.w[i]=t[j]>>bits;if(bits&&j+1<n)out.w[i]|=t[j+1]<<(32-bits);}}unsigned high=word+8;if(bits&&high<n){if(t[high]>>bits)overflow=1;high++;}for(unsigned i=high;i<n;i++)if(t[i])overflow=1;if(up){uint32_t discarded=0;for(unsigned i=0;i<word&&i<n;i++)discarded|=t[i];if(bits&&word<n)discarded|=t[word]&((1u<<bits)-1);if(discarded)out=plus(out,small(1));}return out;}
 static U mul(U a,U b,int up){uint32_t t[16];product(a.w,8,b.w,8,t);return shift(t,16,224,up);}
+#ifdef DECIMAL_SIMD
+#include <wasm_simd128.h>
+// Pair the two independent outward-rounded endpoints in i64x2 lanes.
+// Each 32x32 product plus a limb and carry fits in an unsigned 64-bit lane.
+static I imul(I a,I b){
+ v128_t x[8],y[8],t[16];
+ const v128_t mask=wasm_i64x2_splat(0xffffffffull);
+ for(unsigned i=0;i<8;i++){
+  x[i]=wasm_i64x2_make(a.lo.w[i],a.hi.w[i]);
+  y[i]=wasm_i64x2_make(b.lo.w[i],b.hi.w[i]);
+ }
+ for(unsigned i=0;i<16;i++)t[i]=wasm_i64x2_splat(0);
+ for(unsigned i=0;i<8;i++){
+  v128_t carry=wasm_i64x2_splat(0);
+  for(unsigned j=0;j<8;j++){
+   v128_t z=wasm_i64x2_add(wasm_i64x2_add(wasm_i64x2_mul(x[i],y[j]),t[i+j]),carry);
+   t[i+j]=wasm_v128_and(z,mask);
+   carry=wasm_u64x2_shr(z,32);
+  }
+  t[i+8]=carry;
+ }
+ uint32_t lo[16],hi[16];
+ for(unsigned i=0;i<16;i++){
+  lo[i]=(uint32_t)wasm_i64x2_extract_lane(t[i],0);
+  hi[i]=(uint32_t)wasm_i64x2_extract_lane(t[i],1);
+ }
+ return (I){shift(lo,16,224,0),shift(hi,16,224,1)};
+}
+#else
 static I imul(I a,I b){return (I){mul(a.lo,b.lo,0),mul(a.hi,b.hi,1)};}
+#endif
 static I logratio(unsigned n,unsigned d){if(n==d)return (I){small(0),small(0)};U a=times(one,n-d);I z={divsmall(a,n+d,0),divsmall(a,n+d,1)},z2=imul(z,z),term=z;U lo=small(0),hi=small(0);for(unsigned odd=1;;odd+=2){lo=plus(lo,divsmall(term.lo,odd,0));hi=plus(hi,divsmall(term.hi,odd,1));term=imul(term,z2);if(cmp(term.hi.w,small(2).w,8)<=0)return (I){times(lo,2),times(plus(hi,divsmall(times(term.hi,9),8,1)),2)};}}
 static I logarithm(unsigned n){unsigned idx=prime_index[n];if(idx>=PRIME_CAP){overflow=1;return (I){small(0),small(0)};}if(!log_ready[idx]){unsigned sh=31-__builtin_clz(n);I t=logratio(n,1u<<sh);logs[idx]=(I){plus(t.lo,times(log2.lo,sh)),plus(t.hi,times(log2.hi,sh))};log_ready[idx]=1;}return logs[idx];}
 static I exp_slow(I t){I unity={one,one};if(iszero(t.hi))return unity;unsigned squares=0;U limit=divsmall(one,2048,0);while(cmp(t.hi.w,limit.w,8)>0){t.lo=divsmall(t.lo,2,0);t.hi=divsmall(t.hi,2,1);squares++;}I term=unity,r=unity;for(unsigned i=1;;i++){term=imul(term,t);term.lo=divsmall(term.lo,i,0);term.hi=divsmall(term.hi,i,1);if(cmp(term.hi.w,small(1).w,8)<=0){r.hi=plus(r.hi,times(term.hi,2));break;}r.lo=plus(r.lo,term.lo);r.hi=plus(r.hi,term.hi);}while(squares--)r=imul(r,r);return r;}
