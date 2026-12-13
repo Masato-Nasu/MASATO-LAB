@@ -25,3 +25,10 @@ jobs:
             sudo apt-get install -y libgmp-dev
           fi
           node research/pure-zeta/native-compare.mjs
+      - name: Benchmark parallel fixed-limb recurrence
+        run: |
+          nproc
+          cat /sys/fs/cgroup/cpu.max || true
+          cat /sys/fs/cgroup/memory.max || true
+          g++ -O3 -DNDEBUG -std=c++17 -pthread research/pure-zeta/native-parallel-bench.cpp -lgmpxx -lgmp -o /tmp/decimal-loop-parallel
+          /tmp/decimal-loop-parallel
