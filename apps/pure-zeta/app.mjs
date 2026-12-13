@@ -94,7 +94,7 @@ function reportError(error) {
   } else if (message === 'input-too-large') {
     setStatus('1 MiB以下の入力を使ってください。', 'Use an input of 1 MiB or less.')
   } else if (message.includes('.pzexp')) {
-    setStatus('PURE ZETA研究版の暗号データを選んでください。', 'Choose a PURE ZETA research edition packet.')
+    setStatus('DECIMAL LOOP研究版の暗号データを選んでください。', 'Choose a DECIMAL LOOP research edition packet.')
   } else if (message.includes('復号できません')) {
     setStatus('復号できません。合言葉と暗号データを確認してください。', 'Could not decrypt. Check the passphrase and encrypted data.')
   } else if (error instanceof TypeError && mode === 'decrypt') {
@@ -173,6 +173,6 @@ copy.addEventListener('click', async () => {
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(error => {
-    console.warn('PURE ZETA offline setup:', error)
+    console.warn('DECIMAL LOOP offline setup:', error)
   })
 }

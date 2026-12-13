@@ -126,7 +126,7 @@ function renderPage(site, item, items = [], slugs = []) {
   const tagsHtml = tags.length ? `<div class="tags">${tags.map(tag => `<span class="tag">#${escapeHtml(tag)}</span>`).join('')}</div>` : '';
   const releaseUpdate = vaultPhaseTwo(item);
   const links = [
-    isZicArchive ? '<a class="btn primary" href="/pure-zeta/">現在の PURE ZETA を読む</a>' : '',
+    isZicArchive ? '<a class="btn primary" href="/pure-zeta/">DECIMAL LOOP の紹介を読む</a>' : '',
     appUrl ? `<a class="btn${isZicArchive ? '' : ' primary'}" href="${escapeHtml(appUrl)}" target="_blank" rel="noopener noreferrer">${isZicArchive ? '旧研究版を開く' : isVault(item) ? 'PROJECT SITE' : 'OPEN APP'}</a>` : '',
     repoUrl ? `<a class="btn" href="${escapeHtml(repoUrl)}" target="_blank" rel="noopener noreferrer">GITHUB</a>` : '',
     `<a class="btn" href="${backUrl}">${backLabel}</a>`,

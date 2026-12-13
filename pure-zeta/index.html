@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="簡単な計算を繰り返して暗号を作る PURE ZETA の研究紹介。">
+<meta name="description" content="簡単な計算を繰り返して暗号を作る DECIMAL LOOP の研究紹介。">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
-<title>PURE ZETA | MASATO LAB</title>
+<title>DECIMAL LOOP | MASATO LAB</title>
 <link rel="stylesheet" href="/apps/pure-zeta/style.css?v=3">
 <script type="module" src="/apps/pure-zeta/language.mjs"></script>
 </head>
@@ -15,12 +15,12 @@
   <div class="site-actions"><a href="/tools-other" data-en="Other Tools">その他</a><button id="language" type="button" class="plain" lang="en">English</button></div>
 </header>
 <main>
-  <h1>PURE ZETA</h1>
-  <p class="lead" data-en="The answer to one calculation becomes part of the next. Repeat that simple rule, and a long string of zeros and ones grows out of it. PURE ZETA is an experiment in using that string to hide a message.">ひとつ前の答えが、次の問題の一部になる。その簡単なルールを繰り返すだけで、長い0と1の列が生まれます。PURE ZETAは、それを使って文章を隠す暗号の実験です。</p>
+  <h1>DECIMAL LOOP</h1>
+  <p class="lead" data-en="The answer to one calculation becomes part of the next. Repeat that simple rule, and a long string of zeros and ones grows out of it. DECIMAL LOOP is an experiment in using that string to hide a message.">ひとつ前の答えが、次の問題の一部になる。その簡単なルールを繰り返すだけで、長い0と1の列が生まれます。DECIMAL LOOPは、それを使って文章を隠す暗号の実験です。</p>
   <a class="primary" href="/apps/pure-zeta/" data-language-link data-en="Open the app">アプリを開く</a>
   <section aria-labelledby="how">
     <h2 id="how" data-en="One answer changes the next">答えが次の計算を変える</h2>
-    <p data-en="The rule needs a starting number. There is no previous answer on the first step, so PURE ZETA starts at 0.5. That number is chosen in advance.">最初の1回には、まだ「前の答え」がありません。そこでPURE ZETAでは、最初に入れる数を0.5と決めています。</p>
+    <p data-en="The rule needs a starting number. There is no previous answer on the first step, so DECIMAL LOOP starts at 0.5. That number is chosen in advance.">最初の1回には、まだ「前の答え」がありません。そこでDECIMAL LOOPでは、最初に入れる数を0.5と決めています。</p>
     <p data-en="The top of the division changes each step. In this example, multiply the step number by itself, giving 1 × 1, then 2 × 2, then 3 × 3. Squaring is a choice in the design. The actual app adjusts the starting exponent of 2 using the passphrase and a random value.">割り算の上に来る数は、何回目かで変えます。この例では1回目なら1×1、2回目なら2×2、3回目なら3×3です。「同じ数どうしをかける」のが2乗です。2乗を使うのは、この方式で決めたルールです。実際のアプリでは、右上の「2」を合言葉と乱数に応じて少し変えます。</p>
     <p data-en="To get the number you divide by, add 1 to the decimal part you kept from the previous step. The decimal part is at least 0 and less than 1. Adding 1 keeps the divisor at least 1 and less than 2, so it can never be zero or close to zero. Then keep only the decimal part of the new answer for the next step.">何で割るかは、前の答えから残した小数部分に1を足して決めます。小数部分は0以上1未満です。1を足すと割る数が1以上2未満になり、0や0に近い数で割ることを避けられます。新しい答えが出たら、整数部分を捨て、小数部分を次の計算に使います。</p>
     <div class="example">
@@ -55,6 +55,7 @@
   </section>
   <section aria-labelledby="results">
     <h2 id="results" data-en="What did the experiments show?">何を確かめたか</h2>
+    <p data-en="This project began as a zeta-function experiment under the name PURE ZETA. DECIMAL LOOP is the name of the later version that feeds the decimal part into the next calculation.">はじめはPURE ZETAという名前で、ゼータ関数を使った暗号を実験していました。そこから発展した、小数部分を次の計算に戻す方式をDECIMAL LOOPと名付けました。</p>
     <p data-en="Independent implementations agreed on the tested inputs. Apparent patterns were rechecked on fresh data. Looking random in a test does not establish that a cipher can protect secrets. Use sample text in this research app.">別々に書いたプログラムで出力を照合し、偏りが見えたときは別のデータで追試しました。この試験で乱数らしく見えても、秘密を守れるかは未確定です。アプリにはサンプル文をお使いください。</p>
     <a href="https://github.com/Masato-Nasu/MASATO-LAB/tree/main/research/pure-zeta" data-en="Research archive on GitHub">GitHubで実験の記録を読む</a>
     <p><a href="/tools/zeta-iteration-cipher" data-en="Earlier experiment: ZETA ITERATION CIPHER">旧研究版 ZETA ITERATION CIPHER</a></p>

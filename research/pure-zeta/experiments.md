@@ -1,4 +1,4 @@
-# PURE ZETA 実験索引
+# DECIMAL LOOP 実験索引（PURE ZETA研究）
 
 ## 初期の部分和・桁選択（第1〜18次）
 

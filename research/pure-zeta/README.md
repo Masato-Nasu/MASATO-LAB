@@ -1,8 +1,8 @@
-# PURE ZETA 研究アーカイブ
+# DECIMAL LOOP 研究アーカイブ（旧名 PURE ZETA）
 
 [MASATO LABのやさしい解説](https://masato-lab.pages.dev/pure-zeta/) · [文章入力PWA](https://masato-lab.pages.dev/apps/pure-zeta/)
 
-PURE ZETAは、ゼータ関数の計算から始まった個人の暗号研究です。第3〜34次は複数の旧方式を含み、第35次以降は前の状態を次の分母に入れる漸化式を主に評価しました。現在のデモは後者の研究用実装です。機密データの保護には使わないでください。
+PURE ZETAは、ゼータ関数の計算から始まった個人の暗号研究です。第3〜34次は複数の旧方式を含み、第35次以降は前の状態を次の分母に入れる漸化式を主に評価しました。現在のデモは後者の研究用実装で、公開名はDECIMAL LOOPです。機密データの保護には使わないでください。
 
 - [第1〜60次の実験索引](experiments.md)
 - [数値仕様と研究版のデータ形式](specification.md)
