@@ -22,9 +22,20 @@ const openAI = {
   },
   async generate(fetcher, operation, model, options) {
     const body = {...JSON.parse(options.body),model};
+    // Bound output even when an unanticipated successor model is selected.
+    // Preserve explicit application limits and legacy Chat Completions requests.
+    if(operation==='chat' || operation==='responses') {
+      const fields=operation==='chat'?['max_completion_tokens','max_tokens']:['max_output_tokens'];
+      for(const field of fields) {
+        if(body[field]!=null && (!Number.isSafeInteger(body[field]) || body[field]<=0))
+          throw Error('出力トークン上限が正しくありません。');
+      }
+      if(fields.every(field=>body[field]==null)) body[fields[0]]=4096;
+      for(const field of fields) if(body[field]==null) delete body[field];
+    }
     if(model==='gpt-6-luna') {
-      if(operation==='chat') { body.reasoning_effort ??= 'none'; body.max_completion_tokens ??= 4096; }
-      if(operation==='responses') { body.reasoning ??= {effort:'none'}; body.max_output_tokens ??= 4096; }
+      if(operation==='chat') body.reasoning_effort ??= 'none';
+      if(operation==='responses') body.reasoning ??= {effort:'none'};
     }
     return refuseRedirect(await fetcher(this.base + this.paths[operation], {
       ...options, method: 'POST', redirect: redirectMode(), cache: 'no-store',
