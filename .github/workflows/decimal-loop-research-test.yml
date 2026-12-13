@@ -1,0 +1,20 @@
+name: Decimal Loop research integration
+on:
+  push:
+    branches:
+      - decimal-loop/large-file-research-20261213
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Test real worker and legacy compatibility
+        run: |
+          node --version
+          node research/pure-zeta/large-file-integration.mjs
