@@ -20,12 +20,16 @@
   <a class="primary" href="/apps/pure-zeta/" data-language-link data-en="Open the app">アプリを開く</a>
   <section aria-labelledby="how">
     <h2 id="how" data-en="One answer changes the next">答えが次の計算を変える</h2>
-    <p data-en="Start with 0.5. Divide the square of the step number by 1 plus the decimal part you kept last time. Keep only the decimal part of the new answer. For this example, the exponent stays at 2.">0.5から始めます。「何回目か」を2乗し、1に前回の小数部分を足した数で割ります。答えの整数部分は捨てて、小数部分だけを次に渡します。ここでは指数を2に固定します。</p>
-    <div class="example" aria-label="Calculation example">
-      <p><span data-en="First step">1回目</span> <code>1² ÷ (1 + 0.5) = 2/3 = 0.666…</code></p>
-      <p><span data-en="Second step">2回目</span> <code>2² ÷ (1 + 2/3) = 12/5 = 2.4 → 0.4</code></p>
+    <p data-en="The rule needs a starting number. There is no previous answer on the first step, so PURE ZETA starts at 0.5. That number is chosen in advance.">最初の1回には、まだ「前の答え」がありません。そこでPURE ZETAでは、最初に入れる数を0.5と決めています。</p>
+    <p data-en="The top of the division changes each step. In this example, multiply the step number by itself, giving 1 × 1, then 2 × 2, then 3 × 3. Squaring is a choice in the design. The actual app uses 2 as the starting exponent and adjusts it slightly using the passphrase.">割り算の上に来る数は、何回目かで変えます。この例では1回目なら1×1、2回目なら2×2、3回目なら3×3です。「同じ数どうしをかける」のが2乗です。2乗を使うのは、この方式で決めたルールです。実際のアプリでは、右上の「2」を合言葉に応じて少し変えます。</p>
+    <p data-en="To get the number you divide by, add 1 to the decimal part you kept from the previous step. Keep only the decimal part of the new answer and use it on the next step.">何で割るかは、前の答えから残した小数部分に1を足して決めます。新しい答えが出たら、整数部分を捨て、小数部分を次の計算に使います。</p>
+    <div class="example">
+      <p><span data-en="First step">1回目</span> <code>1 × 1 ÷ (1 + 0.5) = 1 ÷ 1.5 = 2/3</code></p>
+      <p data-en="1.5 is 3/2, so dividing 1 by it gives 2/3, or 0.666… There is no whole-number part to remove, so keep 2/3 for the next step.">1.5は分数で3/2です。1を3/2で割ると、逆数をかけて2/3になります。2/3は小数で0.666…なので、整数部分は0。次の計算にはそのまま2/3を使います。</p>
+      <p><span data-en="Second step">2回目</span> <code>2 × 2 ÷ (1 + 2/3) = 4 ÷ (5/3) = 12/5 = 2.4</code></p>
+      <p data-en="This time, the answer is 2.4. Drop the whole-number part, 2, and carry 0.4 into the third step.">今度の答えは2.4です。整数部分の2を捨てると0.4。次の3回目には、この0.4を使います。</p>
     </div>
-    <p data-en="Read the first digit after the decimal point. An even digit gives 0 and an odd digit gives 1. The digits in the example are 6 and 4, so the first two bits here are 00. The actual app varies the exponent slightly using the passphrase and skips the first 40 steps.">小数点のすぐ右の数字を読み、偶数なら0、奇数なら1にします。この例では6と4なので、得られるのは「00」です。実際のアプリでは合言葉で指数を少し変え、最初の40回分は使いません。</p>
+    <p data-en="Read the first digit after the decimal point. An even digit gives 0 and an odd digit gives 1. The digits in the example are 6 and 4, so the first two bits here are 00. The actual app skips the first 40 steps.">小数点のすぐ右の数字を読み、偶数なら0、奇数なら1にします。この例では6と4なので、得られるのは「00」です。実際のアプリでは最初の40回分は使いません。</p>
   </section>
   <section aria-labelledby="cipher">
     <h2 id="cipher" data-en="How does this hide a message?">どうやって暗号になる？</h2>
