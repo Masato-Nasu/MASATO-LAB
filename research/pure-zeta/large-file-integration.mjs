@@ -131,3 +131,50 @@ failing.write=async()=>{throw Error('disk-write-failure')}
 await assert.rejects(encryptStream(sample,failing,password),/disk-write-failure/)
 assert.ok(failing.stats.aborted&&!failing.stats.closed)
 console.log('PASS: PZ49 stream bounds, real recurrence roundtrips, authentication, truncation, cancellation and write failure')
+
+const {open,rename,readFile,stat}=await import('node:fs/promises')
+const diskDir=await mkdtemp(join(tmpdir(),'decimal-loop-stream-'))
+async function diskSink(name) {
+  const target=join(diskDir,name), temporary=target+'.partial'
+  const handle=await open(temporary,'wx')
+  let position=0,closed=false
+  return {
+    async write(bytes){
+      let offset=0
+      while(offset<bytes.length){
+        const {bytesWritten}=await handle.write(bytes,offset,bytes.length-offset,position)
+        if(!bytesWritten)throw Error('short-write')
+        offset+=bytesWritten;position+=bytesWritten
+      }
+    },
+    async close(){await handle.sync();await handle.close();closed=true;await rename(temporary,target)},
+    async abort(){if(!closed)await handle.close();await rm(temporary,{force:true})},
+    target,temporary
+  }
+}
+try {
+  const file=fixture(65537), enc=await diskSink('encrypted.pz49')
+  await encryptStream(file,enc,password)
+  assert.equal((await stat(enc.target)).size,streamPlan(file.size).packetBytes)
+  const reader=await open(enc.target,'r')
+  const diskSource={size:(await reader.stat()).size,slice(start,end){return {async arrayBuffer(){
+    const bytes=new Uint8Array(end-start)
+    let offset=0
+    while(offset<bytes.length){
+      const {bytesRead}=await reader.read(bytes,offset,bytes.length-offset,start+offset)
+      if(!bytesRead)throw Error('short-read')
+      offset+=bytesRead
+    }
+    return bytes.buffer
+  }}}}
+  try {
+    const dec=await diskSink('restored.bin')
+    await decryptStream(diskSource,dec,password)
+    assert.equal(createHash('sha256').update(await readFile(dec.target)).digest('hex'),await digest(file))
+    const rejected=await diskSink('rejected.bin')
+    await assert.rejects(decryptStream(diskSource,rejected,'wrong-password'))
+    await assert.rejects(stat(rejected.target),{code:'ENOENT'})
+    await assert.rejects(stat(rejected.temporary),{code:'ENOENT'})
+    console.log('PASS: PZ49 real disk incremental I/O and staged output cleanup')
+  }finally{await reader.close()}
+}finally{await rm(diskDir,{recursive:true,force:true})}
