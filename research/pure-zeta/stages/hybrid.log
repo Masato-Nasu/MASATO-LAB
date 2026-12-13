@@ -1,0 +1,11 @@
+/tmp/tmp.xbYMnIKjdj/hybrid.comp
+CONFIG count=2 steps=256 packed=0 layout=1
+SOFTWARE CHECK ONLY (CPU), no GPU benchmark
+GPU: llvmpipe (LLVM 19.1.7, 256 bits), vendor=0x10005 device=0x0000
+shaderInt64=1
+PASS 1048656 states, 131072 bytes, 2049 dispatches. Validation wall 2.0500s, next tile CPU 0.6336s, remaining queue wait 1.3609s
+CONFIG count=2 steps=256 packed=0 layout=1
+SOFTWARE CHECK ONLY (CPU), no GPU benchmark
+GPU: llvmpipe (LLVM 19.1.7, 256 bits), vendor=0x10005 device=0x0000
+shaderInt64=1
+PASS ambiguity rejected at step 75; no output released

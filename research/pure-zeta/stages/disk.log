@@ -1,0 +1,20 @@
+encrypted 4 MiB 3.7072 s
+encrypted 8 MiB 7.2544 s
+encrypted 12 MiB 10.6037 s
+encrypted 16 MiB 14.3709 s
+encrypted 20 MiB 18.7137 s
+encrypted 24 MiB 23.8237 s
+encrypted 28 MiB 28.3157 s
+encrypted 32 MiB 32.2326 s
+TOTAL encrypted lanes 4 pipeline 0 32.244479 s 1.040626 MB/s
+restored 4 MiB 2.0180 s
+restored 8 MiB 3.7371 s
+restored 12 MiB 5.4000 s
+restored 16 MiB 9.7207 s
+restored 20 MiB 11.4418 s
+restored 24 MiB 13.3495 s
+restored 28 MiB 16.3166 s
+restored 32 MiB 18.7124 s
+TOTAL restored lanes 3 pipeline 1 18.722678 s 1.792181 MB/s
+PASS SHA256 roundtrip 33554432
+PASS tamper rejection and cleanup
