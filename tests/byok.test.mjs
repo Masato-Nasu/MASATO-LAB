@@ -31,7 +31,7 @@ test('new, previously unreviewed compatible model is used automatically within t
   await requestAI(profile,options,config);
   assert.equal(posts[0].model,'next');
 });
-for(const cost of [{...replacement.cost,output:50},{}]){
+for(const cost of [{...replacement.cost,output:50}]){
   test('cost consent binds model and quote '+JSON.stringify(cost),async()=>{
     const {config,posts}=fixture(['next'],{next:{...replacement,cost}});
     let token;
@@ -165,4 +165,24 @@ test('retired model is excluded even when OpenAI lists it; dream uses Luna with 
  const {config,posts}=fixture(['gpt-5-mini','gpt-6-luna']);
  await requestAI('dream-single',{...options,body:JSON.stringify({input:'fixture',store:false})},config);
  assert.deepEqual(posts,[{input:'fixture',store:false,model:'gpt-6-luna',reasoning:{effort:'none'},max_output_tokens:4096}]);
+});
+
+test('unknown, incomplete or ambiguous successor prices cannot start paid generation',async()=>{
+ for(const cost of [{},{input:.1,output:.4},{...replacement.cost,audio_output:.01},{...replacement.cost,output:-1},{...replacement.cost,output:'0.4'}]){
+  const {config,posts}=fixture(['next'],{next:{...replacement,cost}},[JSON.stringify([profile,'next',null])]);
+  await assert.rejects(requestAI(profile,options,config),/対応するモデルが見つかりません/);
+  assert.deepEqual(posts,[]);
+ }
+});
+test('mismatched identity and malformed capabilities are not eligible successors',async()=>{
+ for(const spec of [{...replacement,id:'other'},{...replacement,status:'preview'},{...replacement,modalities:{input:'text',output:['text']}},{...replacement,structured_output:false}]){
+  const {config,posts}=fixture(['next'],{next:spec});
+  await assert.rejects(requestAI(profile,options,config),/対応するモデルが見つかりません/);
+  assert.deepEqual(posts,[]);
+ }
+});
+test('ineligible model does not prevent valid successor selection',async()=>{
+ const {config,posts}=fixture(['bad','next'],{bad:{...replacement,id:'bad',cost:{...replacement.cost,unknown:1}},next:replacement});
+ await requestAI(profile,options,config);
+ assert.equal(posts[0].model,'next');
 });
