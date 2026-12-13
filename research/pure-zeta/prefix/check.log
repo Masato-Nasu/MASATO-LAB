@@ -1,0 +1,5 @@
+PASS full: 5243280 states and 655360 bytes (1 zero-key reference, 9 pipeline), reruns 0
+PASS boundary: 1622712 states, reruns 0
+PASS 30 digit boundaries
+PASS JS trace >=320 bits vs candidates: 524328 states, 65536 bytes
+PASS JS trace >=320 bits vs candidates: 524328 states, 65536 bytes

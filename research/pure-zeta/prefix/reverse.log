@@ -1,0 +1,5 @@
+prefix 3.804608 seconds 1.102427 MB/s
+previous 5.319005 seconds 0.788550 MB/s
+previous 5.374946 seconds 0.780343 MB/s
+prefix 6.643582 seconds 0.631332 MB/s
+PASS 64 blocks x 65536 bytes identical in all four runs
