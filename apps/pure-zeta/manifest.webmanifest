@@ -2,7 +2,7 @@
   "id": "/apps/pure-zeta/",
   "name": "DECIMAL LOOP",
   "short_name": "DECIMAL LOOP",
-  "description": "A local text encryption research demo.",
+  "description": "A local text and file encryption research demo.",
   "start_url": "/apps/pure-zeta/",
   "scope": "/apps/pure-zeta/",
   "display": "standalone",
