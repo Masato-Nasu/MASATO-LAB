@@ -1,0 +1,29 @@
+name: Decimal Loop native parallel research
+on:
+  push:
+    branches:
+      - decimal-loop/large-file-research-20261213
+    paths:
+      - 'research/pure-zeta/wasm/native64-parallel.c'
+      - '.github/workflows/decimal-loop-native-parallel.yml'
+permissions:
+  contents: read
+jobs:
+  native-parallel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Parallel workload scaling
+        run: |
+          if ! dpkg -s libgmp-dev >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y libgmp-dev
+          fi
+          cd research/pure-zeta/wasm
+          node generate-public-logs.mjs
+          echo "CPU allocation"; nproc; cat /sys/fs/cgroup/cpu.max || true
+          cc -O3 -std=gnu11 -DDECIMAL_NARROW_REMAINDER -DDECIMAL_NATIVE_MUL64 -DDECIMAL_NATIVE_DIV64 native64-parallel.c -lgmp -o /tmp/native64-parallel
+          /tmp/native64-parallel
