@@ -2,7 +2,7 @@
 // The source is a Blob/File; sink must commit on close and discard on abort
 // (e.g. FileSystemWritableFileStream with keepExistingData:false).
 // The filename is deliberately not stored. Size and salt are public.
-import { runPureZeta } from '../../apps/pure-zeta/worker-client.mjs?v=4'
+import { createPureZetaSession } from '../../apps/pure-zeta/worker-client.mjs?v=4'
 
 const encoder = new TextEncoder()
 const magic = encoder.encode('PZ49\0\x01')
@@ -88,6 +88,8 @@ export async function encryptStream(source, sink, password, progress=()=>{}, sig
     const headerTag = await sign(auth,headerMessage(header))
     signal?.throwIfAborted()
     await sink.write(join(header,headerTag))
+    const session = createPureZetaSession()
+    try {
     for(let index=0;index<plan.count;index++){
       signal?.throwIfAborted()
       const b = plan.block(index)
@@ -96,7 +98,7 @@ export async function encryptStream(source, sink, password, progress=()=>{}, sig
       let ciphertext
       try {
         signal?.throwIfAborted()
-        ciphertext = await runPureZeta(input,key,()=>{},signal)
+        ciphertext = await session.run(input,key,()=>{},signal)
         const tag = await sign(auth,recordMessage(headerTag,index,ciphertext))
         signal?.throwIfAborted()
         await sink.write(join(ciphertext,tag))
@@ -106,6 +108,7 @@ export async function encryptStream(source, sink, password, progress=()=>{}, sig
       }
       progress(b.offset+b.length,plan.size)
     }
+    } finally { session.close() }
     return {bytes:plan.packetBytes}
   })
 }
@@ -123,6 +126,8 @@ export async function decryptStream(source, sink, password, progress=()=>{}, sig
     const {auth,numeric} = await derive(password,header.slice(magic.length,sizeOffset))
     const headerTag = prefix.subarray(headerBytes)
     await verify(auth,headerTag,headerMessage(header))
+    const session = createPureZetaSession()
+    try {
     for(let index=0;index<plan.count;index++){
       signal?.throwIfAborted()
       const b=plan.block(index)
@@ -133,7 +138,7 @@ export async function decryptStream(source, sink, password, progress=()=>{}, sig
         await verify(auth,record.subarray(b.length),recordMessage(headerTag,index,ciphertext))
         const key=await numeric(index)
         signal?.throwIfAborted()
-        clear=await runPureZeta(ciphertext,key,()=>{},signal)
+        clear=await session.run(ciphertext,key,()=>{},signal)
         signal?.throwIfAborted()
         await sink.write(clear)
       } finally {
@@ -142,6 +147,7 @@ export async function decryptStream(source, sink, password, progress=()=>{}, sig
       }
       progress(b.offset+b.length,plan.size)
     }
+    } finally { session.close() }
     return {bytes:plan.size}
   })
 }
