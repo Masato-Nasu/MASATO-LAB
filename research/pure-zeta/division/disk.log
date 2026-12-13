@@ -1,0 +1,30 @@
+encrypted 4 MiB 1.7440 s
+encrypted 8 MiB 3.3132 s
+encrypted 12 MiB 4.8418 s
+encrypted 16 MiB 6.6539 s
+TOTAL encrypted lanes 3 pipeline 2 6.665160 s 2.517151 MB/s
+out0 4 MiB 1.9905 s
+out0 8 MiB 3.7166 s
+out0 12 MiB 6.0457 s
+out0 16 MiB 8.0243 s
+TOTAL out0 lanes 3 pipeline 1 8.036069 s 2.087739 MB/s
+PASS SHA256 out0
+out1 4 MiB 1.6602 s
+out1 8 MiB 3.2788 s
+out1 12 MiB 4.7611 s
+out1 16 MiB 6.2422 s
+TOTAL out1 lanes 3 pipeline 2 6.252987 s 2.683072 MB/s
+PASS SHA256 out1
+out2 4 MiB 1.5796 s
+out2 8 MiB 2.9315 s
+out2 12 MiB 4.3683 s
+out2 16 MiB 6.0929 s
+TOTAL out2 lanes 3 pipeline 2 6.104123 s 2.748505 MB/s
+PASS SHA256 out2
+out3 4 MiB 6.5291 s
+out3 8 MiB 12.7474 s
+out3 12 MiB 14.4002 s
+out3 16 MiB 16.1174 s
+TOTAL out3 lanes 3 pipeline 1 16.128605 s 1.040215 MB/s
+PASS SHA256 out3
+PASS tamper rejection and cleanup
