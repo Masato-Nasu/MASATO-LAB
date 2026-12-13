@@ -1,0 +1,5 @@
+cumulative 32 blocks 3.038036 s 0.690299 MB/s
+cumulative 64 blocks 5.772060 s 0.726656 MB/s
+PASS 4194304 bytes vs reference, pipeline reruns 0
+PASS JS trace >=320 bits vs candidates: 524328 states, 65536 bytes
+PASS JS trace >=320 bits vs candidates: 524328 states, 65536 bytes

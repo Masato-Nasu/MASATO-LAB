@@ -32,7 +32,12 @@ static I powers[POWER_CAP],exp_table[9][256];
 static uint32_t factors[MAX_STEPS+1],prime_index[MAX_STEPS+1];
 static uint8_t result[MAX_BYTES];
 static uint32_t key[4],s75[10],five75[6],thresholds[10][5];
-static int ready,overflow;
+static int ready;
+#ifdef DECIMAL_PIPELINE
+static _Thread_local int overflow;
+#else
+static int overflow;
+#endif
 #ifdef DECIMAL_TRACE
 // Test-only trace, deliberately omitted from the ordinary WASM module.
 static uint32_t states_trace[MAX_STEPS][5];

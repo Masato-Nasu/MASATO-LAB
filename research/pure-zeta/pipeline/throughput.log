@@ -1,0 +1,5 @@
+pipeline 5.541533 seconds 0.756885 MB/s
+independent 4.630225 seconds 0.905853 MB/s
+independent 3.121323 seconds 1.343758 MB/s
+pipeline 5.203652 seconds 0.806031 MB/s
+PASS 64 blocks x 65536 bytes identical in all four runs

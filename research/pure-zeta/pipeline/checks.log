@@ -1,0 +1,16 @@
+CHECK
+PASS full: 5243280 states and 655360 bytes (1 zero-key reference, 9 pipeline), reruns 0
+PASS boundary: 1622712 states, reruns 0
+PASS 30 digit boundaries
+CHECK -DPARK
+PASS full: 5243280 states and 655360 bytes (1 zero-key reference, 9 pipeline), reruns 0
+PASS boundary: 1622712 states, reruns 0
+PASS 30 digit boundaries
+CHECK -DPARK -DINJECT=1
+PASS injected 1 at step 75, reruns 1
+CHECK -DPARK -DINJECT=-2
+PASS injected -2 at step 75, reruns 0
+CHECK -DINJECT=1
+PASS injected 1 at step 75, reruns 1
+CHECK -DINJECT=-2
+PASS injected -2 at step 75, reruns 0
