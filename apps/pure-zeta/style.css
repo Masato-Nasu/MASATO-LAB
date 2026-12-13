@@ -31,18 +31,15 @@ p{color:var(--muted);margin-block:.65rem}
 .tabs [aria-selected=true]{border-bottom-color:var(--text);color:var(--text);font-weight:650}
 #panel{padding-block:1rem}
 fieldset{min-width:0;border:0;padding:0;margin:0}
-.choice{display:flex;align-items:center;gap:.75rem;font-size:.94rem}
 .input-row{display:grid;min-width:0;gap:.28rem;margin-top:.9rem}
-textarea,input[type=password],select{background:var(--paper);border:1px solid var(--line);border-radius:.22rem;color:var(--text);font:inherit;padding:.45rem .6rem}
+textarea,input[type=password]{background:var(--paper);border:1px solid var(--line);border-radius:.22rem;color:var(--text);font:inherit;padding:.45rem .6rem}
 textarea,input[type=password]{width:100%}
 textarea{resize:vertical}
-input[type=file]{max-width:100%;font:inherit}
-button,#download,.primary{font:inherit;color:var(--text);background:transparent;border:1px solid var(--line);border-radius:.22rem;padding:.36rem .8rem;cursor:pointer}
+button,.primary{font:inherit;color:var(--text);background:transparent;border:1px solid var(--line);border-radius:.22rem;padding:.36rem .8rem;cursor:pointer}
 button.plain{border-color:var(--soft);padding:.18rem .55rem}
 .primary{color:var(--paper);background:var(--text);border-color:var(--text);font-weight:650;text-decoration:none}
 #submit,#cancel{margin-top:.85rem}
 button:disabled{opacity:.62;cursor:wait}
 #copy{justify-self:start}
-#download{display:inline-block}
 #status:empty{display:none}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

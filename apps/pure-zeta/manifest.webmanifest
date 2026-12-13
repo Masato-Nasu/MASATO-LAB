@@ -2,7 +2,7 @@
   "id": "/apps/pure-zeta/",
   "name": "PURE ZETA",
   "short_name": "PURE ZETA",
-  "description": "A local text and file encryption research demo.",
+  "description": "A local text encryption research demo.",
   "start_url": "/apps/pure-zeta/",
   "scope": "/apps/pure-zeta/",
   "display": "standalone",

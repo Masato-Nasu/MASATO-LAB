@@ -4,15 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#faf9f6">
-<meta name="description" content="PURE ZETAの研究用暗号化・復号アプリ">
+<meta name="description" content="PURE ZETAの研究用文章暗号化・復号アプリ">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; worker-src 'self'; manifest-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>PURE ZETA | App</title>
-<link rel="manifest" href="./manifest.webmanifest?v=3">
+<link rel="manifest" href="./manifest.webmanifest?v=4">
 <link rel="icon" href="./icon-192.png?v=3">
 <link rel="apple-touch-icon" href="./icon-192.png?v=3">
-<link rel="stylesheet" href="./style.css?v=3">
-<script type="module" src="./app.mjs?v=3"></script>
+<link rel="stylesheet" href="./style.css?v=4">
+<script type="module" src="./app.mjs?v=4"></script>
 </head>
 <body class="app">
 <header class="site">
@@ -24,7 +24,7 @@
 </header>
 <main>
   <h1>PURE ZETA</h1>
-  <p id="use-note" data-en="Research demo. Use sample text only. Up to 1 MiB. Processing stays in your browser.">研究用です。サンプル文でお試しください。上限1 MiB。処理はブラウザー内で完結します。</p>
+  <p id="use-note" data-en="Research demo for text. Processing stays in your browser.">文章専用の研究用アプリです。処理はブラウザー内で完結します。</p>
   <section class="workbench" aria-label="PURE ZETA">
     <div class="tabs" role="tablist" aria-label="PURE ZETA">
       <button type="button" role="tab" id="encrypt-tab" aria-selected="true" aria-controls="panel" data-en="Encrypt">暗号化</button>
@@ -34,19 +34,9 @@
       <form id="experiment" aria-describedby="use-note">
         <fieldset id="controls">
           <legend class="sr-only" data-en="Input">入力</legend>
-          <label class="choice" for="input-type">
-            <span data-en="Input type">入力形式</span>
-            <select id="input-type" name="inputType">
-              <option value="text" data-en="Text">文章</option>
-              <option value="file" data-en="File">ファイル</option>
-            </select>
-          </label>
-          <div id="text-input" class="input-row">
+          <div class="input-row">
             <label for="source" id="source-label">文章</label>
             <textarea id="source" rows="6" spellcheck="false"></textarea>
-          </div>
-          <div id="file-input" class="input-row" hidden>
-            <label for="file" data-en="File">ファイル</label><input id="file" type="file">
           </div>
           <div class="input-row">
             <label for="password" data-en="Passphrase">合言葉</label>
@@ -61,7 +51,6 @@
           <textarea id="output" rows="4" readonly spellcheck="false"></textarea>
           <button type="button" id="copy" hidden data-en="Copy result">結果をコピー</button>
         </div>
-        <a id="download" hidden data-en="Save result">結果を保存</a>
       </form>
     </div>
   </section>
