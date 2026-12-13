@@ -32,3 +32,13 @@ jobs:
           cat /sys/fs/cgroup/memory.max || true
           g++ -O3 -DNDEBUG -std=c++17 -pthread research/pure-zeta/native-parallel-bench.cpp -lgmpxx -lgmp -o /tmp/decimal-loop-parallel
           /tmp/decimal-loop-parallel
+      - name: Build and compare full WebAssembly recurrence
+        run: |
+          if ! command -v clang >/dev/null || ! command -v wasm-ld >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y clang lld
+          fi
+          clang --version
+          cd research/pure-zeta/wasm
+          clang --target=wasm32 -O3 -nostdlib -fno-builtin -Wl,--no-entry -Wl,--export-memory -Wl,--export=key_ptr -Wl,--export=result_ptr -Wl,--export=max_bytes -Wl,--export=generate full-engine.c -o full-engine.wasm
+          node full-engine-test.mjs
