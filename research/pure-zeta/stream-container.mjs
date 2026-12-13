@@ -85,7 +85,7 @@ function defaultConcurrency() {
   const memory=globalThis.navigator?.deviceMemory??4
   return cores>=4&&memory>=4?2:1
 }
-async function orderedBlocks(plan,sink,progress,signal,concurrency,processBlock) {
+async function orderedBlocks(plan,sink,progress,signal,concurrency,processBlock,sessionFactory) {
   if(!Number.isInteger(concurrency)||concurrency<1||concurrency>4)throw Error('invalid-concurrency')
   const controller=new AbortController()
   const abort=()=>controller.abort(signal.reason)
@@ -95,7 +95,7 @@ async function orderedBlocks(plan,sink,progress,signal,concurrency,processBlock)
   const sessions=[]
   try{
     active.throwIfAborted()
-    for(let i=0;i<Math.min(concurrency,plan.count);i++)sessions.push(createPureZetaSession())
+    for(let i=0;i<Math.min(concurrency,plan.count);i++)sessions.push(sessionFactory())
     for(let base=0;base<plan.count;base+=concurrency){
       active.throwIfAborted()
       const count=Math.min(concurrency,plan.count-base)
@@ -127,7 +127,7 @@ async function orderedBlocks(plan,sink,progress,signal,concurrency,processBlock)
   }
 }
 
-export async function encryptStream(source,sink,password,progress=()=>{},signal,concurrency=defaultConcurrency()) {
+export async function encryptStream(source,sink,password,progress=()=>{},signal,concurrency=defaultConcurrency(),sessionFactory=()=>createPureZetaSession()) {
   return transactional(sink,signal,async()=>{
     const plan=streamPlan(source.size)
     const salt=crypto.getRandomValues(new Uint8Array(saltBytes))
@@ -150,12 +150,12 @@ export async function encryptStream(source,sink,password,progress=()=>{},signal,
         if(input.byteLength)input.fill(0)
         ciphertext?.fill(0)
       }
-    })
+    },sessionFactory)
     return {bytes:plan.packetBytes}
   })
 }
 
-export async function decryptStream(source,sink,password,progress=()=>{},signal,concurrency=defaultConcurrency()) {
+export async function decryptStream(source,sink,password,progress=()=>{},signal,concurrency=defaultConcurrency(),sessionFactory=()=>createPureZetaSession()) {
   return transactional(sink,signal,async()=>{
     if(source.size<prefixBytes||source.size>streamPlan(maxStreamBytes).packetBytes)throw Error('invalid-packet')
     const prefix=await read(source,0,prefixBytes)
@@ -186,7 +186,7 @@ export async function decryptStream(source,sink,password,progress=()=>{},signal,
         if(ciphertext.byteLength)ciphertext.fill(0)
         clear?.fill(0)
       }
-    })
+    },sessionFactory)
     return {bytes:plan.size}
   })
 }
