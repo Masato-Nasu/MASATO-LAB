@@ -21,7 +21,7 @@
   <section aria-labelledby="how">
     <h2 id="how" data-en="One answer changes the next">答えが次の計算を変える</h2>
     <p data-en="The rule needs a starting number. There is no previous answer on the first step, so PURE ZETA starts at 0.5. That number is chosen in advance.">最初の1回には、まだ「前の答え」がありません。そこでPURE ZETAでは、最初に入れる数を0.5と決めています。</p>
-    <p data-en="The top of the division changes each step. In this example, multiply the step number by itself, giving 1 × 1, then 2 × 2, then 3 × 3. Squaring is a choice in the design. The actual app uses 2 as the starting exponent and adjusts it slightly using the passphrase.">割り算の上に来る数は、何回目かで変えます。この例では1回目なら1×1、2回目なら2×2、3回目なら3×3です。「同じ数どうしをかける」のが2乗です。2乗を使うのは、この方式で決めたルールです。実際のアプリでは、右上の「2」を合言葉に応じて少し変えます。</p>
+    <p data-en="The top of the division changes each step. In this example, multiply the step number by itself, giving 1 × 1, then 2 × 2, then 3 × 3. Squaring is a choice in the design. The actual app adjusts the starting exponent of 2 using the passphrase and a random value.">割り算の上に来る数は、何回目かで変えます。この例では1回目なら1×1、2回目なら2×2、3回目なら3×3です。「同じ数どうしをかける」のが2乗です。2乗を使うのは、この方式で決めたルールです。実際のアプリでは、右上の「2」を合言葉と乱数に応じて少し変えます。</p>
     <p data-en="To get the number you divide by, add 1 to the decimal part you kept from the previous step. Keep only the decimal part of the new answer and use it on the next step.">何で割るかは、前の答えから残した小数部分に1を足して決めます。新しい答えが出たら、整数部分を捨て、小数部分を次の計算に使います。</p>
     <div class="example">
       <p><span data-en="First step">1回目</span> <code>1 × 1 ÷ (1 + 0.5) = 1 ÷ 1.5 = 2/3</code></p>
@@ -32,6 +32,14 @@
       <p data-en="The 0.4 from the second step goes straight into this division. The answer is a little over 6. Drop the 6 and keep 0.428571… for the next step.">2回目で残った0.4に1を足して、1.4で割ります。答えは6.428571…なので、整数部分の6を捨て、0.428571…を次に使います。</p>
     </div>
     <p data-en="Read the first digit after the decimal point. An even digit gives 0 and an odd digit gives 1. The digits in the example are 6, 4 and 4. All three are even, so the bits are 000. The actual app skips the first 40 steps.">小数点のすぐ右の数字を読み、偶数なら0、奇数なら1にします。この例では6、4、4と、どれも偶数です。得られるのは「000」です。実際のアプリでは最初の40回分は使いません。</p>
+  </section>
+  <section aria-labelledby="passphrase">
+    <h2 id="passphrase" data-en="How the passphrase changes the exponent">合言葉で指数がどう変わる？</h2>
+    <p data-en="Each time you encrypt, the app generates a random value called a salt. It uses the passphrase and salt together to make a number from 0 up to, but not including, 1. Divide that number by 4 and add 2. The result is at least 2 and less than 2.25.">暗号化するたびに、アプリは「ソルト」と呼ぶ乱数を新しく作ります。合言葉とソルトの組み合わせから、0以上1未満の数を作ります。その数を4で割って2を足すと、指数は2以上2.25未満になります。</p>
+    <div class="example">
+      <p><span data-en="If the number is 0.6">数が0.6なら</span> <code>2 + 0.6 ÷ 4 = 2.15</code></p>
+    </div>
+    <p data-en="The factor of one quarter is a design choice that keeps the exponent close to 2. The salt is stored with the ciphertext and can be public. To decrypt, the app reads the stored salt and uses it with the passphrase to make the same exponent. You only need to share the passphrase separately.">4で割るのは、指数を2に近い範囲で変えるために決めたルールです。ソルトは暗号文に添えてあり、公開して構いません。復号するときはそのソルトと同じ合言葉を使うので、同じ指数を作れます。暗号文とは別に伝えるのは合言葉だけです。</p>
   </section>
   <section aria-labelledby="cipher">
     <h2 id="cipher" data-en="How does this hide a message?">どうやって暗号になる？</h2>
