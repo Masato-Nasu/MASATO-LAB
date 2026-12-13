@@ -17,7 +17,7 @@ async function load(name){
   }finally{e.clear_private(n)}
  }}
 }
-const base=await load('./full-engine.wasm'),compact=await load('./full-engine-compact.wasm'),delta=await load('./full-engine-delta.wasm'),cross=await load('./full-engine-cross.wasm')
+const base=await load('./full-engine.wasm'),compact=await load('./full-engine-compact.wasm'),delta=await load('./full-engine-delta.wasm'),cross=await load('./full-engine-cross.wasm'),mod=await load('./full-engine-mod.wasm')
 const cases=[
  ['0',128,2048],['1',128,2048],['ffffffffffffffffffffffffffffffff',128,2048],['1',1,2048],
  ['8abcde0123456789abcdef0123456789',128,65536],['deadbeefdeadbeef0123456789abcdef',128,69634],
@@ -25,11 +25,12 @@ const cases=[
  ['ffffffffffffffffffffffffffffffff',128,65536],['0',128,1],['1',128,17]
 ]
 for(const [hex,bits,n] of cases){
- const k=BigInt('0x'+hex),a=base.run(k,bits,n),b=compact.run(k,bits,n),c=delta.run(k,bits,n),d=cross.run(k,bits,n)
+ const k=BigInt('0x'+hex),a=base.run(k,bits,n),b=compact.run(k,bits,n),c=delta.run(k,bits,n),d=cross.run(k,bits,n),e=mod.run(k,bits,n)
  assert.deepEqual(a.bytes,b.bytes)
  assert.deepEqual(b.bytes,c.bytes)
  assert.deepEqual(c.bytes,d.bytes)
+ assert.deepEqual(d.bytes,e.bytes)
  assert.deepEqual(b.bytes,generatePureZeta(k,bits,n*8,40))
- console.log('COMPACT WASM',hex,bits,n,'baseline_ms',a.ms.toFixed(2),'compact_ms',b.ms.toFixed(2),'delta_ms',c.ms.toFixed(2),'cross_ms',d.ms.toFixed(2))
+ console.log('COMPACT WASM',hex,bits,n,'baseline_ms',a.ms.toFixed(2),'compact_ms',b.ms.toFixed(2),'delta_ms',c.ms.toFixed(2),'cross_ms',d.ms.toFixed(2),'mod_ms',e.ms.toFixed(2))
 }
-console.log('PASS: compact WASM exact byte comparison',cases.length,'conditions; memory baseline',base.memory,'compact',compact.memory,'delta',delta.memory,'cross',cross.memory)
+console.log('PASS: compact WASM exact byte comparison',cases.length,'conditions; memory baseline',base.memory,'compact',compact.memory,'delta',delta.memory,'cross',cross.memory,'mod',mod.memory)
