@@ -1,6 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 let pages=[],toc=['contents'],keys=['cover','contents'],current='cover',single=matchMedia('(max-width:800px), (pointer:coarse) and (orientation:portrait)').matches;
+let catalogReady=false,catalogLoading=false;
 const src=k=>'pages/'+(typeof k==='number'?String(k).padStart(3,'0'):k)+'.svg'+(k==='cover'?'?v=20261206g':k==='contents-04'?'?v=20261212a':k==='contents-03'?'?v=20261207a':k==='title'?'?v=20261206d':typeof k==='number'&&k>=1&&k<=10?'?v=20261206h':typeof k==='number'&&k>=11&&k<=15?'?v=20261211a':typeof k==='number'&&k>=16&&k<=25?'?v=20261206f':'');
 const pageLabel=k=>typeof k==='number'?String(k).padStart(3,'0'):k==='cover'?'◆':k==='contents'?'≡ 1':k==='title'?'◇':'≡ '+Number(k.slice(9));
 function uiSymbol(k,w){return '<svg class="ui-glyph" viewBox="0 0 '+w+' 10" aria-hidden="true"><use href="ui.svg#'+k+'"/></svg>';}
@@ -10,9 +11,9 @@ function render(){const pp=pair(),d=document.createElement('div');d.className='s
 const a=navKeys(),index=a.indexOf(activeKey());$('previous').disabled=index<=0;$('next').disabled=index>=a.length-1;$('status').textContent=pp.filter(x=>x!==null).map(pageLabel).join(' — ');const ref=$('references');ref.replaceChildren();let rr=new Set();for(const k of pp){const p=pages.find(x=>x.number===k);for(const id of p?.references||[])rr.add(id);if(p)for(const other of pages)if(other.references.includes(p.id))rr.add(other.id);}if(rr.size){const label=document.createElement('span');label.innerHTML=uiSymbol('references',95);label.setAttribute('aria-label','ushosanro');ref.append(label);for(const id of rr){const target=pages.find(x=>x.id===id);if(!target||pp.includes(target.number))continue;const a=document.createElement('a');a.href='#'+target.number;a.textContent=pageLabel(target.number);a.addEventListener('click',e=>{e.preventDefault();go(target.number);});ref.append(a);}}}
 function activeKey(){if(single||current==='cover'||(toc.length>1&&(toc.includes(current)||current===1)))return current;if(current==='contents'||current===1)return 'contents';return current-current%2;}
 function navKeys(){return single?keys:keys.filter(k=>typeof k!=='number'||k%2===0||(toc.length>1&&k===1));}
-function go(k){if(!keys.includes(k))return;current=k;history.replaceState(null,'','#'+k);render();}
+function go(k){if(!catalogReady||!keys.includes(k))return;current=k;history.replaceState(null,'','#'+k);render();}
 function step(d){const a=navKeys(),n=a.indexOf(activeKey())+d;if(n>=0&&n<a.length)go(a[n]);}
-$('previous').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('cover').onclick=()=>go('cover');$('contents').onclick=()=>go('contents');$('jump').onchange=()=>go(/^\d+$/.test($('jump').value)?Number($('jump').value):$('jump').value);$('mode').onclick=()=>{single=!single;render();};
+$('previous').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('cover').onclick=()=>go('cover');$('contents').onclick=()=>go('contents');$('jump').onchange=()=>go(/^\d+$/.test($('jump').value)?Number($('jump').value):$('jump').value);$('mode').onclick=()=>{if(!catalogReady)return;single=!single;render();};
 document.addEventListener('keydown',e=>{if(['SELECT','INPUT','BUTTON'].includes(e.target.tagName))return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);go(/^\d+$/.test(h)?Number(h):h);});
 function setupPrint(){const nodes=[];for(const k of keys){const d=document.createElement('div');d.className='print-leaf';d.append(leaf(k));nodes.push(d);if(k===toc.at(-1)){if(toc.length%2===0){const blank=document.createElement('div');blank.className='print-leaf';nodes.push(blank);}}if(k==='cover'){const blank=document.createElement('div');blank.className='print-leaf';nodes.push(blank);const title=document.createElement('div');title.className='print-leaf';title.append(leaf('title'));nodes.push(title);}}if(pages.length%2){const blank=document.createElement('div');blank.className='print-leaf';nodes.push(blank);}$('print-volume').replaceChildren(...nodes);}
@@ -27,13 +28,41 @@ function validateCatalog(d){
  }
  return d.pages;
 }
-fetch('catalog.json',{cache:'no-cache',redirect:'error',credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>{if(!r.ok)throw Error('Catalog unavailable');return r.json();}).then(d=>{pages=validateCatalog(d);toc=Array.from({length:Math.max(1,Math.ceil(pages.length/10))},(_,i)=>i===0?'contents':'contents-'+String(i+1).padStart(2,'0'));keys=['cover',...toc,...pages.map(p=>p.number)];for(const k of toc.slice(1)){const o=document.createElement('option');o.value=k;o.textContent=pageLabel(k);$('jump').append(o);}for(const p of pages){const o=document.createElement('option');o.value=p.number;o.textContent=pageLabel(p.number);$('jump').append(o);}setupPrint();$('total').textContent=String(pages.length);$('print').disabled=false;const h=location.hash.slice(1),k=/^\d+$/.test(h)?Number(h):h;if(keys.includes(k))current=k;render();}).catch(()=>{$('status').innerHTML=uiSymbol('error',85);$('previous').disabled=$('next').disabled=true;});
+function setCatalogControls(disabled){
+ for(const id of ['cover','contents','previous','next','jump','mode','print'])$(id).disabled=disabled;
+}
+async function loadCatalog(){
+ if(catalogLoading)return;
+ catalogLoading=true;catalogReady=false;setCatalogControls(true);
+ $('retryCatalog').hidden=true;$('status').textContent='…';$('status').removeAttribute('aria-label');$('total').textContent='—';
+ try{
+  const r=await fetch('catalog.json',{cache:'no-cache',redirect:'error',credentials:'omit',referrerPolicy:'no-referrer'});
+  if(!r.ok)throw Error('Catalog unavailable');
+  pages=validateCatalog(await r.json());
+  toc=Array.from({length:Math.max(1,Math.ceil(pages.length/10))},(_,i)=>i===0?'contents':'contents-'+String(i+1).padStart(2,'0'));
+  keys=['cover',...toc,...pages.map(p=>p.number)];
+  $('jump').options.length=2;
+  for(const k of toc.slice(1)){const o=document.createElement('option');o.value=k;o.textContent=pageLabel(k);$('jump').append(o);}
+  for(const p of pages){const o=document.createElement('option');o.value=p.number;o.textContent=pageLabel(p.number);$('jump').append(o);}
+  setupPrint();
+  $('total').textContent=String(pages.length);
+  const h=location.hash.slice(1),k=/^\d+$/.test(h)?Number(h):h;
+  current=keys.includes(k)?k:'cover';
+  catalogReady=true;setCatalogControls(false);render();
+ }catch{
+  catalogReady=false;setCatalogControls(true);
+  $('total').textContent='—';$('status').innerHTML=uiSymbol('error',85);$('status').setAttribute('aria-label','Catalogue unavailable');
+  $('retryCatalog').hidden=false;
+ }finally{catalogLoading=false;}
+}
+$('retryCatalog').onclick=loadCatalog;
+loadCatalog();
 
 // A horizontal drag turns the leaf. Vertical touch scrolling remains native.
 const reader=$('reader');let gesture=null,turnTimer=null;
 const motion=()=>!matchMedia('(prefers-reduced-motion:reduce)').matches;
 function clearTurn(){if(turnTimer){clearTimeout(turnTimer);turnTimer=null;}reader.classList.remove('turning');for(const p of reader.querySelectorAll('.leaf')){p.classList.remove('flip-forward','flip-back');p.style.removeProperty('--turn-angle');p.style.removeProperty('--turn-light');}gesture=null;}
-function available(d){const a=navKeys(),i=a.indexOf(activeKey());return i+d>=0&&i+d<a.length;}
+function available(d){if(!catalogReady)return false;const a=navKeys(),i=a.indexOf(activeKey());return i+d>=0&&i+d<a.length;}
 function dragDirection(dx){return dx<0?1:-1;}
 function showFold(d,progress){if(!motion())return;const leaves=[...reader.querySelectorAll('.leaf')];if(!leaves.length)return;for(const leaf of leaves){leaf.classList.remove('flip-forward','flip-back');}const p=d===1?leaves.at(-1):leaves[0];p.classList.add(d===1?'flip-forward':'flip-back');p.style.setProperty('--turn-angle',(d===1?-1:1)*Math.min(78,progress*90)+'deg');p.style.setProperty('--turn-light',String(1-progress*.18));}
 function startGesture(e){if(e.button!==0||turnTimer||gesture||e.isPrimary===false)return;gesture={id:e.pointerId,x:e.clientX,y:e.clientY,active:false,cancelled:false};if(e.pointerType==='mouse'){try{reader.setPointerCapture?.(e.pointerId);}catch{}}}
