@@ -161,6 +161,11 @@ function renderPage(site, item, items = [], slugs = []) {
 }
 
 export async function onRequestGet(context) {
+  if (context.params?.slug === 'pure-zeta') {
+    const intro = new URL('/pure-zeta/', context.request.url);
+    intro.search = new URL(context.request.url).search;
+    return Response.redirect(intro, 302);
+  }
   let data = null;
   try {
     const raw = await context.env.SITE_DATA.get('site-data');

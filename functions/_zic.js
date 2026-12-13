@@ -22,9 +22,25 @@ const zic = {
 };
 const matchesZic = t => t?.slug === zic.slug || String(t?.title || '').trim().toUpperCase() === zic.title || String(t?.appUrl || '').replace(/\/$/, '') === zic.appUrl.replace(/\/$/, '');
 
+const pureZeta = {
+  title: 'PURE ZETA',
+  slug: 'pure-zeta',
+  description: '前の答えを次の計算に使い、簡単な算数の繰り返しから暗号を作る研究作品。文章の暗号化・復号ができるPWA。',
+  image: '/apps/pure-zeta/icon-512.png',
+  imageFit: 'contain',
+  category: 'cipher-security',
+  platform: 'web',
+  platforms: ['web'],
+  toolsPlacement: 'other',
+  tags: ['CIPHER', 'MATHEMATICS', 'PWA'],
+};
+const matchesPureZeta = tool => tool?.slug === pureZeta.slug || String(tool?.title || '').trim().toUpperCase() === pureZeta.title;
+
 export function ensureZic(data) {
   if (!data) return data;
   const tools = Array.isArray(data.tools) ? data.tools : [];
-  if (tools.some(matchesZic)) return data;
-  return {...data, tools: [...tools, {...zic, platforms: [...zic.platforms], tags: [...zic.tags]}]};
+  const additions = [];
+  if (!tools.some(matchesPureZeta)) additions.push({...pureZeta, platforms: [...pureZeta.platforms], tags: [...pureZeta.tags]});
+  if (!tools.some(matchesZic)) additions.push({...zic, platforms: [...zic.platforms], tags: [...zic.tags]});
+  return additions.length ? {...data, tools: [...additions, ...tools]} : data;
 }

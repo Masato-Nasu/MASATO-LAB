@@ -492,8 +492,9 @@
         }
         const slugs=buildSlugs(items);
         const allItems=items.map((tool,index)=>({...tool,__detailSlug:slugs[index]}));
-        state.items=allItems.filter(tool=>otherPage ? !isMainTool(tool) : isMainTool(tool));
-        document.getElementById('otherToolsCount').textContent=`${allItems.filter(t=>!isMainTool(t)).length}件のアプリを見る →`;
+        const visibleTools=allItems.filter(tool=>tool.slug!=='zeta-iteration-cipher' && titleKey(tool.title)!=='zeta iteration cipher');
+        state.items=visibleTools.filter(tool=>otherPage ? !isMainTool(tool) : isMainTool(tool));
+        document.getElementById('otherToolsCount').textContent=`${visibleTools.filter(t=>!isMainTool(t)).length}件のアプリを見る →`;
         state.phase='ready';
         render();
       }catch(error){
