@@ -73,3 +73,16 @@ int generate(uint32_t bytes,uint32_t keybits){
  }
  return 0;
 }
+
+// Clear persistent key-dependent arrays after copying a completed block.
+// Volatile byte stores prevent dead-store elimination; this is not a
+// guarantee of erasure of stack/register copies or browser engine memory.
+void clear_private(uint32_t bytes){
+ if(bytes>MAX_BYTES)bytes=MAX_BYTES;
+ volatile unsigned char *p=(volatile unsigned char*)powers;
+ unsigned n=(8*bytes+41)*sizeof(I);
+ for(unsigned i=0;i<n;i++)p[i]=0;
+ p=(volatile unsigned char*)key;for(unsigned i=0;i<sizeof(key);i++)p[i]=0;
+ p=(volatile unsigned char*)result;for(unsigned i=0;i<sizeof(result);i++)p[i]=0;
+ p=(volatile unsigned char*)state;for(unsigned i=0;i<sizeof(state);i++)p[i]=0;
+}
