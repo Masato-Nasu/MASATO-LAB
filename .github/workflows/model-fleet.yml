@@ -5,7 +5,7 @@ on:
   push:
     branches: ['security/model-fleet-audit-*']
   schedule:
-    - cron: '23 22 * * 0'
+    - cron: '23 22 * * *'
 permissions:
   contents: read
 jobs:
