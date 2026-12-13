@@ -43,6 +43,7 @@ jobs:
           clang --target=wasm32 -O3 -nostdlib -fno-builtin -Wl,--no-entry -Wl,--export-memory -Wl,--export=key_ptr -Wl,--export=result_ptr -Wl,--export=max_bytes -Wl,--export=generate -Wl,--export=clear_private full-engine.c -o full-engine.wasm
           clang --target=wasm32 -O3 -nostdlib -fno-builtin -Wl,--no-entry -Wl,--export-memory -Wl,--export=key_ptr -Wl,--export=result_ptr -Wl,--export=max_bytes -Wl,--export=generate -Wl,--export=clear_private full-engine-compact.c -o full-engine-compact.wasm
           clang --target=wasm32 -O3 -nostdlib -fno-builtin -Wl,--no-entry -Wl,--export-memory -Wl,--export=key_ptr -Wl,--export=result_ptr -Wl,--export=max_bytes -Wl,--export=generate -Wl,--export=clear_private full-engine-delta.c -o full-engine-delta.wasm
+          clang --target=wasm32 -O3 -nostdlib -fno-builtin -Wl,--no-entry -Wl,--export-memory -Wl,--export=key_ptr -Wl,--export=result_ptr -Wl,--export=max_bytes -Wl,--export=generate -Wl,--export=clear_private full-engine-cross.c -o full-engine-cross.wasm
           node full-engine-test.mjs
           node compact-compare.mjs
           cd ../../..
