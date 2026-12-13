@@ -48,6 +48,7 @@ jobs:
           clang --target=wasm32 -O3 -nostdlib -fno-builtin -Wl,--no-entry -Wl,--export-memory -Wl,--export=key_ptr -Wl,--export=result_ptr -Wl,--export=max_bytes -Wl,--export=generate -Wl,--export=clear_private full-engine-mod.c -o full-engine-mod.wasm
           clang --target=wasm32 -O3 -nostdlib -fno-builtin -Wl,--no-entry -Wl,--export-memory -Wl,--export=key_ptr -Wl,--export=result_ptr -Wl,--export=max_bytes -Wl,--export=generate -Wl,--export=clear_private full-engine-cubic.c -o full-engine-cubic.wasm
           clang --target=wasm32 -O3 -nostdlib -fno-builtin -Wl,--no-entry -Wl,--export-memory -Wl,--export=key_ptr -Wl,--export=result_ptr -Wl,--export=max_bytes -Wl,--export=generate -Wl,--export=clear_private full-engine-additive.c -o full-engine-additive.wasm
+          clang --target=wasm32 -O3 -nostdlib -fno-builtin -Wl,--no-entry -Wl,--export-memory -Wl,--export=key_ptr -Wl,--export=result_ptr -Wl,--export=max_bytes -Wl,--export=generate -Wl,--export=clear_private full-engine-loggrid.c -o full-engine-loggrid.wasm
           clang --target=wasm32 -O3 -nostdlib -fno-builtin -Wl,--no-entry -Wl,--export-memory -Wl,--export=key_ptr -Wl,--export=result_ptr -Wl,--export=max_bytes -Wl,--export=generate -Wl,--export=clear_private full-engine-grid13.c -o full-engine-grid13.wasm
           clang --target=wasm32 -O3 -nostdlib -fno-builtin -Wl,--no-entry -Wl,--export-memory -Wl,--export=values_ptr -Wl,--export=results_ptr -Wl,--export=reset -Wl,--export=mod_batch mod-test.c -o mod-test.wasm
           node mod-test.mjs
