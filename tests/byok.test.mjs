@@ -186,3 +186,33 @@ test('ineligible model does not prevent valid successor selection',async()=>{
  await requestAI(profile,options,config);
  assert.equal(posts[0].model,'next');
 });
+
+test('successor models also receive a bounded default output limit',async()=>{
+ const {config,posts}=fixture(['next'],{next:replacement});
+ await requestAI(profile,options,config);
+ assert.equal(posts[0].max_completion_tokens,4096);
+ const responseModel={...replacement,id:'response-next',cost:{input:.2,output:1,cache_read:.02}};
+ const other=fixture(['response-next'],{'response-next':responseModel});
+ await requestAI('dream-single',{...options,body:JSON.stringify({input:'fixture',store:false})},other.config);
+ assert.equal(other.posts[0].max_output_tokens,4096);
+});
+test('explicit modern or legacy output limits are preserved without conflicting defaults',async()=>{
+ const model=policy.profiles[profile].approved[0];
+ for(const limit of [{max_completion_tokens:1024},{max_tokens:512}]){
+  const {config,posts}=fixture([model]);
+  await requestAI(profile,{...options,body:JSON.stringify({...JSON.parse(options.body),...limit})},config);
+  assert.deepEqual(posts,[{...JSON.parse(options.body),...limit,model,reasoning_effort:'none'}]);
+ }
+ const model2=policy.profiles['toto-issue'].approved[0];
+ const {config,posts}=fixture([model2]);
+ await requestAI('toto-issue',{...options,body:JSON.stringify({input:'fixture',max_output_tokens:10000})},config);
+ assert.equal(posts[0].max_output_tokens,10000);
+});
+test('invalid output limits never start paid generation',async()=>{
+ const model=policy.profiles[profile].approved[0];
+ for(const value of [0,-1,1.5,'4096',Number.MAX_SAFE_INTEGER+1]){
+  const {config,posts}=fixture([model]);
+  await assert.rejects(requestAI(profile,{...options,body:JSON.stringify({...JSON.parse(options.body),max_completion_tokens:value})},config),/出力トークン上限/);
+  assert.deepEqual(posts,[]);
+ }
+});
