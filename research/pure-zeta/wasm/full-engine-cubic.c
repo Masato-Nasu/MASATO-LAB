@@ -29,6 +29,11 @@ static uint32_t factors[MAX_STEPS+1],prime_index[MAX_STEPS+1];
 static uint8_t log_ready[PRIME_CAP],result[MAX_BYTES];
 static uint32_t key[4],s75[10],five75[6],thresholds[10][5];
 static int ready,overflow;
+#ifdef DECIMAL_TRACE
+// Test-only trace, deliberately omitted from the ordinary WASM module.
+static uint32_t states_trace[MAX_STEPS][5];
+uint32_t* trace_ptr(void){return &states_trace[0][0];}
+#endif
 uint32_t* key_ptr(void){return key;}
 uint8_t* result_ptr(void){return result;}
 uint32_t max_bytes(void){return MAX_BYTES;}
@@ -112,6 +117,9 @@ int generate(uint32_t bytes,uint32_t keybits){
    if(cmp(upper,room,5)>=0)return (int)n;
   }
   mod_fixed(q,state);
+#ifdef DECIMAL_TRACE
+  copy(states_trace[n-1],state,5);
+#endif
   if(n>40){unsigned lo=0,hi=10;while(hi-lo>1){unsigned mid=(lo+hi)/2;if(cmp(state,thresholds[mid],5)>=0)lo=mid;else hi=mid;}unsigned d=lo;unsigned b=n-41;result[b>>3]|=(d&1)<<(7-(b&7));}
  }
  return 0;
@@ -128,4 +136,7 @@ void clear_private(uint32_t bytes){
  p=(volatile unsigned char*)key;for(unsigned i=0;i<sizeof(key);i++)p[i]=0;
  p=(volatile unsigned char*)result;for(unsigned i=0;i<sizeof(result);i++)p[i]=0;
  p=(volatile unsigned char*)state;for(unsigned i=0;i<sizeof(state);i++)p[i]=0;
+#ifdef DECIMAL_TRACE
+ p=(volatile unsigned char*)states_trace;for(unsigned i=0;i<(8*bytes+40)*5*sizeof(uint32_t);i++)p[i]=0;
+#endif
 }
