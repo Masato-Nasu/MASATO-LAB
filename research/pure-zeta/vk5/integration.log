@@ -1,0 +1,23 @@
+roundtrip 257 bytes 480 ms
+roundtrip 257 bytes 481 ms
+roundtrip 65537 bytes 9051 ms
+roundtrip 65537 bytes 9774 ms
+roundtrip 131073 bytes 4714 ms
+PASS: real workers, roundtrips, legacy PZ47/PZ48, tamper, wrong password, limit and abort
+stream-plan 0 bytes 0 blocks 78 packet bytes
+stream-plan 1 bytes 1 blocks 111 packet bytes
+stream-plan 65535 bytes 1 blocks 65645 packet bytes
+stream-plan 65536 bytes 1 blocks 65646 packet bytes
+stream-plan 65537 bytes 2 blocks 65679 packet bytes
+stream-plan 100000000000 bytes 1525879 blocks 100048828206 packet bytes
+stream-plan 107374182400 bytes 1638400 blocks 107426611278 packet bytes
+stream-roundtrip 0 bytes 231 ms
+stream-roundtrip 1 bytes 417 ms
+stream-roundtrip 65537 bytes 3991 ms
+stream-roundtrip 131073 bytes 5796 ms
+stream-rejected header
+stream-rejected first-record
+stream-rejected last-record
+PASS: PZ49 stream bounds, real recurrence roundtrips, authentication, truncation, cancellation and write failure
+PASS: PZ49 real disk incremental I/O and staged output cleanup
+PASS: PZ49 serial/parallel cross-compatibility and parallel rollback

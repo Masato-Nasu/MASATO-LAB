@@ -1,0 +1,3 @@
+Injected ambiguity at n=75 rejected without partial output. Recomputing via JS reference.
+PASS JS trace >=320 bits vs lazy: 524328 states, 65536 bytes
+PASS JS trace >=320 bits vs lazy: 524328 states, 65536 bytes

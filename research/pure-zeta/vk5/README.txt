@@ -1,0 +1,4 @@
+DECIMAL LOOP Vulkan reciprocal and input-layout benchmark. Research only.
+Run bash run.sh. No network or additional dependencies beyond previous Vulkan benchmark.
+The reciprocal is floor((2^64-1)/d) for normalized 32-bit d. The high product estimate is at most one below floor(t/d); an exact residual comparison corrects it. The existing quotient-digit correction and fixed modulus remain unchanged.
+Layout 0 shares two exact public coefficient streams (alpha=2,17/8). Layout 1 duplicates those same values in step/word-major storage, isolating memory layout cost. Layout 2 uses distinct synthetic positive coefficients, not actual independently keyed power sequences. Trace mode checks every state; packed checks every output bit and final state. Timings include submit and completion, exclude coefficient generation, host preparation, KDF, HMAC and disk. No full-cipher performance or security claim. CPU model test is not GPU shader validation.

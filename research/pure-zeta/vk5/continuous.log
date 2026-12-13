@@ -1,0 +1,12 @@
+baseline
+CONFIG count=2 steps=256 packed=0 layout=1
+SOFTWARE CHECK ONLY (CPU), no GPU benchmark
+GPU: llvmpipe (LLVM 19.1.7, 256 bits), vendor=0x10005 device=0x0000
+shaderInt64=1
+PASS: 2 public keys, 2049 dispatches, 1048656 verified states, 131072 bytes host-packed from trace
+reciprocal
+CONFIG count=2 steps=256 packed=0 layout=1
+SOFTWARE CHECK ONLY (CPU), no GPU benchmark
+GPU: llvmpipe (LLVM 19.1.7, 256 bits), vendor=0x10005 device=0x0000
+shaderInt64=1
+PASS: 2 public keys, 2049 dispatches, 1048656 verified states, 131072 bytes host-packed from trace

@@ -1,0 +1,13 @@
+base cold 4 208.1509 243.0974 323.073
+base warm 32 188.7764 200.4736 243.3425
+lazy cold 4 186.0211 198.2468 220.4875
+lazy warm 32 172.2689 189.4584 270.5162
+warm ratio 1.0581403421113924
+REFERENCE 65536 transitions; start=524265, packed=0; layout=2 baseline 6 2.844 3.0845 4.707
+REFERENCE 65536 transitions; start=524265, packed=0; layout=2 reciprocal 6 2.189 2.66 6.363
+REFERENCE 524288 transitions; start=524201, packed=1; layout=0 baseline 6 20.319 23.594 33.816
+REFERENCE 524288 transitions; start=524201, packed=1; layout=0 reciprocal 6 16.89 17.8835 22.341
+REFERENCE 524288 transitions; start=524201, packed=1; layout=1 baseline 6 19.686 22.905 27.866
+REFERENCE 524288 transitions; start=524201, packed=1; layout=1 reciprocal 6 16.126 17.7295 25.842
+REFERENCE 524288 transitions; start=524201, packed=1; layout=2 baseline 6 20.414 24.704 34.028
+REFERENCE 524288 transitions; start=524201, packed=1; layout=2 reciprocal 6 17.138 22.1975 24.901

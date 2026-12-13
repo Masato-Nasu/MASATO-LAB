@@ -21,6 +21,9 @@
 typedef struct {uint32_t w[8];} U;
 typedef struct {U lo,hi;} I;
 #include "public-log-table.h"
+#ifdef DECIMAL_CAPTURE
+static uint32_t numerators[MAX_STEPS][10];
+#endif
 static U one;
 // Every proper factor of n is <= n/2. Values above half the block
 // are never read by another step, so retain only the reusable prefix.
@@ -229,6 +232,22 @@ int generate(uint32_t bytes,uint32_t keybits){
    unsigned p=factors[n];I current;if(p)current=imul(powers[p],powers[n/p]);else{current=exponential(keylog_public(n,keybits+2));}
    if(n<=steps/2)powers[n]=current;
    product(five75,6,sq,2,sc);
+#ifdef DECIMAL_LAZY_UPPER
+   // If the high 224 bits agree, width < 2^32. sc=5^75*n^2 < 2^215.
+   // After >>149 and *100000 the numerator spread is < 2^115.
+   // Compare the top 36 bits of den and rem, allowing one borrow.
+   if(cmp(current.lo.w+1,current.hi.w+1,7)==0 && current.lo.w[0]<=current.hi.w[0]){
+    uint32_t t[16],den0[5],q0[10],rem0[5];
+    product(current.lo.w,8,sc,8,t);coefficient_extract(t,a);
+    if(overflow||mul_small(a,10,100000))return -2;
+    copy(den0,scale,5);add(den0,state,5);div5(a,den0,q0,rem0);
+    if(den0[4]>rem0[4]+1 ||
+       (den0[4]==rem0[4] && (den0[3]>>20)>(rem0[3]>>20)+1)){
+     mod_fixed(q0,state);
+     goto certified;
+    }
+   }
+#endif
    coefficients(current,sc,a,upper);
   }
   if(overflow)return -2;
@@ -241,6 +260,12 @@ int generate(uint32_t bytes,uint32_t keybits){
    if(cmp(upper,room,5)>=0)return (int)n;
   }
   mod_fixed(q,state);
+#ifdef DECIMAL_LAZY_UPPER
+ certified: ;
+#endif
+#ifdef DECIMAL_CAPTURE
+  copy(numerators[n-1],a,10);
+#endif
 #ifdef DECIMAL_TRACE
   copy(states_trace[n-1],state,5);
 #endif

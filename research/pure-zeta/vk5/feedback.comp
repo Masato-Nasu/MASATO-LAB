@@ -1,0 +1,78 @@
+#version 450
+#extension GL_EXT_shader_explicit_arithmetic_types_int64 : require
+layout(local_size_x=64) in;
+layout(std430,binding=0) buffer Data { uint words[]; } buf;
+layout(push_constant) uniform Params { uint count; uint steps; uint packed; uint layoutMode; } pc;
+
+const uint D[5]=uint[5](0u,0xb9f56100u,0x5ca4bfabu,0x6329f1c3u,0x1du);
+const uint64_t B=uint64_t(1)<<32;
+bool ge(in uint a[5],in uint b[5]){for(int i=4;i>=0;i--){if(a[i]!=b[i])return a[i]>b[i];}return true;}
+void subtract(inout uint a[5],in uint b[5]){uint borrow=0u;for(int i=0;i<5;i++){uint v=a[i]-b[i];uint w=v-borrow;borrow=uint(a[i]<b[i])|uint(v<borrow);a[i]=w;}}
+void shift1(inout uint a[5],uint bit){for(int i=0;i<5;i++){uint next=a[i]>>31u;a[i]=(a[i]<<1u)|bit;bit=next;}}
+void binaryMod(in uint q[10],out uint r[5]){for(int i=0;i<5;i++)r[i]=0u;for(int b=319;b>=0;b--){shift1(r,(q[b/32]>>uint(b%32))&1u);if(ge(r,D))subtract(r,D);}}
+void modFixed(in uint q[10],out uint r[5]){
+ if((q[6]|q[7]|q[8]|q[9])!=0u){binaryMod(q,r);return;}
+ uint m[2]=uint[2](0xbbabce2cu,0x08b61313u);uint p[8],t[7],v[7];
+ for(int i=0;i<8;i++)p[i]=0u;for(int i=0;i<7;i++){t[i]=0u;v[i]=i<6?q[i]:0u;}
+ for(int j=0;j<2;j++){uint64_t c=0ul;for(int i=0;i<6;i++){uint64_t z=uint64_t(q[i])*m[j]+p[i+j]+c;p[i+j]=uint(z);c=z>>32;}p[6+j]=uint(c);}
+ for(int j=0;j<2;j++){uint64_t c=0ul;for(int i=0;i<5;i++){uint64_t z=uint64_t(D[i])*p[6+j]+t[i+j]+c;t[i+j]=uint(z);c=z>>32;}t[5+j]=uint(c);}
+ uint borrow=0u;for(int i=0;i<7;i++){uint64_t z=uint64_t(t[i])+borrow;uint old=v[i];v[i]=old-uint(z);borrow=uint(uint64_t(old)<z);}
+ if(borrow!=0u||(v[5]|v[6])!=0u){binaryMod(q,r);return;}
+ for(int i=0;i<5;i++)r[i]=v[i];if(ge(r,D))subtract(r,D);if(ge(r,D))binaryMod(q,r);
+}
+// Exact high half of unsigned 64x64 multiplication, using four 32x32 products.
+uint64_t highProduct(uint64_t t,uint64_t m){
+ uint64_t a=uint(t),b=t>>32,c=uint(m),d=m>>32;
+ uint64_t p=a*c,x=a*d,y=b*c;
+ return b*d+(x>>32)+(y>>32)+(((p>>32)+uint(x)+uint(y))>>32);
+}
+void divide(in uint a[10],in uint v[5],out uint q[10]){
+ uint u[11],w[5];for(int i=0;i<10;i++)q[i]=0u;
+ int n=10;while(n>0&&a[n-1]==0u)n--;if(n<5)return;
+ uint s=31u-uint(findMSB(v[4]));uint c=0u;
+ for(int i=0;i<5;i++){uint64_t z=(uint64_t(v[i])<<s)|c;w[i]=uint(z);c=uint(z>>32);}
+#ifdef RECIPROCAL
+ uint64_t inverse=0xfffffffffffffffful/uint64_t(w[4]);
+#endif
+ c=0u;for(int i=0;i<n;i++){uint64_t z=(uint64_t(a[i])<<s)|c;u[i]=uint(z);c=uint(z>>32);}u[n]=c;
+ for(int j=n-5;j>=0;j--){
+  uint64_t top=(uint64_t(u[j+5])<<32)|u[j+4];
+#ifdef RECIPROCAL
+  uint64_t qh=highProduct(top,inverse);uint64_t rh=top-qh*w[4];
+  if(rh>=w[4]){qh++;rh-=w[4];}
+#else
+  uint64_t qh=top/w[4];uint64_t rh=top-qh*w[4];
+#endif
+  if(qh>=B){qh=B-1ul;rh=top-qh*w[4];}
+  while(rh<B&&qh*w[3]>(rh<<32)+u[j+3]){qh--;rh+=w[4];}
+  uint64_t carry=0ul,borrow=0ul;
+  for(int i=0;i<5;i++){uint64_t p=qh*w[i]+carry;carry=p>>32;uint64_t t=uint64_t(uint(p))+borrow;uint old=u[j+i];u[j+i]=old-uint(t);borrow=uint64_t(uint64_t(old)<t);}
+  uint64_t t=carry+borrow;uint old=u[j+5];u[j+5]=old-uint(t);
+  if(uint64_t(old)<t){qh--;carry=0ul;for(int i=0;i<5;i++){uint64_t z=uint64_t(u[j+i])+w[i]+carry;u[j+i]=uint(z);carry=z>>32;}u[j+5]+=uint(carry);}
+  q[j]=uint(qh);
+ }
+}
+void main(){
+ uint lane=gl_GlobalInvocationID.x;if(lane>=pc.count)return;
+ uint x[5];for(uint i=0u;i<5u;i++)x[i]=buf.words[5u*lane+i];
+ uint inputs=pc.count*5u+(pc.layoutMode==0u?2u:pc.count)*pc.steps*10u;
+ uint stride=pc.steps/32u+5u;uint bits=0u;
+ const uint band[5]=uint[5](0x0u, 0x5f655680u, 0x8943acc4u, 0xf050fe93u, 0x2u);
+ for(uint n=0u;n<pc.steps;n++){
+  uint den[5],num[10],q[10];uint carry=0u;
+  for(int i=0;i<5;i++){uint t=D[i]+x[i];den[i]=t+carry;carry=uint(t<D[i])|uint(den[i]<t);}
+  for(uint i=0u;i<10u;i++){
+   uint p=pc.layoutMode==0u?((lane&1u)*pc.steps+n)*10u+i:(n*10u+i)*pc.count+lane;
+   num[i]=buf.words[pc.count*5u+p];
+  }
+  divide(num,den,q);modFixed(q,x);
+  if(pc.packed==0u){for(uint i=0u;i<5u;i++)buf.words[inputs+(lane*pc.steps+n)*5u+i]=x[i];}
+  else{
+   uint temp[5];for(int i=0;i<5;i++)temp[i]=x[i];uint digit=0u;
+   while(ge(temp,band)){subtract(temp,band);digit++;}
+   bits=(bits<<1u)|(digit&1u);
+   if((n&31u)==31u){buf.words[inputs+lane*stride+n/32u]=bits;bits=0u;}
+  }
+ }
+ if(pc.packed!=0u)for(uint i=0u;i<5u;i++)buf.words[inputs+lane*stride+pc.steps/32u+i]=x[i];
+}

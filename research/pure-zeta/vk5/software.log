@@ -1,0 +1,151 @@
+PASS: 100000 exact reciprocal quotient-digit estimates (CPU model)
+feedback.comp
+feedback.comp
+REFERENCE 65536 transitions; start=524265, packed=0; layout=2
+MODE baseline LAYOUT 2
+CONFIG count=1024 steps=64 packed=0 layout=1
+SOFTWARE CHECK ONLY (CPU), no GPU benchmark
+GPU: llvmpipe (LLVM 19.1.7, 256 bits), vendor=0x10005 device=0x0000
+shaderInt64=1
+ROUND 1 4.707 ms
+ROUND 2 3.598 ms
+ROUND 3 2.844 ms
+PASS: 65536 transitions per round, 4 verified rounds, all states
+MODE reciprocal LAYOUT 2
+CONFIG count=1024 steps=64 packed=0 layout=1
+SOFTWARE CHECK ONLY (CPU), no GPU benchmark
+GPU: llvmpipe (LLVM 19.1.7, 256 bits), vendor=0x10005 device=0x0000
+shaderInt64=1
+ROUND 1 2.503 ms
+ROUND 2 2.189 ms
+ROUND 3 2.358 ms
+PASS: 65536 transitions per round, 4 verified rounds, all states
+MODE reciprocal LAYOUT 2
+CONFIG count=1024 steps=64 packed=0 layout=1
+SOFTWARE CHECK ONLY (CPU), no GPU benchmark
+GPU: llvmpipe (LLVM 19.1.7, 256 bits), vendor=0x10005 device=0x0000
+shaderInt64=1
+ROUND 1 6.363 ms
+ROUND 2 3.360 ms
+ROUND 3 2.817 ms
+PASS: 65536 transitions per round, 4 verified rounds, all states
+MODE baseline LAYOUT 2
+CONFIG count=1024 steps=64 packed=0 layout=1
+SOFTWARE CHECK ONLY (CPU), no GPU benchmark
+GPU: llvmpipe (LLVM 19.1.7, 256 bits), vendor=0x10005 device=0x0000
+shaderInt64=1
+ROUND 1 3.088 ms
+ROUND 2 3.081 ms
+ROUND 3 2.947 ms
+PASS: 65536 transitions per round, 4 verified rounds, all states
+REFERENCE 524288 transitions; start=524201, packed=1; layout=0
+MODE baseline LAYOUT 0
+CONFIG count=4096 steps=128 packed=1 layout=0
+SOFTWARE CHECK ONLY (CPU), no GPU benchmark
+GPU: llvmpipe (LLVM 19.1.7, 256 bits), vendor=0x10005 device=0x0000
+shaderInt64=1
+ROUND 1 25.354 ms
+ROUND 2 24.654 ms
+ROUND 3 20.319 ms
+PASS: 524288 transitions per round, 4 verified rounds, packed output bits and final states
+MODE reciprocal LAYOUT 0
+CONFIG count=4096 steps=128 packed=1 layout=0
+SOFTWARE CHECK ONLY (CPU), no GPU benchmark
+GPU: llvmpipe (LLVM 19.1.7, 256 bits), vendor=0x10005 device=0x0000
+shaderInt64=1
+ROUND 1 18.097 ms
+ROUND 2 22.341 ms
+ROUND 3 17.502 ms
+PASS: 524288 transitions per round, 4 verified rounds, packed output bits and final states
+MODE reciprocal LAYOUT 0
+CONFIG count=4096 steps=128 packed=1 layout=0
+SOFTWARE CHECK ONLY (CPU), no GPU benchmark
+GPU: llvmpipe (LLVM 19.1.7, 256 bits), vendor=0x10005 device=0x0000
+shaderInt64=1
+ROUND 1 16.890 ms
+ROUND 2 19.476 ms
+ROUND 3 17.670 ms
+PASS: 524288 transitions per round, 4 verified rounds, packed output bits and final states
+MODE baseline LAYOUT 0
+CONFIG count=4096 steps=128 packed=1 layout=0
+SOFTWARE CHECK ONLY (CPU), no GPU benchmark
+GPU: llvmpipe (LLVM 19.1.7, 256 bits), vendor=0x10005 device=0x0000
+shaderInt64=1
+ROUND 1 33.816 ms
+ROUND 2 20.440 ms
+ROUND 3 22.534 ms
+PASS: 524288 transitions per round, 4 verified rounds, packed output bits and final states
+REFERENCE 524288 transitions; start=524201, packed=1; layout=1
+MODE baseline LAYOUT 1
+CONFIG count=4096 steps=128 packed=1 layout=1
+SOFTWARE CHECK ONLY (CPU), no GPU benchmark
+GPU: llvmpipe (LLVM 19.1.7, 256 bits), vendor=0x10005 device=0x0000
+shaderInt64=1
+ROUND 1 23.661 ms
+ROUND 2 22.914 ms
+ROUND 3 19.686 ms
+PASS: 524288 transitions per round, 4 verified rounds, packed output bits and final states
+MODE reciprocal LAYOUT 1
+CONFIG count=4096 steps=128 packed=1 layout=1
+SOFTWARE CHECK ONLY (CPU), no GPU benchmark
+GPU: llvmpipe (LLVM 19.1.7, 256 bits), vendor=0x10005 device=0x0000
+shaderInt64=1
+ROUND 1 17.421 ms
+ROUND 2 17.178 ms
+ROUND 3 25.842 ms
+PASS: 524288 transitions per round, 4 verified rounds, packed output bits and final states
+MODE reciprocal LAYOUT 1
+CONFIG count=4096 steps=128 packed=1 layout=1
+SOFTWARE CHECK ONLY (CPU), no GPU benchmark
+GPU: llvmpipe (LLVM 19.1.7, 256 bits), vendor=0x10005 device=0x0000
+shaderInt64=1
+ROUND 1 20.817 ms
+ROUND 2 18.038 ms
+ROUND 3 16.126 ms
+PASS: 524288 transitions per round, 4 verified rounds, packed output bits and final states
+MODE baseline LAYOUT 1
+CONFIG count=4096 steps=128 packed=1 layout=1
+SOFTWARE CHECK ONLY (CPU), no GPU benchmark
+GPU: llvmpipe (LLVM 19.1.7, 256 bits), vendor=0x10005 device=0x0000
+shaderInt64=1
+ROUND 1 22.284 ms
+ROUND 2 27.866 ms
+ROUND 3 22.896 ms
+PASS: 524288 transitions per round, 4 verified rounds, packed output bits and final states
+REFERENCE 524288 transitions; start=524201, packed=1; layout=2
+MODE baseline LAYOUT 2
+CONFIG count=4096 steps=128 packed=1 layout=1
+SOFTWARE CHECK ONLY (CPU), no GPU benchmark
+GPU: llvmpipe (LLVM 19.1.7, 256 bits), vendor=0x10005 device=0x0000
+shaderInt64=1
+ROUND 1 27.928 ms
+ROUND 2 22.825 ms
+ROUND 3 20.740 ms
+PASS: 524288 transitions per round, 4 verified rounds, packed output bits and final states
+MODE reciprocal LAYOUT 2
+CONFIG count=4096 steps=128 packed=1 layout=1
+SOFTWARE CHECK ONLY (CPU), no GPU benchmark
+GPU: llvmpipe (LLVM 19.1.7, 256 bits), vendor=0x10005 device=0x0000
+shaderInt64=1
+ROUND 1 22.929 ms
+ROUND 2 18.995 ms
+ROUND 3 24.901 ms
+PASS: 524288 transitions per round, 4 verified rounds, packed output bits and final states
+MODE reciprocal LAYOUT 2
+CONFIG count=4096 steps=128 packed=1 layout=1
+SOFTWARE CHECK ONLY (CPU), no GPU benchmark
+GPU: llvmpipe (LLVM 19.1.7, 256 bits), vendor=0x10005 device=0x0000
+shaderInt64=1
+ROUND 1 23.088 ms
+ROUND 2 21.466 ms
+ROUND 3 17.138 ms
+PASS: 524288 transitions per round, 4 verified rounds, packed output bits and final states
+MODE baseline LAYOUT 2
+CONFIG count=4096 steps=128 packed=1 layout=1
+SOFTWARE CHECK ONLY (CPU), no GPU benchmark
+GPU: llvmpipe (LLVM 19.1.7, 256 bits), vendor=0x10005 device=0x0000
+shaderInt64=1
+ROUND 1 34.028 ms
+ROUND 2 26.583 ms
+ROUND 3 20.414 ms
+PASS: 524288 transitions per round, 4 verified rounds, packed output bits and final states
