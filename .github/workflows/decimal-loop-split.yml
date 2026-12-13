@@ -1,0 +1,30 @@
+name: Decimal Loop split stage research
+on:
+  push:
+    branches:
+      - decimal-loop/large-file-research-20261213
+    paths:
+      - 'research/pure-zeta/wasm/full-engine-split.c'
+      - 'research/pure-zeta/wasm/split-test.mjs'
+      - '.github/workflows/decimal-loop-split.yml'
+permissions:
+  contents: read
+jobs:
+  split:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build split engine and verify
+        run: |
+          if ! command -v clang >/dev/null || ! command -v wasm-ld >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y clang lld
+          fi
+          cd research/pure-zeta/wasm
+          flags="--target=wasm32 -O3 -nostdlib -fno-builtin -Wl,--no-entry -Wl,--export-memory -Wl,--export=key_ptr -Wl,--export=result_ptr -Wl,--export=clear_private"
+          clang $flags -Wl,--export=generate full-engine-cubic.c -o full-engine-cubic.wasm
+          clang $flags -Wl,--export=prepare -Wl,--export=finish full-engine-split.c -o full-engine-split.wasm
+          node split-test.mjs
