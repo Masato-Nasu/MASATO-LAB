@@ -29,3 +29,4 @@ jobs:
           clang $flags full-engine-cubic.c -o full-engine-cubic.wasm
           clang $flags -DDECIMAL_TRACE -Wl,--export=trace_ptr full-engine-cubic.c -o full-engine-trace.wasm
           node endurance-test.mjs
+          node stream-bench.mjs
