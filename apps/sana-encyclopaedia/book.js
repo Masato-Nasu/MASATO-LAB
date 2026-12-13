@@ -5,8 +5,39 @@ let catalogReady=false,catalogLoading=false;
 const src=k=>'pages/'+(typeof k==='number'?String(k).padStart(3,'0'):k)+'.svg'+(k==='cover'?'?v=20261206g':k==='contents-04'?'?v=20261212a':k==='contents-03'?'?v=20261207a':k==='title'?'?v=20261206d':typeof k==='number'&&k>=1&&k<=10?'?v=20261206h':typeof k==='number'&&k>=11&&k<=15?'?v=20261211a':typeof k==='number'&&k>=16&&k<=25?'?v=20261206f':'');
 const pageLabel=k=>typeof k==='number'?String(k).padStart(3,'0'):k==='cover'?'◆':k==='contents'?'≡ 1':k==='title'?'◇':'≡ '+Number(k.slice(9));
 function uiSymbol(k,w){return '<svg class="ui-glyph" viewBox="0 0 '+w+' 10" aria-hidden="true"><use href="ui.svg#'+k+'"/></svg>';}
-function leaf(k){if(k===null){let d=document.createElement('div');d.className='blank';d.setAttribute('aria-hidden','true');return d;}let img=document.createElement('img');img.className='leaf'+(k==='cover'?' cover':'');img.src=src(k);img.alt=k==='cover'?'shiuhyoro':k==='title'?'ntejikahyaro':toc.includes(k)?'jikumoro '+pageLabel(k):'jipero '+pageLabel(k);img.draggable=false;img.width=190;img.height=260;return img;}
+function leaf(k,observe){if(k===null){let d=document.createElement('div');d.className='blank';d.setAttribute('aria-hidden','true');return d;}let img=document.createElement('img');img.className='leaf'+(k==='cover'?' cover':'');if(observe)observe(img);img.src=src(k);img.alt=k==='cover'?'shiuhyoro':k==='title'?'ntejikahyaro':toc.includes(k)?'jikumoro '+pageLabel(k):'jipero '+pageLabel(k);img.draggable=false;img.width=190;img.height=260;return img;}
 function pair(){if(current==='cover')return ['cover'];if(single)return [current];if(toc.length>1&&toc.includes(current))return [current];if(toc.length>1&&current===1)return [null,1];if(current==='contents'||current===1)return ['contents',pages.length?1:null];let n=Number(current);if(n%2)n--;return [n,pages.some(p=>p.number===n+1)?n+1:null];}
+let pageImageGeneration=0,failedPageImages=new Map(),pageRetrySequence=0;
+function updatePageImageStatus(){
+ $('retryPage').hidden=failedPageImages.size===0;
+ $('imageStatus').textContent=failedPageImages.size?'Page image unavailable':'';
+}
+function appendReaderPages(container,spread){
+ const generation=++pageImageGeneration;
+ failedPageImages=new Map();updatePageImageStatus();
+ for(const k of spread){
+  container.append(leaf(k,img=>{
+   img.addEventListener('error',()=>{
+    if(generation!==pageImageGeneration)return;
+    failedPageImages.set(k,img);updatePageImageStatus();
+   });
+   img.addEventListener('load',()=>{
+    if(generation!==pageImageGeneration)return;
+    failedPageImages.delete(k);updatePageImageStatus();
+   });
+  }));
+ }
+}
+function retryPageImages(){
+ if(!catalogReady||!failedPageImages.size)return;
+ const pending=[...failedPageImages];
+ failedPageImages.clear();updatePageImageStatus();
+ $('reader').focus({preventScroll:true});
+ for(const [k,img] of pending){
+  const url=src(k),token=Date.now()+'-'+(++pageRetrySequence);
+  img.src=url+(url.includes('?')?'&':'?')+'retry='+token;
+ }
+}
 let indexedPages=null,referenceIndex=null;
 function buildReferenceIndex(entries){
  const byNumber=new Map(),byId=new Map(),incoming=new Map();
@@ -30,12 +61,13 @@ function referencesForSpread(spread){
  }
  return [...ids].map(id=>byId.get(id)).filter(page=>page&&!spread.includes(page.number));
 }
-function render(){const pp=pair(),d=document.createElement('div');d.className='spread'+(pp.length===1?' single':'')+(current==='cover'?' closed':'');pp.forEach(k=>d.append(leaf(k)));$('reader').replaceChildren(d);$('jump').value=String(current);$('mode').innerHTML=uiSymbol(single?'spread':'single',single?155:130);$('mode').setAttribute('aria-label',single?'kurahimise-vami':'chiiiro jipero');$('mode').setAttribute('aria-pressed',String(single));
+function render(){const pp=pair(),d=document.createElement('div');d.className='spread'+(pp.length===1?' single':'')+(current==='cover'?' closed':'');appendReaderPages(d,pp);$('reader').replaceChildren(d);$('jump').value=String(current);$('mode').innerHTML=uiSymbol(single?'spread':'single',single?155:130);$('mode').setAttribute('aria-label',single?'kurahimise-vami':'chiiiro jipero');$('mode').setAttribute('aria-pressed',String(single));
 const a=navKeys(),index=a.indexOf(activeKey());$('previous').disabled=index<=0;$('next').disabled=index>=a.length-1;$('status').textContent=pp.filter(x=>x!==null).map(pageLabel).join(' — ');const ref=$('references');ref.replaceChildren();const rr=referencesForSpread(pp);if(rr.length){const label=document.createElement('span');label.innerHTML=uiSymbol('references',95);label.setAttribute('aria-label','ushosanro');ref.append(label);for(const target of rr){const a=document.createElement('a');a.href='#'+target.number;a.textContent=pageLabel(target.number);a.addEventListener('click',e=>{e.preventDefault();go(target.number);});ref.append(a);}}}
 function activeKey(){if(single||current==='cover'||(toc.length>1&&(toc.includes(current)||current===1)))return current;if(current==='contents'||current===1)return 'contents';return current-current%2;}
 function navKeys(){return single?keys:keys.filter(k=>typeof k!=='number'||k%2===0||(toc.length>1&&k===1));}
 function go(k){if(!catalogReady||!keys.includes(k))return;current=k;history.replaceState(null,'','#'+k);render();}
 function step(d){const a=navKeys(),n=a.indexOf(activeKey())+d;if(n>=0&&n<a.length)go(a[n]);}
+$('retryPage').onclick=retryPageImages;
 $('previous').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('cover').onclick=()=>go('cover');$('contents').onclick=()=>go('contents');$('jump').onchange=()=>go(/^\d+$/.test($('jump').value)?Number($('jump').value):$('jump').value);$('mode').onclick=()=>{if(!catalogReady)return;single=!single;render();};
 document.addEventListener('keydown',e=>{if(['SELECT','INPUT','BUTTON'].includes(e.target.tagName))return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);go(/^\d+$/.test(h)?Number(h):h);});
