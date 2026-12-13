@@ -24,4 +24,11 @@ try{
     console.log('BYTE MATCH',key,bits,bytes,'JS ms',jsMs.toFixed(2),'native',native)
   }
   console.log('PASS: GMP exact byte comparison (seven public keys)')
+  const cached=join(dir,'native-cache-bench')
+  execFileSync('g++',['-O3','-DNDEBUG','-std=c++17','research/pure-zeta/native-cache-bench.cpp','-lgmpxx','-lgmp','-o',cached],{stdio:'inherit'})
+  const actual=execFileSync(cached,[],{maxBuffer:1024*1024,stdio:['ignore','pipe','inherit']})
+  const keys=['8abcde0123456789abcdef0123456789','deadbeefdeadbeef0123456789abcdef','80000000000000000000000000000000','8abcde0123456789abcdef0123456789']
+  const expected=Buffer.concat(keys.map(k=>Buffer.from(generatePureZeta(BigInt('0x'+k),128,65536*8,40))))
+  assert.deepEqual(actual,expected)
+  console.log('PASS: native persistent cache, four consecutive blocks, byte exact')
 }finally{await rm(dir,{recursive:true,force:true})}
