@@ -79,75 +79,114 @@ async function transactional(sink, signal, operation) {
   }
 }
 
-export async function encryptStream(source, sink, password, progress=()=>{}, signal) {
+// Keep at most two records in flight by default. Ordered writes preserve PZ49.
+function defaultConcurrency() {
+  const cores=globalThis.navigator?.hardwareConcurrency??1
+  const memory=globalThis.navigator?.deviceMemory??4
+  return cores>=4&&memory>=4?2:1
+}
+async function orderedBlocks(plan,sink,progress,signal,concurrency,processBlock) {
+  if(!Number.isInteger(concurrency)||concurrency<1||concurrency>4)throw Error('invalid-concurrency')
+  const controller=new AbortController()
+  const abort=()=>controller.abort(signal.reason)
+  signal?.addEventListener('abort',abort,{once:true})
+  if(signal?.aborted)abort()
+  const active=controller.signal
+  const sessions=[]
+  try{
+    active.throwIfAborted()
+    for(let i=0;i<Math.min(concurrency,plan.count);i++)sessions.push(createPureZetaSession())
+    for(let base=0;base<plan.count;base+=concurrency){
+      active.throwIfAborted()
+      const count=Math.min(concurrency,plan.count-base)
+      const jobs=Array.from({length:count},(_,lane)=>(async()=>{
+        try{
+          active.throwIfAborted()
+          return await processBlock(base+lane,sessions[lane],active)
+        }catch(error){controller.abort(error);throw error}
+      })())
+      const settled=await Promise.allSettled(jobs)
+      try{
+        active.throwIfAborted()
+        for(let lane=0;lane<count;lane++){
+          active.throwIfAborted()
+          const item=settled[lane]
+          if(item.status==='rejected')throw item.reason
+          await sink.write(item.value)
+          active.throwIfAborted()
+          const b=plan.block(base+lane)
+          progress(b.offset+b.length,plan.size)
+        }
+      }finally{
+        for(const item of settled)if(item.status==='fulfilled')item.value.fill(0)
+      }
+    }
+  }finally{
+    for(const session of sessions)session.close()
+    signal?.removeEventListener('abort',abort)
+  }
+}
+
+export async function encryptStream(source,sink,password,progress=()=>{},signal,concurrency=defaultConcurrency()) {
   return transactional(sink,signal,async()=>{
-    const plan = streamPlan(source.size)
-    const salt = crypto.getRandomValues(new Uint8Array(saltBytes))
-    const header = join(magic,salt,uint64(plan.size))
-    const {auth,numeric} = await derive(password,salt)
-    const headerTag = await sign(auth,headerMessage(header))
+    const plan=streamPlan(source.size)
+    const salt=crypto.getRandomValues(new Uint8Array(saltBytes))
+    const header=join(magic,salt,uint64(plan.size))
+    const {auth,numeric}=await derive(password,salt)
+    const headerTag=await sign(auth,headerMessage(header))
     signal?.throwIfAborted()
     await sink.write(join(header,headerTag))
-    const session = createPureZetaSession()
-    try {
-    for(let index=0;index<plan.count;index++){
-      signal?.throwIfAborted()
-      const b = plan.block(index)
-      const key = await numeric(index)
-      const input = await read(source,b.offset,b.length)
+    await orderedBlocks(plan,sink,progress,signal,concurrency,async(index,session,active)=>{
+      const b=plan.block(index),key=await numeric(index)
+      const input=await read(source,b.offset,b.length)
       let ciphertext
-      try {
-        signal?.throwIfAborted()
-        ciphertext = await session.run(input,key,()=>{},signal)
-        const tag = await sign(auth,recordMessage(headerTag,index,ciphertext))
-        signal?.throwIfAborted()
-        await sink.write(join(ciphertext,tag))
-      } finally {
-        if(input.byteLength) input.fill(0)
+      try{
+        active.throwIfAborted()
+        ciphertext=await session.run(input,key,()=>{},active)
+        const tag=await sign(auth,recordMessage(headerTag,index,ciphertext))
+        active.throwIfAborted()
+        return join(ciphertext,tag)
+      }finally{
+        if(input.byteLength)input.fill(0)
         ciphertext?.fill(0)
       }
-      progress(b.offset+b.length,plan.size)
-    }
-    } finally { session.close() }
+    })
     return {bytes:plan.packetBytes}
   })
 }
 
-export async function decryptStream(source, sink, password, progress=()=>{}, signal) {
+export async function decryptStream(source,sink,password,progress=()=>{},signal,concurrency=defaultConcurrency()) {
   return transactional(sink,signal,async()=>{
-    if(source.size<prefixBytes || source.size>streamPlan(maxStreamBytes).packetBytes) throw Error('invalid-packet')
-    const prefix = await read(source,0,prefixBytes)
-    const header = prefix.subarray(0,headerBytes)
-    if(!magic.every((v,i)=>v===header[i])) throw Error('invalid-packet')
-    const size = new DataView(header.buffer,header.byteOffset,header.byteLength).getBigUint64(sizeOffset)
-    if(size>BigInt(maxStreamBytes)) throw Error('invalid-packet')
-    const plan = streamPlan(Number(size))
-    if(source.size!==plan.packetBytes) throw Error('invalid-packet-size')
-    const {auth,numeric} = await derive(password,header.slice(magic.length,sizeOffset))
-    const headerTag = prefix.subarray(headerBytes)
+    if(source.size<prefixBytes||source.size>streamPlan(maxStreamBytes).packetBytes)throw Error('invalid-packet')
+    const prefix=await read(source,0,prefixBytes)
+    const header=prefix.subarray(0,headerBytes)
+    if(!magic.every((v,i)=>v===header[i]))throw Error('invalid-packet')
+    const size=new DataView(header.buffer,header.byteOffset,header.byteLength).getBigUint64(sizeOffset)
+    if(size>BigInt(maxStreamBytes))throw Error('invalid-packet')
+    const plan=streamPlan(Number(size))
+    if(source.size!==plan.packetBytes)throw Error('invalid-packet-size')
+    const {auth,numeric}=await derive(password,header.slice(magic.length,sizeOffset))
+    const headerTag=prefix.subarray(headerBytes)
     await verify(auth,headerTag,headerMessage(header))
-    const session = createPureZetaSession()
-    try {
-    for(let index=0;index<plan.count;index++){
-      signal?.throwIfAborted()
+    await orderedBlocks(plan,sink,progress,signal,concurrency,async(index,session,active)=>{
       const b=plan.block(index)
       const record=await read(source,b.packetOffset,b.length+tagBytes)
       const ciphertext=record.slice(0,b.length)
       let clear
-      try {
+      try{
         await verify(auth,record.subarray(b.length),recordMessage(headerTag,index,ciphertext))
         const key=await numeric(index)
-        signal?.throwIfAborted()
-        clear=await session.run(ciphertext,key,()=>{},signal)
-        signal?.throwIfAborted()
-        await sink.write(clear)
-      } finally {
-        if(ciphertext.byteLength) ciphertext.fill(0)
+        active.throwIfAborted()
+        clear=await session.run(ciphertext,key,()=>{},active)
+        active.throwIfAborted()
+        const result=clear
+        clear=undefined
+        return result
+      }finally{
+        if(ciphertext.byteLength)ciphertext.fill(0)
         clear?.fill(0)
       }
-      progress(b.offset+b.length,plan.size)
-    }
-    } finally { session.close() }
+    })
     return {bytes:plan.size}
   })
 }
