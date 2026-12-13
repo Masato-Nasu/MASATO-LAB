@@ -40,5 +40,7 @@ jobs:
           fi
           clang --version
           cd research/pure-zeta/wasm
-          clang --target=wasm32 -O3 -nostdlib -fno-builtin -Wl,--no-entry -Wl,--export-memory -Wl,--export=key_ptr -Wl,--export=result_ptr -Wl,--export=max_bytes -Wl,--export=generate full-engine.c -o full-engine.wasm
+          clang --target=wasm32 -O3 -nostdlib -fno-builtin -Wl,--no-entry -Wl,--export-memory -Wl,--export=key_ptr -Wl,--export=result_ptr -Wl,--export=max_bytes -Wl,--export=generate -Wl,--export=clear_private full-engine.c -o full-engine.wasm
           node full-engine-test.mjs
+          cd ../../..
+          DECIMAL_LOOP_WASM=1 node research/pure-zeta/large-file-integration.mjs
