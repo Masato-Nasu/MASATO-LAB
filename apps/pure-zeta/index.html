@@ -4,15 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#faf9f6">
-<meta name="description" content="DECIMAL LOOPの研究用文章暗号化・復号アプリ">
+<meta name="description" content="DECIMAL LOOPの研究用文章・ファイル暗号化・復号アプリ">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; worker-src 'self'; manifest-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>DECIMAL LOOP | App</title>
 <link rel="manifest" href="./manifest.webmanifest?v=5">
 <link rel="icon" href="./icon-192.png?v=5">
 <link rel="apple-touch-icon" href="./icon-192.png?v=5">
-<link rel="stylesheet" href="./style.css?v=4">
-<script type="module" src="./app.mjs?v=5"></script>
+<link rel="stylesheet" href="./style.css?v=7">
+<script type="module" src="./app.mjs?v=7"></script>
 </head>
 <body class="app">
 <header class="site">
@@ -24,7 +24,7 @@
 </header>
 <main>
   <h1>DECIMAL LOOP</h1>
-  <p id="use-note" data-en="Research demo for text. Processing stays in your browser.">文章専用の研究用アプリです。処理はブラウザー内で完結します。</p>
+  <p id="use-note" data-en="Research demo for text and files. Processing stays in your browser. Do not use confidential data.">文章・ファイル対応の研究用アプリです。処理はブラウザー内で完結します。機密データは使用しないでください。</p>
   <section class="workbench" aria-label="DECIMAL LOOP">
     <div class="tabs" role="tablist" aria-label="DECIMAL LOOP">
       <button type="button" role="tab" id="encrypt-tab" aria-selected="true" aria-controls="panel" data-en="Encrypt">暗号化</button>
@@ -35,8 +35,17 @@
         <fieldset id="controls">
           <legend class="sr-only" data-en="Input">入力</legend>
           <div class="input-row">
+            <label for="input-kind" data-en="Input type">入力形式</label>
+            <select id="input-kind"><option value="text" data-en="Text">文章</option><option value="file" data-en="File (up to 1 MiB)">ファイル（最大1 MiB）</option></select>
+          </div>
+          <div class="input-row" id="text-input">
             <label for="source" id="source-label">文章</label>
             <textarea id="source" rows="6" spellcheck="false"></textarea>
+          </div>
+          <div class="input-row" id="file-input" hidden>
+            <label for="file-source" id="file-label">ファイル</label>
+            <input id="file-source" type="file">
+            <p data-en="Large files may take a long time. Keep this page open.">大きなファイルは処理に時間がかかります。ページを閉じずにお待ちください。</p>
           </div>
           <div class="input-row">
             <label for="password" data-en="Passphrase">合言葉</label>
@@ -50,6 +59,9 @@
           <label for="output" data-en="Result">結果</label>
           <textarea id="output" rows="4" readonly spellcheck="false"></textarea>
           <button type="button" id="copy" hidden data-en="Copy result">結果をコピー</button>
+        </div>
+        <div id="file-result" class="input-row" hidden>
+          <a class="primary" id="download" data-en="Save file">ファイルを保存</a>
         </div>
       </form>
     </div>

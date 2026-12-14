@@ -1,8 +1,8 @@
 const prefix = 'masato-pure-zeta-'
-const cacheName = prefix + 'v5'
+const cacheName = prefix + 'v7'
 const base = self.registration.scope
 const shell = [
-  './', './app.mjs?v=5', './language.mjs', './style.css?v=4', './container-core.mjs?v=3',
+  './', './app.mjs?v=7', './language.mjs', './style.css?v=7', './container-core.mjs?v=3',
   './worker-client.mjs?v=3', './worker.mjs', './recurrence.mjs', './manifest.webmanifest?v=5',
   './icon-192.png?v=5', './icon-512.png?v=5',
 ].map(path => new URL(path, base).href)

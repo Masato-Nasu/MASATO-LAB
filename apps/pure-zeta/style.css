@@ -43,3 +43,7 @@ button:disabled{opacity:.62;cursor:wait}
 #copy{justify-self:start}
 #status:empty{display:none}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+#input-kind,input[type=file]{min-width:0;max-width:100%;width:100%;font:inherit;color:var(--text)}
+#input-kind{background:var(--paper);border:1px solid var(--line);border-radius:.22rem;padding:.45rem .6rem}
+#file-result .primary{justify-self:start;overflow-wrap:anywhere}
