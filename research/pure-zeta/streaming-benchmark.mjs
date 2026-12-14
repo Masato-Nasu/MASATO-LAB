@@ -16,6 +16,8 @@ const wasmPath=process.env.DECIMAL_LOOP_WASM_PATH?resolve(process.env.DECIMAL_LO
 const plan=streamPlan(size)
 assert.ok(size>0&&size<=maxStreamBytes)
 assert.ok(Number.isInteger(lanes)&&lanes>=1&&lanes<=4)
+const decryptLanes=process.env.DECIMAL_LOOP_DECRYPT_LANES?.split(',').map(Number)??[lanes]
+assert.ok(decryptLanes.length>=1&&decryptLanes.length<=4&&decryptLanes.every(n=>Number.isInteger(n)&&n>=1&&n<=4))
 let counts={js:0,wasm:0}
 globalThis.Worker=class{
   constructor(url){
@@ -77,7 +79,7 @@ const controller=new AbortController()
 const cancel=()=>controller.abort(Error('cancelled'))
 process.on('SIGINT',cancel);process.on('SIGTERM',cancel)
 const results=[]
-async function measure(label,fn){
+async function measure(label,fn,runLanes=lanes){
   counts={js:0,wasm:0};let last=0,reported=performance.now(),start=reported,peakRss=process.memoryUsage().rss
   const timer=setInterval(()=>{peakRss=Math.max(peakRss,process.memoryUsage().rss)},250)
   try{
@@ -89,7 +91,7 @@ async function measure(label,fn){
     const seconds=(performance.now()-start)/1000
     assert.equal(counts.js+counts.wasm,plan.count)
     if(wasmPath)assert.ok(counts.wasm>0,'WASM never executed')
-    const r={label,size,lanes,seconds,MBps:size/seconds/1e6,backends:{...counts},peakSampledRssBytes:peakRss,processMaxRssKiB:process.resourceUsage().maxRSS,availableParallelism:availableParallelism()}
+    const r={label,size,lanes:runLanes,seconds,MBps:size/seconds/1e6,backends:{...counts},peakSampledRssBytes:peakRss,processMaxRssKiB:process.resourceUsage().maxRSS,availableParallelism:availableParallelism()}
     results.push(r);console.log('MEASURE',JSON.stringify(r))
   }finally{clearInterval(timer)}
 }
@@ -107,9 +109,13 @@ try{
   const input=await source('fixture.bin'),encrypted=await sink('packet.pz49')
   try{await measure('encrypt',progress=>encryptStream(input,encrypted,password,progress,controller.signal,lanes,factory))}finally{await input.close()}
   assert.equal((await stat(encrypted.path)).size,plan.packetBytes)
-  const packet=await source('packet.pz49'),restored=await sink('restored.bin')
-  try{await measure('decrypt',progress=>decryptStream(packet,restored,password,progress,controller.signal,lanes,factory))}finally{await packet.close()}
-  const actual=await sha(restored.path)
-  assert.equal(actual,expected)
-  console.log('PASS',JSON.stringify({size,sha256:actual,packetBytes:plan.packetBytes,maxRead,maxWrite,results}))
+  // Decrypt the exact same authenticated packet with every requested worker count.
+  // Remove each restored file after hashing to keep disk use bounded.
+  for(const n of decryptLanes){
+    const packet=await source('packet.pz49'),restored=await sink('restored.bin')
+    try{await measure('decrypt',progress=>decryptStream(packet,restored,password,progress,controller.signal,n,factory),n)}finally{await packet.close()}
+    assert.equal(await sha(restored.path),expected)
+    await rm(restored.path)
+  }
+  console.log('PASS',JSON.stringify({size,sha256:expected,packetBytes:plan.packetBytes,maxRead,maxWrite,results}))
 }finally{process.off('SIGINT',cancel);process.off('SIGTERM',cancel);await rm(dir,{recursive:true,force:true})}

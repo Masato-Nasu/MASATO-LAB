@@ -13,7 +13,7 @@ import {createWasmGenerator} from '../research/pure-zeta/wasm/wasm-generator.mjs
 
 const exec=promisify(execFile)
 const compiler=process.env.DECIMAL_LOOP_CLANG??'clang'
-test('WASM public log and SIMD: matched keys, certified outputs, cold and warm timings',{timeout:300000},async t=>{
+test('WASM public log and SIMD: matched keys, certified outputs, cold and warm timings',{timeout:420000},async t=>{
   const dir=await mkdtemp(join(tmpdir(),'decimal-loop-compare-'))
   try {
     try {await exec(compiler,['--version'])}
@@ -72,5 +72,18 @@ test('WASM public log and SIMD: matched keys, certified outputs, cold and warm t
     }
     const median=a=>{const x=[...a].sort((a,b)=>a-b);return (x[2]+x[3])/2}
     console.log('WASM VARIANTS PASS',JSON.stringify(engines.map(e=>({name:e.name,moduleBytes:e.moduleBytes,coldMs:e.coldMs,warmMs:e.samples,medianWarmMs:median(e.samples),warmMBps:65536/median(e.samples)/1000}))))
+    // Same PZ49 packet for 1/2/4-worker decryption, real disk and real SIMD workers.
+    // A 4MiB file is intentionally small enough for CI, not a 100GB validation.
+    const script=fileURLToPath(new URL('../research/pure-zeta/streaming-benchmark.mjs',import.meta.url))
+    const env={...process.env,DECIMAL_LOOP_WASM_PATH:join(dir,'public-log-narrow-simd.wasm'),DECIMAL_LOOP_DECRYPT_LANES:'1,2,4'}
+    const {stdout}=await exec(process.execPath,[script,'4194304','2'],{env,timeout:200000,maxBuffer:1024*1024})
+    const line=stdout.split('\n').find(s=>s.startsWith('PASS '))
+    assert.ok(line,stdout)
+    const result=JSON.parse(line.slice(5))
+    assert.equal(result.size,4194304)
+    assert.deepEqual(result.results.map(r=>[r.label,r.lanes]),[['encrypt',2],['decrypt',1],['decrypt',2],['decrypt',4]])
+    for(const r of result.results){assert.equal(r.backends.js+r.backends.wasm,64);assert.ok(r.backends.wasm>0)}
+    console.log('WASM SIMD DISK',line)
+
   }finally{await rm(dir,{recursive:true,force:true})}
 })
