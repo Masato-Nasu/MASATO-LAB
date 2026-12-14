@@ -1,5 +1,5 @@
 import { decryptFile, encryptFile, maxFileBytes, maxTextBytes, maxPacketBytes, packetVersion } from './container-core.mjs?v=8'
-import { supported as streamSupported, validateSize, suggestedName, runLocalStream } from './browser-stream.mjs?v=9'
+import { supported as streamSupported, validateSize, suggestedName, runLocalStream } from './browser-stream.mjs?v=10'
 import { translate as t } from './language.mjs'
 
 const $ = id => document.getElementById(id)

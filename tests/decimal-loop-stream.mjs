@@ -6,8 +6,8 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {createHash,webcrypto} from 'node:crypto'
 import {generatePureZeta} from '../apps/pure-zeta/recurrence.mjs'
-import {streamPlan,maxStreamBytes,blockBytes} from '../apps/pure-zeta/stream-container.mjs?v=9'
-import {runLocalStream,validateSize,suggestedName} from '../apps/pure-zeta/browser-stream.mjs?v=9'
+import {streamPlan,maxStreamBytes,blockBytes} from '../apps/pure-zeta/stream-container.mjs?v=10'
+import {runLocalStream,validateSize,suggestedName} from '../apps/pure-zeta/browser-stream.mjs?v=10'
 
 test('100GB plan, exact last-record bounds and no allocation proportional to file size',()=>{
   const p=streamPlan(100_000_000_000)

@@ -1,6 +1,6 @@
 // Browser-only local-file adapter for the PZ49 experimental format.
 // No network, no complete-file buffers. Original source must never be overwritten.
-import {encryptStream,decryptStream,streamPlan,maxStreamBytes} from './stream-container.mjs?v=9'
+import {encryptStream,decryptStream,streamPlan,maxStreamBytes} from './stream-container.mjs?v=10'
 export {maxStreamBytes}
 export function supported(scope=globalThis){
   return typeof scope.showOpenFilePicker==='function' && typeof scope.showSaveFilePicker==='function'

@@ -179,7 +179,9 @@ export async function decryptStream(source,sink,password,progress=()=>{},signal,
         active.throwIfAborted()
         clear=await session.run(ciphertext,key,()=>{},active)
         active.throwIfAborted()
-        const result=clear
+        // In-place/native sessions may return a view of the input buffer.
+        // Preserve the output before the finally block wipes that buffer.
+        const result=clear.buffer===ciphertext.buffer?clear.slice():clear
         clear=undefined
         return result
       }finally{
