@@ -15,7 +15,7 @@ test('file picker, PZ47 and original text mode', async()=>{
   for(const id of ['input-kind','text-input','file-input','file-source','file-result','download'])assert.match(html,new RegExp('id="'+id+'"'))
   assert.match(html,/type="file"/)
   assert.match(html,/connect-src 'none'/)
-  for(const path of ['./app.mjs?v=8','./style.css?v=7','./container-core.mjs?v=8'])assert.ok(sw.includes(path))
+  for(const path of ['./app.mjs?v=9','./style.css?v=9','./container-core.mjs?v=8'])assert.ok(sw.includes(path))
   const elements=new Map()
   class Element{
     constructor(id){this.id=id;this.value='';this.hidden=false;this.disabled=false;this.files=[];this.attrs=new Map();this.listeners={};this.textContent='';this.dataset={}}
@@ -56,7 +56,7 @@ test('file picker, PZ47 and original text mode', async()=>{
   URL.createObjectURL=blob=>{const u='blob:test/'+seq++;saved.set(u,blob);return u}
   URL.revokeObjectURL=u=>saved.delete(u)
   try{
-    await import(new URL('app.mjs?v=8',appURL))
+    await import(new URL('app.mjs?v=9',appURL))
     const core=await import(new URL('container-core.mjs?v=8',appURL))
     const password='public-regression-password'
     const sha=async blob=>createHash('sha256').update(new Uint8Array(await blob.arrayBuffer())).digest('hex')

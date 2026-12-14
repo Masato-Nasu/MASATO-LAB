@@ -1,4 +1,5 @@
 import { decryptFile, encryptFile, maxFileBytes, maxTextBytes, maxPacketBytes, packetVersion } from './container-core.mjs?v=8'
+import { supported as streamSupported, validateSize, suggestedName, runLocalStream } from './browser-stream.mjs?v=9'
 import { translate as t } from './language.mjs'
 
 const $ = id => document.getElementById(id)
@@ -14,6 +15,7 @@ const fileSource = $('file-source')
 const fileResult = $('file-result')
 const download = $('download')
 let downloadUrl
+let streamInput, pickingStream = false
 const tabs = [$('encrypt-tab'), $('decrypt-tab')]
 const drafts = { encrypt: '', decrypt: '' }
 const tokenPrefix = /^PZ4[78]\./
@@ -69,15 +71,43 @@ function resetOutput() {
   copy.hidden = true
 }
 
+function clearStreamInput() {
+  streamInput = undefined
+  $('stream-name').textContent = ''
+}
 function updateInputKind() {
   const isFile = kind.value === 'file'
+  const isStream = kind.value === 'stream'
   $('file-input').hidden = !isFile
-  $('text-input').hidden = isFile
+  $('stream-input').hidden = !isStream
+  $('text-input').hidden = kind.value !== 'text'
+  clearStreamInput()
+  $('stream-pick').disabled = !streamSupported()
+  $('stream-unsupported').hidden = streamSupported()
   fileSource.accept = mode === 'decrypt' ? '.pzexp' : ''
   resetOutput()
   setStatus('')
 }
 kind.addEventListener('change', updateInputKind)
+$('stream-pick').addEventListener('click', async () => {
+  if (fields.disabled || pickingStream || !streamSupported()) return
+  pickingStream = true
+  const chosenMode = mode
+  try {
+    const [handle] = await globalThis.showOpenFilePicker({multiple:false})
+    const file = await handle.getFile()
+    if (mode !== chosenMode || kind.value !== 'stream' || fields.disabled) return
+    validateSize(file.size, mode)
+    streamInput = {handle,file}
+    $('stream-name').textContent = file.name + ' · ' + (file.size / 1e9).toFixed(3) + ' GB'
+    setStatus('')
+  } catch (error) {
+    if (error?.name !== 'AbortError') {
+      clearStreamInput()
+      reportError(error)
+    }
+  } finally { pickingStream = false }
+})
 fileSource.addEventListener('change', () => {
   resetOutput()
   setStatus('')
@@ -92,6 +122,7 @@ function selectTab(next) {
     drafts.decrypt = drafts.decrypt || output.value
   }
   mode = next
+  clearStreamInput()
   fileSource.value = ''
   fileSource.accept = mode === 'decrypt' ? '.pzexp' : ''
   source.value = drafts[mode]
@@ -118,7 +149,17 @@ for (const [index, tab] of tabs.entries()) {
 }
 function reportError(error) {
   const message = String(error?.message ?? error)
-  if (message === 'invalid-token') {
+  if (message === 'same-file') {
+    setStatus('元ファイルと異なる保存先を選んでください。', 'Choose a different destination from the source.')
+  } else if (message === 'destination-not-empty') {
+    setStatus('新しいファイル名を選んでください。既存ファイルは上書きしません。', 'Choose a new filename. Existing nonempty files are not overwritten.')
+  } else if (message === 'invalid-size' || message === 'invalid-packet-size' || message === 'invalid-packet') {
+    setStatus('容量またはPZ49形式が不正です。', 'Invalid size or PZ49 format.')
+  } else if (message === 'authentication-failed') {
+    setStatus('復号できません。合言葉またはファイルを確認してください。', 'Authentication failed. Check the passphrase and file.')
+  } else if (error?.name === 'QuotaExceededError') {
+    setStatus('保存先の空き容量を確認してください。', 'Check available disk space.')
+  } else if (message === 'invalid-token') {
     setStatus('PZ47. または PZ48. で始まる暗号文を入力してください。', 'Enter ciphertext starting with PZ47. or PZ48.')
   } else if (message === 'input-too-large') {
     if (kind.value === 'file') setStatus('10 MiB以下のファイルを使ってください。', 'Use a file of 10 MiB or less.')
@@ -136,7 +177,7 @@ function reportError(error) {
 
 form.addEventListener('submit', async event => {
   event.preventDefault()
-  if (fields.disabled) return
+  if (fields.disabled || pickingStream) return
   resetOutput()
   if (!globalThis.crypto?.subtle) {
     setStatus('HTTPSで開いてください。', 'Open this page over HTTPS.')
@@ -156,6 +197,28 @@ form.addEventListener('submit', async event => {
     setStatus(`処理中… ${percentage}%`, `Working… ${percentage}%`)
   }
   try {
+    if (kind.value === 'stream') {
+      if (!streamSupported() || !streamInput) {
+        setStatus('対応ブラウザーで元ファイルを選択してください。', 'Select a source in a supported browser.')
+        return
+      }
+      const {handle,file}=streamInput
+      validateSize(file.size,mode)
+      // Invoke the picker directly in the submit gesture, before asynchronous processing.
+      const target=await globalThis.showSaveFilePicker({suggestedName:suggestedName(file.name,mode)})
+      let last=-Infinity
+      const streamProgress=(done,total)=>{
+        const now=performance.now()
+        if (done===total || now-last>=250) {
+          last=now
+          const percent=total===0?'100.00':(100*done/total).toFixed(2)
+          setStatus('処理中… '+percent+'%','Working… '+percent+'%')
+        }
+      }
+      await runLocalStream({inputHandle:handle,outputHandle:target,input:file,mode,password:password.value,progress:streamProgress,signal:active.signal})
+      setStatus('保存が完了しました。','Saved successfully.')
+      return
+    }
     let input
     const isFile = kind.value === 'file'
     if (isFile) {
@@ -196,7 +259,7 @@ form.addEventListener('submit', async event => {
     if (isFile) download.focus()
     else output.focus()
   } catch (error) {
-    if (active.signal.aborted) setStatus('中止しました。', 'Cancelled.')
+    if (active.signal.aborted || error?.name === 'AbortError') setStatus('中止しました。', 'Cancelled.')
     else reportError(error)
   } finally {
     active = undefined

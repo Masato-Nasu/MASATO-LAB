@@ -1,0 +1,10 @@
+# DECIMAL LOOP — 100 GB streaming prototype
+2026-12-14. Research only; confidentiality not established. No confidential data.
+
+The app exposes an additional desktop-browser mode using the existing PZ49 container (64 KiB records, per-block numeric keys and record authentication). The configured ceiling remains 100 GiB (107,374,182,400 bytes), covering decimal 100 GB. PZ47/PZ48 text and small-file modes remain unchanged. No full-file Blob output or full-file arrayBuffer is used in this mode. A bounded number of record buffers and worker tables are retained; actual RSS must be measured. The original filename is intentionally not authenticated/stored by PZ49. No format changes.
+
+The browser requires the File System Access pickers and a transactional writable file stream, e.g. supported desktop Chrome/Edge. The original input handle must be different from the output handle, and the destination must be empty. Browser picker cancellation may leave an empty placeholder; abort is not a guarantee of physical secure erasure. Select a fresh destination and retain the original. Disk quota, permission, hardware, sleep, browser crash, thermal throttling and duration can limit operation. No resume, no mobile guarantee.
+
+Tests: node --test tests/decimal-loop-stream.mjs. They verify capacity arithmetic at 100GB and 100GiB, and actual real-disk 65537-byte roundtrip with the real integer recurrence, SHA256, wrong password, tampered final record rollback, cancellation, same-file and existing-output guards. The local handle/writable interfaces are emulated in Node, not a real browser. Full 100GB processing, peak RSS and long-duration throughput are not validated by these tests. Existing PZ49 research bench and native/WASM prototypes remain separate. Do not imply that a 100GB limit means a 100GB run has succeeded.
+
+Next gates: real desktop browser I/O; measure sustained real-file throughput and memory at increasing sizes (1MiB, 10MiB, 100MiB, 1GiB, 10GiB, 100GB); compare streaming SHA256; test low disk space, cancellation and corrupted late records. No release as a security product.
