@@ -1183,6 +1183,126 @@
         }
       ],
       "section": "shihoro te surakuse-vami"
+    },
+    {
+      "number": 51,
+      "id": "SE-000051",
+      "revision": 1,
+      "title": "saaro no haro",
+      "body": "saaro no haro na isoholi-vani iganali. haro no shihaaro la na nasachili hairo no chitakaro ga buranase.\n\nnitaro no ramuro hadene, saaro no haro no rimukero mu suse te mero ga rumesase te uise-vapa.\n\nsutawase-vami nefuro no udosenro na, keayoro la shoisaro no nbiaro mu tsumase-vami fagara kono haro mu suse.",
+      "references": [
+        "SE-000043",
+        "SE-000053",
+        "SE-000055"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-51.svg",
+          "caption_sana": "saaro no haro te keayoro no udosenro",
+          "labels": [
+            "haro",
+            "haro no shihaaro",
+            "udosenro"
+          ]
+        }
+      ],
+      "section": "haro te surakuse-vami"
+    },
+    {
+      "number": 52,
+      "id": "SE-000052",
+      "revision": 1,
+      "title": "ruyoro no haro",
+      "body": "ruyoro no haro na irumali-vani irohili. haro no uhyoro la na daero no uyo2ne adna jisuaro ga ruase.\n\nnitaro no ramuro hadene, ruyoro no haro no rimukero mu suse te imuneli-vani runaase te uise-vapa.\n\neiro la ruekase-veta tohiro na, chitaitsuro no ruwaose-vami la domaro no basoiro le kono haro mu suse.",
+      "references": [
+        "SE-000033",
+        "SE-000053",
+        "SE-000054"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-52.svg",
+          "caption_sana": "ruyoro no haro te eiro no domaro",
+          "labels": [
+            "haro",
+            "jisuaro",
+            "domaro"
+          ]
+        }
+      ],
+      "section": "haro te surakuse-vami"
+    },
+    {
+      "number": 53,
+      "id": "SE-000053",
+      "revision": 1,
+      "title": "haro mu rureise koharo",
+      "body": "saaro no haro te ruyoro no haro na, tsubeli no koharo la rureise. tsutafuaro no koharo na chitsuro le rukidease-vira.\n\nsaaro no koharo no tafuiro la na hiaro ga rudese chitakaro mu muzakise. ruyoro no koharo no tafuiro la na kitsuro no chitakaro mu muzakise.\n\nkoharo mu rukease emaro la, tafuiro no shirushiro le kanaro no haro ga rukawase.",
+      "references": [
+        "SE-000044",
+        "SE-000051",
+        "SE-000052"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-53.svg",
+          "caption_sana": "saaro te ruyoro no tsutafuaro no koharo",
+          "labels": [
+            "koharo",
+            "uyoitaro",
+            "kitsuro"
+          ]
+        }
+      ],
+      "section": "haro te surakuse-vami"
+    },
+    {
+      "number": 54,
+      "id": "SE-000054",
+      "revision": 1,
+      "title": "rimukero no dakuro",
+      "body": "nitaro no ramuro hadene, rugamase-veta chitsuro no dakuro le haro no rimukero mu suse. dakuro no upoiro la na irumali chikuro ga ruase-vami, umone upoiro na isoholi.\n\nsaaro te ruyoro no haro la na jinaoli chitakaro no dakuro mu ukatsuse. isoholi takaro la na kamakoli adna uyomoro ga ruase.\n\neiro hadene koharo te dakuro mu jinaoli nataro la kuose.",
+      "references": [
+        "SE-000051",
+        "SE-000052",
+        "SE-000053"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-54.svg",
+          "caption_sana": "rugamase-veta dakuro te chikuro no chitakaro",
+          "labels": [
+            "dakuro",
+            "chikuro",
+            "uyomoro"
+          ]
+        }
+      ],
+      "section": "haro te surakuse-vami"
+    },
+    {
+      "number": 55,
+      "id": "SE-000055",
+      "revision": 1,
+      "title": "keayoro no sutawase-vami baro",
+      "body": "keayoro no sutawase-vami baro la na, damane tohiro ga inakusuli. udosenro na wakaaro no basoiro le shoisaro no kukyaro mu tsumase.\n\nudosenro no tearo la na rimukero no dakuro ga ruase. hisaaro no shirushiro no ruase koharo na shiiaro no basoiro la kuose.\n\nhiaro ga rudese te, udosenro na dakuro mu kuose-veni nefuro la runose.",
+      "references": [
+        "SE-000043",
+        "SE-000051",
+        "SE-000054"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-55.svg",
+          "caption_sana": "sutawase-vami baro no nefuro te udosenro",
+          "labels": [
+            "nefuro",
+            "udosenro",
+            "koharo"
+          ]
+        }
+      ],
+      "section": "haro te surakuse-vami"
     }
   ]
 }
