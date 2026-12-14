@@ -4,15 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#faf9f6">
-<meta name="description" content="DECIMAL LOOPの研究用文章暗号化・復号アプリ">
+<meta name="description" content="DECIMAL LOOPの研究用文章・ファイル暗号化・復号アプリ">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; worker-src 'self'; manifest-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>DECIMAL LOOP | App</title>
 <link rel="manifest" href="./manifest.webmanifest?v=5">
 <link rel="icon" href="./icon-192.png?v=5">
 <link rel="apple-touch-icon" href="./icon-192.png?v=5">
-<link rel="stylesheet" href="./style.css?v=4">
-<script type="module" src="./app.mjs?v=5"></script>
+<link rel="stylesheet" href="./style.css?v=9">
+<script type="module" src="./app.mjs?v=10"></script>
 </head>
 <body class="app">
 <header class="site">
@@ -24,7 +24,7 @@
 </header>
 <main>
   <h1>DECIMAL LOOP</h1>
-  <p id="use-note" data-en="Research demo for text. Processing stays in your browser.">文章専用の研究用アプリです。処理はブラウザー内で完結します。</p>
+  <p id="use-note" data-en="Research demo for text and files. Processing stays in your browser. Do not use confidential data.">文章・ファイル対応の研究用アプリです。処理はブラウザー内で完結します。機密データは使用しないでください。</p>
   <section class="workbench" aria-label="DECIMAL LOOP">
     <div class="tabs" role="tablist" aria-label="DECIMAL LOOP">
       <button type="button" role="tab" id="encrypt-tab" aria-selected="true" aria-controls="panel" data-en="Encrypt">暗号化</button>
@@ -35,8 +35,23 @@
         <fieldset id="controls">
           <legend class="sr-only" data-en="Input">入力</legend>
           <div class="input-row">
+            <label for="input-kind" data-en="Input type">入力形式</label>
+            <select id="input-kind"><option value="text" data-en="Text">文章</option><option value="file" data-en="File (up to 10 MiB)">ファイル（最大10 MiB）</option><option value="stream" data-en="Large file (experimental, up to 100 GiB)">大容量ファイル（研究用・最大100 GiB）</option></select>
+          </div>
+          <div class="input-row" id="text-input">
             <label for="source" id="source-label">文章</label>
             <textarea id="source" rows="6" spellcheck="false"></textarea>
+          </div>
+          <div class="input-row" id="file-input" hidden>
+            <label for="file-source" id="file-label">ファイル</label>
+            <input id="file-source" type="file">
+            <p data-en="Large files may take a long time. Keep this page open.">大きなファイルは処理に時間がかかります。ページを閉じずにお待ちください。</p>
+          </div>
+          <div class="input-row" id="stream-input" hidden>
+            <button type="button" id="stream-pick" data-en="Choose local file">元ファイルを選択</button>
+            <p id="stream-name" aria-live="polite"></p>
+            <p id="stream-unsupported" hidden data-en="Requires a desktop browser supporting local file pickers (e.g. Chrome or Edge).">PC版Chrome / Edgeなど、ローカルファイル選択に対応するブラウザーが必要です。</p>
+            <p data-en="PZ49 experimental format. Choose a new output file when starting. Keep this page open and prevent sleep. No resume; allow free disk space for the output and temporary data. Original filename is not stored. 100 GiB is a configured limit, not a validated full-size roundtrip.">PZ49研究形式。開始時に新しい保存先を選択します。ページを閉じず、スリープを防いでください。途中再開はできません。出力と一時データ分の空き容量が必要です。元ファイル名は保存されません。100 GiBは設定上限で、全量の往復検証は未実施です。</p>
           </div>
           <div class="input-row">
             <label for="password" data-en="Passphrase">合言葉</label>
@@ -50,6 +65,9 @@
           <label for="output" data-en="Result">結果</label>
           <textarea id="output" rows="4" readonly spellcheck="false"></textarea>
           <button type="button" id="copy" hidden data-en="Copy result">結果をコピー</button>
+        </div>
+        <div id="file-result" class="input-row" hidden>
+          <a class="primary" id="download" data-en="Save file">ファイルを保存</a>
         </div>
       </form>
     </div>

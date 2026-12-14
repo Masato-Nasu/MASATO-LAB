@@ -1,0 +1,164 @@
+// Integer fixed-point reference for the PURE ZETA research recurrence.
+const D = 10n ** 40n
+const G = 10n ** 35n
+const BAND = D / 10n
+const SCALE = D * G
+
+function ceilDiv(x, y) {
+  return (x + y - 1n) / y
+}
+
+function makeIntervals(precision) {
+  const unit = 1n << BigInt(precision)
+  const one = [unit, unit]
+
+  function rational(n, d) {
+    const scaled = n * unit
+    return [scaled / d, ceilDiv(scaled, d)]
+  }
+
+  function multiply([lo, hi], [otherLo, otherHi]) {
+    return [lo * otherLo / unit, ceilDiv(hi * otherHi, unit)]
+  }
+
+  function logRatio(n, d) {
+    // log(n/d) = 2*atanh(z); for d <= n <= 2d, z <= 1/3.
+    if (n === d) return [0n, 0n]
+    const z = rational(n - d, n + d)
+    const z2 = multiply(z, z)
+    let term = z
+    let lo = 0n
+    let hi = 0n
+    for (let odd = 1n; ; odd += 2n) {
+      lo += term[0] / odd
+      hi += ceilDiv(term[1], odd)
+      term = multiply(term, z2)
+      // Bound the entire remaining odd-power sum by a geometric tail.
+      if (term[1] <= 2n) return [2n * lo, 2n * (hi + ceilDiv(9n * term[1], 8n))]
+    }
+  }
+
+  const log2 = logRatio(2n, 1n)
+  function logarithm(n) {
+    const shift = 31 - Math.clz32(n)
+    const factor = 1n << BigInt(shift)
+    const interval = logRatio(BigInt(n), factor)
+    const k = BigInt(shift)
+    return [log2[0] * k + interval[0], log2[1] * k + interval[1]]
+  }
+
+  function exponential([lo, hi]) {
+    if (hi === 0n) return one
+    let squares = 0
+    while (hi > unit / 2n) {
+      lo /= 2n
+      hi = ceilDiv(hi, 2n)
+      squares++
+    }
+    const t = [lo, hi]
+    let term = one
+    let result = [...one]
+    for (let i = 1n; ; i++) {
+      const product = multiply(term, t)
+      term = [product[0] / i, ceilDiv(product[1], i)]
+      if (term[1] <= 1n) {
+        // At t <= 1/2, the first excluded term bounds at least half of the tail.
+        result[1] += 2n * term[1]
+        break
+      }
+      result[0] += term[0]
+      result[1] += term[1]
+    }
+    for (let i = 0; i < squares; i++) result = multiply(result, result)
+    return result
+  }
+
+  return { unit, one, multiply, logarithm, exponential }
+}
+
+function smallestFactors(steps) {
+  const table = new Uint32Array(steps + 1)
+  for (let prime = 2; prime * prime <= steps; prime++) {
+    if (table[prime]) continue
+    for (let n = prime * prime; n <= steps; n += prime) if (!table[n]) table[n] = prime
+  }
+  return table
+}
+
+function exactIntegerPower(n, factors, numerator, denominator) {
+  let value = 1n
+  while (n > 1) {
+    const p = factors[n] || n
+    let count = 0n
+    do {
+      n /= p
+      count++
+    } while (n % p === 0)
+    const exponent = count * numerator
+    if (exponent % denominator !== 0n) return null
+    value *= BigInt(p) ** (exponent / denominator)
+  }
+  return value
+}
+
+function runRecurrence(k, bits, steps, precision, factors, emit, progress) {
+  const { unit, one, multiply, logarithm, exponential } = makeIntervals(precision)
+  const denominator = 1n << BigInt(bits + 2)
+  const numerator = 2n * denominator + k
+  const powers = [null, one]
+  let state = D / 2n
+  for (let n = 1; n <= steps; n++) {
+    const square = BigInt(n) ** 2n
+    let a
+    if (n === 1 || k === 0n) {
+      a = SCALE * square
+    } else {
+      const p = factors[n]
+      if (p) {
+        powers[n] = multiply(powers[p], powers[n / p])
+      } else {
+        const log = logarithm(n)
+        powers[n] = exponential([k * log[0] / denominator, ceilDiv(k * log[1], denominator)])
+      }
+      const [lo, hi] = powers[n]
+      const coefficientScale = SCALE * square
+      a = lo * coefficientScale / unit
+      if (a !== hi * coefficientScale / unit) {
+        const integer = exactIntegerPower(n, factors, numerator, denominator)
+        if (integer === null) return n
+        a = integer * SCALE
+      }
+    }
+    const q = D * a / (G * (D + state))
+    state = q % D
+    emit(n, Number((state / BAND) % 2n), a, state)
+    if (progress && (n % 512 === 0 || n === steps)) progress(n, steps)
+  }
+  return 0
+}
+
+export function generatePureZeta(k, keyBits, count, warmup, onProgress, trace) {
+  if (typeof k !== 'bigint' || !Number.isSafeInteger(keyBits) || keyBits < 1 || keyBits > 128 ||
+      k < 0n || k >= (1n << BigInt(keyBits))) throw new Error('無効な試験鍵です。')
+  if (!Number.isSafeInteger(count) || count < 0 || !Number.isSafeInteger(warmup) || warmup < 0 ||
+      count + warmup > 8 * (65536 + 4098) + 40) throw new Error('出力範囲が無効です。')
+  const steps = count + warmup
+  const factors = smallestFactors(steps)
+  let failure
+  for (const precision of [320, 384, 448, 512]) {
+    const result = new Uint8Array(Math.ceil(count / 8))
+    const detail = trace ? [] : null
+    failure = runRecurrence(k, keyBits, steps, precision, factors, (n, bit, a, state) => {
+      if (n > warmup) {
+        const offset = n - warmup - 1
+        result[offset >> 3] |= bit << (7 - (offset & 7))
+      }
+      if (detail) detail.push({ n, bit, a, state })
+    }, onProgress)
+    if (!failure) {
+      if (trace) for (const row of detail) trace(row)
+      return result
+    }
+  }
+  throw new Error(`第${failure}ステップの係数の丸めを確定できませんでした。`)
+}
