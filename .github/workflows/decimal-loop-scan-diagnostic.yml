@@ -1,0 +1,65 @@
+name: DECIMAL LOOP redacted scan diagnosis
+on:
+  push:
+    branches: ['decimal-loop/scan-diagnostic-20261214']
+permissions:
+  contents: read
+jobs:
+  classify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Classify scanner matches without exposing credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          image='ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f'
+          docker pull "$image" >/dev/null
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          chmod 777 "$work"
+          status=0
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo \
+            -v "$GITHUB_WORKSPACE:/repo:ro" -v "$work:/report" "$image" git \
+            --log-opts="--all --full-history" --redact=0 --exit-code=42 --ignore-gitleaks-allow \
+            --report-format=json --report-path=/report/findings.json --no-banner /repo >"$work/scan.log" 2>&1 || status=$?
+          if [[ "$status" != 0 && "$status" != 42 ]]; then
+            echo 'Scanner did not complete'; exit 1
+          fi
+          python3 - "$work/findings.json" "$status" <<'PY'
+          import collections, json, pathlib, re, subprocess, sys
+          try:
+              findings=json.loads(pathlib.Path(sys.argv[1]).read_text())
+              assert isinstance(findings,list)
+              assert (int(sys.argv[2])==42)==bool(findings)
+              # Explicitly identify public hexadecimal numeric test vectors from the
+              # exact previously reviewed source, never echo their values.
+              known_path='tests/decimal-loop-wasm-variants.mjs'
+              reviewed='21ac6f7e9a1c5f6dba3f4a2dfb3797cc836e6efb'
+              src=subprocess.check_output(['git','show',reviewed+':'+known_path],stderr=subprocess.DEVNULL,text=True)
+              public=set(re.findall(r'0x([0-9a-fA-F]{32})n\b',src))
+              groups=collections.Counter()
+              for item in findings:
+                  value=item.get('Secret','')
+                  path=item.get('File','')
+                  where=('known_variant_test' if path==known_path else
+                         'decimal_loop_research_or_test' if path.startswith(('research/pure-zeta/','tests/decimal-loop-')) else
+                         'other')
+                  match=value.removeprefix('0x').removesuffix('n')
+                  known=(where=='known_variant_test' and match in public)
+                  fmt=('provider_like' if re.fullmatch(r'(?:sk-[A-Za-z0-9_-]{20,}|AIza[A-Za-z0-9_-]{35}|gh[pousr]_[A-Za-z0-9_]{30,}|github_pat_[A-Za-z0-9_]{35,}|(?:AKIA|ASIA)[A-Z0-9]{16})',value) else 'other')
+                  groups[(where,'known_public_numeric_vector' if known else 'unverified',fmt)]+=1
+              print(json.dumps({'total':len(findings),'groups':[{'scope':k[0],'classification':k[1],'format':k[2],'count':v} for k,v in sorted(groups.items())]}))
+          except Exception:
+              print('Diagnostic classification failed without printing candidate data.')
+              sys.exit(1)
+          PY
+          if [[ "$status" == 42 ]]; then
+            echo 'Original security gate remains failed; no automatic exception.'
+            exit 1
+          fi
