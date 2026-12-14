@@ -1,0 +1,60 @@
+name: DECIMAL LOOP desktop compatibility
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'research/pure-zeta/**'
+      - 'apps/pure-zeta/**'
+      - 'tests/decimal-loop-desktop.mjs'
+      - '.github/workflows/decimal-loop-desktop.yml'
+permissions:
+  contents: read
+jobs:
+  build-fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Build portable WASM and encrypt public test fixture on Linux
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/decimal-portable"
+          clang --target=wasm32 -O3 -nostdlib -fno-builtin -Wl,--no-entry -Wl,--export-memory -Wl,--export=key_ptr -Wl,--export=result_ptr -Wl,--export=max_bytes -Wl,--export=generate -Wl,--export=clear_private research/pure-zeta/wasm/full-engine-cubic.c -o "$RUNNER_TEMP/decimal-portable/full-engine.wasm"
+          node research/pure-zeta/desktop/public-fixture.mjs "$RUNNER_TEMP/decimal-portable" "$RUNNER_TEMP/decimal-portable/full-engine.wasm"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: public-decimal-loop-fixture
+          path: |
+            ${{ runner.temp }}/decimal-portable/full-engine.wasm
+            ${{ runner.temp }}/decimal-portable/public-fixture.pz49
+          retention-days: 3
+          if-no-files-found: error
+  cross-platform:
+    needs: build-fixture
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: public-decimal-loop-fixture
+          path: ${{ runner.temp }}/decimal-portable
+      - run: node --test tests/decimal-loop-desktop.mjs
+        env:
+          DECIMAL_LOOP_CROSS_WASM: ${{ runner.temp }}/decimal-portable/full-engine.wasm
+          DECIMAL_LOOP_CROSS_PACKET: ${{ runner.temp }}/decimal-portable/public-fixture.pz49
