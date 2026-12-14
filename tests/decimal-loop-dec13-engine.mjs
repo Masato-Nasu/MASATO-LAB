@@ -36,8 +36,11 @@ test('Dec 13 exact lower-bound and pipeline: same PZ49 file, equal nominal threa
       {name:'lower',lanes:3,flags:['-DDECIMAL_STREAM_LOWER']},
       {name:'pipeline',lanes:1,flags:['-DDECIMAL_STREAM_PIPELINE','-DPARK','-DTILE=4096','-pthread']},
     ]
+    // Keep executable names separate from the copied source directories.
+    const binDir=join(dir,'bin')
+    await mkdir(binDir)
     for(const v of variants){
-      v.path=join(dir,v.name)
+      v.path=join(binDir,v.name)
       await exec(compiler,[...flags,...v.flags,join(dir,'wasm/native-stream.c'),...(gmp?['-lgmp']:[]),'-o',v.path],{timeout:60000})
     }
     const sessions=variants.map(v=>nativeSession(v.path))
