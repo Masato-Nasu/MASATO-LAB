@@ -1,7 +1,6 @@
-import { decryptFile, encryptFile, maxFileBytes, maxPacketBytes, packetVersion } from './container-core.mjs?v=3'
+import { decryptFile, encryptFile, maxFileBytes, maxTextBytes, maxPacketBytes, packetVersion } from './container-core.mjs?v=8'
 import { translate as t } from './language.mjs'
 
-const maxTextBytes = maxFileBytes
 const $ = id => document.getElementById(id)
 const form = $('experiment')
 const fields = $('controls')
@@ -122,7 +121,7 @@ function reportError(error) {
   if (message === 'invalid-token') {
     setStatus('PZ47. または PZ48. で始まる暗号文を入力してください。', 'Enter ciphertext starting with PZ47. or PZ48.')
   } else if (message === 'input-too-large') {
-    if (kind.value === 'file') setStatus('1 MiB以下のファイルを使ってください。', 'Use a file of 1 MiB or less.')
+    if (kind.value === 'file') setStatus('10 MiB以下のファイルを使ってください。', 'Use a file of 10 MiB or less.')
     else setStatus('1 MiB以下の文章を使ってください。', 'Use text of 1 MiB or less.')
   } else if (message.includes('.pzexp')) {
     setStatus('DECIMAL LOOP研究版の暗号データを選んでください。', 'Choose a DECIMAL LOOP research edition packet.')

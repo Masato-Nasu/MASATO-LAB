@@ -15,7 +15,7 @@ test('file picker, PZ47 and original text mode', async()=>{
   for(const id of ['input-kind','text-input','file-input','file-source','file-result','download'])assert.match(html,new RegExp('id="'+id+'"'))
   assert.match(html,/type="file"/)
   assert.match(html,/connect-src 'none'/)
-  for(const path of ['./app.mjs?v=7','./style.css?v=7','./container-core.mjs?v=3'])assert.ok(sw.includes(path))
+  for(const path of ['./app.mjs?v=8','./style.css?v=7','./container-core.mjs?v=8'])assert.ok(sw.includes(path))
   const elements=new Map()
   class Element{
     constructor(id){this.id=id;this.value='';this.hidden=false;this.disabled=false;this.files=[];this.attrs=new Map();this.listeners={};this.textContent='';this.dataset={}}
@@ -56,8 +56,8 @@ test('file picker, PZ47 and original text mode', async()=>{
   URL.createObjectURL=blob=>{const u='blob:test/'+seq++;saved.set(u,blob);return u}
   URL.revokeObjectURL=u=>saved.delete(u)
   try{
-    await import(new URL('app.mjs?v=7',appURL))
-    const core=await import(new URL('container-core.mjs?v=3',appURL))
+    await import(new URL('app.mjs?v=8',appURL))
+    const core=await import(new URL('container-core.mjs?v=8',appURL))
     const password='public-regression-password'
     const sha=async blob=>createHash('sha256').update(new Uint8Array(await blob.arrayBuffer())).digest('hex')
     get('password').value=password
@@ -106,7 +106,27 @@ test('file picker, PZ47 and original text mode', async()=>{
     get('file-source').files=[new File([new Uint8Array(core.maxFileBytes+1)],'too-big.bin')]
     await get('experiment').trigger('submit')
     assert.equal(get('file-result').hidden,true)
-    assert.match(get('status').textContent,/1 MiB/)
+    assert.match(get('status').textContent,/10 MiB/)
+    // Cross the PZ47/PZ48 boundary with actual recurrence workers.
+    assert.equal(core.maxFileBytes,10*1024*1024)
+    assert.equal(core.maxTextBytes,1024*1024)
+    const large=new File([Uint8Array.from({length:65537},(_,i)=>(i*73+(i>>>8))&255)],'boundary.bin')
+    const largePacket=await core.encryptFile(large,password)
+    assert.equal(core.packetVersion(new Uint8Array(await largePacket.blob.slice(0,6).arrayBuffer())),'PZ48')
+    const largeRestored=await core.decryptFile(new File([largePacket.blob],largePacket.name),password)
+    assert.equal(largeRestored.name,large.name)
+    assert.equal(await sha(largeRestored.blob),await sha(large))
+    // Full capacity stress test is opt-in, since it performs more than 160 blocks each way.
+    if(process.env.DECIMAL_LOOP_FULL_10MIB==='1'){
+      const full=new File([new Uint8Array(core.maxFileBytes).map((_,i)=>(i*73+(i>>>8))&255)],'10MiB.bin')
+      const start=performance.now()
+      const encrypted=await core.encryptFile(full,password)
+      const encryptedMs=performance.now()-start
+      const begin=performance.now()
+      const restored=await core.decryptFile(new File([encrypted.blob],encrypted.name),password)
+      assert.equal(await sha(full),await sha(restored.blob))
+      console.log('10 MiB actual roundtrip',JSON.stringify({encryptedMs,decryptedMs:performance.now()-begin,peakRssKiB:process.resourceUsage().maxRSS}))
+    }
     // Empty binary files are legitimate; they still carry a file name.
     const empty=new File([],'empty.bin')
     const emptyPacket=await core.encryptFile(empty,password)

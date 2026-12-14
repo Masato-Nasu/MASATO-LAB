@@ -1,4 +1,4 @@
-import { generatePureZeta } from './recurrence.mjs'
+import { generatePureZeta } from './recurrence.mjs?v=8'
 
 self.onmessage = ({data}) => {
   const bytes = new Uint8Array(data.bytes)
