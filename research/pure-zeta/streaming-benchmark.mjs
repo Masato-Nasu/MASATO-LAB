@@ -14,13 +14,18 @@ import {createPureZetaSession} from '../../apps/pure-zeta/worker-client.mjs?v=8'
 if(!globalThis.crypto)Object.defineProperty(globalThis,'crypto',{value:webcrypto})
 const size=Number(process.argv[2]??1048576),lanes=Number(process.argv[3]??2)
 const wasmPath=process.env.DECIMAL_LOOP_WASM_PATH?resolve(process.env.DECIMAL_LOOP_WASM_PATH):null
-const nativePath=process.env.DECIMAL_LOOP_NATIVE_PATH?resolve(process.env.DECIMAL_LOOP_NATIVE_PATH):null
+let nativePath=process.env.DECIMAL_LOOP_NATIVE_PATH?resolve(process.env.DECIMAL_LOOP_NATIVE_PATH):null
 assert.ok(!(wasmPath&&nativePath),'select one backend')
 const plan=streamPlan(size)
 assert.ok(size>0&&size<=maxStreamBytes)
 assert.ok(Number.isInteger(lanes)&&lanes>=1&&lanes<=4)
 const decryptLanes=process.env.DECIMAL_LOOP_DECRYPT_LANES?.split(',').map(Number)??[lanes]
 assert.ok(decryptLanes.length>=1&&decryptLanes.length<=4&&decryptLanes.every(n=>Number.isInteger(n)&&n>=1&&n<=4))
+const comparisons=process.env.DECIMAL_LOOP_NATIVE_COMPARE?JSON.parse(process.env.DECIMAL_LOOP_NATIVE_COMPARE):null
+if(comparisons){
+  assert.ok(nativePath&&!wasmPath&&Array.isArray(comparisons)&&comparisons.length>0&&comparisons.length<=12)
+  for(const c of comparisons){assert.ok(typeof c.name==='string'&&/^[a-z0-9-]+$/.test(c.name)&&typeof c.path==='string'&&Number.isInteger(c.lanes)&&c.lanes>=1&&c.lanes<=4);c.path=resolve(c.path);await stat(c.path)}
+}
 let counts={js:0,wasm:0,native:0}
 globalThis.Worker=class{
   constructor(url){
@@ -91,7 +96,7 @@ const controller=new AbortController()
 const cancel=()=>controller.abort(Error('cancelled'))
 process.on('SIGINT',cancel);process.on('SIGTERM',cancel)
 const results=[]
-async function measure(label,fn,runLanes=lanes){
+async function measure(label,fn,runLanes=lanes,variant=null){
   counts={js:0,wasm:0,native:0};let last=0,reported=performance.now(),start=reported,peakRss=process.memoryUsage().rss,peakTotalRss=sampledTotalRss()
   const timer=setInterval(()=>{peakRss=Math.max(peakRss,process.memoryUsage().rss);peakTotalRss=Math.max(peakTotalRss,sampledTotalRss())},250)
   try{
@@ -104,7 +109,7 @@ async function measure(label,fn,runLanes=lanes){
     assert.equal(counts.js+counts.wasm+counts.native,plan.count)
     if(nativePath)assert.equal(counts.native,plan.count)
     if(wasmPath)assert.ok(counts.wasm>0,'WASM never executed')
-    const r={label,size,lanes:runLanes,seconds,MBps:size/seconds/1e6,backends:{...counts},peakSampledRssBytes:peakRss,peakSampledParentPlusNativeRssBytes:peakTotalRss,processMaxRssKiB:process.resourceUsage().maxRSS,availableParallelism:availableParallelism()}
+    const r={label,variant,size,lanes:runLanes,seconds,MBps:size/seconds/1e6,backends:{...counts},peakSampledRssBytes:peakRss,peakSampledParentPlusNativeRssBytes:peakTotalRss,processMaxRssKiB:process.resourceUsage().maxRSS,availableParallelism:availableParallelism()}
     results.push(r);console.log('MEASURE',JSON.stringify(r))
   }finally{clearInterval(timer)}
 }
@@ -124,9 +129,11 @@ try{
   assert.equal((await stat(encrypted.path)).size,plan.packetBytes)
   // Decrypt the exact same authenticated packet with every requested worker count.
   // Remove each restored file after hashing to keep disk use bounded.
-  for(const n of decryptLanes){
+  for(const entry of comparisons??decryptLanes.map(n=>({lanes:n,name:null,path:nativePath}))){
+    const n=entry.lanes
+    if(comparisons)nativePath=entry.path
     const packet=await source('packet.pz49'),restored=await sink('restored.bin')
-    try{await measure('decrypt',progress=>decryptStream(packet,restored,password,progress,controller.signal,n,factory),n)}finally{await packet.close()}
+    try{await measure('decrypt',progress=>decryptStream(packet,restored,password,progress,controller.signal,n,factory),n,entry.name)}finally{await packet.close()}
     assert.equal(await sha(restored.path),expected)
     await rm(restored.path)
   }

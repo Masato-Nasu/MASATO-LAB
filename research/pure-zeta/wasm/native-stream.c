@@ -4,7 +4,15 @@
  * Any nonzero status carries no usable output. No file format change. */
 #include <stdio.h>
 #include <stdlib.h>
+#if defined(DECIMAL_STREAM_PIPELINE)
+#include "../pipeline/flow.h"
+#elif defined(DECIMAL_STREAM_LOWER)
+#define GRID_LOWER
+#define RELATIVE_LOSS
+#include "../equivalent/candidate.h"
+#else
 #include "full-engine-public-log.c"
+#endif
 
 static uint32_t decode32(const uint8_t *p){
  return (uint32_t)p[0]|((uint32_t)p[1]<<8)|((uint32_t)p[2]<<16)|((uint32_t)p[3]<<24);
@@ -24,7 +32,11 @@ int main(void){
   if(!bytes||bytes>MAX_BYTES){wipe(request,sizeof request);return 4;}
   for(unsigned i=0;i<4;i++)key[i]=decode32(request+4+i*4);
   wipe(request,sizeof request);
+#ifdef DECIMAL_STREAM_PIPELINE
+  int status=pipeline(bytes);
+#else
   int status=generate(bytes,128);
+#endif
   uint32_t u=(uint32_t)status;
   for(unsigned i=0;i<4;i++)reply[i]=(uint8_t)(u>>(8*i));
   int ok=fwrite(reply,1,sizeof reply,stdout)==sizeof reply;
