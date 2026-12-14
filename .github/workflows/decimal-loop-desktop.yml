@@ -27,6 +27,15 @@ jobs:
           mkdir -p "$RUNNER_TEMP/decimal-portable"
           clang --target=wasm32 -O3 -nostdlib -fno-builtin -Wl,--no-entry -Wl,--export-memory -Wl,--export=key_ptr -Wl,--export=result_ptr -Wl,--export=max_bytes -Wl,--export=generate -Wl,--export=clear_private research/pure-zeta/wasm/full-engine-cubic.c -o "$RUNNER_TEMP/decimal-portable/full-engine.wasm"
           node research/pure-zeta/desktop/public-fixture.mjs "$RUNNER_TEMP/decimal-portable" "$RUNNER_TEMP/decimal-portable/full-engine.wasm"
+      - name: Assemble portable research package
+        shell: bash
+        run: node research/pure-zeta/desktop/package.mjs "$RUNNER_TEMP/decimal-loop-portable" "$RUNNER_TEMP/decimal-portable/full-engine.wasm"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: decimal-loop-portable-research
+          path: ${{ runner.temp }}/decimal-loop-portable
+          retention-days: 7
+          if-no-files-found: error
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: public-decimal-loop-fixture
@@ -58,3 +67,9 @@ jobs:
         env:
           DECIMAL_LOOP_CROSS_WASM: ${{ runner.temp }}/decimal-portable/full-engine.wasm
           DECIMAL_LOOP_CROSS_PACKET: ${{ runner.temp }}/decimal-portable/public-fixture.pz49
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: decimal-loop-portable-research
+          path: ${{ runner.temp }}/decimal-loop-portable
+      - name: Test packaged launcher and Linux-origin packet
+        run: node research/pure-zeta/desktop/package-smoke.mjs "${{ runner.temp }}/decimal-loop-portable" "${{ runner.temp }}/decimal-portable/public-fixture.pz49"
