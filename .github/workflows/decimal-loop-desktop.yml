@@ -73,3 +73,5 @@ jobs:
           path: ${{ runner.temp }}/decimal-loop-portable
       - name: Test packaged launcher and Linux-origin packet
         run: node research/pure-zeta/desktop/package-smoke.mjs "${{ runner.temp }}/decimal-loop-portable" "${{ runner.temp }}/decimal-portable/public-fixture.pz49"
+      - name: Test 10 MiB packaged engine on real files
+        run: node research/pure-zeta/desktop/package-endurance.mjs "${{ runner.temp }}/decimal-loop-portable"

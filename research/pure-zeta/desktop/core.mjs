@@ -1,5 +1,5 @@
 // DECIMAL LOOP desktop research CLI core. Node.js 22+, Windows/macOS/Linux.
-import {open,lstat,mkdtemp,link,rm} from 'node:fs/promises'
+import {open,lstat,mkdtemp,link,rm,statfs} from 'node:fs/promises'
 import {dirname,resolve,join} from 'node:path'
 import {Worker} from 'node:worker_threads'
 import {encryptStream,decryptStream,streamPlan,blockBytes,maxStreamBytes} from '../../../apps/pure-zeta/stream-container.mjs?v=10'
@@ -55,8 +55,17 @@ export async function processFile({mode,inputPath,outputPath,password,lanes=1,wa
   try{
     const initial=await input.stat()
     if(!initial.isFile())throw Error('source-not-regular-file')
-    if(mode==='encrypt')streamPlan(initial.size)
-    else if(initial.size<78||initial.size>streamPlan(maxStreamBytes).packetBytes)throw Error('invalid-packet-size')
+    let required
+    if(mode==='encrypt')required=streamPlan(initial.size).packetBytes
+    else{
+      if(initial.size<78||initial.size>streamPlan(maxStreamBytes).packetBytes)throw Error('invalid-packet-size')
+      // Conservative estimate: ciphertext is larger than restored plaintext.
+      required=initial.size
+    }
+    const space=await statfs(dirname(dst),{bigint:true})
+    const available=space.bavail*space.bsize
+    if(available<BigInt(required))throw Error('insufficient-disk-space')
+    signal?.throwIfAborted()
     const source={size:initial.size,slice(start,end){return {async arrayBuffer(){
       signal?.throwIfAborted()
       if(end-start>blockBytes+32)throw Error('oversized-read')
