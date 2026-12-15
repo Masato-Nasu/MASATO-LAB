@@ -1,0 +1,45 @@
+--- s44.cpp	2026-12-15 21:32:31.029968666 +0000
++++ s46.cpp	2026-12-15 21:32:31.767753613 +0000
+@@ -259,6 +259,17 @@
+ 
+  return 0;}
+ 
++// S46: reject zero user keys before any output is written.
++// Scan all 64 bytes of every lane; do not short circuit on key content.
++static bool valid_nonzero_keys(const unsigned char* keys,unsigned count){
++ unsigned invalid=0;
++ for(unsigned j=0;j<count;j++){
++  unsigned any=0;
++  for(unsigned i=0;i<64;i++)any|=keys[64*j+i];
++  invalid|=(any==0);
++ }
++ return invalid==0;
++}
+ // In-process API: buffers caller-owned, no file/argv exposure. No guaranteed erasure of GMP memory.
+ static int generate_impl(const unsigned char *keybytes, unsigned bytes,unsigned width,unsigned digits,unsigned warmup,unsigned char *output){
+  if(!keybytes||!output||bytes<1||bytes>PARENT_CAP||(bytes>OLD_CAP&&(width!=160||digits!=160||warmup!=80))||(bytes>69634&&width!=digits)||width<1||width>digits||digits<40||digits>320||warmup>256)return -1;
+@@ -272,7 +283,7 @@
+ }
+ 
+ extern "C" int dl_generate(const unsigned char* keybytes,unsigned bytes,unsigned width,unsigned digits,unsigned warmup,unsigned char* output){
+- if(bytes>OLD_CAP)return -1;
++ if(!keybytes||bytes>OLD_CAP||!valid_nonzero_keys(keybytes,1))return -1;
+  return generate_impl(keybytes,bytes,width,digits,warmup,output);
+ }
+ 
+@@ -326,13 +337,13 @@
+ }
+ extern "C" int dl_batch(const unsigned char* keys,unsigned count,unsigned bytes,unsigned width,unsigned digits,unsigned warm,unsigned char*out,int mode){
+  if(!keys||!out||count<1||count>8||bytes<1||bytes>262144||width!=digits||warm>256||(digits!=120&&digits!=160)||(mode!=1&&mode!=2))return -1;
++ if(!valid_nonzero_keys(keys,count))return -1;
+  try{if(digits==120)return batched<P120>(keys,count,bytes,width,digits,warm,out,mode);return batched<P160>(keys,count,bytes,width,digits,warm,out,mode);}catch(...){return -3;}
+ }
+ 
+ // New bounded parent-only API; legacy payload API remains unchanged.
+ extern "C" int mdl_parent_expand(const unsigned char* key,unsigned slots,unsigned char* output){
+  if(!key||!output||slots<1||slots>PARENT_CAP/64)return -1;
+- unsigned any=0;for(unsigned i=0;i<64;i++)any|=key[i];
+- if(!any)return -1;
++ if(!valid_nonzero_keys(key,1))return -1;
+  try{return batched<P160>(key,1,slots*64,160,160,80,output,1);}catch(...){return -3;}
+ }

@@ -1,0 +1,4 @@
+# S46 handoff
+- S45 manifest 16/16 verified. S44 source carried unchanged; S46 validates all-zero keys consistently at three public generator APIs, rejects whole batch before output. Internal dummy lanes unaffected.
+- 186 rejection tests with untouched output; 85 nonzero compatibility tests passed, including full 38,147 child-key parent material. See results.csv. No new timing measurement or production integration.
+- Next prioritize end-to-end design: unique per-file inputs without silent reuse; independent authentication secret material and verification before release; 10GB functional and performance tests. Do not repeat known zero-key absorbing-state studies or imply full constant-time/security. Unknown-key recovery resistance and formal FTO unresolved. No public deployment. Simplicity is noble.
