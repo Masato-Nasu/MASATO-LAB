@@ -53,7 +53,7 @@
             <input type="file" id="source-file">
             <p id="file-info" class="file-note" hidden></p>
             <button type="button" id="clear-file" data-en="Clear selected file">ファイル選択を解除</button>
-            <p class="file-note" data-en="Selected files take priority over text. After encryption, save the .mdl file. To decrypt, select that .mdl file and use the same passphrase. You can also use the previous result directly.">ファイルを選択すると文章欄より優先されます。暗号化後は.mdlファイルを保存してください。復号時は元のPDFではなく、その.mdlファイルを選び、同じ合言葉を使います。直前の暗号化結果を直接復号することもできます。</p>
+            <p class="file-note" data-en="Selected files take priority over text. After encryption, save the .DCML file. To decrypt, select that .DCML file and use the same passphrase. Older .mdl files are also accepted. You can also use the previous result directly.">ファイルを選択すると文章欄より優先されます。暗号化後は.DCMLファイルを保存してください。復号時は元のPDFではなく、その.DCMLファイルを選び、同じ合言葉を使います。従来の.mdlファイルも復号できます。直前の暗号化結果を直接復号することもできます。</p>
             <p class="file-note" data-en="Large files automatically use experimental streaming (format limit 10 GB).">大容量ファイルは自動的に分割処理します（設計上限10 GB・実験段階）。</p>
             <p class="file-note" data-en="This mode reads 256 KiB blocks and stages output in browser storage. Full-size 10 GB and mobile storage are unverified; processing may take days. Free storage is required. Temporary decrypted data may remain after interruption. Finish downloading before deleting temporary output. Switching tabs no longer deletes it.">256 KiBずつ処理し、結果をブラウザー内に一時保存します。10 GB全量・携帯の保存機能は未検証で、処理に数日以上かかる場合があります。空き容量が必要です。異常終了時には復号済みデータが残る場合があります。タブ切り替えでは削除しません。ダウンロード完了後に一時データを削除してください。</p>
           </div>
