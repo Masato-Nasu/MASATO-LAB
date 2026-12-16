@@ -1,0 +1,73 @@
+[
+  {
+    "kind": "text",
+    "source": "こんにちは MDL",
+    "encrypt": 167,
+    "decrypt": 158,
+    "wrongRejected": true
+  },
+  {
+    "kind": "text",
+    "source": "Hello",
+    "encrypt": 154,
+    "decrypt": 156,
+    "wrongRejected": true
+  },
+  {
+    "kind": "text",
+    "source": "",
+    "encrypt": 161,
+    "decrypt": 153,
+    "wrongRejected": true
+  },
+  {
+    "kind": "file",
+    "n": 0,
+    "nativeMatch": true,
+    "roundtrip": true,
+    "tamperRejected": true,
+    "encrypt": 51,
+    "decrypt": 52,
+    "storage": "buffer"
+  },
+  {
+    "kind": "file",
+    "n": 15,
+    "nativeMatch": true,
+    "roundtrip": true,
+    "tamperRejected": true,
+    "encrypt": 48,
+    "decrypt": 49,
+    "storage": "buffer"
+  },
+  {
+    "kind": "file",
+    "n": 32768,
+    "nativeMatch": true,
+    "roundtrip": true,
+    "tamperRejected": true,
+    "encrypt": 156,
+    "decrypt": 152,
+    "storage": "buffer"
+  },
+  {
+    "kind": "file",
+    "n": 262145,
+    "nativeMatch": true,
+    "roundtrip": true,
+    "tamperRejected": true,
+    "encrypt": 1054,
+    "decrypt": 1051,
+    "storage": "mock-OPFS"
+  },
+  {
+    "kind": "file",
+    "n": 1048576,
+    "nativeMatch": true,
+    "roundtrip": true,
+    "tamperRejected": true,
+    "encrypt": 2926,
+    "decrypt": 2965,
+    "storage": "mock-OPFS"
+  }
+]
