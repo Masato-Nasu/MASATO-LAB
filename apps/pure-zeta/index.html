@@ -12,7 +12,7 @@
 <link rel="icon" href="./icon-192.png?v=5">
 <link rel="apple-touch-icon" href="./icon-192.png?v=5">
 <link rel="stylesheet" href="./style.css?v=69">
-<script type="module" src="./app-s68-v2.mjs"></script>
+<script type="module" src="./app-s70.mjs"></script>
 </head>
 <body class="app">
 <header class="site">
@@ -24,7 +24,7 @@
 </header>
 <main>
   <h1>MULTIPLY DECIMAL LOOP</h1>
-  <p id="use-note" data-en="S68 research demo · text and files up to 32 KiB · do not enter confidential information. Processing stays in your browser.">S68研究用体験版。文章・ファイルは最大32 KiB。機密情報には使用しないでください。処理はブラウザー内で完結します。</p>
+  <p id="use-note" data-en="S68 research cipher · S70 experimental large-file processing. Text up to 32 KiB; file format limit 10 GB, not yet validated at full size. Do not use confidential data.">S68研究用暗号・S70大容量実験版。文章は最大32 KiB、ファイルの設計上限は10 GB（全量未検証）。機密情報には使用しないでください。</p>
   <section class="workbench" aria-label="MULTIPLY DECIMAL LOOP">
     <div class="tabs" role="tablist" aria-label="MULTIPLY DECIMAL LOOP">
       <button type="button" role="tab" id="encrypt-tab" aria-selected="true" aria-controls="panel" data-en="Encrypt">暗号化</button>
@@ -51,7 +51,9 @@
             <label for="source-file" data-en="Or select a file (optional)">またはファイルを選択（任意）</label>
             <input type="file" id="source-file">
             <button type="button" id="clear-file" data-en="Clear selected file">ファイル選択を解除</button>
-            <p class="file-note" data-en="The selected file takes priority over text. Encryption saves a .mdl file; decryption restores the bytes. Maximum 32 KiB (+146 bytes for encrypted files).">ファイルを選択すると文章欄より優先されます。暗号化結果は.mdlファイルとして保存し、復号すると元のバイト列に戻ります。最大32 KiB（暗号ファイルは+146バイト）。</p>
+            <p class="file-note" data-en="The selected file takes priority over text. Save the encrypted .mdl file or download the restored bytes. Up to 32 KiB in normal mode; larger files require experimental mode.">ファイルが文章欄より優先されます。暗号化した.mdlファイルや復号したデータを保存できます。通常モードは32 KiBまで、それ以上は大容量実験モードを使用します。</p>
+            <label class="key-option"><input type="checkbox" id="large-file"> <span data-en="Experimental large-file mode (up to 10 GB)">大容量ファイル実験モード（上限10 GB）</span></label>
+            <p class="file-note" data-en="This mode reads 256 KiB blocks and stages output in browser storage. Full-size 10 GB and mobile storage are unverified; processing may take days. Free storage is required. Temporary decrypted data may remain after interruption. Finish downloading before switching modes or deleting the temporary output.">256 KiBずつ処理し、結果をブラウザー内に一時保存します。10 GB全量・携帯の保存機能は未検証で、処理に数日以上かかる場合があります。空き容量が必要です。異常終了時には復号済みデータが残る場合があります。保存完了後にモード変更または一時データ削除を行ってください。</p>
           </div>
           <button id="submit" type="submit" class="primary">暗号化</button>
         </fieldset>
@@ -62,6 +64,7 @@
           <textarea id="output" rows="4" readonly spellcheck="false"></textarea>
           <button type="button" id="copy" hidden data-en="Copy result">結果をコピー</button>
           <button type="button" id="download" hidden data-en="Download result">結果をダウンロード</button>
+          <button type="button" id="discard-output" hidden data-en="Delete temporary output after download">保存完了後に一時データを削除</button>
         </div>
         <div id="details" hidden>
           <div class="input-row">
