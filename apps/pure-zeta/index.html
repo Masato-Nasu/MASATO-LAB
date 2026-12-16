@@ -12,7 +12,7 @@
 <link rel="icon" href="./icon-192.png?v=5">
 <link rel="apple-touch-icon" href="./icon-192.png?v=5">
 <link rel="stylesheet" href="./style.css?v=69">
-<script type="module" src="./app-s70.mjs"></script>
+<script type="module" src="./app-s72.mjs"></script>
 </head>
 <body class="app">
 <header class="site">
@@ -24,7 +24,7 @@
 </header>
 <main>
   <h1>MULTIPLY DECIMAL LOOP</h1>
-  <p id="use-note" data-en="S68 research cipher · S70 experimental large-file processing. Text up to 32 KiB; file format limit 10 GB, not yet validated at full size. Do not use confidential data.">S68研究用暗号・S70大容量実験版。文章は最大32 KiB、ファイルの設計上限は10 GB（全量未検証）。機密情報には使用しないでください。</p>
+  <p id="use-note" data-en="S68 research cipher · S72 experimental WASM acceleration. Text up to 32 KiB; file format limit 10 GB, not yet validated at full size. Do not use confidential data.">S68研究用暗号・S72 WASM高速化実験版。文章は最大32 KiB、ファイルの設計上限は10 GB（全量未検証）。機密情報には使用しないでください。</p>
   <section class="workbench" aria-label="MULTIPLY DECIMAL LOOP">
     <div class="tabs" role="tablist" aria-label="MULTIPLY DECIMAL LOOP">
       <button type="button" role="tab" id="encrypt-tab" aria-selected="true" aria-controls="panel" data-en="Encrypt">暗号化</button>
@@ -55,9 +55,12 @@
             <label class="key-option"><input type="checkbox" id="large-file"> <span data-en="Experimental large-file mode (up to 10 GB)">大容量ファイル実験モード（上限10 GB）</span></label>
             <p class="file-note" data-en="This mode reads 256 KiB blocks and stages output in browser storage. Full-size 10 GB and mobile storage are unverified; processing may take days. Free storage is required. Temporary decrypted data may remain after interruption. Finish downloading before switching modes or deleting the temporary output.">256 KiBずつ処理し、結果をブラウザー内に一時保存します。10 GB全量・携帯の保存機能は未検証で、処理に数日以上かかる場合があります。空き容量が必要です。異常終了時には復号済みデータが残る場合があります。保存完了後にモード変更または一時データ削除を行ってください。</p>
           </div>
+          <label class="key-option"><input type="checkbox" id="wasm-mode"> <span data-en="WASM acceleration (experimental)">WASM高速化（実験）</span></label>
+          <p class="file-note" data-en="Optional portable C++ engine. Automatically falls back to JavaScript if WASM cannot initialize. Mobile browser and full 10 GB operation are not yet validated.">共通C++計算エンジンを使用します。初期化できない場合はJavaScriptへ戻ります。携帯実機・10 GB全量は未検証です。</p>
           <button id="submit" type="submit" class="primary">暗号化</button>
         </fieldset>
         <button type="button" id="cancel" hidden data-en="Cancel">中止</button>
+        <p id="engine-status" role="status" hidden></p>
         <p id="status" role="status"></p>
         <div id="result" class="input-row" hidden>
           <label for="output" data-en="Result (complete ciphertext or restored text)">結果（完全な暗号文／復号文）</label>
