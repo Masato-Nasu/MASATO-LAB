@@ -16,66 +16,63 @@
 </header>
 <main>
   <h1>MULTIPLY DECIMAL LOOP</h1>
-  <p class="lead" data-en="One calculation changes the next. In MULTIPLY DECIMAL LOOP, the entire message itself also determines the starting value. This is an experimental cipher that uses its own recurrence to generate the information needed for encryption.">ひとつ前の答えが、次の問題の一部になる。さらに、暗号化する文章やファイル自身が最初の数を決める。MULTIPLY DECIMAL LOOPは、その再帰的な仕組みを利用した独自暗号の研究です。</p>
+    <p class="lead" data-en="This research explores how a single short mathematical rule can turn messages and pictures into data that other people cannot read without the key.">文章や写真を、他の人には読めないデータに変える。そんな暗号を、ひとつの短い数式から作る研究です。</p>
   <a class="primary" href="/apps/pure-zeta/" data-language-link data-en="Open the app">アプリを開く</a>
   <section aria-labelledby="how">
-    <h2 id="how" data-en="One answer changes the next">答えが次の計算を変える</h2>
-    <p data-en="The first calculation needs a starting value. In the example below, we use 0.5 for clarity. In S68, the whole message determines a 512-bit value that is mapped to a starting number between 0.5 and 1.">最初の計算には初期値が必要です。以下の例では分かりやすく0.5を使います。S68では、文章全体から512bitの情報を生成し、0.5以上1未満の初期値に変換します。</p>
-    <p data-en="The numerator depends on the step number. In this example it is squared: 1 × 1, 2 × 2, 3 × 3. In the actual S68 engine, a key derived internally from the master key determines the exponent α.">割り算の上に来る数は何回目かで変わります。この例では1×1、2×2、3×3と2乗します。実際のS68では、マスター秘密鍵から内部生成した鍵によって指数αが決まります。</p>
-    <p data-en="To get the number you divide by, add 1 to the decimal part you kept from the previous step. The decimal part is at least 0 and less than 1. Adding 1 keeps the divisor at least 1 and less than 2, so it can never be zero or close to zero. Then keep only the decimal part of the new answer for the next step.">何で割るかは、前の答えから残した小数部分に1を足して決めます。小数部分は0以上1未満です。1を足すと割る数が1以上2未満になり、0や0に近い数で割ることを避けられます。新しい答えが出たら、整数部分を捨て、小数部分を次の計算に使います。</p>
+    <h2 id="how" data-en="1. Repeat a division">1. 割り算を繰り返す</h2>
+    <p data-en="Start at 0.5. Use 1 × 1 in the first step, 2 × 2 in the second and 3 × 3 in the third. Divide by 1 plus the previous fractional part. Keep only the fractional part of each answer for the next step.">まず0.5から始めます。1回目は1×1、2回目は2×2、3回目は3×3を使います。それを「1＋前の答えの小数部分」で割ります。出た答えの整数部分は捨て、小数部分だけを次に使います。</p>
     <div class="example">
-      <p><span data-en="First step">1回目</span> <code>1 × 1 ÷ (1 + 0.5) = 1 ÷ 1.5 = 2/3</code></p>
-      <p data-en="1.5 is 3/2, so dividing 1 by it gives 2/3, or 0.666… There is no whole-number part to remove, so keep 2/3 for the next step.">1.5は分数で3/2です。1を3/2で割ると、逆数をかけて2/3になります。2/3は小数で0.666…なので、整数部分は0。次の計算にはそのまま2/3を使います。</p>
-      <p><span data-en="Second step">2回目</span> <code>2 × 2 ÷ (1 + 2/3) = 4 ÷ (5/3) = 12/5 = 2.4</code></p>
-      <p data-en="This time, the answer is 2.4. Drop the whole-number part, 2, and carry 0.4 into the third step.">今度の答えは2.4です。整数部分の2を捨てると0.4。次の3回目には、この0.4を使います。</p>
-      <p><span data-en="Third step">3回目</span> <code>3 × 3 ÷ (1 + 0.4) = 9 ÷ 1.4 = 45/7 = 6.428571…</code></p>
-      <p data-en="The 0.4 from the second step goes straight into this division. The answer is a little over 6. Drop the 6 and keep 0.428571… for the next step.">2回目で残った0.4に1を足して、1.4で割ります。答えは6.428571…なので、整数部分の6を捨て、0.428571…を次に使います。</p>
+      <p><span data-en="Step 1">1回目</span> <code>1 × 1 ÷ (1 + 0.5) = 0.666…</code></p>
+    <p data-en="Keep 0.666… (exactly 2/3).">残す数：0.666…（正確には2/3）</p>
+      <p><span data-en="Step 2">2回目</span> <code>2 × 2 ÷ (1 + 2/3) = 2.4</code></p>
+    <p data-en="Drop the whole number 2 and keep 0.4.">整数の2を捨てて、0.4を残します。</p>
+      <p><span data-en="Step 3">3回目</span> <code>3 × 3 ÷ (1 + 0.4) = 6.428571…</code></p>
+    <p data-en="Drop the whole number 6 and keep 0.428571….">整数の6を捨てて、0.428571…を残します。</p>
     </div>
-    <p data-en="Read the digits after the decimal point: an even digit gives 0 and an odd digit gives 1. The first digits in the example are 6, 4 and 4, giving 000. S68 uses all 160 decimal digits and discards the first 80 steps.">小数部分の数字を読み、偶数なら0、奇数なら1にします。この例の最初の桁は6、4、4なので「000」です。S68では小数160桁すべてを使い、最初の80回は助走として使いません。</p>
-  </section>
-  <section aria-labelledby="features">
-    <h2 id="features" data-en="What makes this formula interesting?">この数式の特徴</h2>
-    <div class="example">
-      <p><code>x<sub>n</sub> = {n<sup>α</sup> ÷ (1 + x<sub>n−1</sub>)}</code></p>
-      <p><code>x<sub>0</sub> = 0.5 + S / 2<sup>513</sup>,　2 ≤ α &lt; 2.25</code></p>
-    </div>
-    <p data-en="Here, the braces mean that only the fractional part is kept. The exponent α is fixed for each calculation sequence.">ここで波括弧 { } は小数部分だけを取り出すことを表します。指数αは一つの数列を生成する間は一定です。</p>
-    <p data-en="Simplicity. A power, division and extraction of the fractional part are enough to define the entire sequence."><strong>構造がシンプル。</strong> べき乗、割り算、小数部分の抽出だけで数列全体を定義できます。</p>
-    <p data-en="Feedback. Each answer becomes part of the next calculation, so the sequence depends on its own past."><strong>自己参照性。</strong> 前回の答えが次の計算に戻されるため、それまでの計算結果が以降の数列に影響します。</p>
-    <p data-en="Amplification of small differences. As the step number increases, the division before extracting the fractional part becomes increasingly sensitive to small changes in the previous value. A tiny difference can grow or lead to a very different fractional part."><strong>微小な差の増幅。</strong> 計算回数が増えるほど、小数部分を取り出す前の割り算は前回の値のわずかな違いに敏感になります。小さな差が増幅され、異なる小数部分につながることがあります。</p>
-    <p data-en="Bounded state. Removing the integer part keeps the value passed to the next step between 0 (inclusive) and 1 (exclusive), even as the numerator grows. Adding 1 also keeps the divisor away from zero."><strong>値の範囲が一定。</strong> 分子が大きくなっても、整数部分を捨てることで次に渡す値は常に0以上1未満に収まります。また、1を足すことで0に近い数で割ることも避けられます。</p>
-    <p data-en="Reproducibility. With the same initial value, exponent, numerical precision and calculation procedure, the same sequence can be generated again."><strong>再現性。</strong> 初期値、指数、計算精度、計算手順が同じなら、同じ数列を再現できます。</p>
-    <p data-en="The appeal of MULTIPLY DECIMAL LOOP is that amplification and boundedness coexist within one short formula. A simple deterministic rule can generate complex-looking changes. These mathematical properties alone do not guarantee cryptographic security.">変化を増幅する仕組みと、変化を一定の範囲に閉じ込める仕組みが、一つの短い数式に共存していることがMULTIPLY DECIMAL LOOPの魅力です。単純な決定論的規則から複雑に見える変化を生み出せます。ただし、これらの数学的特徴だけで暗号としての安全性が保証されるわけではありません。</p>
+    <p data-en="Adding 1 avoids division by zero and keeps the divisor between 1 and 2. Each answer keeps changing the next. In the actual cipher, both the exponent and the starting value can change.">1を足すのは、0で割らないためです。この計算を続けると、前の答えが次の答えを変え続けます。実際の暗号では、2乗の部分と最初の数も変えます。</p>
   </section>
   <section aria-labelledby="seed-generation">
-    <h2 id="seed-generation" data-en="The file itself determines the initial value">ファイル自身が初期値を決める</h2>
-    <p data-en="One 512-bit master key is expanded by MDL into separate internal key materials. The whole file is folded using repeated multiplication and addition, then transformed by MDL to produce the 512-bit value S.">一つの512bitマスター秘密鍵から、MDL自身が役割別の内部鍵を生成します。ファイル全体を掛け算と足し算で順番に集約し、さらにMDLで変換して512bitの数値Sを作ります。</p>
-    <div class="example"><p><code>x<sub>0</sub> = 0.5 + S / 2<sup>513</sup></code></p><p><code>α = 2 + K / 2<sup>514</sup></code></p></div>
-    <p data-en="S is the file-derived value. K is the internal key for the sequence. The encryption parent sequence uses both, then expands child keys; the child sequences use the original fixed starting value. No external random salt or manually assigned file identifier is used.">Sはファイル由来の数値、Kは数列を生成するための内部鍵です。暗号化用の親数列は両方を使い、子鍵へ展開します。子数列では従来の固定初期値を使います。外部乱数のソルトや手動のファイル識別番号は使用しません。</p>
-    <p data-en="The same file and key always produce the same ciphertext. Different files may collide in a finite output space; resistance to deliberate collisions and prediction is not established.">同じファイルを同じ鍵で暗号化すると同じ暗号文になります。有限の出力範囲では異なるファイルの衝突もあり得ます。意図的な衝突や予測に対する安全性は未証明です。</p>
+    <h2 id="seed-generation" data-en="2. The passphrase and file change the calculation">2. 合言葉とファイルが計算を変える</h2>
+    <p data-en="The passphrase is converted into a long numerical key. MDL derives other keys from it. Each key changes the exponent from 2 to a value such as 2.01 or 2.12 (at least 2 and less than 2.25).">合言葉は長い数字の鍵に変換されます。MDLはこの鍵から、計算に使う別の鍵を作ります。鍵が変わると、2乗の部分が2.01乗や2.12乗のように変わります（2以上2.25未満）。</p>
+    <p data-en="MDL also reads the entire message or image, combines the data using multiplication and addition, and transforms the result to obtain the information that determines the starting value.">さらに、暗号化したい文章や写真の中身を最初から最後まで読み、掛け算と足し算でまとめます。それをMDLで変換して、最初の数を決めるための情報を作ります。</p>
+    <p data-en="The key and file together determine the encryption keys. Large files are split into blocks, each with its own key. No external random value or manually assigned file number is needed.">こうして、鍵とファイルの両方を使って暗号化用の鍵を作ります。大きなファイルは小さなブロックに分け、それぞれ別の鍵で処理します。外から乱数やファイル番号を用意する必要はありません。</p>
   </section>
   <section aria-labelledby="cipher">
-    <h2 id="cipher" data-en="How does this hide a message?">どうやって暗号になる？</h2>
-    <p data-en="Computers store text as zeros and ones. Line up those bits with the ones from the calculation. Keep each bit where the generated bit is 0, and flip it where it is 1. Here, the calculated string is 0110.">コンピューターの中では、文章も0と1の列です。その下に計算で作った列を並べ、下の列が0ならそのまま、1なら上の0と1をひっくり返します。計算で「0110」ができた場合を見てみます。</p>
-    <div class="example">
-      <dl class="bit-table">
-        <dt data-en="Original message">元の文章</dt><dd><code>1010</code></dd>
-        <dt data-en="Calculated string">計算で作った列</dt><dd><code>0110</code></dd>
-        <dt data-en="After flipping">ひっくり返した結果</dt><dd><code>1100</code></dd>
-      </dl>
-    </div>
-    <p data-en="The ciphertext stores the file-derived initial value information. Decryption uses it and the same key to reproduce the bits, checks the authentication tag, and recalculates the initial value information from the restored message. The format adds 146 bytes.">暗号文にはファイル由来の初期値情報を格納します。復号時は同じ鍵とその情報を使い、認証タグを確認してから数列で元に戻し、復元内容から初期値情報を再計算して照合します。暗号ファイルの追加容量は146バイトです。</p>
+    <h2 id="cipher" data-en="3. Turn decimal digits into bits">3. 小数を0と1に変えて暗号化する</h2>
+    <p data-en="Read each decimal digit: even becomes 0, odd becomes 1. For example, the digits 4, 2, 8, 5, 7, 1 in 0.428571… become 000111…. The real engine uses 160 decimal digits and skips the first 80 steps.">小数の数字を一つずつ見て、偶数なら0、奇数なら1にします。たとえば0.428571…なら、4、2、8、5、7、1は000111…になります。実際の計算では小数160桁を使い、最初の80回の答えは使いません。</p>
+    <p data-en="Computers store messages and pictures as zeros and ones. Place the calculated bits over the original data and flip each bit wherever the calculated bit is 1.">コンピューターでは文章も写真も0と1でできています。計算で作った0と1を元のデータに重ね、計算結果が1の場所だけひっくり返します。</p>
+    <div class="example"><dl class="bit-table">
+        <dt data-en="Original data">元のデータ</dt><dd><code>1010</code></dd>
+        <dt data-en="Calculated bits">計算で作った列</dt><dd><code>0110</code></dd>
+        <dt data-en="Encrypted data">暗号化した結果</dt><dd><code>1100</code></dd>
+      </dl></div>
+    <p data-en="To reverse it, use the same passphrase and information stored in the encrypted file to generate the same bits and flip the same positions again. The program checks for tampering before decryption and checks the starting-value information again after restoration.">元に戻すときは、同じ合言葉と暗号ファイルに保存された情報から同じ0と1の列を作り、もう一度同じ場所をひっくり返します。復号の前に改ざんを調べ、復元後にも最初の数を作り直して照合します。</p>
+  </section>
+  <section aria-labelledby="features">
+    <h2 id="features" data-en="4. What makes this formula interesting?">4. この数式の面白いところ</h2>
+    <div class="example"><p><code>x<sub>n</sub> = {n<sup>α</sup> ÷ (1 + x<sub>n−1</sub>)}</code></p></div>
+    <p data-en="This short formula feeds back the previous answer, can magnify small differences, and keeps each fractional result between 0 and 1. The same conditions reproduce the same results.">この短い式には、前の答えを使う仕組み、小さな違いを大きくできる仕組み、答えを0以上1未満に収める仕組みが一緒に入っています。同じ条件で計算すれば、同じ答えを再現できます。</p>
+    <p data-en="A simple rule can produce a complex-looking sequence. That is what makes this research interesting. But looking complex is not the same as being secure against an attacker.">単純なルールから複雑に見える数の列が生まれる。それがこの研究の面白さです。ただし、複雑に見えることと、他人に解読されないことは別の話です。</p>
   </section>
   <section aria-labelledby="results">
-    <h2 id="results" data-en="Research status">研究の現在地</h2>
-    <p data-en="S68 is the working research prototype; S69 records functional tampering tests. S70 adds file streaming with a format limit of 10 GB (10,000,000,000 bytes). S72 adds an optional WASM engine built from portable C++, with identical ciphertext in the tested cases. The current app enables WASM by default with JavaScript fallback; files above 32 KiB automatically use experimental streaming. Text remains limited to 32 KiB. Mobile operation and 10 GB full-file processing remain unverified.">S68は動作する研究用プロトタイプ、S69は改ざん拒否などの機能検証記録です。S70は10 GB（100億バイト）を設計上限とする分割処理に対応し、S72では共通C++ソースから生成したWASMエンジンを選択式で追加しました。検証範囲では従来版と暗号文が一致しています。現在のアプリはWASMを標準使用し、利用できない場合はJavaScriptへ戻ります。32 KiBを超えるファイルは自動で分割処理します。文章は32 KiBまでです。携帯実機・10 GB全量は未検証です。</p>
-    <p data-en="Use the same passphrase or direct 512-bit hexadecimal key for decryption. Large-file mode requires browser storage and may retain temporary decrypted data after interruption.">復号には同じ合言葉、または同じ512bitの16進秘密鍵を使います。大容量モードはブラウザーの保存領域を必要とし、中断時に復号データが残る場合があります。</p>
-    <p data-en="Passphrases are converted to 512-bit keys using PBKDF2-HMAC-SHA-512 (210,000 iterations, a fixed public domain-specific salt). This is a separate interface layer; direct key input bypasses it. The fixed salt allows deterministic derivation but does not prevent cross-user precomputation. A short passphrase is not a 512-bit secret.">合言葉はPBKDF2-HMAC-SHA-512（21万回、公開固定ソルト）で512bit鍵に変換します。これはMDL本体とは別の入力用処理で、秘密鍵の直接入力時は使用しません。固定ソルトのため利用者をまたぐ事前計算への耐性はなく、短い合言葉が512bitの強度になるわけではありません。</p>
-    <p data-en="This experimental scheme has not established cryptographic security. Deterministic ciphertext reveals equality; replay is not prevented. Do not use it to protect secrets. Older PZ47/PZ48 ciphertext is not compatible with S68.">暗号学的安全性は未証明です。決定的暗号のため同一内容の識別が可能で、再送も防止しません。機密情報の保護には使用しないでください。旧PZ47/PZ48形式の暗号文はS68と互換性がありません。</p>
-    <h3 data-en="S80–S84: cryptanalysis research">S80〜S84：暗号解析研究</h3>
-    <p data-en="S80 confirmed offline passphrase guessing against synthetic known-message examples. S81–S83 demonstrated state or key enumeration in reduced models, not a practical attack on the full 160-digit, 512-bit design. S84 compared interval analysis with exhaustive search: with 80 warm-up steps, the tested interval method did not exclude any multi-key ranges and required more divisions. This is not a security proof.">S80では架空の既知平文を用い、合言葉のオフライン推測を確認しました。S81〜S83では縮小モデルで内部状態や鍵の全探索を検証しましたが、160桁・512bitの実方式に対する実用的な攻撃は示していません。S84では区間解析と総当たりを比較し、80回の助走がある条件で今回の区間解析は鍵範囲の一括除外に成功せず、除算回数も増えました。安全性の証明ではありません。</p>
-    <p data-en="S85 optimizes arithmetic without changing the S68 format. Linux Chrome passed all 11 automated tests, including real browser storage and PDF restoration. A 1 MiB file took 2.277 seconds to encrypt and 2.324 seconds to decrypt. Mobile and full offline reload remain unverified.">S85はS68形式を維持した計算処理の高速化版です。Linux版Chromeで実ストレージ・PDF復元を含む自動試験11項目に合格しました。1 MiBの暗号化は2.277秒、復号は2.324秒でした。携帯実機と完全オフライン再読込は未検証です。</p>
-    <a href="https://github.com/Masato-Nasu/MASATO-LAB/tree/decimal-loop/experimental-v0.1-20261216/research/pure-zeta/experimental-v0.1" data-en="Experimental implementation and research on GitHub">GitHubで研究用実装・記録を読む</a>
+    <h2 id="results" data-en="5. How far has the research come?">5. 今はどこまでできている？</h2>
+    <p data-en="The app can encrypt messages and files and restore them. Eleven automated tests passed in Linux Chrome, including exact PDF restoration. A 1 MiB file (about one million bytes) took about 2.3 seconds each to encrypt and decrypt.">文章やファイルを暗号化して、元の状態に戻すアプリが動いています。LinuxのChromeで11項目の試験に合格し、PDFも1バイトも違わずに復元できました。1 MiB（約100万バイト）は暗号化に約2.3秒、復号にも約2.3秒かかりました。</p>
+    <p data-en="The file format allows up to 10 GB, but a complete 10 GB test has not yet been run. Testing the latest version on phones and making it faster remain unfinished. Text is limited to 32 KiB (32,768 bytes).">ファイルの設計上限は10 GBですが、実際に10 GB全部を処理する試験はまだ行っていません。スマートフォンでの最新版の動作確認と、さらに速くする研究も残っています。文章は32 KiB（32,768バイト）までです。</p>
+    <p data-en="Currently, the initial passphrase-to-key conversion uses the existing SHA-512 hash function. The encryption and decryption core uses MDL's own design. A key derivation method without SHA-512 remains a research goal.">現在、合言葉を鍵に変える最初の処理には既存のSHA-512を使っています。暗号化・復号の本体はMDL独自の方式です。SHA-512を使わない鍵の作り方は、今後の研究課題です。</p>
+    <p data-en="Important: the cipher's security is unproven. The same content and key produce identical ciphertext, which can reveal matching content. Short passphrases can be guessed. Do not use this research app to protect sensitive or private information.">注意：この暗号の安全性はまだ証明されていません。同じ鍵で同じ内容を暗号化すると同じ結果になるため、内容が同じだと分かる場合があります。短い合言葉は推測される恐れがあります。大切な個人情報や秘密の保護には使わないでください。</p>
+    <p data-en="Large files use temporary browser storage on the device. Interrupted operations may leave decrypted data behind. After saving the result, use the app's temporary-data removal feature.">大きなファイルは端末のブラウザー内に一時保存します。処理を中断すると復号したデータが残ることがあります。保存が終わったら、アプリの一時データ削除機能を使ってください。</p>
+    <details>
+      <summary data-en="Technical details and research notes">詳しい数式・研究記録（専門向け）</summary>
+      <div class="example">
+        <p><code>x<sub>0</sub> = 0.5 + S / 2<sup>513</sup></code></p>
+        <p><code>α = 2 + K / 2<sup>514</sup></code></p>
+      </div>
+    <p data-en="S is a 512-bit value derived from the file and key; K is an internal key. The encryption parent sequence uses both to derive child keys. Child sequences start at 0.5. Braces denote the fractional part.">Sはファイルと鍵から作った512bitの値、Kは内部鍵です。暗号化用の親数列は両方を使い、子鍵を生成します。子数列の初期値は0.5です。波括弧は小数部分だけを残す記号です。</p>
+    <p data-en="Passphrase conversion uses PBKDF2-HMAC-SHA-512 (210,000 iterations, fixed public salt). Direct 512-bit key entry bypasses this step. The fixed salt does not prevent cross-user precomputation; short passphrases do not acquire 512-bit strength.">合言葉の変換はPBKDF2-HMAC-SHA-512（21万回、公開固定ソルト）です。512bit鍵の直接入力ではこの処理を使いません。固定ソルトは利用者間の事前計算を防がず、短い合言葉が512bitの強度になるわけではありません。</p>
+    <p data-en="The S68 format adds 146 bytes and is incompatible with PZ47/PZ48. S70 introduced streaming, S72 WASM, and S85 arithmetic optimization. WASM is now the default with JavaScript fallback if initialization fails. Full offline reload remains unverified.">S68の暗号ファイルは元のサイズに146バイトを追加します。旧PZ47/PZ48形式には対応しません。S70で分割処理、S72でWASM、S85で計算高速化を導入しました。現在はWASMを標準使用し、初期化できない場合はJavaScriptへ戻ります。完全オフラインでの再読込は未検証です。</p>
+    <p data-en="S80 demonstrated passphrase guessing with known-message examples. S81–S83 enumerated states or keys in reduced models. In S84, interval analysis did not eliminate key ranges after 80 warm-up steps. These are not security proofs; collision and prediction resistance remain unestablished, and replay is not prevented.">S80では既知の文章を使った合言葉推測を確認しました。S81〜S83では小さな数に縮めたモデルの内部状態や鍵を総当たりで調べました。S84では鍵をまとめて絞る方法が80回の助走後に有効ではありませんでした。実方式の安全性の証明ではなく、衝突や予測への耐性、再送対策も確立していません。</p>
+      <p><a href="https://github.com/Masato-Nasu/MASATO-LAB/tree/decimal-loop/experimental-v0.1-20261216/research/pure-zeta/experimental-v0.1" data-en="Read the experimental implementation and research records on GitHub">GitHubで研究用実装・記録を読む</a></p>
+    </details>
     <p data-en="Simplicity is noble.">Simplicity is noble.</p>
   </section>
 </main>
