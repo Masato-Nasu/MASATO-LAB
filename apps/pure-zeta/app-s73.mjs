@@ -2,6 +2,10 @@ import {translate as t} from './language.mjs'
 import {safeName,isPdfHeader,outputName,checkHeader,sizeLabel} from './file-workflow.mjs'
 const $=id=>document.getElementById(id)
 const form=$('experiment'),fields=$('controls'),source=$('source'),key=$('password'),raw=$('raw-key'),file=$('source-file'),output=$('output'),result=$('result'),copy=$('copy'),cancel=$('cancel'),download=$('download'),nameField=$('output-name'),tabs=[$('encrypt-tab'),$('decrypt-tab')]
+function resetKey(){key.value='';key.defaultValue='';key.readOnly=true}
+resetKey()
+key.addEventListener('focus',()=>{if(key.readOnly){key.value='';key.readOnly=false}})
+window.addEventListener('pageshow',e=>{if(e.persisted){resetKey();if(document.activeElement===key)key.blur()}else if(key.readOnly)key.value=''})
 const MAX=32768,LIMIT=10_000_000_000,drafts={encrypt:'',decrypt:''}
 let mode='encrypt',active=null,status=['',''],saved=null,carry=null,job=0,stage=null,engine=null
 const stageNames=new Set(),stageUrls=new Map()
@@ -86,7 +90,7 @@ function showError(code){
 form.addEventListener('submit',async e=>{
  e.preventDefault();if(active||fields.disabled)return
  const chosen=selectedFile(),selected=chosen?(chosen.blob||chosen):null
- if(!key.value){setStatus('合言葉または秘密鍵を入力してください。','Enter a passphrase or secret key.');return}
+ if(key.readOnly||!key.value){setStatus('合言葉または秘密鍵を入力してください。','Enter a passphrase or secret key.');return}
  if(raw.checked&&!/^[0-9a-fA-F]{128}$/.test(key.value)){setStatus('128桁の16進秘密鍵を入力してください。','Enter 128 hexadecimal digits.');return}
  if(selected&&selected.size>LIMIT+(mode==='decrypt'?146:0)){setStatus('ファイル上限は10 GB（暗号ファイルは+146バイト）です。','File limit: 10 GB (+146 bytes for encrypted files).');return}
  const large=!!selected&&selected.size>MAX+(mode==='decrypt'?146:0)
