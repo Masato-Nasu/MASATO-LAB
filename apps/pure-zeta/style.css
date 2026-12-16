@@ -49,3 +49,9 @@ select#password{width:100%;background:var(--paper);border:1px solid var(--line);
 #payload,#seed{font-family:ui-monospace,monospace;font-size:.84rem;overflow-wrap:anywhere}
 .app h1{overflow-wrap:anywhere}
 #details p{font-size:.85rem}
+
+/* File and passphrase input, retaining original visual design. */
+.key-option{display:flex;align-items:center;gap:.4rem;font-size:.84rem;color:var(--muted)}
+#source-file{font:inherit;max-width:100%;min-width:0;font-size:.9rem}
+#clear-file,#download{justify-self:start}
+.file-note{font-size:.82rem;margin-block:.25rem}
