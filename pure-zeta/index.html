@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="簡単な計算を繰り返して暗号を作る DECIMAL LOOP の研究紹介。">
+<meta name="description" content="暗号化対象のファイル自身から初期値を生成する MULTIPLY DECIMAL LOOP S68 の研究紹介。">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
-<title>DECIMAL LOOP | MASATO LAB</title>
-<link rel="stylesheet" href="/apps/pure-zeta/style.css?v=3">
+<title>MULTIPLY DECIMAL LOOP | MASATO LAB</title>
+<link rel="stylesheet" href="/apps/pure-zeta/style.css?v=68">
 <script type="module" src="/apps/pure-zeta/language.mjs"></script>
 </head>
 <body class="introduction">
@@ -15,13 +15,13 @@
   <div class="site-actions"><a href="/tools-other" data-en="Other Tools">その他</a><button id="language" type="button" class="plain" lang="en">English</button></div>
 </header>
 <main>
-  <h1>DECIMAL LOOP</h1>
-  <p class="lead" data-en="The answer to one calculation becomes part of the next. Repeat that simple rule, and a long string of zeros and ones grows out of it. DECIMAL LOOP is an experiment in using that string to hide a message.">ひとつ前の答えが、次の問題の一部になる。その簡単なルールを繰り返すだけで、長い0と1の列が生まれます。DECIMAL LOOPは、それを使って文章を隠す暗号の実験です。</p>
+  <h1>MULTIPLY DECIMAL LOOP</h1>
+  <p class="lead" data-en="One calculation changes the next. In MULTIPLY DECIMAL LOOP, the entire message itself also determines the starting value. This is an experimental cipher that uses its own recurrence to generate the information needed for encryption.">ひとつ前の答えが、次の問題の一部になる。さらに、暗号化する文章やファイル自身が最初の数を決める。MULTIPLY DECIMAL LOOPは、その再帰的な仕組みを利用した独自暗号の研究です。</p>
   <a class="primary" href="/apps/pure-zeta/" data-language-link data-en="Open the app">アプリを開く</a>
   <section aria-labelledby="how">
     <h2 id="how" data-en="One answer changes the next">答えが次の計算を変える</h2>
-    <p data-en="The rule needs a starting number. There is no previous answer on the first step, so DECIMAL LOOP starts at 0.5. That number is chosen in advance.">最初の1回には、まだ「前の答え」がありません。そこでDECIMAL LOOPでは、最初に入れる数を0.5と決めています。</p>
-    <p data-en="The top of the division changes each step. In this example, multiply the step number by itself, giving 1 × 1, then 2 × 2, then 3 × 3. Squaring is a choice in the design. The actual app adjusts the starting exponent of 2 using the passphrase and a random value.">割り算の上に来る数は、何回目かで変えます。この例では1回目なら1×1、2回目なら2×2、3回目なら3×3です。「同じ数どうしをかける」のが2乗です。2乗を使うのは、この方式で決めたルールです。実際のアプリでは、右上の「2」を合言葉と乱数に応じて少し変えます。</p>
+    <p data-en="The first calculation needs a starting value. In the example below, we use 0.5 for clarity. In S68, the whole message determines a 512-bit value that is mapped to a starting number between 0.5 and 1.">最初の計算には初期値が必要です。以下の例では分かりやすく0.5を使います。S68では、文章全体から512bitの情報を生成し、0.5以上1未満の初期値に変換します。</p>
+    <p data-en="The numerator depends on the step number. In this example it is squared: 1 × 1, 2 × 2, 3 × 3. In the actual S68 engine, a key derived internally from the master key determines the exponent α.">割り算の上に来る数は何回目かで変わります。この例では1×1、2×2、3×3と2乗します。実際のS68では、マスター秘密鍵から内部生成した鍵によって指数αが決まります。</p>
     <p data-en="To get the number you divide by, add 1 to the decimal part you kept from the previous step. The decimal part is at least 0 and less than 1. Adding 1 keeps the divisor at least 1 and less than 2, so it can never be zero or close to zero. Then keep only the decimal part of the new answer for the next step.">何で割るかは、前の答えから残した小数部分に1を足して決めます。小数部分は0以上1未満です。1を足すと割る数が1以上2未満になり、0や0に近い数で割ることを避けられます。新しい答えが出たら、整数部分を捨て、小数部分を次の計算に使います。</p>
     <div class="example">
       <p><span data-en="First step">1回目</span> <code>1 × 1 ÷ (1 + 0.5) = 1 ÷ 1.5 = 2/3</code></p>
@@ -31,13 +31,13 @@
       <p><span data-en="Third step">3回目</span> <code>3 × 3 ÷ (1 + 0.4) = 9 ÷ 1.4 = 45/7 = 6.428571…</code></p>
       <p data-en="The 0.4 from the second step goes straight into this division. The answer is a little over 6. Drop the 6 and keep 0.428571… for the next step.">2回目で残った0.4に1を足して、1.4で割ります。答えは6.428571…なので、整数部分の6を捨て、0.428571…を次に使います。</p>
     </div>
-    <p data-en="Read the first digit after the decimal point. An even digit gives 0 and an odd digit gives 1. The digits in the example are 6, 4 and 4. All three are even, so the bits are 000. The actual app skips the first 40 steps.">小数点のすぐ右の数字を読み、偶数なら0、奇数なら1にします。この例では6、4、4と、どれも偶数です。得られるのは「000」です。実際のアプリでは最初の40回分は使いません。</p>
+    <p data-en="Read the digits after the decimal point: an even digit gives 0 and an odd digit gives 1. The first digits in the example are 6, 4 and 4, giving 000. S68 uses all 160 decimal digits and discards the first 80 steps.">小数部分の数字を読み、偶数なら0、奇数なら1にします。この例の最初の桁は6、4、4なので「000」です。S68では小数160桁すべてを使い、最初の80回は助走として使いません。</p>
   </section>
   <section aria-labelledby="features">
     <h2 id="features" data-en="What makes this formula interesting?">この数式の特徴</h2>
     <div class="example">
       <p><code>x<sub>n</sub> = {n<sup>α</sup> ÷ (1 + x<sub>n−1</sub>)}</code></p>
-      <p><code>x<sub>0</sub> = 0.5,　2 ≤ α &lt; 2.25</code></p>
+      <p><code>x<sub>0</sub> = 0.5 + S / 2<sup>513</sup>,　2 ≤ α &lt; 2.25</code></p>
     </div>
     <p data-en="Here, the braces mean that only the fractional part is kept. The exponent α is fixed for each calculation sequence.">ここで波括弧 { } は小数部分だけを取り出すことを表します。指数αは一つの数列を生成する間は一定です。</p>
     <p data-en="Simplicity. A power, division and extraction of the fractional part are enough to define the entire sequence."><strong>構造がシンプル。</strong> べき乗、割り算、小数部分の抽出だけで数列全体を定義できます。</p>
@@ -45,15 +45,14 @@
     <p data-en="Amplification of small differences. As the step number increases, the division before extracting the fractional part becomes increasingly sensitive to small changes in the previous value. A tiny difference can grow or lead to a very different fractional part."><strong>微小な差の増幅。</strong> 計算回数が増えるほど、小数部分を取り出す前の割り算は前回の値のわずかな違いに敏感になります。小さな差が増幅され、異なる小数部分につながることがあります。</p>
     <p data-en="Bounded state. Removing the integer part keeps the value passed to the next step between 0 (inclusive) and 1 (exclusive), even as the numerator grows. Adding 1 also keeps the divisor away from zero."><strong>値の範囲が一定。</strong> 分子が大きくなっても、整数部分を捨てることで次に渡す値は常に0以上1未満に収まります。また、1を足すことで0に近い数で割ることも避けられます。</p>
     <p data-en="Reproducibility. With the same initial value, exponent, numerical precision and calculation procedure, the same sequence can be generated again."><strong>再現性。</strong> 初期値、指数、計算精度、計算手順が同じなら、同じ数列を再現できます。</p>
-    <p data-en="The appeal of DECIMAL LOOP is that amplification and boundedness coexist within one short formula. A simple deterministic rule can generate complex-looking changes. These mathematical properties alone do not guarantee cryptographic security.">変化を増幅する仕組みと、変化を一定の範囲に閉じ込める仕組みが、一つの短い数式に共存していることがDECIMAL LOOPの魅力です。単純な決定論的規則から複雑に見える変化を生み出せます。ただし、これらの数学的特徴だけで暗号としての安全性が保証されるわけではありません。</p>
+    <p data-en="The appeal of MULTIPLY DECIMAL LOOP is that amplification and boundedness coexist within one short formula. A simple deterministic rule can generate complex-looking changes. These mathematical properties alone do not guarantee cryptographic security.">変化を増幅する仕組みと、変化を一定の範囲に閉じ込める仕組みが、一つの短い数式に共存していることがMULTIPLY DECIMAL LOOPの魅力です。単純な決定論的規則から複雑に見える変化を生み出せます。ただし、これらの数学的特徴だけで暗号としての安全性が保証されるわけではありません。</p>
   </section>
-  <section aria-labelledby="passphrase">
-    <h2 id="passphrase" data-en="How the passphrase changes the exponent">合言葉で指数がどう変わる？</h2>
-    <p data-en="Each time you encrypt, the app generates a random value called a salt. It uses the passphrase and salt together to make a number from 0 up to, but not including, 1. Divide that number by 4 and add 2. The result is at least 2 and less than 2.25.">暗号化するたびに、アプリは「ソルト」と呼ぶ乱数を新しく作ります。合言葉とソルトの組み合わせから、0以上1未満の数を作ります。その数を4で割って2を足すと、指数は2以上2.25未満になります。</p>
-    <div class="example">
-      <p><span data-en="If the number is 0.6">数が0.6なら</span> <code>2 + 0.6 ÷ 4 = 2.15</code></p>
-    </div>
-    <p data-en="The factor of one quarter is a design choice that keeps the exponent close to 2. The salt is stored with the ciphertext and can be public. To decrypt, the app reads the stored salt and uses it with the passphrase to make the same exponent. You only need to share the passphrase separately.">4で割るのは、指数を2に近い範囲で変えるために決めたルールです。ソルトは暗号文に添えてあり、公開して構いません。復号するときはそのソルトと同じ合言葉を使うので、同じ指数を作れます。暗号文とは別に伝えるのは合言葉だけです。</p>
+  <section aria-labelledby="seed-generation">
+    <h2 id="seed-generation" data-en="The file itself determines the initial value">ファイル自身が初期値を決める</h2>
+    <p data-en="One 512-bit master key is expanded by MDL into separate internal key materials. The whole file is folded using repeated multiplication and addition, then transformed by MDL to produce the 512-bit value S.">一つの512bitマスター秘密鍵から、MDL自身が役割別の内部鍵を生成します。ファイル全体を掛け算と足し算で順番に集約し、さらにMDLで変換して512bitの数値Sを作ります。</p>
+    <div class="example"><p><code>x<sub>0</sub> = 0.5 + S / 2<sup>513</sup></code></p><p><code>α = 2 + K / 2<sup>514</sup></code></p></div>
+    <p data-en="S is the file-derived value. K is the internal key for the sequence. The encryption parent sequence uses both, then expands child keys; the child sequences use the original fixed starting value. No external random salt or manually assigned file identifier is used.">Sはファイル由来の数値、Kは数列を生成するための内部鍵です。暗号化用の親数列は両方を使い、子鍵へ展開します。子数列では従来の固定初期値を使います。外部乱数のソルトや手動のファイル識別番号は使用しません。</p>
+    <p data-en="The same file and key always produce the same ciphertext. Different files may collide in a finite output space; resistance to deliberate collisions and prediction is not established.">同じファイルを同じ鍵で暗号化すると同じ暗号文になります。有限の出力範囲では異なるファイルの衝突もあり得ます。意図的な衝突や予測に対する安全性は未証明です。</p>
   </section>
   <section aria-labelledby="cipher">
     <h2 id="cipher" data-en="How does this hide a message?">どうやって暗号になる？</h2>
@@ -65,14 +64,14 @@
         <dt data-en="After flipping">ひっくり返した結果</dt><dd><code>1100</code></dd>
       </dl>
     </div>
-    <p data-en="To decrypt, recreate the same string using the passphrase and the random value stored with the ciphertext. Flip the same places again and 1100 goes back to 1010. The random value changes each time you encrypt, so the same message and passphrase can produce different ciphertext.">復号するときは、同じ合言葉と暗号文に添えた乱数から同じ列を作り直します。同じ場所をもう一度ひっくり返せば、「1100」は「1010」に戻ります。暗号化のたびに乱数を変えるので、同じ文章と合言葉でも暗号文は変わります。</p>
+    <p data-en="The ciphertext stores the file-derived initial value information. Decryption uses it and the same key to reproduce the bits, checks the authentication tag, and recalculates the initial value information from the restored message. The format adds 146 bytes.">暗号文にはファイル由来の初期値情報を格納します。復号時は同じ鍵とその情報を使い、認証タグを確認してから数列で元に戻し、復元内容から初期値情報を再計算して照合します。暗号ファイルの追加容量は146バイトです。</p>
   </section>
   <section aria-labelledby="results">
-    <h2 id="results" data-en="What did the experiments show?">何を確かめたか</h2>
-    <p data-en="This project began as a zeta-function experiment under the name PURE ZETA. DECIMAL LOOP is the name of the later version that feeds the decimal part into the next calculation.">はじめはPURE ZETAという名前で、ゼータ関数を使った暗号を実験していました。そこから発展した、小数部分を次の計算に戻す方式をDECIMAL LOOPと名付けました。</p>
-    <p data-en="Independent implementations agreed on the tested inputs. Apparent patterns were rechecked on fresh data. Looking random in a test does not establish that a cipher can protect secrets. Use sample text in this research app.">別々に書いたプログラムで出力を照合し、偏りが見えたときは別のデータで追試しました。この試験で乱数らしく見えても、秘密を守れるかは未確定です。アプリにはサンプル文をお使いください。</p>
-    <a href="https://github.com/Masato-Nasu/MASATO-LAB/tree/main/research/pure-zeta" data-en="Research archive on GitHub">GitHubで実験の記録を読む</a>
-    <p><a href="/tools/zeta-iteration-cipher" data-en="Earlier experiment: ZETA ITERATION CIPHER">旧研究版 ZETA ITERATION CIPHER</a></p>
+    <h2 id="results" data-en="Research status">研究の現在地</h2>
+    <p data-en="S68 is the working research prototype; S69 records functional tampering tests. Independent implementations were compared on tested inputs. The browser demo accepts up to 1,024 UTF-8 bytes and uses public fixture keys only.">S68は動作する研究用プロトタイプ、S69は改ざん拒否などの機能検証記録です。試験入力では独立した実装の結果を照合しました。ブラウザー体験版はUTF-8で最大1,024バイト、公開試験鍵専用です。</p>
+    <p data-en="This experimental scheme has not established cryptographic security. Deterministic ciphertext reveals equality; replay is not prevented. Do not use it to protect secrets. Older PZ47/PZ48 ciphertext is not compatible with S68.">暗号学的安全性は未証明です。決定的暗号のため同一内容の識別が可能で、再送も防止しません。機密情報の保護には使用しないでください。旧PZ47/PZ48形式の暗号文はS68と互換性がありません。</p>
+    <a href="https://github.com/Masato-Nasu/MASATO-LAB/tree/decimal-loop/experimental-v0.1-20261216/research/pure-zeta/experimental-v0.1" data-en="Experimental implementation and research on GitHub">GitHubで研究用実装・記録を読む</a>
+    <p data-en="Simplicity is noble.">Simplicity is noble.</p>
   </section>
 </main>
 </body>
