@@ -90,6 +90,11 @@ function applyFixedClassifications(data) {
   data = ensureZic(data);
   for (const tool of data.tools) {
     const title = String(tool?.title || '').normalize('NFKC').toLowerCase();
+    // Rename the existing Decimal Loop card without changing its URL or stored KV data.
+    if (['multiply decimal loop', 'decimal loop', 'pure zeta'].includes(title.trim()) || /^(?:https:\/\/masato-lab\.pages\.dev)?\/(?:apps\/)?pure-zeta\/?$/.test(String(tool?.appUrl || ''))) {
+      tool.title = 'DECIMAL LOOP';
+      if (typeof tool.description === 'string') tool.description = tool.description.replace(/MULTIPLY DECIMAL LOOP/gi, 'DECIMAL LOOP');
+    }
     if (title.includes('oulipo')) {
       tool.category = 'art-concept';
     }
