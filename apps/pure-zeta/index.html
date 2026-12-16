@@ -31,7 +31,7 @@
       <button type="button" role="tab" id="decrypt-tab" aria-selected="false" aria-controls="panel" tabindex="-1" data-en="Decrypt">復号</button>
     </div>
     <div id="panel" role="tabpanel" aria-labelledby="encrypt-tab">
-      <form id="experiment" aria-describedby="use-note">
+      <form id="experiment" autocomplete="off" aria-describedby="use-note">
         <fieldset id="controls">
           <legend class="sr-only" data-en="Input">入力</legend>
           <div class="input-row">
@@ -40,7 +40,7 @@
           </div>
           <div class="input-row">
             <label id="key-label" for="password">合言葉</label>
-            <input id="password" type="password" maxlength="4096" autocomplete="off" autocapitalize="none" spellcheck="false">
+            <input id="password" type="password" maxlength="4096" autocomplete="new-password" readonly autocapitalize="none" spellcheck="false">
             <p class="file-note" data-en="A short passphrase can be guessed offline. The fixed public salt and deterministic format do not prevent precomputation or equality leakage. Direct 512-bit key input is also experimental.">短い合言葉はオフラインで推測される可能性があります。公開固定ソルトと決定的な形式は事前計算や同一内容の識別を防ぎません。512bit鍵の直接入力も研究用途です。</p>
             <details class="key-settings">
               <summary data-en="Advanced key settings">鍵の詳細設定</summary>
