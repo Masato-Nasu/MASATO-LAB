@@ -4,15 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#faf9f6">
-<meta name="description" content="DECIMAL LOOPの研究用文章暗号化・復号アプリ">
+<meta name="description" content="MULTIPLY DECIMAL LOOPのS68研究用文章暗号化・復号アプリ">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; worker-src 'self'; manifest-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>DECIMAL LOOP | App</title>
-<link rel="manifest" href="./manifest.webmanifest?v=5">
+<title>MULTIPLY DECIMAL LOOP | App</title>
+<link rel="manifest" href="./manifest.webmanifest?v=68">
 <link rel="icon" href="./icon-192.png?v=5">
 <link rel="apple-touch-icon" href="./icon-192.png?v=5">
-<link rel="stylesheet" href="./style.css?v=4">
-<script type="module" src="./app.mjs?v=5"></script>
+<link rel="stylesheet" href="./style.css?v=68">
+<script type="module" src="./app-s68.mjs?v=1"></script>
 </head>
 <body class="app">
 <header class="site">
@@ -23,10 +23,10 @@
   </div>
 </header>
 <main>
-  <h1>DECIMAL LOOP</h1>
-  <p id="use-note" data-en="Research demo for text. Processing stays in your browser.">文章専用の研究用アプリです。処理はブラウザー内で完結します。</p>
-  <section class="workbench" aria-label="DECIMAL LOOP">
-    <div class="tabs" role="tablist" aria-label="DECIMAL LOOP">
+  <h1>MULTIPLY DECIMAL LOOP</h1>
+  <p id="use-note" data-en="S68 research demo · public test keys only · up to 1,024 UTF-8 bytes. Do not enter confidential information. Computation stays in your browser.">S68研究用体験版。公開試験鍵のみ・UTF-8で最大1,024バイト。機密情報は入力しないでください。処理はブラウザー内で完結します。</p>
+  <section class="workbench" aria-label="MULTIPLY DECIMAL LOOP">
+    <div class="tabs" role="tablist" aria-label="MULTIPLY DECIMAL LOOP">
       <button type="button" role="tab" id="encrypt-tab" aria-selected="true" aria-controls="panel" data-en="Encrypt">暗号化</button>
       <button type="button" role="tab" id="decrypt-tab" aria-selected="false" aria-controls="panel" tabindex="-1" data-en="Decrypt">復号</button>
     </div>
@@ -39,17 +39,28 @@
             <textarea id="source" rows="6" spellcheck="false"></textarea>
           </div>
           <div class="input-row">
-            <label for="password" data-en="Passphrase">合言葉</label>
-            <input id="password" type="password" maxlength="4096" autocomplete="off">
+            <label for="password" data-en="Public test key">公開試験鍵</label>
+            <select id="password"></select>
           </div>
           <button id="submit" type="submit" class="primary">暗号化</button>
         </fieldset>
         <button type="button" id="cancel" hidden data-en="Cancel">中止</button>
         <p id="status" role="status"></p>
         <div id="result" class="input-row" hidden>
-          <label for="output" data-en="Result">結果</label>
+          <label for="output" data-en="Result (complete ciphertext or restored text)">結果（完全な暗号文／復号文）</label>
           <textarea id="output" rows="4" readonly spellcheck="false"></textarea>
           <button type="button" id="copy" hidden data-en="Copy result">結果をコピー</button>
+        </div>
+        <div id="details" hidden>
+          <div class="input-row">
+            <label for="payload" data-en="Encrypted payload (hex)">暗号化データ本体（16進数）</label>
+            <textarea id="payload" rows="3" readonly spellcheck="false"></textarea>
+          </div>
+          <div class="input-row">
+            <label for="seed" data-en="File-derived initial value information (512 bits)">ファイル由来の初期値情報（512bit）</label>
+            <textarea id="seed" rows="3" readonly spellcheck="false"></textarea>
+          </div>
+          <p data-en="The complete ciphertext includes a 16-byte header, 64-byte initial value information and a 66-byte authentication tag. The fixed header is not the encrypted payload.">完全な暗号文には16バイトのヘッダー、64バイトの初期値情報、66バイトの認証タグが含まれます。固定ヘッダーと暗号化データ本体は異なります。</p>
         </div>
       </form>
     </div>
