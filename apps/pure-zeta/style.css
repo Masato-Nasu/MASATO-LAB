@@ -55,3 +55,11 @@ select#password{width:100%;background:var(--paper);border:1px solid var(--line);
 #source-file{font:inherit;max-width:100%;min-width:0;font-size:.9rem}
 #clear-file,#download{justify-self:start}
 .file-note{font-size:.82rem;margin-block:.25rem}
+
+.file-result{display:grid;gap:.65rem;border:1px solid var(--soft);padding:1rem;margin-top:.5rem;min-width:0}
+.file-result #output-info{font-weight:650;color:var(--text);overflow-wrap:anywhere;margin:0}
+.file-result #output-name{width:100%;min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:.22rem;color:var(--text);font:inherit;padding:.45rem .6rem}
+.file-result #download{display:block;text-align:center;min-height:2.7rem}
+.file-result #try-decrypt{justify-self:start}
+#file-info{overflow-wrap:anywhere;font-weight:650}
+#discard-output{margin-block:1rem}
