@@ -1,9 +1,9 @@
 const prefix = 'masato-pure-zeta-'
-const cacheName = prefix + 'v85-decimal-loop-name-4'
+const cacheName = prefix + 'v85-decimaloop-name-5'
 const base = self.registration.scope
 const shell = [
   './', './app-s73.mjs', './file-workflow.mjs', './language.mjs', './style.css?v=73', './mdl68-core-v2.mjs',
-  './mdl68-key-v1.mjs', './mdl68-worker-v2.mjs', './mdl68-core-stream.mjs', './mdl68-stream.mjs', './mdl68-worker-stream.mjs', './manifest.webmanifest?v=86',
+  './mdl68-key-v1.mjs', './mdl68-worker-v2.mjs', './mdl68-core-stream.mjs', './mdl68-stream.mjs', './mdl68-worker-stream.mjs', './manifest.webmanifest?v=87',
   './s72/core.mjs', './s72/stream.mjs', './s72/wasm-loader.mjs', './s72/wasm-data.mjs',
   './s72/backend.mjs', './s72/worker.mjs', './s72/mdl68-key-v1.mjs',
   './icon-192.png?v=5', './icon-512.png?v=5',
