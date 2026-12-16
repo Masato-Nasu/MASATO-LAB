@@ -43,3 +43,9 @@ button:disabled{opacity:.62;cursor:wait}
 #copy{justify-self:start}
 #status:empty{display:none}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* S68: retain the existing workbench appearance. */
+select#password{width:100%;background:var(--paper);border:1px solid var(--line);border-radius:.22rem;color:var(--text);font:inherit;padding:.45rem .6rem}
+#payload,#seed{font-family:ui-monospace,monospace;font-size:.84rem;overflow-wrap:anywhere}
+.app h1{overflow-wrap:anywhere}
+#details p{font-size:.85rem}
