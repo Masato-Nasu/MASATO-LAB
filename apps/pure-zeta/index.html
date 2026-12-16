@@ -41,7 +41,11 @@
           <div class="input-row">
             <label id="key-label" for="password">合言葉</label>
             <input id="password" type="password" maxlength="4096" autocomplete="off" autocapitalize="none" spellcheck="false">
-            <label class="key-option"><input type="checkbox" id="raw-key"> <span data-en="Use a 512-bit hexadecimal key directly">512bit秘密鍵を直接入力する</span></label>
+            <details class="key-settings">
+              <summary data-en="Advanced key settings">鍵の詳細設定</summary>
+              <label class="key-option"><input type="checkbox" id="raw-key"> <span data-en="Use a 512-bit hexadecimal key directly">512bit秘密鍵を直接入力する</span></label>
+              <p class="file-note" data-en="For researchers: enter 64 bytes as 128 hexadecimal digits instead of a passphrase. Leave unchecked for normal use.">研究者向け：合言葉の代わりに64バイト（128桁の16進数）の鍵を入力します。通常はチェック不要です。</p>
+            </details>
           </div>
           <div class="input-row">
             <label for="source-file" data-en="Or select a file (optional)">またはファイルを選択（任意）</label>
