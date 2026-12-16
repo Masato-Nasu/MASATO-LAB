@@ -31,7 +31,7 @@
       <button type="button" role="tab" id="decrypt-tab" aria-selected="false" aria-controls="panel" tabindex="-1" data-en="Decrypt">復号</button>
     </div>
     <div id="panel" role="tabpanel" aria-labelledby="encrypt-tab">
-      <form id="experiment" aria-describedby="use-note">
+      <form id="experiment" autocomplete="off" aria-describedby="use-note">
         <fieldset id="controls">
           <legend class="sr-only" data-en="Input">入力</legend>
           <div class="input-row">
@@ -40,7 +40,7 @@
           </div>
           <div class="input-row">
             <label id="key-label" for="password">合言葉</label>
-            <input id="password" type="password" maxlength="4096" autocomplete="off" autocapitalize="none" spellcheck="false">
+            <input id="password" type="password" maxlength="4096" autocomplete="new-password" readonly autocapitalize="none" spellcheck="false">
             <p class="file-note" data-en="A short passphrase can be guessed offline. The fixed public salt and deterministic format do not prevent precomputation or equality leakage. Direct 512-bit key input is also experimental.">短い合言葉はオフラインで推測される可能性があります。公開固定ソルトと決定的な形式は事前計算や同一内容の識別を防ぎません。512bit鍵の直接入力も研究用途です。</p>
             <details class="key-settings">
               <summary data-en="Advanced key settings">鍵の詳細設定</summary>
@@ -54,11 +54,11 @@
             <p id="file-info" class="file-note" hidden></p>
             <button type="button" id="clear-file" data-en="Clear selected file">ファイル選択を解除</button>
             <p class="file-note" data-en="Selected files take priority over text. After encryption, save the .mdl file. To decrypt, select that .mdl file and use the same passphrase. You can also use the previous result directly.">ファイルを選択すると文章欄より優先されます。暗号化後は.mdlファイルを保存してください。復号時は元のPDFではなく、その.mdlファイルを選び、同じ合言葉を使います。直前の暗号化結果を直接復号することもできます。</p>
-            <label class="key-option"><input type="checkbox" id="large-file"> <span data-en="Experimental large-file mode (up to 10 GB)">大容量ファイル実験モード（上限10 GB）</span></label>
+            <p class="file-note" data-en="Large files automatically use experimental streaming (format limit 10 GB).">大容量ファイルは自動的に分割処理します（設計上限10 GB・実験段階）。</p>
             <p class="file-note" data-en="This mode reads 256 KiB blocks and stages output in browser storage. Full-size 10 GB and mobile storage are unverified; processing may take days. Free storage is required. Temporary decrypted data may remain after interruption. Finish downloading before deleting temporary output. Switching tabs no longer deletes it.">256 KiBずつ処理し、結果をブラウザー内に一時保存します。10 GB全量・携帯の保存機能は未検証で、処理に数日以上かかる場合があります。空き容量が必要です。異常終了時には復号済みデータが残る場合があります。タブ切り替えでは削除しません。ダウンロード完了後に一時データを削除してください。</p>
           </div>
-          <label class="key-option"><input type="checkbox" id="wasm-mode"> <span data-en="WASM acceleration (experimental)">WASM高速化（実験）</span></label>
-          <p class="file-note" data-en="Optional portable C++ engine. Automatically falls back to JavaScript if WASM cannot initialize. Mobile browser and full 10 GB operation are not yet validated.">共通C++計算エンジンを使用します。初期化できない場合はJavaScriptへ戻ります。携帯実機・10 GB全量は未検証です。</p>
+          
+          <p class="file-note" data-en="WASM acceleration is enabled by default. Automatically falls back to JavaScript if WASM cannot initialize. Mobile browser and full 10 GB operation are not yet validated.">WASM高速化を標準で使用します。初期化できない場合はJavaScriptへ戻ります。携帯実機・10 GB全量は未検証です。</p>
           <button id="submit" type="submit" class="primary">暗号化</button>
         </fieldset>
         <button type="button" id="cancel" hidden data-en="Cancel">中止</button>

@@ -2,6 +2,10 @@ import {translate as t} from './language.mjs'
 import {safeName,isPdfHeader,outputName,checkHeader,sizeLabel} from './file-workflow.mjs'
 const $=id=>document.getElementById(id)
 const form=$('experiment'),fields=$('controls'),source=$('source'),key=$('password'),raw=$('raw-key'),file=$('source-file'),output=$('output'),result=$('result'),copy=$('copy'),cancel=$('cancel'),download=$('download'),nameField=$('output-name'),tabs=[$('encrypt-tab'),$('decrypt-tab')]
+function resetKey(){key.value='';key.defaultValue='';key.readOnly=true}
+resetKey()
+key.addEventListener('focus',()=>{if(key.readOnly){key.value='';key.readOnly=false}})
+window.addEventListener('pageshow',e=>{if(e.persisted){resetKey();if(document.activeElement===key)key.blur()}else if(key.readOnly)key.value=''})
 const MAX=32768,LIMIT=10_000_000_000,drafts={encrypt:'',decrypt:''}
 let mode='encrypt',active=null,status=['',''],saved=null,carry=null,job=0,stage=null,engine=null
 const stageNames=new Set(),stageUrls=new Map()
@@ -68,7 +72,6 @@ $('try-decrypt').addEventListener('click',()=>{
  if(fields.disabled||!saved||saved.operation!=='encrypt')return
  const prev=saved;const name=safeName(nameField.value);selectTab('decrypt');file.value='';source.value=''
  carry={name,size:prev.blob.size,stageName:prev.stageName,blob:prev.blob}
- if(carry.size>MAX+146)$('large-file').checked=true
  renderInput();setStatus('直前の暗号ファイルを選択しました。同じ合言葉で復号してください。','Previous encrypted file selected. Decrypt with the same passphrase.')
  $('submit').focus()
 })
@@ -86,15 +89,14 @@ function showError(code){
 form.addEventListener('submit',async e=>{
  e.preventDefault();if(active||fields.disabled)return
  const chosen=selectedFile(),selected=chosen?(chosen.blob||chosen):null
- if(!key.value){setStatus('合言葉または秘密鍵を入力してください。','Enter a passphrase or secret key.');return}
+ if(key.readOnly||!key.value){setStatus('合言葉または秘密鍵を入力してください。','Enter a passphrase or secret key.');return}
  if(raw.checked&&!/^[0-9a-fA-F]{128}$/.test(key.value)){setStatus('128桁の16進秘密鍵を入力してください。','Enter 128 hexadecimal digits.');return}
  if(selected&&selected.size>LIMIT+(mode==='decrypt'?146:0)){setStatus('ファイル上限は10 GB（暗号ファイルは+146バイト）です。','File limit: 10 GB (+146 bytes for encrypted files).');return}
  const large=!!selected&&selected.size>MAX+(mode==='decrypt'?146:0)
- if(large&&!$('large-file').checked){setStatus('32 KiBを超えるファイルには大容量実験モードを選択してください。','Enable experimental large-file mode for files above 32 KiB.');return}
  if(large&&(!navigator.storage?.getDirectory||!globalThis.crypto?.randomUUID)){showError('storage-unavailable');return}
  if(!selected&&mode==='encrypt'&&new TextEncoder().encode(source.value).length>MAX){setStatus('UTF-8で32 KiB以下の文章を入力してください。','Use at most 32 KiB of UTF-8 text.');return}
  if(!selected&&mode==='decrypt'&&(source.value.length>2*(MAX+146)+4096||!source.value.trim())){setStatus('S68の完全な暗号文を入力してください。','Enter the complete S68 ciphertext.');return}
- const current=++job,operation=mode,name=chosen?.name,useWasm=$('wasm-mode').checked
+ const current=++job,operation=mode,name=chosen?.name,useWasm=true
  if(!saved)clearView()
  busy(true);engine=useWasm?'loading':'JavaScript';renderEngine();setStatus('計算中…','Working…')
  try{
