@@ -11,8 +11,8 @@
 <link rel="manifest" href="./manifest.webmanifest?v=69">
 <link rel="icon" href="./icon-192.png?v=5">
 <link rel="apple-touch-icon" href="./icon-192.png?v=5">
-<link rel="stylesheet" href="./style.css?v=69">
-<script type="module" src="./app-s72.mjs"></script>
+<link rel="stylesheet" href="./style.css?v=73">
+<script type="module" src="./app-s73.mjs"></script>
 </head>
 <body class="app">
 <header class="site">
@@ -24,7 +24,7 @@
 </header>
 <main>
   <h1>MULTIPLY DECIMAL LOOP</h1>
-  <p id="use-note" data-en="S68 research cipher · S72 experimental WASM acceleration. Text up to 32 KiB; file format limit 10 GB, not yet validated at full size. Do not use confidential data.">S68研究用暗号・S72 WASM高速化実験版。文章は最大32 KiB、ファイルの設計上限は10 GB（全量未検証）。機密情報には使用しないでください。</p>
+  <p id="use-note" data-en="S68 research cipher · S73 file workflow and WASM acceleration. Text up to 32 KiB; file format limit 10 GB, not yet validated at full size. Do not use confidential data.">S68研究用暗号・S73 ファイル操作改善版。文章は最大32 KiB、ファイルの設計上限は10 GB（全量未検証）。機密情報には使用しないでください。</p>
   <section class="workbench" aria-label="MULTIPLY DECIMAL LOOP">
     <div class="tabs" role="tablist" aria-label="MULTIPLY DECIMAL LOOP">
       <button type="button" role="tab" id="encrypt-tab" aria-selected="true" aria-controls="panel" data-en="Encrypt">暗号化</button>
@@ -48,12 +48,13 @@
             </details>
           </div>
           <div class="input-row">
-            <label for="source-file" data-en="Or select a file (optional)">またはファイルを選択（任意）</label>
+            <label for="source-file" id="file-label">暗号化するファイル（任意）</label>
             <input type="file" id="source-file">
+            <p id="file-info" class="file-note" hidden></p>
             <button type="button" id="clear-file" data-en="Clear selected file">ファイル選択を解除</button>
-            <p class="file-note" data-en="The selected file takes priority over text. Save the encrypted .mdl file or download the restored bytes. Up to 32 KiB in normal mode; larger files require experimental mode.">ファイルが文章欄より優先されます。暗号化した.mdlファイルや復号したデータを保存できます。通常モードは32 KiBまで、それ以上は大容量実験モードを使用します。</p>
+            <p class="file-note" data-en="Selected files take priority over text. After encryption, save the .mdl file. To decrypt, select that .mdl file and use the same passphrase. You can also use the previous result directly.">ファイルを選択すると文章欄より優先されます。暗号化後は.mdlファイルを保存してください。復号時は元のPDFではなく、その.mdlファイルを選び、同じ合言葉を使います。直前の暗号化結果を直接復号することもできます。</p>
             <label class="key-option"><input type="checkbox" id="large-file"> <span data-en="Experimental large-file mode (up to 10 GB)">大容量ファイル実験モード（上限10 GB）</span></label>
-            <p class="file-note" data-en="This mode reads 256 KiB blocks and stages output in browser storage. Full-size 10 GB and mobile storage are unverified; processing may take days. Free storage is required. Temporary decrypted data may remain after interruption. Finish downloading before switching modes or deleting the temporary output.">256 KiBずつ処理し、結果をブラウザー内に一時保存します。10 GB全量・携帯の保存機能は未検証で、処理に数日以上かかる場合があります。空き容量が必要です。異常終了時には復号済みデータが残る場合があります。保存完了後にモード変更または一時データ削除を行ってください。</p>
+            <p class="file-note" data-en="This mode reads 256 KiB blocks and stages output in browser storage. Full-size 10 GB and mobile storage are unverified; processing may take days. Free storage is required. Temporary decrypted data may remain after interruption. Finish downloading before deleting temporary output. Switching tabs no longer deletes it.">256 KiBずつ処理し、結果をブラウザー内に一時保存します。10 GB全量・携帯の保存機能は未検証で、処理に数日以上かかる場合があります。空き容量が必要です。異常終了時には復号済みデータが残る場合があります。タブ切り替えでは削除しません。ダウンロード完了後に一時データを削除してください。</p>
           </div>
           <label class="key-option"><input type="checkbox" id="wasm-mode"> <span data-en="WASM acceleration (experimental)">WASM高速化（実験）</span></label>
           <p class="file-note" data-en="Optional portable C++ engine. Automatically falls back to JavaScript if WASM cannot initialize. Mobile browser and full 10 GB operation are not yet validated.">共通C++計算エンジンを使用します。初期化できない場合はJavaScriptへ戻ります。携帯実機・10 GB全量は未検証です。</p>
@@ -63,12 +64,19 @@
         <p id="engine-status" role="status" hidden></p>
         <p id="status" role="status"></p>
         <div id="result" class="input-row" hidden>
-          <label for="output" data-en="Result (complete ciphertext or restored text)">結果（完全な暗号文／復号文）</label>
+          <label id="output-label" for="output" data-en="Result (complete ciphertext or restored text)">結果（完全な暗号文／復号文）</label>
           <textarea id="output" rows="4" readonly spellcheck="false"></textarea>
           <button type="button" id="copy" hidden data-en="Copy result">結果をコピー</button>
-          <button type="button" id="download" hidden data-en="Download result">結果をダウンロード</button>
-          <button type="button" id="discard-output" hidden data-en="Delete temporary output after download">保存完了後に一時データを削除</button>
+          <div id="file-result" class="file-result" hidden>
+            <p id="output-info" role="status"></p>
+            <label for="output-name" data-en="Save as">保存ファイル名</label>
+            <input type="text" id="output-name" spellcheck="false" autocapitalize="none">
+            <a id="download" class="primary" download>ファイルを保存</a>
+            <p class="file-note" data-en="The browser manages the download destination, usually Downloads. Check the browser's download history for completion. The file is not saved merely by encrypting or decrypting.">保存先はブラウザーの設定に従います。通常は「ダウンロード」です。完了はブラウザーのダウンロード履歴で確認してください。暗号化・復号だけでは端末の通常フォルダーには保存されません。</p>
+            <button type="button" id="try-decrypt" data-en="Decrypt this encrypted result">この暗号ファイルを復号する</button>
+          </div>
         </div>
+        <button type="button" id="discard-output" hidden data-en="Delete this session’s temporary files after saving">保存完了後に一時データを削除</button>
         <div id="details" hidden>
           <div class="input-row">
             <label for="payload" data-en="Encrypted payload preview (first 256 bytes, hex)">暗号化データ本体（先頭256バイト・16進数）</label>
