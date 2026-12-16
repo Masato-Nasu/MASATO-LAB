@@ -8,11 +8,11 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; worker-src 'self'; manifest-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>MULTIPLY DECIMAL LOOP | App</title>
-<link rel="manifest" href="./manifest.webmanifest?v=68">
+<link rel="manifest" href="./manifest.webmanifest?v=69">
 <link rel="icon" href="./icon-192.png?v=5">
 <link rel="apple-touch-icon" href="./icon-192.png?v=5">
-<link rel="stylesheet" href="./style.css?v=68">
-<script type="module" src="./app-s68.mjs?v=1"></script>
+<link rel="stylesheet" href="./style.css?v=69">
+<script type="module" src="./app-s68-v2.mjs"></script>
 </head>
 <body class="app">
 <header class="site">
@@ -24,7 +24,7 @@
 </header>
 <main>
   <h1>MULTIPLY DECIMAL LOOP</h1>
-  <p id="use-note" data-en="S68 research demo · public test keys only · up to 1,024 UTF-8 bytes. Do not enter confidential information. Computation stays in your browser.">S68研究用体験版。公開試験鍵のみ・UTF-8で最大1,024バイト。機密情報は入力しないでください。処理はブラウザー内で完結します。</p>
+  <p id="use-note" data-en="S68 research demo · text and files up to 32 KiB · do not enter confidential information. Processing stays in your browser.">S68研究用体験版。文章・ファイルは最大32 KiB。機密情報には使用しないでください。処理はブラウザー内で完結します。</p>
   <section class="workbench" aria-label="MULTIPLY DECIMAL LOOP">
     <div class="tabs" role="tablist" aria-label="MULTIPLY DECIMAL LOOP">
       <button type="button" role="tab" id="encrypt-tab" aria-selected="true" aria-controls="panel" data-en="Encrypt">暗号化</button>
@@ -39,8 +39,15 @@
             <textarea id="source" rows="6" spellcheck="false"></textarea>
           </div>
           <div class="input-row">
-            <label for="password" data-en="Public test key">公開試験鍵</label>
-            <select id="password"></select>
+            <label id="key-label" for="password">合言葉</label>
+            <input id="password" type="password" maxlength="4096" autocomplete="off" autocapitalize="none" spellcheck="false">
+            <label class="key-option"><input type="checkbox" id="raw-key"> <span data-en="Use a 512-bit hexadecimal key directly">512bit秘密鍵を直接入力する</span></label>
+          </div>
+          <div class="input-row">
+            <label for="source-file" data-en="Or select a file (optional)">またはファイルを選択（任意）</label>
+            <input type="file" id="source-file">
+            <button type="button" id="clear-file" data-en="Clear selected file">ファイル選択を解除</button>
+            <p class="file-note" data-en="The selected file takes priority over text. Encryption saves a .mdl file; decryption restores the bytes. Maximum 32 KiB (+146 bytes for encrypted files).">ファイルを選択すると文章欄より優先されます。暗号化結果は.mdlファイルとして保存し、復号すると元のバイト列に戻ります。最大32 KiB（暗号ファイルは+146バイト）。</p>
           </div>
           <button id="submit" type="submit" class="primary">暗号化</button>
         </fieldset>
@@ -50,10 +57,11 @@
           <label for="output" data-en="Result (complete ciphertext or restored text)">結果（完全な暗号文／復号文）</label>
           <textarea id="output" rows="4" readonly spellcheck="false"></textarea>
           <button type="button" id="copy" hidden data-en="Copy result">結果をコピー</button>
+          <button type="button" id="download" hidden data-en="Download result">結果をダウンロード</button>
         </div>
         <div id="details" hidden>
           <div class="input-row">
-            <label for="payload" data-en="Encrypted payload (hex)">暗号化データ本体（16進数）</label>
+            <label for="payload" data-en="Encrypted payload preview (first 256 bytes, hex)">暗号化データ本体（先頭256バイト・16進数）</label>
             <textarea id="payload" rows="3" readonly spellcheck="false"></textarea>
           </div>
           <div class="input-row">
