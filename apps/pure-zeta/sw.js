@@ -1,9 +1,9 @@
 const prefix = 'masato-pure-zeta-'
-const cacheName = prefix + 'v68'
+const cacheName = prefix + 'v69-passfile'
 const base = self.registration.scope
 const shell = [
-  './', './app-s68.mjs?v=1', './language.mjs', './style.css?v=68', './mdl68-core.mjs?v=1',
-  './mdl68-worker.mjs?v=1', './manifest.webmanifest?v=68',
+  './', './app-s68-v2.mjs', './language.mjs', './style.css?v=69', './mdl68-core-v2.mjs',
+  './mdl68-key-v1.mjs', './mdl68-worker-v2.mjs', './manifest.webmanifest?v=69',
   './icon-192.png?v=5', './icon-512.png?v=5',
 ].map(path => new URL(path, base).href)
 const routes = new Set(shell)
