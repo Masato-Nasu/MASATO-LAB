@@ -71,3 +71,14 @@
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# MDL S72: only the research worker may compile WebAssembly; no network fetch.
+/apps/pure-zeta/s72/worker.mjs
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'none'; object-src 'none'; base-uri 'none'
+  Referrer-Policy: no-referrer
+/apps/pure-zeta/sw.js
+  Cache-Control: no-cache
+/apps/pure-zeta/
+  Cache-Control: no-cache
+/apps/pure-zeta/index.html
+  Cache-Control: no-cache
