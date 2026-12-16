@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="暗号化対象のファイル自身から初期値を生成する DECIMAL LOOP S68 の研究紹介。">
+<meta name="description" content="暗号化対象のファイル自身から初期値を生成する DECIMALOOP S68 の研究紹介。">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
-<title>DECIMAL LOOP | MASATO LAB</title>
+<title>DECIMALOOP | MASATO LAB</title>
 <link rel="stylesheet" href="/apps/pure-zeta/style.css?v=69">
 <script type="module" src="/apps/pure-zeta/language.mjs"></script>
 </head>
@@ -15,8 +15,8 @@
   <div class="site-actions"><a href="/tools-other" data-en="Other Tools">その他</a><button id="language" type="button" class="plain" lang="en">English</button></div>
 </header>
 <main>
-  <h1>DECIMAL LOOP</h1>
-    <p class="lead" data-en="This research explores how a single short mathematical rule can turn messages and pictures into data that other people cannot read without the key.">DECIMAL LOOP（デシマループ）は、文章や写真を暗号化する仕組みの研究です。ひとつの短い数式から暗号を作ることを目指しています。</p>
+  <h1>DECIMALOOP</h1>
+    <p class="lead" data-en="This research explores how a single short mathematical rule can turn messages and pictures into data that other people cannot read without the key.">DECIMALOOP（デシマループ）は、文章や写真を暗号化する仕組みの研究です。ひとつの短い数式から暗号を作ることを目指しています。</p>
   <a class="primary" href="/apps/pure-zeta/" data-language-link data-en="Open the app">アプリを開く</a>
   <section aria-labelledby="how">
     <h2 id="how" data-en="1. Repeat a division">1. 割り算を繰り返す</h2>
@@ -33,8 +33,8 @@
   </section>
   <section aria-labelledby="seed-generation">
     <h2 id="seed-generation" data-en="2. The passphrase and file change the calculation">2. 合言葉とファイルが計算を変える</h2>
-    <p data-en="The passphrase is converted into a long numerical key. DECIMAL LOOP derives other keys from it. Each key changes the exponent from 2 to a value such as 2.01 or 2.12 (at least 2 and less than 2.25).">合言葉は長い数字の鍵に変換されます。DECIMAL LOOPはこの鍵から、計算に使う別の鍵を作ります。鍵が変わると、2乗の部分が2.01乗や2.12乗のように変わります（2以上2.25未満）。</p>
-    <p data-en="DECIMAL LOOP also reads the entire message or image, combines the data using multiplication and addition, and transforms the result to obtain the information that determines the starting value.">さらに、暗号化したい文章や写真の中身を最初から最後まで読み、掛け算と足し算でまとめます。それをDECIMAL LOOPで変換して、最初の数を決めるための情報を作ります。</p>
+    <p data-en="The passphrase is converted into a long numerical key. DECIMALOOP derives other keys from it. Each key changes the exponent from 2 to a value such as 2.01 or 2.12 (at least 2 and less than 2.25).">合言葉は長い数字の鍵に変換されます。DECIMALOOPはこの鍵から、計算に使う別の鍵を作ります。鍵が変わると、2乗の部分が2.01乗や2.12乗のように変わります（2以上2.25未満）。</p>
+    <p data-en="DECIMALOOP also reads the entire message or image, combines the data using multiplication and addition, and transforms the result to obtain the information that determines the starting value.">さらに、暗号化したい文章や写真の中身を最初から最後まで読み、掛け算と足し算でまとめます。それをDECIMALOOPで変換して、最初の数を決めるための情報を作ります。</p>
     <p data-en="The key and file together determine the encryption keys. Large files are split into blocks, each with its own key. No external random value or manually assigned file number is needed.">こうして、鍵とファイルの両方を使って暗号化用の鍵を作ります。大きなファイルは小さなブロックに分け、それぞれ別の鍵で処理します。外から乱数やファイル番号を用意する必要はありません。</p>
   </section>
   <section aria-labelledby="cipher">
@@ -58,7 +58,7 @@
     <h2 id="results" data-en="5. How far has the research come?">5. 今はどこまでできている？</h2>
     <p data-en="The app can encrypt messages and files and restore them. Eleven automated tests passed in Linux Chrome, including exact PDF restoration. A 1 MiB file (about one million bytes) took about 2.3 seconds each to encrypt and decrypt.">文章やファイルを暗号化して、元の状態に戻すアプリが動いています。LinuxのChromeで11項目の試験に合格し、PDFも1バイトも違わずに復元できました。1 MiB（約100万バイト）は暗号化に約2.3秒、復号にも約2.3秒かかりました。</p>
     <p data-en="The file format allows up to 10 GB, but a complete 10 GB test has not yet been run. Testing the latest version on phones and making it faster remain unfinished. Text is limited to 32 KiB (32,768 bytes).">ファイルの設計上限は10 GBですが、実際に10 GB全部を処理する試験はまだ行っていません。スマートフォンでの最新版の動作確認と、さらに速くする研究も残っています。文章は32 KiB（32,768バイト）までです。</p>
-    <p data-en="Currently, the initial passphrase-to-key conversion uses the existing SHA-512 hash function. The encryption and decryption core uses DECIMAL LOOP's own design. A key derivation method without SHA-512 remains a research goal.">現在、合言葉を鍵に変える最初の処理には既存のSHA-512を使っています。暗号化・復号の本体はDECIMAL LOOP独自の方式です。SHA-512を使わない鍵の作り方は、今後の研究課題です。</p>
+    <p data-en="Currently, the initial passphrase-to-key conversion uses the existing SHA-512 hash function. The encryption and decryption core uses DECIMALOOP's own design. A key derivation method without SHA-512 remains a research goal.">現在、合言葉を鍵に変える最初の処理には既存のSHA-512を使っています。暗号化・復号の本体はDECIMALOOP独自の方式です。SHA-512を使わない鍵の作り方は、今後の研究課題です。</p>
     <p data-en="Important: the cipher's security is unproven. The same content and key produce identical ciphertext, which can reveal matching content. Short passphrases can be guessed. Do not use this research app to protect sensitive or private information.">注意：この暗号の安全性はまだ証明されていません。同じ鍵で同じ内容を暗号化すると同じ結果になるため、内容が同じだと分かる場合があります。短い合言葉は推測される恐れがあります。大切な個人情報や秘密の保護には使わないでください。</p>
     <p data-en="Large files use temporary browser storage on the device. Interrupted operations may leave decrypted data behind. After saving the result, use the app's temporary-data removal feature.">大きなファイルは端末のブラウザー内に一時保存します。処理を中断すると復号したデータが残ることがあります。保存が終わったら、アプリの一時データ削除機能を使ってください。</p>
     <details>
