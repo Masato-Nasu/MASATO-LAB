@@ -2,7 +2,7 @@
   "id": "/apps/pure-zeta/",
   "name": "MULTIPLY DECIMAL LOOP",
   "short_name": "MDL",
-  "description": "S68 local research demo; public test keys only.",
+  "description": "S68 local research demo for text and small binary files; not for confidential data.",
   "start_url": "/apps/pure-zeta/",
   "scope": "/apps/pure-zeta/",
   "display": "standalone",
