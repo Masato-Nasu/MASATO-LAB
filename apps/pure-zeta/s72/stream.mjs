@@ -1,8 +1,10 @@
 import {gen,num,bytes,join,equal,magic,roles,P,xor} from './core.mjs'
 export const LIMIT=10_000_000_000, BLOCK=262144, HEAD=80, TAG=66
+// For this bounded sum (<=17 terms below p*p), two Mersenne folds suffice.
+function reduce(x){let y=(x&P)+(x>>521n);y=(y&P)+(y>>521n);return y>=P?y-P:y}
 export class Fold {
-  constructor(r){this.r=r;this.h=1n;this.tail=new Uint8Array(0);this.n=0}
-  update(a){this.n+=a.length;const data=this.tail.length?join(this.tail,a):a;let h=this.h;const end=data.length-data.length%64;for(let i=0;i<end;i+=64)h=(h*this.r+num(data.subarray(i,i+64)))%P;this.h=h;this.tail=data.slice(end)}
+  constructor(r){this.r=r;this.h=1n;this.tail=new Uint8Array(0);this.n=0;this.powers=[1n,r];for(let i=2;i<=16;i++)this.powers.push(reduce(this.powers[i-1]*r))}
+  update(a){this.n+=a.length;const data=this.tail.length?join(this.tail,a):a;let h=this.h;const end=data.length-data.length%64;let i=0;const w=16,p=this.powers;for(;i+w*64<=end;i+=w*64){let x=h*p[w];for(let j=0;j<w;j++)x+=num(data.subarray(i+j*64,i+(j+1)*64))*p[w-1-j];h=reduce(x)}for(;i<end;i+=64)h=reduce(h*this.r+num(data.subarray(i,i+64)));this.h=h;this.tail=data.slice(end)}
   digest(){let h=this.h;if(this.tail.length){const b=new Uint8Array(64);b.set(this.tail);h=(h*this.r+num(b))%P}return (h*this.r+BigInt(this.n))%P}
   tag(u){return bytes((this.digest()*this.r+u)%P,TAG)}
 }
