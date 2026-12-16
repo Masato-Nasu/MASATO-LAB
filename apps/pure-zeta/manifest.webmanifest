@@ -1,7 +1,7 @@
 {
   "id": "/apps/pure-zeta/",
   "name": "DECIMALOOP",
-  "short_name": "DECIMALOOP",
+  "short_name": "DCML",
   "description": "S68 local research demo for text and small binary files; not for confidential data.",
   "start_url": "/apps/pure-zeta/",
   "scope": "/apps/pure-zeta/",
