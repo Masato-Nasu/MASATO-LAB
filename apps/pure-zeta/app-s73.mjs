@@ -14,7 +14,7 @@ function renderEngine(){const p=$('engine-status');p.hidden=!engine;p.textConten
 function selectedFile(){return carry||file.files[0]||null}
 function renderInput(){
  const a=selectedFile(),p=$('file-info');p.hidden=!a;p.textContent=a?t('選択中：','Selected: ')+a.name+' / '+sizeLabel(a.size)+(carry?t('（直前の暗号化結果）',' (previous encrypted result)'):''):''
- $('file-label').textContent=mode==='encrypt'?t('暗号化するファイル（任意）','File to encrypt (optional)'):t('復号する暗号ファイル（.mdl）','Encrypted file to decrypt (.mdl)')
+ $('file-label').textContent=mode==='encrypt'?t('暗号化するファイル（任意）','File to encrypt (optional)'):t('復号する暗号ファイル（.DCML）','Encrypted file to decrypt (.DCML)')
 }
 function renderSaved(){
  const info=$('output-info'),p=$('file-result');p.hidden=!saved
@@ -78,9 +78,9 @@ $('try-decrypt').addEventListener('click',()=>{
 function finish(){active?.terminate();active=null;busy(false)}
 function showError(code){
  const s=String(code||'')
- if(s==='original-pdf')setStatus('元のPDFではなく、暗号化した .mdl ファイルを選択してください。','Select the encrypted .mdl file, not the original PDF.')
- else if(s==='format'||s.includes('ヘッダー'))setStatus('S68形式の暗号ファイルではありません。 .mdl ファイルを選び直してください。','Not an S68 encrypted file. Select the .mdl file.')
- else if(s==='truncated'||s==='length'||s.includes('長さ'))setStatus('暗号ファイルの長さが不正です。保存が完了した .mdl ファイルを選択してください。','Invalid file length. Select a fully downloaded .mdl file.')
+ if(s==='original-pdf')setStatus('元のPDFではなく、暗号化した .DCML ファイルを選択してください。','Select the encrypted .DCML file, not the original PDF.')
+ else if(s==='format'||s.includes('ヘッダー'))setStatus('S68形式の暗号ファイルではありません。 .DCML ファイルを選び直してください。','Not an S68 encrypted file. Select the .DCML file.')
+ else if(s==='truncated'||s==='length'||s.includes('長さ'))setStatus('暗号ファイルの長さが不正です。保存が完了した .DCML ファイルを選択してください。','Invalid file length. Select a fully downloaded .DCML file.')
  else if(s==='storage-quota')setStatus('端末のブラウザー保存容量が不足しています。','Insufficient browser storage.')
  else if(s.includes('storage')||s==='NotReadableError')setStatus('一時保存・読み込みに失敗しました。端末の保存領域を確認してください。','Temporary storage or reading failed. Check browser storage.')
  else if(s.includes('認証')||s.includes('authentication')||s.includes('初期値')||s.includes('seed mismatch'))setStatus('復号できません。同じ合言葉・鍵方式を使い、暗号ファイルが完全か確認してください。','Decryption rejected. Check the same passphrase/key mode and the complete ciphertext.')
