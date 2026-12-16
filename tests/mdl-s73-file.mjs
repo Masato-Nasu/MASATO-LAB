@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict'
+import {safeName,isPdfHeader,outputName,checkHeader} from '../apps/pure-zeta/file-workflow.mjs'
+assert.equal(outputName('report.pdf','encrypt'),'report.pdf.mdl')
+assert.equal(outputName('report.pdf.mdl','decrypt',true),'report.pdf')
+assert.equal(outputName('report.pdf.mdl (1)','decrypt',true),'report.pdf')
+assert.equal(outputName('report.pdf (1).mdl','decrypt',true),'report (1).pdf')
+assert.equal(outputName('download.mdl','decrypt',true),'download.pdf')
+assert.equal(outputName('photo.png.mdl','decrypt',false),'photo.png')
+assert.equal(safeName('../x.pdf'),'.._x.pdf')
+assert(isPdfHeader(Uint8Array.of(37,80,68,70,45)))
+assert.equal(checkHeader(Uint8Array.of(37,80,68,70,45),5),'original-pdf')
+const a=Uint8Array.from([77,68,76,54,56,0,0,1,0,0,0,0,0,0,0,10])
+assert.equal(checkHeader(a,156),null)
+assert.equal(checkHeader(a,157),'length')
+assert.equal(checkHeader(a,145),'truncated')
+assert.equal(checkHeader(new Uint8Array(16),156),'format')
+console.log('S73 filename and framing validation: PASS')
