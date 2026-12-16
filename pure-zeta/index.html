@@ -6,7 +6,7 @@
 <meta name="description" content="暗号化対象のファイル自身から初期値を生成する MULTIPLY DECIMAL LOOP S68 の研究紹介。">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
 <title>MULTIPLY DECIMAL LOOP | MASATO LAB</title>
-<link rel="stylesheet" href="/apps/pure-zeta/style.css?v=68">
+<link rel="stylesheet" href="/apps/pure-zeta/style.css?v=69">
 <script type="module" src="/apps/pure-zeta/language.mjs"></script>
 </head>
 <body class="introduction">
@@ -68,7 +68,8 @@
   </section>
   <section aria-labelledby="results">
     <h2 id="results" data-en="Research status">研究の現在地</h2>
-    <p data-en="S68 is the working research prototype; S69 records functional tampering tests. Independent implementations were compared on tested inputs. The browser demo accepts up to 1,024 UTF-8 bytes and uses public fixture keys only.">S68は動作する研究用プロトタイプ、S69は改ざん拒否などの機能検証記録です。試験入力では独立した実装の結果を照合しました。ブラウザー体験版はUTF-8で最大1,024バイト、公開試験鍵専用です。</p>
+    <p data-en="S68 is the working research prototype; S69 records functional tampering tests. The browser version accepts text and binary files up to 32 KiB. Enter the same passphrase or direct 512-bit hexadecimal key to decrypt.">S68は動作する研究用プロトタイプ、S69は改ざん拒否などの機能検証記録です。ブラウザー版では32 KiBまでの文章・バイナリファイルを扱えます。復号には同じ合言葉、または同じ512bitの16進秘密鍵を使用します。</p>
+    <p data-en="Passphrases are converted to 512-bit keys using PBKDF2-HMAC-SHA-512 (210,000 iterations, a fixed public domain-specific salt). This is a separate interface layer; direct key input bypasses it. The fixed salt allows deterministic derivation but does not prevent cross-user precomputation. A short passphrase is not a 512-bit secret.">合言葉はPBKDF2-HMAC-SHA-512（21万回、公開固定ソルト）で512bit鍵に変換します。これはMDL本体とは別の入力用処理で、秘密鍵の直接入力時は使用しません。固定ソルトのため利用者をまたぐ事前計算への耐性はなく、短い合言葉が512bitの強度になるわけではありません。</p>
     <p data-en="This experimental scheme has not established cryptographic security. Deterministic ciphertext reveals equality; replay is not prevented. Do not use it to protect secrets. Older PZ47/PZ48 ciphertext is not compatible with S68.">暗号学的安全性は未証明です。決定的暗号のため同一内容の識別が可能で、再送も防止しません。機密情報の保護には使用しないでください。旧PZ47/PZ48形式の暗号文はS68と互換性がありません。</p>
     <a href="https://github.com/Masato-Nasu/MASATO-LAB/tree/decimal-loop/experimental-v0.1-20261216/research/pure-zeta/experimental-v0.1" data-en="Experimental implementation and research on GitHub">GitHubで研究用実装・記録を読む</a>
     <p data-en="Simplicity is noble.">Simplicity is noble.</p>
