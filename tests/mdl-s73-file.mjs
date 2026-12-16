@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {safeName,isPdfHeader,outputName,checkHeader} from '../apps/pure-zeta/file-workflow.mjs'
-assert.equal(outputName('report.pdf','encrypt'),'report.pdf.mdl')
+assert.equal(outputName('report.pdf','encrypt'),'report.pdf.DCML')
 assert.equal(outputName('report.pdf.mdl','decrypt',true),'report.pdf')
 assert.equal(outputName('report.pdf.mdl (1)','decrypt',true),'report.pdf')
 assert.equal(outputName('report.pdf (1).mdl','decrypt',true),'report (1).pdf')

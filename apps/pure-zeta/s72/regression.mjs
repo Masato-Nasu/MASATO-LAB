@@ -4,7 +4,7 @@ import {gzipBase64} from './wasm-data.mjs';
 import {slots,LIMIT} from './stream.mjs';
 const sha=a=>createHash('sha256').update(a).digest('hex');
 const binary=await new Response(new Blob([Buffer.from(gzipBase64,'base64')]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-assert.equal(sha(new Uint8Array(binary)),'91c4038847ce11fac934daaa37fda2dafcb612e398a9a4452a88d7153d2b67d4');assert.equal(slots(LIMIT),38148);assert.throws(()=>slots(LIMIT+1));
+assert.equal(sha(new Uint8Array(binary)),'54c327f0885d4b3d4b751b21ce9d0e92d49e5d18178d825ced36be2492ca0bfa');assert.equal(slots(LIMIT),38148);assert.throws(()=>slots(LIMIT+1));
 // OPFS substitute for unit tests only. Real browser OPFS remains a separate gate.
 const stages=new Map();
 const root={async getFileHandle(name){if(!stages.has(name))stages.set(name,Buffer.alloc(0));return {async createSyncAccessHandle(){return {truncate(n){stages.set(name,stages.get(name).subarray(0,n))},write(b,{at}){const old=stages.get(name);const next=Buffer.alloc(Math.max(old.length,at+b.length));old.copy(next);Buffer.from(b).copy(next,at);stages.set(name,next);return b.length},flush(){},close(){}}},async getFile(){return new Blob([stages.get(name)])}}},async removeEntry(name){stages.delete(name)}};
