@@ -1,5 +1,5 @@
 const prefix = 'masato-pure-zeta-'
-const cacheName = prefix + 'v69-passfile'
+const cacheName = prefix + 'v69-passfile-keysettings'
 const base = self.registration.scope
 const shell = [
   './', './app-s68-v2.mjs', './language.mjs', './style.css?v=69', './mdl68-core-v2.mjs',
