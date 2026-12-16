@@ -24,7 +24,7 @@
 </header>
 <main>
   <h1>MULTIPLY DECIMAL LOOP</h1>
-  <p id="use-note" data-en="S68 research cipher · S73 file workflow and WASM acceleration. Text up to 32 KiB; file format limit 10 GB, not yet validated at full size. Do not use confidential data.">S68研究用暗号・S73 ファイル操作改善版。文章は最大32 KiB、ファイルの設計上限は10 GB（全量未検証）。機密情報には使用しないでください。</p>
+  <p id="use-note" data-en="S68 experimental cipher · S73 application engine · research through S84. Text up to 32 KiB; file format limit 10 GB, not validated at full size. Security is unproven. Do not use confidential data.">S68研究用暗号・S73アプリエンジン・研究はS84まで。文章は最大32 KiB、ファイルの設計上限は10 GB（全量未検証）。暗号学的安全性は未証明です。機密情報には使用しないでください。</p>
   <section class="workbench" aria-label="MULTIPLY DECIMAL LOOP">
     <div class="tabs" role="tablist" aria-label="MULTIPLY DECIMAL LOOP">
       <button type="button" role="tab" id="encrypt-tab" aria-selected="true" aria-controls="panel" data-en="Encrypt">暗号化</button>
@@ -41,6 +41,7 @@
           <div class="input-row">
             <label id="key-label" for="password">合言葉</label>
             <input id="password" type="password" maxlength="4096" autocomplete="off" autocapitalize="none" spellcheck="false">
+            <p class="file-note" data-en="A short passphrase can be guessed offline. The fixed public salt and deterministic format do not prevent precomputation or equality leakage. Direct 512-bit key input is also experimental.">短い合言葉はオフラインで推測される可能性があります。公開固定ソルトと決定的な形式は事前計算や同一内容の識別を防ぎません。512bit鍵の直接入力も研究用途です。</p>
             <details class="key-settings">
               <summary data-en="Advanced key settings">鍵の詳細設定</summary>
               <label class="key-option"><input type="checkbox" id="raw-key"> <span data-en="Use a 512-bit hexadecimal key directly">512bit秘密鍵を直接入力する</span></label>
