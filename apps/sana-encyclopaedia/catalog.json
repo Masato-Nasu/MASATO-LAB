@@ -1303,6 +1303,126 @@
         }
       ],
       "section": "haro te surakuse-vami"
+    },
+    {
+      "number": 56,
+      "id": "SE-000056",
+      "revision": 1,
+      "title": "runomise-vami no rutsumase-vami",
+      "body": "kiaro la runaase te, kegaro no ramuro no tohiro chitauro na nomodakuro temoone shiharo mu rutawase.\n\nshiharo no kumuse-voro le nomobetaro mu rukewase. tagayuro la runaase te, modokoro chitauro na chitsuro no zusuro mu suranase.",
+      "references": [
+        "SE-000036",
+        "SE-000049",
+        "SE-000060"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-56.svg",
+          "caption_sana": "shiharo mu rutawase tohiro chitauro",
+          "labels": [
+            "shiharo",
+            "nomodakuro",
+            "tohiro"
+          ]
+        }
+      ],
+      "section": "jikushoro te rutsumase-vami"
+    },
+    {
+      "number": 57,
+      "id": "SE-000057",
+      "revision": 1,
+      "title": "shiharo no nparo",
+      "body": "rutsumase-vami no saaro la, ramuro no tohiro na irumali nparo mu kuyaase.\n\nnparo no nmeuhyoro la na shiharo no chitakaro ga ruase. shiharo mu rutawase-veta tohiro chitauro na, nparo mu ruwase-vami fati rukewase.",
+      "references": [
+        "SE-000036",
+        "SE-000039",
+        "SE-000056"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-57.svg",
+          "caption_sana": "irumali nparo te shiharo no chitakaro",
+          "labels": [
+            "shiharo no chitakaro",
+            "nparo no kanaro",
+            "tearo"
+          ]
+        }
+      ],
+      "section": "jikushoro te rutsumase-vami"
+    },
+    {
+      "number": 58,
+      "id": "SE-000058",
+      "revision": 1,
+      "title": "haro no watsuuro no rushiiro",
+      "body": "ramuro no tohiro na haro no chitakaro mu se-veta watsuuro la ikatataaali rushiiro mu rureise.\n\nrutsumase-vami hadene nakione watsuuro mu mukokase-vami, isayaro ga ruihase-veta rushiiro mu nasachili watsuuro la rukewase.",
+      "references": [
+        "SE-000027",
+        "SE-000030",
+        "SE-000056"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-58.svg",
+          "caption_sana": "nakione watsuuro kara rushiiro mu rukewase",
+          "labels": [
+            "nakione watsuuro",
+            "nasachili watsuuro",
+            "isayaro"
+          ]
+        }
+      ],
+      "section": "jikushoro te rutsumase-vami"
+    },
+    {
+      "number": 59,
+      "id": "SE-000059",
+      "revision": 1,
+      "title": "ikatataaali nriane hongo-no2ro nomominoro",
+      "body": "kiaro no rutsumase-vami hadene, nriane hongo-no2ro ikatataaali nomominoro mu ruuse.\n\nujoshiro no semiro hadene, chitsuro le rukutsuse-veta watsuuro mu sutawase. watsuuro no euro la iroshili geyuro ga ruemise.",
+      "references": [
+        "SE-000039",
+        "SE-000056",
+        "SE-000058"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-59.svg",
+          "caption_sana": "watsuuro rutouse-vami henu hongo",
+          "labels": [
+            "watsuuro",
+            "nriane hongo",
+            "geyuro"
+          ]
+        }
+      ],
+      "section": "jikushoro te rutsumase-vami"
+    },
+    {
+      "number": 60,
+      "id": "SE-000060",
+      "revision": 1,
+      "title": "chitsuro no zusuro",
+      "body": "ramuro hadene chitsuro mu kuyaase-veni zusuro mu rukutsuse. zusuro na mohiaro le kiro la busumuse.\n\nrutsumase-vami no ruwaose-vami la, modokoro chitauro na zusuro mu suranase. shiharo no kumuse-voro la mo tooro ga kudotose.",
+      "references": [
+        "SE-000040",
+        "SE-000050",
+        "SE-000056"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-60.svg",
+          "caption_sana": "kiro la surutsuase-veta chitsuro no zusuro",
+          "labels": [
+            "zusuro",
+            "mohiaro",
+            "kiro"
+          ]
+        }
+      ],
+      "section": "jikushoro te rutsumase-vami"
     }
   ]
 }
