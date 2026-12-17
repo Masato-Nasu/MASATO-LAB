@@ -1423,6 +1423,121 @@
         }
       ],
       "section": "jikushoro te rutsumase-vami"
+    },
+    {
+      "number": 61,
+      "id": "SE-000061",
+      "revision": 1,
+      "title": "chitsuro no efuro",
+      "body": "nitaro no modokoro na ritoro no chitakaro mu se-veta chitsuro no efuro mu tsumose.\n\nbiyuro le naaro mu gusafuase te tooro ga ruwakase.",
+      "references": [
+        "SE-000060",
+        "SE-000065"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-61.svg",
+          "caption_sana": "chitsuro no efuro",
+          "labels": [
+            "naaro",
+            "chikuro",
+            "chitsuro"
+          ]
+        }
+      ],
+      "section": "nitaro no kigaro"
+    },
+    {
+      "number": 62,
+      "id": "SE-000062",
+      "revision": 1,
+      "title": "shiharo no koitaro",
+      "body": "tsureugyoro no utosenro le koitaro ga runase.\n\nshiharo la ruihase te, roshiuro no tohiro na tooro la uaase-vaca-veni kuruase.",
+      "references": [
+        "SE-000036",
+        "SE-000056"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-62.svg",
+          "caption_sana": "shiharo no koitaro",
+          "labels": [
+            "koitaro",
+            "shiharo",
+            "tohiro"
+          ]
+        }
+      ],
+      "section": "nitaro no kigaro"
+    },
+    {
+      "number": 63,
+      "id": "SE-000063",
+      "revision": 1,
+      "title": "miyuro no tokoero",
+      "body": "miyuro no chitakaro mu se-veta kiro la ngearo mu ruhaase.\n\nusoense tohiro na rasoro no irumali watsuuro mu ngearo no ikachili-vani la kuose-vami, sono kubihise-vami mu kukise.",
+      "references": [
+        "SE-000065"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-63.svg",
+          "caption_sana": "miyuro no tokoero",
+          "labels": [
+            "ngearo",
+            "watsuuro",
+            "kiro"
+          ]
+        }
+      ],
+      "section": "nitaro no kigaro"
+    },
+    {
+      "number": 64,
+      "id": "SE-000064",
+      "revision": 1,
+      "title": "chihaaro no tooro",
+      "body": "ramuro no modokoro chitauro na jinaoli chitakaro no chihaaro la ugachise uryoro no zumiro mu rureise.\n\nchifuaro mu biyuro le irukali-vani tsuuse-veni kubihise-vami mu ruberakuse.",
+      "references": [
+        "SE-000030",
+        "SE-000065"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-64.svg",
+          "caption_sana": "chihaaro no tooro",
+          "labels": [
+            "zumiro",
+            "chihaaro",
+            "biyuro"
+          ]
+        }
+      ],
+      "section": "nitaro no kigaro"
+    },
+    {
+      "number": 65,
+      "id": "SE-000065",
+      "revision": 1,
+      "title": "nitaro no kugaonro",
+      "body": "rutsumase-vami no tagayuro, shiharo no wagauryoro la usoense tohiro ga rumatsuase.\n\nkoitaro no toaero la efuro ga ruetakoise-vami, goisaro la chitsuro no zusuro ga runase.",
+      "references": [
+        "SE-000060",
+        "SE-000061",
+        "SE-000062"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-65.svg",
+          "caption_sana": "nitaro no kugaonro",
+          "labels": [
+            "efuro",
+            "koitaro",
+            "shiharo"
+          ]
+        }
+      ],
+      "section": "nitaro no kigaro"
     }
   ]
 }
