@@ -35,7 +35,7 @@
   <section aria-labelledby="seed-generation">
     <h2 id="seed-generation" data-en="2. The passphrase and file change the calculation">2. 合言葉とファイルが計算を変える</h2>
     <p data-en="The passphrase is converted into a long numerical key. DECIMALOOP derives other keys from it. Each key changes the exponent from 2 to a value such as 2.01 or 2.12 (at least 2 and less than 2.25).">合言葉は長い数字の鍵に変換されます。DECIMALOOPはこの鍵から、計算に使う別の鍵を作ります。鍵が変わると、2乗の部分が2.01乗や2.12乗のように変わります（2以上2.25未満）。</p>
-    <p data-en="DECIMALOOP also reads the entire message or image, combines the data using multiplication and addition, and transforms the result to obtain the information that determines the starting value.">さらに、暗号化したい文章や写真の中身を最初から最後まで読み、掛け算と足し算でまとめます。それをDECIMALOOPで変換して、最初の数を決めるための情報を作ります。</p>
+    <p data-en="The app combines 64-byte blocks using a secret multiplier, includes the byte length, then transforms the result with another key. The resulting number S is visible in the encrypted file header.">文章やファイルを64バイトずつ読み、鍵から決めた数を掛けながら足し合わせます。最後に長さも加え、別の鍵でさらに変換します。この結果が暗号ファイルの先頭付近に保存される数「S」です。Sは外から読めます。</p>
     <p data-en="The key and file together determine the encryption keys. Large files are split into blocks, each with its own key. No external random value or manually assigned file number is needed.">こうして、鍵とファイルの両方を使って暗号化用の鍵を作ります。大きなファイルは小さなブロックに分け、それぞれ別の鍵で処理します。外から乱数やファイル番号を用意する必要はありません。</p>
   </section>
   <section aria-labelledby="cipher">
@@ -47,11 +47,11 @@
         <dt data-en="Calculated bits">計算で作った列</dt><dd><code>0110</code></dd>
         <dt data-en="Encrypted data">暗号化した結果</dt><dd><code>1100</code></dd>
       </dl></div>
-    <p data-en="To reverse it, use the same passphrase and information stored in the encrypted file to generate the same bits and flip the same positions again. The program checks for tampering before decryption and checks the starting-value information again after restoration.">元に戻すときは、同じ合言葉と暗号ファイルに保存された情報から同じ0と1の列を作り、もう一度同じ場所をひっくり返します。復号の前に改ざんを調べ、復元後にも最初の数を作り直して照合します。</p>
+    <p data-en="Before decryption the app checks a 66-byte authentication tag. It then flips the same bits again to recover the original data and checks that the recovered data yields the stored S.">復号する前に、暗号文の末尾にある66バイトの確認用データ（認証タグ）を照合します。次に、暗号化したときと同じ位置のビットを反転して元に戻します。最後に、復元した内容からSを作り直し、保存されたSと一致するか調べます。</p>
   </section>
   <section aria-labelledby="features">
     <h2 id="features" data-en="4. What makes this formula interesting?">4. この数式の面白いところ</h2>
-    <div class="example"><p><code>x<sub>n</sub> = {n<sup>α</sup> ÷ (1 + x<sub>n−1</sub>)}</code></p></div>
+    <div class="example"><p><code>x[n] = {n^α ÷ (1 + x[n−1])}</code></p></div>
     <p data-en="This short formula feeds back the previous answer, can magnify small differences, and keeps each fractional result between 0 and 1. The same conditions reproduce the same results.">この短い式には、前の答えを使う仕組み、小さな違いを大きくできる仕組み、答えを0以上1未満に収める仕組みが一緒に入っています。同じ条件で計算すれば、同じ答えを再現できます。</p>
     <p data-en="A simple rule can produce a complex-looking sequence. That is what makes this research interesting. But looking complex is not the same as being secure against an attacker.">単純なルールから複雑に見える数の列が生まれる。それがこの研究の面白さです。ただし、複雑に見えることと、他人に解読されないことは別の話です。</p>
   </section>
@@ -65,10 +65,14 @@
     <details>
       <summary data-en="Technical details and research notes">詳しい数式・研究記録（専門向け）</summary>
       <div class="example">
-        <p><code>x<sub>0</sub> = 0.5 + S / 2<sup>513</sup></code></p>
-        <p><code>α = 2 + K / 2<sup>514</sup></code></p>
+        <p><code>x₀ = 0.5 + S / (2^513)</code></p>
+        <p><code>α = 2 + K / (2^514)</code></p>
       </div>
-    <p data-en="S is a 512-bit value derived from the file and key; K is an internal key. The encryption parent sequence uses both to derive child keys. Child sequences start at 0.5. Braces denote the fractional part.">Sはファイルと鍵から作った512bitの値、Kは内部鍵です。暗号化用の親数列は両方を使い、子鍵を生成します。子数列の初期値は0.5です。波括弧は小数部分だけを残す記号です。</p>
+    <p data-en="The caret denotes exponentiation. The denominators are 2 raised to powers 513 and 514. S is a public 512-bit value. K is the internal key for the parent sequence. Child sequences start at 0.5.">「^」は累乗です。2^513 は2の513乗、2^514 は2の514乗です。Sは512ビットの公開値、Kは親数列用の内部鍵です。親数列から子鍵を作り、子数列は0.5から始めます。</p>
+    <p data-en="The plaintext fold uses one secret multiplier r. Start at h = 1 and update h = (h × r + B) mod P for each block B, zero-padding the last block as needed. Apply the update once more with the original byte length. P = 2^521 − 1.">平文の集約には秘密の乗数 r を1つ使います。初めに h = 1 とし、各ブロック B について h = (h × r + B) mod P を計算します。末尾は必要に応じてゼロで埋め、最後に同じ式で元のバイト数を加えます。P = 2^521 − 1 です。</p>
+    <p data-en="S is the output of DECIMALOOP applied to the fold with another internal key. Equal folds under the same key yield equal S. If different messages share a key and S, their overlapping keystream is reused. Resistance to deliberate collisions is unproven.">公開値Sは、この集約値を別の内部鍵でDECIMALOOPに通した出力です。集約値が同じなら、この変換後も同じSになります。同じ鍵で異なる内容が同じSになると、共通の範囲で鍵流が再利用されます。意図的な衝突の難しさは未証明です。</p>
+    <p data-en="The tag uses a polynomial fold, multiplication and addition over the inner header and ciphertext. It excludes the outer 8-byte X004 marker. Authentication and encryption use separate child keys from the same parent sequence. DECIMALOOP also generates the authentication parameters. Independent security is not established.">認証タグは、内部ヘッダーと暗号本文を多項式で集約し、乗算と加算を行って作ります。外側の8バイトのX004識別子は計算対象外です。認証用と暗号用の子鍵は分けていますが、両方とも同じ親数列から作り、認証用の数もDECIMALOOPで生成します。安全性が独立に保証されるわけではありません。</p>
+    <p data-en="The JavaScript reference uses large integers for a 160-decimal-place state. It stops if the lower and upper bounds give different integer quotients. All 256 synthetic inputs produced matching 64-byte outputs in WASM and JavaScript, with no precision stops. This does not guarantee success for every input.">JavaScript参照版では多倍長整数で小数160桁の状態を扱い、計算の上下限から同じ整数商が得られない場合は停止します。合成入力256件で、WASM版と参照版の64バイト出力は全件一致し、精度停止は0件でした。すべての入力での動作を保証する結果ではありません。</p>
     <p data-en="X004 absorbs 66 blocks and performs 66 additional rounds. Only legacy S68 passphrase decryption uses PBKDF2-HMAC-SHA-512. Direct 512-bit keys are unchanged.">X004は合言葉を66区画で取り込み、さらに66段計算します。旧S68の合言葉復号に限りPBKDF2-HMAC-SHA-512を使用します。512bit鍵の直接入力は従来どおりです。</p>
     <p data-en="Files use .DCML. X004 adds 154 bytes, direct keys 146. Legacy S68 .DCML and .mdl files can be decrypted. PZ47/PZ48 are unsupported.">拡張子は.DCMLです。X004は154バイト、直接鍵は146バイト増えます。旧S68の.DCMLと.mdlは復号できます。PZ47/PZ48は非対応です。</p>
     <p data-en="S80 demonstrated passphrase guessing with known-message examples. S81–S83 enumerated states or keys in reduced models. In S84, interval analysis did not eliminate key ranges after 80 warm-up steps. These are not security proofs; collision and prediction resistance remain unestablished, and replay is not prevented.">S80では既知の文章を使った合言葉推測を確認しました。S81〜S83では小さな数に縮めたモデルの内部状態や鍵を総当たりで調べました。S84では鍵をまとめて絞る方法が80回の助走後に有効ではありませんでした。実方式の安全性の証明ではなく、衝突や予測への耐性、再送対策も確立していません。</p>
