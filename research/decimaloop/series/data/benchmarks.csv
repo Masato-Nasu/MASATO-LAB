@@ -1,0 +1,6 @@
+study,workload,unit,labels,measurements
+S53,32 MiB + 13 bytes payload only,MB/s,1/2/4 workers,10.1106/18.7840/28.2271
+S71,262145 bytes full encryption,s,WASM/JS,1.1425/17.7085
+S74,256 KiB warm generator,ms,baseline/stage1/S74,629.281/359.378/341.287
+S76,16 MiB + 13 bytes memory sink,ms,encrypt/decrypt,8249.00/6604.15
+S86B,1 MiB Linux Chrome OPFS,ms,encrypt/decrypt,2277/2324

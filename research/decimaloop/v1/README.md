@@ -1,5 +1,7 @@
 # DECIMALOOP · X004 / X005
 
+[全論文・総合研究報告書 / All papers and technical report](../README.md)
+
 **有限状態の合流と可逆な後処理**  
 **State merging and reversible post-processing in DECIMALOOP**
 
