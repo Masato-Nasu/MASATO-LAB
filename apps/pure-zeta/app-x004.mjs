@@ -1,5 +1,5 @@
-import {translate as t} from './language.mjs'
-import {safeName,isPdfHeader,outputName,checkHeader,sizeLabel} from './file-workflow.mjs'
+import {translate as t} from './language.mjs?v=x004'
+import {safeName,isPdfHeader,outputName,checkHeader,sizeLabel} from './file-workflow.mjs?v=x004'
 const $=id=>document.getElementById(id)
 const form=$('experiment'),fields=$('controls'),source=$('source'),key=$('password'),raw=$('raw-key'),file=$('source-file'),output=$('output'),result=$('result'),copy=$('copy'),cancel=$('cancel'),download=$('download'),nameField=$('output-name'),tabs=[$('encrypt-tab'),$('decrypt-tab')]
 function resetKey(){key.value='';key.defaultValue='';key.readOnly=true}
@@ -173,3 +173,5 @@ $('discard-output').addEventListener('click',async()=>{
 copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(output.value);setStatus('結果をコピーしました。','Copied.')}catch{output.focus();output.select();setStatus('端末のコピー操作を使ってください。','Use your device’s copy command.')}})
 download.addEventListener('click',e=>{if(!saved){e.preventDefault();return}setStatus('保存を開始しました。端末の「ダウンロード」またはブラウザーのダウンロード履歴で確認してください。','Download requested. Check Downloads or your browser download history.')})
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{})
+
+fields.disabled=false;document.getElementById('boot')?.remove()

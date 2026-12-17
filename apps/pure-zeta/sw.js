@@ -1,8 +1,8 @@
 const prefix = 'masato-pure-zeta-'
-const cacheName = prefix + 'x004-r1'
+const cacheName = prefix + 'x004-r2'
 const base = self.registration.scope
 const shell = [
-  './', './app-x004.mjs', './s72/worker-x004.mjs', './s72/chain-x004.mjs', './file-workflow.mjs', './language.mjs', './style.css?v=73', './mdl68-core-v2.mjs',
+  './', './app-x004.mjs?v=2', './language.mjs?v=x004', './file-workflow.mjs?v=x004', './app-x004.mjs', './s72/worker-x004.mjs', './s72/chain-x004.mjs', './file-workflow.mjs', './language.mjs', './style.css?v=73', './mdl68-core-v2.mjs',
   './mdl68-key-v1.mjs', './mdl68-worker-v2.mjs', './mdl68-core-stream.mjs', './mdl68-stream.mjs', './mdl68-worker-stream.mjs', './manifest.webmanifest?v=87',
   './s72/core.mjs', './s72/stream.mjs', './s72/wasm-loader.mjs', './s72/wasm-data.mjs',
   './s72/backend.mjs', './s72/worker.mjs', './s72/mdl68-key-v1.mjs',

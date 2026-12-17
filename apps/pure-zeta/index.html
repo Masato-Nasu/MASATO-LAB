@@ -12,7 +12,7 @@
 <link rel="icon" href="./icon-192.png?v=5">
 <link rel="apple-touch-icon" href="./icon-192.png?v=5">
 <link rel="stylesheet" href="./style.css?v=73">
-<script type="module" src="./app-x004.mjs"></script>
+<script type="module" src="./app-x004.mjs?v=2"></script>
 </head>
 <body class="app">
 <header class="site">
@@ -24,6 +24,7 @@
 </header>
 <main>
   <h1>DECIMALOOP</h1>
+  <p id="boot" role="status">X004 起動中… 表示が残る場合はオンラインで再読み込みしてください。 / Loading X004… If this persists, reload online.</p>
   <p id="use-note" data-en="X004 · SHA-free key generation. Text up to 32 KiB. File design limit 10 GB, untested at full size. Research only. Do not use confidential data.">X004 · SHAを使わない鍵生成。文章は32 KiBまで。ファイルは設計上限10 GB（全量未検証）。安全性は未証明です。機密情報には使わないでください。</p>
   <section class="workbench" aria-label="DECIMALOOP">
     <div class="tabs" role="tablist" aria-label="DECIMALOOP">
@@ -32,7 +33,7 @@
     </div>
     <div id="panel" role="tabpanel" aria-labelledby="encrypt-tab">
       <form id="experiment" autocomplete="off" aria-describedby="use-note">
-        <fieldset id="controls">
+        <fieldset id="controls" disabled>
           <legend class="sr-only" data-en="Input">入力</legend>
           <div class="input-row">
             <label for="source" id="source-label">文章</label>
