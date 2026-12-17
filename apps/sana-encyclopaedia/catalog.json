@@ -2714,6 +2714,126 @@
         }
       ],
       "section": "nitaro no ukoshinaro"
+    },
+    {
+      "number": 121,
+      "id": "SE-000121",
+      "revision": 1,
+      "title": "chitsuro no kanaro no toiro",
+      "body": "chitsuro no kanaro la na isoholi toiro no uyo2ne adna itaro mu rugerohise tsubuisero ga ruise.\n\nkono toiro na ruchiose-veta haro ya kiro no ikachili-vani la rubinose-vami, nasachili nomoro mu itaro no kanaro la rureritose.",
+      "references": [
+        "SE-000029",
+        "SE-000018",
+        "SE-000020"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-121.svg",
+          "caption_sana": "chitsuro no kanaro la rugarohise toiro",
+          "labels": [
+            "toiro",
+            "chitsuro",
+            "daero"
+          ]
+        }
+      ],
+      "section": "nitaro no nasachili tsubuisero"
+    },
+    {
+      "number": 122,
+      "id": "SE-000122",
+      "revision": 1,
+      "title": "naharo no nakoaro",
+      "body": "naharo la na motetoine nasachili nakoaro ga ruase.\n\nnakoaro na naharo togoro la chitakaro ga ugachise-vami, nmeuhyoro la naaro ya rugetoase-vami mu tsumose nomoaro mo ruase. zekaro ya chukonro ga tsubeli no naharo lo bukohase.",
+      "references": [
+        "SE-000019",
+        "SE-000021",
+        "SE-000028"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-122.svg",
+          "caption_sana": "naharo te chitakaro no ugachise nakoaro",
+          "labels": [
+            "naharo",
+            "nakoaro",
+            "nmeuhyoro"
+          ]
+        }
+      ],
+      "section": "nitaro no nasachili tsubuisero"
+    },
+    {
+      "number": 123,
+      "id": "SE-000123",
+      "revision": 1,
+      "title": "haro no nasachili naaro",
+      "body": "haro no nmeuhyoro la na tsutafuaro no uboisaro la mukokase-vapa-veta nasachili naaro ga ruase.\n\nnaaro ga kurahise te kikuro te zumiro ga haro no igainaro mu kugouse. nokiro ya zumiro no uryoro la rujiuose-veni naaro no sarohiro ga ruwakase.",
+      "references": [
+        "SE-000018",
+        "SE-000027",
+        "SE-000121"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-123.svg",
+          "caption_sana": "haro no nmeuhyoro te kurahise-veta naaro",
+          "labels": [
+            "haro",
+            "uboisaro",
+            "naaro"
+          ]
+        }
+      ],
+      "section": "nitaro no nasachili tsubuisero"
+    },
+    {
+      "number": 124,
+      "id": "SE-000124",
+      "revision": 1,
+      "title": "keiro no nasachili tsubuisero",
+      "body": "keiro no zumiro mu shikosune rutose-vami, rikahiro no tashiro le kioli-vani se-veni rumise.\n\nzumiro no kanaro la na, isoholi kero mu sukagouse tsubuisero ya, imeutoli adna itaro mu tsumose tsubuisero ga ruise.",
+      "references": [
+        "SE-000022",
+        "SE-000031",
+        "SE-000121"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-124.svg",
+          "caption_sana": "keiro no zumiro te nasachili tsubuisero",
+          "labels": [
+            "zumiro",
+            "kero",
+            "imeutoli adna itaro"
+          ]
+        }
+      ],
+      "section": "nitaro no nasachili tsubuisero"
+    },
+    {
+      "number": 125,
+      "id": "SE-000125",
+      "revision": 1,
+      "title": "chukonro no neharo",
+      "body": "chukonro no neharo na isuuli kumaaro te, sono kumaaro mu ruesasase kumyaro kara rukidease-vira.\n\nkumyaro no chitakaro na chukonro no irushuro fayotte ugachise. neharo no emaro te roshiuro hadene, kugouse kumuse-vami te sarohiro ga ugachise.",
+      "references": [
+        "SE-000021",
+        "SE-000028",
+        "SE-000122"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-125.svg",
+          "caption_sana": "chukonro no neharo te kumyaro",
+          "labels": [
+            "neharo",
+            "kumaaro",
+            "kumyaro"
+          ]
+        }
+      ],
+      "section": "nitaro no nasachili tsubuisero"
     }
   ]
 }
