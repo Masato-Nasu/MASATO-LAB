@@ -23,9 +23,9 @@ const zic = {
 const matchesZic = t => t?.slug === zic.slug || String(t?.title || '').trim().toUpperCase() === zic.title || String(t?.appUrl || '').replace(/\/$/, '') === zic.appUrl.replace(/\/$/, '');
 
 const pureZeta = {
-  title: 'DECIMAL LOOP',
+  title: 'DECIMALOOP',
   slug: 'pure-zeta',
-  description: '前の答えを次の計算に使い、簡単な算数の繰り返しから暗号を作る研究作品。文章の暗号化・復号ができるPWA。',
+  description: '割り算の答えから小数部分を取り出し、次の割り算に使う。そんな繰り返しで文章やファイルを暗号化・復号する研究用PWAです。独自方式X004で、SHAを使わずに合言葉から鍵を作ります。機密情報には使わないでください。',
   image: '/apps/pure-zeta/icon-512.png?v=5',
   imageFit: 'contain',
   category: 'cipher-security',
@@ -34,13 +34,13 @@ const pureZeta = {
   toolsPlacement: 'other',
   tags: ['CIPHER', 'MATHEMATICS', 'PWA'],
 };
-const matchesPureZeta = tool => tool?.slug === pureZeta.slug || ['DECIMAL LOOP','PURE ZETA'].includes(String(tool?.title || '').trim().toUpperCase());
+const matchesPureZeta = tool => tool?.slug === pureZeta.slug || ['DECIMALOOP','MULTIPLY DECIMAL LOOP','DECIMAL LOOP','PURE ZETA'].includes(String(tool?.title || '').trim().toUpperCase());
 
 export function ensureZic(data) {
   if (!data) return data;
   const originalTools = Array.isArray(data.tools) ? data.tools : [];
-  const tools = originalTools.map(tool => matchesPureZeta(tool) && tool.title !== pureZeta.title
-    ? {...tool, title:pureZeta.title, image:pureZeta.image}
+  const tools = originalTools.map(tool => matchesPureZeta(tool) && (tool.title !== pureZeta.title || tool.description !== pureZeta.description)
+    ? {...tool, title:pureZeta.title, description:pureZeta.description, image:tool.image || pureZeta.image}
     : tool);
   const additions = [];
   if (!tools.some(matchesPureZeta)) additions.push({...pureZeta, platforms: [...pureZeta.platforms], tags: [...pureZeta.tags]});

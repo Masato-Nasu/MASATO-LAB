@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="暗号化対象のファイル自身から初期値を生成する DECIMALOOP S68 の研究紹介。">
+<meta name="description" content="DECIMALOOPは割り算を繰り返して文章やファイルを暗号化・復号する研究用PWAです。X004ではSHAを使わずに合言葉から鍵を作ります。">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
 <title>DECIMALOOP | MASATO LAB</title>
 <link rel="stylesheet" href="/apps/pure-zeta/style.css?v=69">
@@ -16,7 +16,8 @@
 </header>
 <main>
   <h1>DECIMALOOP</h1>
-    <p class="lead" data-en="DECIMALOOP (DCML) explores how a single short mathematical rule can turn messages and pictures into data that other people cannot read without the key.">DECIMALOOP（デシマループ、略称DCML）は、文章や写真を暗号化する仕組みの研究です。ひとつの短い数式から暗号を作ることを目指しています。</p>
+  <p class="lead" data-en="What happens if the answer to one division changes the next? DECIMALOOP (DCML) uses the resulting decimal digits to encrypt and decrypt text and files.">割り算の答えで、次の割り算の仕方を変えたら？ DECIMALOOP（デシマループ、略称DCML）は、こうして生まれる小数の数字を使って、文章やファイルを暗号化・復号する研究用アプリです。</p>
+  <p data-en="The X004 version uses our own method to turn a passphrase into a 512-bit key without SHA. Its security is unproven. Try it only with non-sensitive data.">公開版のX004では、SHAを使わず、独自の計算で合言葉から512ビットの鍵を作ります。安全性は未証明です。公開しても困らないデータでお試しください。</p>
   <a class="primary" href="/apps/pure-zeta/" data-language-link data-en="Open the app">アプリを開く</a>
   <section aria-labelledby="how">
     <h2 id="how" data-en="1. Repeat a division">1. 割り算を繰り返す</h2>
@@ -56,9 +57,9 @@
   </section>
   <section aria-labelledby="results">
     <h2 id="results" data-en="5. How far has the research come?">5. 今はどこまでできている？</h2>
-    <p data-en="The app can encrypt messages and files and restore them. Eleven automated tests passed in Linux Chrome, including exact PDF restoration. A 1 MiB file (about one million bytes) took about 2.3 seconds each to encrypt and decrypt.">文章やファイルを暗号化して、元の状態に戻すアプリが動いています。LinuxのChromeで11項目の試験に合格し、PDFも1バイトも違わずに復元できました。1 MiB（約100万バイト）は暗号化に約2.3秒、復号にも約2.3秒かかりました。</p>
+    <p data-en="In the public X004 app, we encrypted and recovered a short Japanese message with an emoji. In local offline tests, all four files (5, 32,768, 32,769 and 262,145 bytes) were recovered byte for byte.">公開版のX004で、絵文字を含む日本語の短文を暗号化し、元の文章に戻せました。手元のオフライン試験でも、サイズの違う4つのファイル（5、32,768、32,769、262,145バイト）を復号し、すべて元のファイルと1バイトずつ一致しました。</p>
     <p data-en="The file format allows up to 10 GB, but a complete 10 GB test has not yet been run. Testing the latest version on phones and making it faster remain unfinished. Text is limited to 32 KiB (32,768 bytes).">ファイルの設計上限は10 GBですが、実際に10 GB全部を処理する試験はまだ行っていません。スマートフォンでの最新版の動作確認と、さらに速くする研究も残っています。文章は32 KiB（32,768バイト）までです。</p>
-    <p data-en="New passphrases use X004 without SHA. Select Legacy S68 only to decrypt older passphrase data.">新規の合言葉はX004で鍵に変換します。SHAは使いません。旧方式の合言葉で復号するときだけ、旧S68を選んでください。</p>
+    <p data-en="For X004 data, open Decrypt and enter the same passphrase. Only for older S68 passphrase data, select Legacy S68. That option uses SHA-512.">X004で暗号化したデータは、「復号」タブで同じ合言葉を入力すると元に戻せます。旧版のS68で合言葉を使った場合だけ、「旧S68の合言葉で復号」にチェックを入れてください。このときだけSHA-512を使います。</p>
     <p data-en="Important: the cipher's security is unproven. The same content and key produce identical ciphertext, which can reveal matching content. Short passphrases can be guessed. Do not use this research app to protect sensitive or private information.">注意：この暗号の安全性はまだ証明されていません。同じ鍵で同じ内容を暗号化すると同じ結果になるため、内容が同じだと分かる場合があります。短い合言葉は推測される恐れがあります。大切な個人情報や秘密の保護には使わないでください。</p>
     <p data-en="Large files use temporary browser storage on the device. Interrupted operations may leave decrypted data behind. After saving the result, use the app's temporary-data removal feature.">大きなファイルは端末のブラウザー内に一時保存します。処理を中断すると復号したデータが残ることがあります。保存が終わったら、アプリの一時データ削除機能を使ってください。</p>
     <details>
@@ -71,7 +72,8 @@
     <p data-en="X004 absorbs 66 blocks and performs 66 additional rounds. Only legacy S68 passphrase decryption uses PBKDF2-HMAC-SHA-512. Direct 512-bit keys are unchanged.">X004は合言葉を66区画で取り込み、さらに66段計算します。旧S68の合言葉復号に限りPBKDF2-HMAC-SHA-512を使用します。512bit鍵の直接入力は従来どおりです。</p>
     <p data-en="Files use .DCML. X004 adds 154 bytes, direct keys 146. Legacy S68 .DCML and .mdl files can be decrypted. PZ47/PZ48 are unsupported.">拡張子は.DCMLです。X004は154バイト、直接鍵は146バイト増えます。旧S68の.DCMLと.mdlは復号できます。PZ47/PZ48は非対応です。</p>
     <p data-en="S80 demonstrated passphrase guessing with known-message examples. S81–S83 enumerated states or keys in reduced models. In S84, interval analysis did not eliminate key ranges after 80 warm-up steps. These are not security proofs; collision and prediction resistance remain unestablished, and replay is not prevented.">S80では既知の文章を使った合言葉推測を確認しました。S81〜S83では小さな数に縮めたモデルの内部状態や鍵を総当たりで調べました。S84では鍵をまとめて絞る方法が80回の助走後に有効ではありませんでした。実方式の安全性の証明ではなく、衝突や予測への耐性、再送対策も確立していません。</p>
-      <p><a href="https://github.com/Masato-Nasu/MASATO-LAB/tree/decimal-loop/experimental-v0.1-20261216/research/pure-zeta/experimental-v0.1" data-en="Read the experimental implementation and research records on GitHub">GitHubで研究用実装・記録を読む</a></p>
+      <p><a href="https://github.com/Masato-Nasu/MASATO-LAB/tree/decimal-loop/experimental-v0.1-20261216/research/pure-zeta/experimental-v0.1" data-en="Read the experimental implementation and research records on GitHub">旧版の研究記録を読む</a></p>
+      <p><a href="https://github.com/Masato-Nasu/MASATO-LAB/blob/main/apps/pure-zeta/s72/chain-x004.mjs" data-en="View the X004 key derivation code on GitHub">GitHubでX004の鍵生成コードを読む</a></p>
     </details>
     <p data-en="Simplicity is noble.">Simplicity is noble.</p>
   </section>
