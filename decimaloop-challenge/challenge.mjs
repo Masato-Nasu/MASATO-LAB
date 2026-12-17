@@ -18,7 +18,7 @@ form.addEventListener('submit',async e=>{
  btn.disabled=true;status.textContent='照合中 / Verifying…';
  const fd=new FormData(form);
  try{
-  const r=await fetch(endpoint,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({proof:fd.get('proof'),name:fd.get('name'),contact:fd.get('contact'),method:fd.get('method'),publishName:fd.get('publishName')==='yes'})});
+  const r=await fetch(endpoint,{method:'POST',referrerPolicy:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({proof:fd.get('proof'),name:fd.get('name'),contact:fd.get('contact'),method:fd.get('method'),publishName:fd.get('publishName')==='yes'})});
   const d=await r.json();
   if(r.ok&&d.ok){form.reset();status.textContent='報告を受け付けました / Report received. ID: '+d.id;await refresh();}
   else if(r.status===401)status.textContent='証明コードが一致しません / Incorrect proof code.';

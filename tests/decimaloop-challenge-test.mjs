@@ -27,7 +27,7 @@ test('proof endpoint rejects bad input, persists only correct proof reports, and
  assert.equal((await post({...payload,method:'x'.repeat(13000)})).status,400);assert.equal(db.size,0);
  assert.equal((await post(payload)).status,201);
  assert.equal((await post(payload)).status,429);
- const data=await (await handlers.get({env})).json();assert.deepEqual(data,{ok:true,count:1,more:false,retentionDays:180});
+ const data=await (await handlers.get({env})).json();assert.equal(data.ok,true);assert.equal(data.count,1);assert.equal(data.more,false);assert.equal(data.retentionDays,180);assert.match(data.latestReportAt,/^\d{4}-\d{2}-\d{2}T/);
  const record=JSON.parse([...db].find(([k])=>k.startsWith(PREFIX))[1]);assert.equal(record.contact,'test contact');assert(!('proof'in record));assert.equal(record.publishName,false);
  assert.equal((await handlers.get({env:{}})).status,503);
 });

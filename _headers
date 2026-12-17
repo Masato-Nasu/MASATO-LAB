@@ -86,7 +86,7 @@
 
 /decimaloop-challenge/*
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
-  Referrer-Policy: no-referrer
+  Referrer-Policy: same-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 
 /decimaloop-challenge/MENTHOL-PIPE-CHALLENGE-001.dcml

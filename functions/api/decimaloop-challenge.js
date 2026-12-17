@@ -21,7 +21,7 @@ export function makeHandlers(proofDigest=PROOF_DIGEST){
  return {
  async get({env}){
   if(!env.SITE_DATA)return reply({ok:false,error:'unavailable'},503);
-  try{const l=await env.SITE_DATA.list({prefix:PREFIX,limit:1000});return reply({ok:true,count:l.keys.length,more:!l.list_complete,retentionDays:180});}
+  try{const l=await env.SITE_DATA.list({prefix:PREFIX,limit:1000});const latest=l.keys.reduce((max,k)=>{const date=k.name.slice(PREFIX.length,PREFIX.length+24);return date>max?date:max},'');return reply({ok:true,count:l.keys.length,more:!l.list_complete,retentionDays:180,latestReportAt:latest||null});}
   catch{return reply({ok:false,error:'unavailable'},503)}
  },
  async post({request,env}){
