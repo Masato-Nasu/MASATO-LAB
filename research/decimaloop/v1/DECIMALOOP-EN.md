@@ -1,6 +1,10 @@
 # State merging and reversible post-processing in DECIMALOOP
 
-Masato Nasu · Independent researcher · 17 December 2026 · Preprint v1.0
+ChatGPT + MASATO
+
+Human–AI Collaborative Research
+
+17 December 2026 · Preprint v1.0
 
 ## Abstract
 
@@ -93,7 +97,7 @@ The companion files [3] include toy.py and summary.py for Table 1 and Figure 1, 
 
 [2] J. Black & P. Rogaway (2002). Ciphers with Arbitrary Finite Domains. CT-RSA 2002. https://doi.org/10.1007/3-540-45760-7_9
 
-[3] M. Nasu (2026). DECIMALOOP X004/X005. Synthetic experiments, v1.0. https://github.com/Masato-Nasu/MASATO-LAB/tree/main/research/decimaloop/v1
+[3] ChatGPT + MASATO (2026). DECIMALOOP X004/X005. Synthetic experiments, v1.0. https://github.com/Masato-Nasu/MASATO-LAB/tree/main/research/decimaloop/v1
 
 Research concept by Masato Nasu. OpenAI ChatGPT assisted with code, analysis, drafting and translation. Synthetic inputs only.
 

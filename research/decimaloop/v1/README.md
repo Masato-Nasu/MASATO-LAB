@@ -3,7 +3,10 @@
 **有限状態の合流と可逆な後処理**  
 **State merging and reversible post-processing in DECIMALOOP**
 
-Masato Nasu · 那須 雅人 · 2026-12-17 · Preprint v1.0 · 査読前
+**ChatGPT + MASATO**  
+*Human–AI Collaborative Research*
+
+2026-12-17 · Preprint v1.0 · 査読前
 
 | Language | Paper | Editable text |
 | --- | --- | --- |
@@ -40,4 +43,4 @@ Expected exhaustive checks / 全数試験の期待値
 
 For Table 1 select rounds=66. For Figure 1 use b=d=10 and plot H2 and median_H2 against rounds. Original timing samples are in [times.csv](code/times.csv). Runtime varies. The bundled generator uses the project's existing WASM snapshot. The experiment uses no real credentials or user files.
 
-研究構想 / Research concept: Masato Nasu. ChatGPT assisted with implementation, analysis, writing and translation.
+研究構想 / Research concept — 那須 雅人 (Masato Nasu). ChatGPT assisted with implementation, analysis, writing and translation.

@@ -1,6 +1,10 @@
 # DECIMALOOPにおける有限状態の合流と可逆な後処理
 
-那須 雅人　｜　独立研究　｜　2026年12月17日　｜　査読前原稿 v1.0
+ChatGPT + MASATO
+
+Human–AI Collaborative Research
+
+2026年12月17日　｜　査読前原稿 v1.0
 
 ## 要旨
 
@@ -93,7 +97,7 @@ X005では最終鍵を知ると後処理前の状態も分かる。両試作は�
 
 [2] J. Black & P. Rogaway (2002). Ciphers with Arbitrary Finite Domains. CT-RSA 2002. https://doi.org/10.1007/3-540-45760-7_9
 
-[3] M. Nasu (2026). DECIMALOOP X004/X005. Synthetic experiments, v1.0. https://github.com/Masato-Nasu/MASATO-LAB/tree/main/research/decimaloop/v1
+[3] ChatGPT + MASATO (2026). DECIMALOOP X004/X005. Synthetic experiments, v1.0. https://github.com/Masato-Nasu/MASATO-LAB/tree/main/research/decimaloop/v1
 
 研究構想　那須雅人。実装・解析・原稿作成・英訳にOpenAI ChatGPTを使用。全試験は合成入力のみ。
 
