@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#faf9f6">
-<meta name="description" content="DECIMALOOPのS68研究用文章暗号化・復号アプリ">
+<meta name="description" content="DECIMALOOPのX004研究用文章暗号化・復号アプリ">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; worker-src 'self'; manifest-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>DECIMALOOP | App</title>
@@ -12,7 +12,7 @@
 <link rel="icon" href="./icon-192.png?v=5">
 <link rel="apple-touch-icon" href="./icon-192.png?v=5">
 <link rel="stylesheet" href="./style.css?v=73">
-<script type="module" src="./app-s73.mjs"></script>
+<script type="module" src="./app-x004.mjs"></script>
 </head>
 <body class="app">
 <header class="site">
@@ -24,7 +24,7 @@
 </header>
 <main>
   <h1>DECIMALOOP</h1>
-  <p id="use-note" data-en="S68 experimental cipher · S85 application engine · research through S84. Text up to 32 KiB; file format limit 10 GB, not validated at full size. Security is unproven. Do not use confidential data.">S68研究用暗号・S85アプリエンジン・研究はS84まで。文章は最大32 KiB、ファイルの設計上限は10 GB（全量未検証）。暗号学的安全性は未証明です。機密情報には使用しないでください。</p>
+  <p id="use-note" data-en="X004 · SHA-free key generation. Text up to 32 KiB. File design limit 10 GB, untested at full size. Research only. Do not use confidential data.">X004 · SHAを使わない鍵生成。文章は32 KiBまで。ファイルは設計上限10 GB（全量未検証）。安全性は未証明です。機密情報には使わないでください。</p>
   <section class="workbench" aria-label="DECIMALOOP">
     <div class="tabs" role="tablist" aria-label="DECIMALOOP">
       <button type="button" role="tab" id="encrypt-tab" aria-selected="true" aria-controls="panel" data-en="Encrypt">暗号化</button>
@@ -41,7 +41,8 @@
           <div class="input-row">
             <label id="key-label" for="password">合言葉</label>
             <input id="password" type="password" maxlength="4096" autocomplete="new-password" readonly autocapitalize="none" spellcheck="false">
-            <p class="file-note" data-en="A short passphrase can be guessed offline. The fixed public salt and deterministic format do not prevent precomputation or equality leakage. Direct 512-bit key input is also experimental.">短い合言葉はオフラインで推測される可能性があります。公開固定ソルトと決定的な形式は事前計算や同一内容の識別を防ぎません。512bit鍵の直接入力も研究用途です。</p>
+            <p class="file-note" data-en="Up to 4,096 UTF-8 bytes. Repeated inputs are recognizable. Short passphrases are vulnerable to guessing.">合言葉はUTF-8で4,096バイトまで。同じ合言葉と内容では暗号文が一致します。短い合言葉は推測されやすくなります。</p>
+            <div id="legacy-wrap" hidden><label class="key-option"><input type="checkbox" id="legacy"><span data-en="Legacy S68 passphrase · SHA-512 for decryption only">旧S68の合言葉で復号（この場合のみSHA-512使用）</span></label></div>
             <details class="key-settings">
               <summary data-en="Advanced key settings">鍵の詳細設定</summary>
               <label class="key-option"><input type="checkbox" id="raw-key"> <span data-en="Use a 512-bit hexadecimal key directly">512bit秘密鍵を直接入力する</span></label>
@@ -53,7 +54,7 @@
             <input type="file" id="source-file">
             <p id="file-info" class="file-note" hidden></p>
             <button type="button" id="clear-file" data-en="Clear selected file">ファイル選択を解除</button>
-            <p class="file-note" data-en="Selected files take priority over text. After encryption, save the .DCML file. To decrypt, select that .DCML file and use the same passphrase. Older .mdl files are also accepted. You can also use the previous result directly.">ファイルを選択すると文章欄より優先されます。暗号化後は.DCMLファイルを保存してください。復号時は元のPDFではなく、その.DCMLファイルを選び、同じ合言葉を使います。従来の.mdlファイルも復号できます。直前の暗号化結果を直接復号することもできます。</p>
+            <p class="file-note" data-en="Files override text. Save the .DCML file and decrypt it with the same passphrase. For older passphrase files select Legacy S68 under Decrypt.">ファイルを選ぶと文章より優先します。保存した.DCMLを同じ合言葉で復号してください。旧版の合言葉には復号タブの「旧S68」を選びます。</p>
             <p class="file-note" data-en="Large files automatically use experimental streaming (format limit 10 GB).">大容量ファイルは自動的に分割処理します（設計上限10 GB・実験段階）。</p>
             <p class="file-note" data-en="This mode reads 256 KiB blocks and stages output in browser storage. Full-size 10 GB and mobile storage are unverified; processing may take days. Free storage is required. Temporary decrypted data may remain after interruption. Finish downloading before deleting temporary output. Switching tabs no longer deletes it.">256 KiBずつ処理し、結果をブラウザー内に一時保存します。10 GB全量・携帯の保存機能は未検証で、処理に数日以上かかる場合があります。空き容量が必要です。異常終了時には復号済みデータが残る場合があります。タブ切り替えでは削除しません。ダウンロード完了後に一時データを削除してください。</p>
           </div>
@@ -87,7 +88,7 @@
             <label for="seed" data-en="File-derived initial value information (512 bits)">ファイル由来の初期値情報（512bit）</label>
             <textarea id="seed" rows="3" readonly spellcheck="false"></textarea>
           </div>
-          <p data-en="The complete ciphertext includes a 16-byte header, 64-byte initial value information and a 66-byte authentication tag. The fixed header is not the encrypted payload.">完全な暗号文には16バイトのヘッダー、64バイトの初期値情報、66バイトの認証タグが含まれます。固定ヘッダーと暗号化データ本体は異なります。</p>
+          <p data-en="X004 adds an 8-byte identifier plus S68 framing, 154 bytes total. Direct keys retain the 146-byte overhead.">X004は識別子8バイトとS68のヘッダー・初期値・認証タグを含み、154バイト増えます。直接鍵は従来どおり146バイト増えます。</p>
         </div>
       </form>
     </div>
