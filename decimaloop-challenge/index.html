@@ -3,42 +3,88 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="DECIMALOOPの公開暗号解析実験。暗号化されたMENTHOL PIPEのSTEPデータを復元できるか。">
+<meta name="description" content="DECIMALOOPの公開暗号解析実験。暗号化されたMENTHOL PIPEのSTEPデータを復元できるか。" data-en-content="A public cryptanalysis challenge: can you recover the original MENTHOL PIPE STEP CAD file from the DECIMALOOP ciphertext?">
+<meta property="og:title" content="DECIMALOOP CHALLENGE 001 — MENTHOL PIPE">
+<meta property="og:description" content="The design is visible. The data is not. Recover the original STEP CAD file from the experimental cipher.">
+<meta property="og:image" content="https://masato-lab.pages.dev/decimaloop-challenge/menthol-pipe.webp">
+<meta name="twitter:card" content="summary_large_image">
 <title>DECIMALOOP CHALLENGE 001 — MENTHOL PIPE</title>
-<link rel="stylesheet" href="./challenge.css">
-<script type="module" src="./challenge.mjs"></script>
+<link rel="stylesheet" href="./challenge.css?v=2">
+<script type="module" src="./challenge.mjs?v=2"></script>
 </head>
 <body>
-<header><a href="/tools-other">MASATO LAB</a><nav aria-label="Related links"><a href="/pure-zeta/">DECIMALOOP</a><a href="/research/decimaloop/">RESEARCH</a></nav></header>
+<header>
+<a href="/tools-other">MASATO LAB</a>
+<nav aria-label="関連リンク" data-en-aria-label="Related links"><a href="/pure-zeta/" data-language-link>DECIMALOOP</a><a href="/research/decimaloop/" data-research-link>RESEARCH</a></nav>
+<div class="language-switch" role="group" aria-label="表示言語" data-en-aria-label="Display language"><button type="button" data-language="ja" lang="ja" aria-pressed="true">日本語</button><button type="button" data-language="en" lang="en" aria-pressed="false">English</button></div>
+</header>
 <main>
 <section class="hero">
 <div class="eyebrow"><span class="dot"></span> PUBLIC CRYPTOGRAPHIC CHALLENGE · 001</div>
 <h1>DECIMALOOP<br>CHALLENGE<span class="number"> 001</span></h1>
 <div class="hero-grid">
-<div class="hero-image"><img src="./menthol-pipe.webp" width="1536" height="1536" alt="MENTHOL PIPEの金属製外観レンダリング"></div>
-<div class="hero-copy"><p class="eyebrow">THE TARGET / 解読対象</p><h2>MENTHOL<br>PIPE</h2><p class="tagline">The design is visible.<br>The data is not.</p><p>形は見える。データは見えない。</p><p>那須雅人が設計したMENTHOL PIPEの3D CADデータを、実験暗号DECIMALOOPで暗号化しました。秘密鍵を知らずに、元のデータを復元できるでしょうか。</p><p lang="en">Recover the original STEP CAD file from the ciphertext without the secret key. The algorithm and reference implementation are public.</p><a class="button" href="./MENTHOL-PIPE-CHALLENGE-001.dcml" download>暗号化データを取得 / Download ciphertext <span>↓</span></a><p class="file-info">.dcml · 701,111 bytes · Free / 無料</p><a class="text-link" href="/portfolio/%E3%83%8F%E3%83%83%E3%82%AB%E3%83%91%E3%82%A4%E3%83%97">作品紹介 / Design portfolio ↗</a></div>
+<div class="hero-image"><img src="./menthol-pipe.webp" width="1536" height="1536" alt="MENTHOL PIPEの金属製外観レンダリング" data-en-alt="Metal exterior rendering of MENTHOL PIPE"></div>
+<div class="hero-copy">
+<p class="eyebrow" data-en="THE TARGET">解読対象</p>
+<h2>MENTHOL<br> PIPE</h2>
+<p class="tagline"><span data-en="The design is visible.">形は見える。</span><br><span data-en="The data is not.">データは見えない。</span></p>
+<p data-en="The 3D CAD file for MENTHOL PIPE, designed by Masato Nasu, has been encrypted using the experimental DECIMALOOP cipher. Can you recover the original data without the secret key? The algorithm and reference implementation are public.">那須雅人が設計したMENTHOL PIPEの3D CADデータを、実験暗号DECIMALOOPで暗号化しました。秘密鍵を知らずに、元のデータを復元できるでしょうか。アルゴリズムと参照実装は公開されています。</p>
+<a class="button" href="./MENTHOL-PIPE-CHALLENGE-001.dcml" download><span data-en="Download ciphertext">暗号化データを取得</span><span aria-hidden="true">↓</span></a>
+<p class="file-info" data-en=".dcml · 701,111 bytes · Free">.dcml · 701,111 バイト · 無料</p>
+<a class="text-link" href="/portfolio/%E3%83%8F%E3%83%83%E3%82%AB%E3%83%91%E3%82%A4%E3%83%97" data-en="Design portfolio ↗">作品紹介 ↗</a>
+</div>
 </div>
 </section>
-<section class="steps"><h2>Challenge specification</h2><p>秘密の直接512ビット鍵を用いた、現行DECIMALOOP X004のファイル暗号化モードです。合言葉生成モードではありません。実験の対象は固定されたMDL68形式の暗号文で、公開の検算用鍵は本番の鍵と無関係です。</p>
-<dl><div><dt>Target</dt><dd>MENTHOL-PIPE_261217.STEP</dd></div><div><dt>Original STEP</dt><dd>2,204,370 bytes</dd></div><div><dt>Encrypted ZIP</dt><dd>700,965 bytes + 146 bytes overhead</dd></div><div><dt>Secret key</dt><dd>512-bit direct key / 128 hex digits</dd></div><div><dt>Precision / blocks</dt><dd>160 decimal digits / 256 KiB</dd></div><div><dt>Deadline</dt><dd>None / 期限なし</dd></div></dl>
-<h3>解析資料 / Analysis materials</h3>
-<div class="download-list"><a href="./manifest.json" download>Manifest &amp; SHA-256 checksums <span>↓</span></a><a href="./reference-source.zip" download>Frozen reference code &amp; CLI <span>↓</span></a><a href="./control.dcml" download>Control ciphertext (public test key) <span>↓</span></a><a href="./control.txt" download>Control plaintext <span>↓</span></a><a href="/research/decimaloop/">Research report &amp; papers <span>↗</span></a><a href="/apps/pure-zeta/">DECIMALOOP app (direct 512-bit key mode) <span>↗</span></a></div>
-<p class="note">検算用鍵 / Public control key: 128桁の16進数（127個の0に1）。本番鍵は非公開です。参照コードを使う際は同梱READMEを参照してください。</p>
-<h3>参加方法 / Rules</h3><ol><li>暗号文と仕様をダウンロードし、自分の環境で解析する。</li><li>復元できたZIPを展開する。中にあるSTEPが賞品です。復号したSTEPのハッシュをmanifest.jsonと照合できます。</li><li>ZIP内のPROOF.txtに記載された証明コードを、任意で下のフォームから報告する。鍵そのものは送信しないでください。</li></ol><p lang="en">Download and analyze the ciphertext offline. Recover the ZIP, verify the STEP digest, and optionally submit the code in PROOF.txt. Do not send the secret key.</p><p class="note">対象はダウンロードした暗号文と公開実装のみです。サイト、管理画面、報告機能、第三者のシステムに対する不正アクセスや負荷試験は対象外です。現金賞金はありません。設計の権利は制作者に帰属します。</p>
+<section class="steps">
+<h2 data-en="Challenge specification">チャレンジ仕様</h2>
+<p data-en="The current DECIMALOOP X004 file-encryption mode uses a secret, direct 512-bit key, not the passphrase-derived mode. The target is a fixed ciphertext in the MDL68 packet format. The public control key is unrelated to the challenge key.">秘密の直接512ビット鍵を用いた、現行DECIMALOOP X004のファイル暗号化モードです。合言葉生成モードではありません。実験の対象は固定されたMDL68形式の暗号文で、公開の検算用鍵は本番の鍵と無関係です。</p>
+<dl>
+<div><dt data-en="Target">解読対象</dt><dd>MENTHOL-PIPE_261217.STEP</dd></div>
+<div><dt data-en="Original STEP">元のSTEP</dt><dd data-en="2,204,370 bytes">2,204,370 バイト</dd></div>
+<div><dt data-en="ZIP plaintext + overhead">ZIP平文＋暗号化付加データ</dt><dd data-en="700,965 bytes + 146 bytes overhead">700,965 バイト ＋ 146 バイト</dd></div>
+<div><dt data-en="Secret key">秘密鍵</dt><dd data-en="512-bit direct key / 128 hex digits">直接512ビット鍵／16進数128桁</dd></div>
+<div><dt data-en="Precision / blocks">精度／ブロック</dt><dd data-en="160 decimal digits / 256 KiB">十進160桁／256 KiB</dd></div>
+<div><dt data-en="Deadline">期限</dt><dd data-en="None">なし</dd></div>
+</dl>
+<h3 data-en="Analysis materials">解析資料</h3>
+<div class="download-list">
+<a href="./manifest.json" download><span data-en="Manifest &amp; SHA-256 checksums">マニフェスト・SHA-256照合値</span><span aria-hidden="true">↓</span></a>
+<a href="./reference-source.zip" download><span data-en="Frozen reference code &amp; CLI">固定版参照コード・CLI</span><span aria-hidden="true">↓</span></a>
+<a href="./control.dcml" download><span data-en="Control ciphertext (public test key)">検算用暗号文（公開試験鍵）</span><span aria-hidden="true">↓</span></a>
+<a href="./control.txt" download><span data-en="Control plaintext">検算用平文</span><span aria-hidden="true">↓</span></a>
+<a href="/research/decimaloop/" data-research-link><span data-en="Research report &amp; papers">研究報告書・論文</span><span aria-hidden="true">↗</span></a>
+<a href="/apps/pure-zeta/" data-language-link><span data-en="DECIMALOOP app (direct 512-bit key mode)">DECIMALOOPアプリ（直接512ビット鍵モード）</span><span aria-hidden="true">↗</span></a>
+</div>
+<p class="note" data-en="Public control key: 128 hexadecimal digits (127 zeros followed by 1). The challenge key is withheld. See the included README for instructions on using the reference code.">検算用鍵：128桁の16進数（127個の0に1）。本番鍵は非公開です。参照コードを使う際は同梱READMEを参照してください。</p>
+<h3 data-en="Rules">参加方法</h3>
+<ol>
+<li data-en="Download the ciphertext and specification, and analyze them in your own offline environment.">暗号文と仕様をダウンロードし、自分の環境で解析する。</li>
+<li data-en="Extract the recovered ZIP archive. The STEP file inside is the prize. Verify its digest against manifest.json.">復元できたZIPを展開する。中にあるSTEPが賞品です。復号したSTEPのハッシュをmanifest.jsonと照合できます。</li>
+<li data-en="Optionally submit the proof code from PROOF.txt using the form below. Do not send the secret key itself.">ZIP内のPROOF.txtに記載された証明コードを、任意で下のフォームから報告する。鍵そのものは送信しないでください。</li>
+</ol>
+<p class="note" data-en="The challenge is limited to the downloaded ciphertext and public implementation. Unauthorized access to or load testing of the website, administrator interface, reporting service, or any third-party system is out of scope. There is no cash prize. Design rights remain with the creator.">対象はダウンロードした暗号文と公開実装のみです。サイト、管理画面、報告機能、第三者のシステムに対する不正アクセスや負荷試験は対象外です。現金賞金はありません。設計の権利は制作者に帰属します。</p>
 </section>
-<section id="report" class="report"><h2>解読成功の報告 / Report a solution</h2>
-<div class="counter"><strong id="report-count">—</strong><span>Verified submissions<br>有効な報告（直近180日）</span></div>
+<section id="report" class="report">
+<h2 data-en="Report a solution">解読成功の報告</h2>
+<div class="counter"><strong id="report-count">—</strong><span data-en="Verified submissions (past 180 days)">有効な報告（直近180日）</span></div>
 <p id="service-state" role="status">報告機能の状態を確認しています…</p>
 <form id="report-form" autocomplete="off">
-<label for="proof">証明コード / Proof code <span>必須 / Required</span></label><input id="proof" name="proof" type="password" pattern="[a-fA-F0-9]{64}" maxlength="64" required spellcheck="false" autocapitalize="none" placeholder="64 hexadecimal characters">
-<label for="solver-name">名前・ハンドルネーム / Name <span>任意 / Optional</span></label><input id="solver-name" name="name" maxlength="80">
-<label for="contact">メール・SNS / Contact <span>任意 / Optional</span></label><input id="contact" name="contact" maxlength="250">
-<label for="method">解読方法 / Method <span>任意 / Optional</span></label><textarea id="method" name="method" rows="5" maxlength="2000" placeholder="どのように復元したか / How you recovered it"></textarea>
-<label class="check"><input type="checkbox" name="publishName" value="yes"> 名前の公開に同意します（連絡先は公開しません） / I consent to publication of my name only.</label>
-<p class="note">送信は任意です。報告内容は制作者だけが閲覧し、連絡と研究検証の目的で最大180日保存します。報告しない解読は検知できません。コードの共有による報告と独立した解読とは区別できません。 / Reports are optional; details are private to the creator for up to 180 days. A report proves possession of the code, not independent cryptanalysis.</p>
-<button class="button" id="submit" disabled>報告を送信 / Submit report <span>→</span></button><p id="submit-status" role="status" aria-live="polite"></p>
+<label for="proof"><span class="label-title" data-en="Proof code">証明コード</span><span class="field-note" data-en="Required">必須</span></label>
+<input id="proof" name="proof" type="password" pattern="[a-fA-F0-9]{64}" maxlength="64" required spellcheck="false" autocapitalize="none" placeholder="16進数64桁" data-en-placeholder="64 hexadecimal characters">
+<label for="solver-name"><span class="label-title" data-en="Name / handle">名前・ハンドルネーム</span><span class="field-note" data-en="Optional">任意</span></label><input id="solver-name" name="name" maxlength="80">
+<label for="contact"><span class="label-title" data-en="Email / social handle">メール・SNS</span><span class="field-note" data-en="Optional">任意</span></label><input id="contact" name="contact" maxlength="250">
+<label for="method"><span class="label-title" data-en="Method">解読方法</span><span class="field-note" data-en="Optional">任意</span></label><textarea id="method" name="method" rows="5" maxlength="2000" placeholder="どのように復元したか" data-en-placeholder="How you recovered it"></textarea>
+<label class="check"><input type="checkbox" name="publishName" value="yes"><span data-en="I consent to publication of my name only. My contact details will not be published.">名前の公開に同意します（連絡先は公開しません）。</span></label>
+<p class="note" data-en="Reporting is optional. Report details are accessible only to the creator and are retained for up to 180 days for contact and research verification. Unreported solutions cannot be detected. A valid proof code demonstrates possession of the code; it cannot distinguish an independent cryptanalysis result from a shared code.">送信は任意です。報告内容は制作者だけが閲覧し、連絡と研究検証の目的で最大180日保存します。報告しない解読は検知できません。コードの共有による報告と独立した解読とは区別できません。</p>
+<button class="button" id="submit" disabled><span data-en="Submit report">報告を送信</span><span aria-hidden="true">→</span></button>
+<p id="submit-status" role="status" aria-live="polite"></p>
 </form>
 </section>
-<section class="notice"><h2>Research, not a security guarantee.</h2><p>正常復元・誤鍵拒否・改ざん拒否は確認済みですが、それは暗号の安全性を証明しません。統計検定や未解読期間だけを強度の証拠とみなさず、第三者による検証を歓迎します。機密データの保護には使用しないでください。</p><p lang="en">This is an experimental cipher, not a validated security product. A successful round trip and failed attacks are not proof of cryptographic security.</p></section>
-</main><footer><a href="/tools-other">← MASATO LAB</a><span>MASATO NASU / DECIMALOOP RESEARCH</span></footer>
-</body></html>
+<section class="notice">
+<h2 data-en="Research, not a security guarantee.">研究用暗号であり、安全性は保証されません。</h2>
+<p data-en="A byte-exact round trip, wrong-key rejection, and tamper rejection have been verified. These results do not establish cryptographic security. Statistical tests or the period without a reported solution do not prove strength. Independent cryptanalysis is welcome. Do not use this experimental cipher to protect confidential data.">正常復元・誤鍵拒否・改ざん拒否は確認済みですが、それは暗号の安全性を証明しません。統計検定や未解読期間だけを強度の証拠とみなさず、第三者による検証を歓迎します。機密データの保護には使用しないでください。</p>
+</section>
+</main>
+<footer><a href="/tools-other">← MASATO LAB</a><span>MASATO NASU / DECIMALOOP RESEARCH</span></footer>
+</body>
+</html>
