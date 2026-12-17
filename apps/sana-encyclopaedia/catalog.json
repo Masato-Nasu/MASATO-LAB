@@ -2285,6 +2285,435 @@
         }
       ],
       "section": "nitaro no surakuse-vami"
+    },
+    {
+      "number": 101,
+      "id": "SE-000101",
+      "revision": 1,
+      "title": "nitaro no iseuli runaase nhoro",
+      "body": "nitaro no iseuli runaase nhoro na yuro mu chiiiro le suwaraase-vami, muaro mu 0 le suwaraase. suisero no nbuburo ga 0 le, suushoiro ntearo no toaro la 9 ga rugikase-vami kunaise kuzutsuse zukaro mo tamane chiiiro la shitohiali.\n\nnitaro hadene iseuli runaase nhoro mu muyose kitoro, 9 mu muyose ekoro ga isachili-vani runaase te, rinatoaro no tohiro ga sono kuzutsuse-vami mu muyose.",
+      "references": [
+        "SE-000102",
+        "SE-000103",
+        "SE-000120"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-101.svg",
+          "caption_sana": "kurahise-veta iseuli runaase nhoro",
+          "labels": [
+            "nhoro"
+          ]
+        }
+      ],
+      "section": "nitaro no ukoshinaro"
+    },
+    {
+      "number": 102,
+      "id": "SE-000102",
+      "revision": 1,
+      "title": "kiro te ritoro no mikaaro",
+      "body": "nitaro no tohiro na kiro la mo ritoro la mo mikaaro ga rudoyase te rujishinse. chiiiro nohonne kiro no daero la ioli-vani no ritoro ga ruise. kosoro la mikaaro uhaase-vami tsukuiro ruise no ka.\n\nmodokoro ga ritoro mu ruezokase maro la nbachiine nasachili ritoro ga butose. kiro te ritoro te zekaro mu uaase-vaca-veni tsutohiro te ruetakose modokoro mo ruise.",
+      "references": [
+        "SE-000101",
+        "SE-000105",
+        "SE-000119"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-102.svg",
+          "caption_sana": "daero la rumatsuase ritoro",
+          "labels": [
+            "daero"
+          ]
+        }
+      ],
+      "section": "nitaro no ukoshinaro"
+    },
+    {
+      "number": 103,
+      "id": "SE-000103",
+      "revision": 1,
+      "title": "yuro te muaro",
+      "body": "iseuli runaase nhoro hadene yuro te muaro ga runasakase rokotoaro mu rasoro te buyose. nitaro no tohiro na kono rueshiose-vami mu ruetatsuse kitoro, modokoro mu keiro no shikiaro lo ruretsuse-veni kuise.\n\nkeiro no kanaro la mokuro ga ruase. tearo mu rureise-veni mo mokuro la na rurefuse tokoaro ga nu rukidease. tearo mu kuhise te mokuro ga tamane tsutohiro la runaase.",
+      "references": [
+        "SE-000101",
+        "SE-000104"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-103.svg",
+          "caption_sana": "zumiro la rutsuuise rasoro",
+          "labels": [
+            "zumiro"
+          ]
+        }
+      ],
+      "section": "nitaro no ukoshinaro"
+    },
+    {
+      "number": 104,
+      "id": "SE-000104",
+      "revision": 1,
+      "title": "tearo no kanaro no wakaaro",
+      "body": "mizuiro le teuryoro la zumiro mu rukeuse-veta tohiro na, biyuro no maro kara ruchiose zumiro mu rumise-veni runoise. tearo la rukonose zumiro na tohiro no nbuaro, ruchiose zumiro na wakaaro no nbuaro te buyose.\n\ntashiro no ramuro hadene wakaaro no nbuaro mu kisaro la munose nakasaro mu niaro te buyose.",
+      "references": [
+        "SE-000103",
+        "SE-000107",
+        "SE-000120"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-104.svg",
+          "caption_sana": "teuryoro no zumiro",
+          "labels": [
+            "tearo"
+          ]
+        }
+      ],
+      "section": "nitaro no ukoshinaro"
+    },
+    {
+      "number": 105,
+      "id": "SE-000105",
+      "revision": 1,
+      "title": "kiro no nairo",
+      "body": "nitaro no irufuli kiro la na eiro togoro la ugachise nairo ga ruase. mearo no hiaro la tohiro mu ruekamuse kiro te, tsunaro la gekaro mu sukase kiro na jinaoli kiro core.\n\nyufuro la daero ga rureose te, sono daero le rukutsuse-veta guudoro la mo kiro no nairo mu tsutohiro rukewase.",
+      "references": [
+        "SE-000102",
+        "SE-000116"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-105.svg",
+          "caption_sana": "chimiro la rudese-veta kiro no neuro",
+          "labels": [
+            "neuro"
+          ]
+        }
+      ],
+      "section": "nitaro no ukoshinaro"
+    },
+    {
+      "number": 106,
+      "id": "SE-000106",
+      "revision": 1,
+      "title": "chimiro no shiiaro no mikaaro",
+      "body": "udosanro no dokarigamaro la tobibitaro ga sero mu rukezuase shiiaro ga ruase. ramuro no tohiro na shiiaro no sero la mo rurekatsuse-vami ga rukonose te ruegakanse.\n\nchiiiro shitoro no tsuuise-vami kiyuro ga ruekise-veta shoisaro no hiaro dake na, shiiaro no rinatoaro la ruwasuse-veni shiiaro te shoiro la musuyase.",
+      "references": [
+        "SE-000037",
+        "SE-000118"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-106.svg",
+          "caption_sana": "udosanro no nakione shiiaro",
+          "labels": [
+            "shiiaro"
+          ]
+        }
+      ],
+      "section": "nitaro no ukoshinaro"
+    },
+    {
+      "number": 107,
+      "id": "SE-000107",
+      "revision": 1,
+      "title": "mizuiro no saaro",
+      "body": "saaro nbachiine la mizuiro la rukuse-veta tohiro na, zumiro mu bukohase emaro la kiro no watsuuro kara harekaro mu sudase. haro no tashiro la shimuro ga ruise kitoro na haro te shoiro la shikiaro lo sutsuuse.\n\nmizuiro no mikaaro lo no saaro no runoise-vami na, watsuuro no kosouro ga ruemise te ruwaose.",
+      "references": [
+        "SE-000031",
+        "SE-000104"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-107.svg",
+          "caption_sana": "kiro no watsuuro la rureganase zumiro",
+          "labels": [
+            "mizuiro"
+          ]
+        }
+      ],
+      "section": "nitaro no ukoshinaro"
+    },
+    {
+      "number": 108,
+      "id": "SE-000108",
+      "revision": 1,
+      "title": "nefuro te kiro no mikaaro",
+      "body": "shirataali nefuro mu wakaaro la sudase saaro, nefuro mu rukutsuse-veta tohiro na kiro ga tsudasose-veta mayaro no takaro lo nefuro no kisaro mu rukemuse. kiro no mikaaro la mayaro mu rusemise metaaro core.\n\nnefuro ga temejihane ngaitaro la kutsuse te, dokonro na wakaaro no nairo mu nefuro la rueshiose.",
+      "references": [
+        "SE-000043",
+        "SE-000105",
+        "SE-000109"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-108.svg",
+          "caption_sana": "shikiaro no nefuro te iganali uboro",
+          "labels": [
+            "nefuro"
+          ]
+        }
+      ],
+      "section": "nitaro no ukoshinaro"
+    },
+    {
+      "number": 109,
+      "id": "SE-000109",
+      "revision": 1,
+      "title": "shiharo no ngauryoro",
+      "body": "shiharo no wanaro mu shirataali-vani se hiaro la na ngauryoro kara ritohiro tsuzuro shiharo no uochuro made kuruase. ritafuro na kosoro le igataro no shikiaro no nairo mu buyose.\n\nshiharo no mikaaro na rachidoaro no shikiaro la mususe no tokaune kukise-vapa te, ritafuro na shiaro no tashiro mu susase.",
+      "references": [
+        "SE-000034",
+        "SE-000062",
+        "SE-000108"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-109.svg",
+          "caption_sana": "nitaro mu rutawase wanaro no shiharo",
+          "labels": [
+            "shiharo"
+          ]
+        }
+      ],
+      "section": "nitaro no ukoshinaro"
+    },
+    {
+      "number": 110,
+      "id": "SE-000110",
+      "revision": 1,
+      "title": "hiro no jikushoro",
+      "body": "nitaro no eiro hadene nparo mu kuyaase-veta toaro la rukonose tsunero mu hiro no mikaaro no jikushoro te buyose. goisaro no nparo mu sudase te shiiaro no euro la gitsuro no hiaro no nakoaro mu sukawakase.\n\nnakoaro mu rutokeuse rinatoaro no eiro na, saaro la nasachili nparo mu tsutohiro suekase.",
+      "references": [
+        "SE-000057",
+        "SE-000111"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-110.svg",
+          "caption_sana": "hiro no emaro no nparo",
+          "labels": [
+            "hiro"
+          ]
+        }
+      ],
+      "section": "nitaro no ukoshinaro"
+    },
+    {
+      "number": 111,
+      "id": "SE-000111",
+      "revision": 1,
+      "title": "watsuuro no kuokiro",
+      "body": "rurewaase-veta watsuuro mu suonase-veta tohiro na, mejihaaro la zumiro mu rureise-veni watsuuro mu iroshili nonuro no euro la kuose. nonuro la zumiro no toaaro ga rukonose te, watsuuro la mahaaro cora uise-vaya tokoaro ga ruase fiu.\n\nwatsuuro no mikaaro no shinaharo mu kukise maro, nnikushoro na nonuro mu ruekaritose-veni donanro mo zumiro mu rureise.",
+      "references": [
+        "SE-000098",
+        "SE-000105"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-111.svg",
+          "caption_sana": "rurewaase-veta rokotoro mu suonase-veta watsuuro",
+          "labels": [
+            "watsuuro"
+          ]
+        }
+      ],
+      "section": "nitaro no ukoshinaro"
+    },
+    {
+      "number": 112,
+      "id": "SE-000112",
+      "revision": 1,
+      "title": "tsukuro no ruyoro",
+      "body": "doyaro la kutsuse-veta tobibitaro na yusaro no tsukuro no kisaro mu uaikamuse-vaca-veni kuose. ruyoro no maro la chimiro no mikaaro ga tsutafuaro no tsukuro no shinaharo mu kukise metaaro core.\n\nkegaro la ikachili takaro mu kuruase-veta tsukuro te bekaro la ikachili takaro mu kuruase-veta tsukuro hadene, rumise-veta kishikero ga ugachise.",
+      "references": [
+        "SE-000070",
+        "SE-000099"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-112.svg",
+          "caption_sana": "toro no basoiro no tsukuro",
+          "labels": [
+            "tsukuro"
+          ]
+        }
+      ],
+      "section": "nitaro no ukoshinaro"
+    },
+    {
+      "number": 113,
+      "id": "SE-000113",
+      "revision": 1,
+      "title": "zekaro no jihenro",
+      "body": "kaoro no euro le isoholi nonuro mu uboro la busumuse-vami, itoali-vani no tohiro no nairo mu buyose. nonuro ga kugouse maro na zekaro no mikaaro ga jihenro mu bukohase-vira fiu.\n\nzekaro no inaali hiaro na nonuro mu suzuhase-veni ruekachimose. nigitsune zekaro ga kufuase hiaro la jinaoli nonuro mu ukatsuse.",
+      "references": [
+        "SE-000048",
+        "SE-000090"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-113.svg",
+          "caption_sana": "uboro la busumuse-veta nonuro",
+          "labels": [
+            "nonuro"
+          ]
+        }
+      ],
+      "section": "nitaro no ukoshinaro"
+    },
+    {
+      "number": 114,
+      "id": "SE-000114",
+      "revision": 1,
+      "title": "zusuro no toaro no tooro",
+      "body": "chitsuro no zusuro mu dochiine suranase. tooro ga ruekise-veta te umoose tohiro kara njuro la tearo mu suroose. goisaro no tohiro ga tearo mu suroose made redaro mo gitsuro no zusuro mu nu suranase.\n\nnitaro hadene goisaro la rukonose nasachili tooro mu chitsuro no mikaaro no ekoro te buyose.",
+      "references": [
+        "SE-000060",
+        "SE-000119"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-114.svg",
+          "caption_sana": "chitsuro no zusuro te mohiro",
+          "labels": [
+            "zusuro"
+          ]
+        }
+      ],
+      "section": "nitaro no ukoshinaro"
+    },
+    {
+      "number": 115,
+      "id": "SE-000115",
+      "revision": 1,
+      "title": "domaro no rikaaro",
+      "body": "yufuro no ruyoro la ruekase-vami no isooli tohiro ga ruise eiro hadene domaro la rikaaro mu kuose. eiro no mikaaro na rikaaro no basoiro le chimiro no mikaaro mu tsumase fiu.\n\nruekase-veni rukuse-veta tohiro ga nbujiro le tafuro mu rujitose te, eiro no kanaro no tohiro na temejihane sono hiaro no bitaro no shinaharo mu kukise.",
+      "references": [
+        "SE-000049",
+        "SE-000080",
+        "SE-000117"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-115.svg",
+          "caption_sana": "bedomaro no nasachili rikaaro",
+          "labels": [
+            "domaro"
+          ]
+        }
+      ],
+      "section": "nitaro no ukoshinaro"
+    },
+    {
+      "number": 116,
+      "id": "SE-000116",
+      "revision": 1,
+      "title": "modokoro te ikawali kiro",
+      "body": "modokoro ga ruremause-veta eiro hadene ikawali kiro mu chiiiro nhoro buraese. ruharo la shoisaro no haro ga kurahise te, eiro no tohiro na kiro no emaro le modokoro no nairo mu buyose.\n\nmodokoro ga nbujiro le kiro no nairo mu ruketsuise-veta shitoro kara na, kiro te modokoro ga igataro no nairo mu rushise te ruegakanse.",
+      "references": [
+        "SE-000105",
+        "SE-000117"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-116.svg",
+          "caption_sana": "nasachili kodonero te ikawali kiro",
+          "labels": [
+            "kiro"
+          ]
+        }
+      ],
+      "section": "nitaro no ukoshinaro"
+    },
+    {
+      "number": 117,
+      "id": "SE-000117",
+      "revision": 1,
+      "title": "kuaase-veta kisearo",
+      "body": "eiro no tohiro ga nushise-veta toaro, shoisaro no yufuro la na jikushoro no kisearo mu tsutohiro rukeaise. sono tohiro ga ukatsuse-veta watsuuro mu kuose-vami, kuzokaro na sono tohiro no shinaharo mu se.\n\nruharo la tobibitaro ga temejihane eiro mu rurezutoose te, sono kisearo la rusuinaanse. watsuuro na eiro no tohiro ga ukatsuse.",
+      "references": [
+        "SE-000078",
+        "SE-000115",
+        "SE-000118"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-117.svg",
+          "caption_sana": "rukekashikose-vami te tsutohiro no watsuuro",
+          "labels": [
+            "kisearo"
+          ]
+        }
+      ],
+      "section": "nitaro no ukoshinaro"
+    },
+    {
+      "number": 118,
+      "id": "SE-000118",
+      "revision": 1,
+      "title": "kaoro no shiiaro",
+      "body": "nushise-veta tohiro mu rueboose fatameni kaoro no euro la shiiaro mu mutsuse ramuro ga ruase. shiiaro na sono tohiro te shoiro la kuruase-veta chimiro kara tsutohiro tsuzuro buraese.\n\nshiiaro ga tsutohiro ruchiose-veni mo tomoro la nu sudomose. chimiro no mikaaro ga sono tohiro mu posanro la usosase-veta fiu.",
+      "references": [
+        "SE-000106",
+        "SE-000117"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-118.svg",
+          "caption_sana": "sakuro no kanaro la mutsuse-veta shiiaro",
+          "labels": [
+            "shiiaro"
+          ]
+        }
+      ],
+      "section": "nitaro no ukoshinaro"
+    },
+    {
+      "number": 119,
+      "id": "SE-000119",
+      "revision": 1,
+      "title": "rimoro no runoise-vami",
+      "body": "rimoro no kanaro le tobitohiro na niigatane ugachise takaro mu kumuse-veni runoise. runoise-vami no detoane ritohiro tsuzuro shoisaro la kukise-veta tooro mu sunahase.\n\nritoro no ekoro mu kukise-veta tohiro te daero no tooro mu kukise-veta tohiro ga jinaoli kiro mu susase te, sono kiro no tashiro le jikushoro mu se.",
+      "references": [
+        "SE-000040",
+        "SE-000102",
+        "SE-000114"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-119.svg",
+          "caption_sana": "rimoro le tooro mu kukise tobitohiro",
+          "labels": [
+            "rimoro"
+          ]
+        }
+      ],
+      "section": "nitaro no ukoshinaro"
+    },
+    {
+      "number": 120,
+      "id": "SE-000120",
+      "revision": 1,
+      "title": "tsutohiro no miuro",
+      "body": "nitaro no modokoro na wakaaro no ero mu miuro no takaro kara kukaise. chiiiro nohonne nsero mu mayaro no takaro lo rudotaase te, nsero na tsutafuaro la rukawase-vema, nirasaane ioli-vani no mizuiro la rurekawaase.\n\ntsutohiro no miuro la kuiese notsuro mizuiro ga ruase no ka. iseuli runaase nhoro mu muyose goisaro no hiaro la modokoro na nbujiro no mizuiro la shirushiro mu ruketsuise.",
+      "references": [
+        "SE-000101",
+        "SE-000104",
+        "SE-000119"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-120.svg",
+          "caption_sana": "miuro la ruihase wakaaro no rureganase-vami",
+          "labels": [
+            "miuro"
+          ]
+        }
+      ],
+      "section": "nitaro no ukoshinaro"
     }
   ]
 }
