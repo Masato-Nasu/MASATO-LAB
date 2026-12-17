@@ -1,0 +1,20 @@
+{
+  "engine": "X004 direct 512-bit key (MDL68 packet)",
+  "source_commit": "b7262521f34032afec1cc3c77d4599b211301fc7",
+  "step_bytes": 2204370,
+  "step_sha256": "d9f17beb3f555cc0b3cd1a7d69e3aa005e4f6f729f356de007c33f7fff075f46",
+  "archive_bytes": 700965,
+  "archive_sha256": "938f3f8395e2aa8f90d8caf922d09f76cd88f32f3a065819000478a3d0bca110",
+  "packet_bytes": 701111,
+  "packet_sha256": "a9a48d694018666bda82636889d846f500f0b9d01e9b2752306a3eb2614ccef9",
+  "control_key_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+  "control_sha256": "b8f08670aec9fa62bb36fea0c1939c96ed1d8f161c7485ff8e317cf5c9e8420e",
+  "test": {
+    "engine": "WASM",
+    "byte_exact_roundtrip": true,
+    "wrong_key_rejected": true,
+    "tampered_ciphertext_rejected": true,
+    "encrypt_ms": 1680,
+    "decrypt_ms": 1002
+  }
+}

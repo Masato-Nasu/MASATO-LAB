@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {makeHandlers,PREFIX} from '../functions/api/decimaloop-challenge.js';
+import {readFile} from 'node:fs/promises';
+const digest=s=>createHash('sha256').update(s).digest('hex');
+test('challenge public packet, source, control file and navigation',async()=>{
+ const read=p=>readFile(new URL('../'+p,import.meta.url));
+ const m=JSON.parse(await read('decimaloop-challenge/manifest.json'));
+ const packet=await read('decimaloop-challenge/MENTHOL-PIPE-CHALLENGE-001.dcml');
+ assert.equal(packet.length,m.packet_bytes);
+ assert.equal(digest(packet),m.packet_sha256);
+ assert.equal(packet.subarray(0,8).toString('hex'),'4d444c3638000001');
+ assert.equal(Number(packet.readBigUInt64BE(8)),m.archive_bytes);
+ assert.equal(m.packet_bytes,m.archive_bytes+146);
+ assert.equal(digest(await read('decimaloop-challenge/control.dcml')),m.control_sha256);
+ assert(!(await read('decimaloop-challenge/index.html')).toString().includes('PREPARING'));
+ for(const p of ['tools-other.html','pure-zeta/index.html'])assert((await read(p)).toString().includes('/decimaloop-challenge/'));
+});
+test('proof endpoint rejects bad input, persists only correct proof reports, and lists only counts',async()=>{
+ const proof='a'.repeat(64),handlers=makeHandlers(digest(proof)),db=new Map();
+ const kv={get:async k=>db.get(k),put:async(k,v,options)=>{assert(options.expirationTtl>0);db.set(k,v)},list:async({prefix})=>({keys:[...db.keys()].filter(k=>k.startsWith(prefix)).map(name=>({name})),list_complete:true})};
+ const env={SITE_DATA:kv},origin='https://masato-lab.pages.dev',payload={proof,name:'Test',contact:'test contact',method:'test only',publishName:false};
+ const post=(body,from=origin)=>handlers.post({env,request:new Request(origin+'/api/decimaloop-challenge',{method:'POST',headers:{origin:from,'content-type':'application/json','cf-connecting-ip':'192.0.2.1'},body:JSON.stringify(body)})});
+ assert.equal((await post({...payload,proof:'b'.repeat(64)})).status,401);assert.equal(db.size,0);
+ assert.equal((await post(payload,'https://other.example')).status,403);assert.equal(db.size,0);
+ assert.equal((await post({...payload,method:'x'.repeat(13000)})).status,400);assert.equal(db.size,0);
+ assert.equal((await post(payload)).status,201);
+ assert.equal((await post(payload)).status,429);
+ const data=await (await handlers.get({env})).json();assert.deepEqual(data,{ok:true,count:1,more:false,retentionDays:180});
+ const record=JSON.parse([...db].find(([k])=>k.startsWith(PREFIX))[1]);assert.equal(record.contact,'test contact');assert(!('proof'in record));assert.equal(record.publishName,false);
+ assert.equal((await handlers.get({env:{}})).status,503);
+});

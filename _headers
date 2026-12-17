@@ -82,3 +82,16 @@
   Cache-Control: no-cache
 /apps/pure-zeta/index.html
   Cache-Control: no-cache
+
+
+/decimaloop-challenge/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/decimaloop-challenge/MENTHOL-PIPE-CHALLENGE-001.dcml
+  Content-Type: application/octet-stream
+  Content-Disposition: attachment; filename="MENTHOL-PIPE-CHALLENGE-001.dcml"
+/decimaloop-challenge/control.dcml
+  Content-Type: application/octet-stream
+  Content-Disposition: attachment; filename="control.dcml"
