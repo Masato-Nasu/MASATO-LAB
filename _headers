@@ -95,3 +95,8 @@
 /decimaloop-challenge/control.dcml
   Content-Type: application/octet-stream
   Content-Disposition: attachment; filename="control.dcml"
+
+/apps/sana-language/*
+  Cache-Control: no-cache
+  Permissions-Policy: camera=(self), microphone=(), geolocation=()
+  Referrer-Policy: no-referrer
