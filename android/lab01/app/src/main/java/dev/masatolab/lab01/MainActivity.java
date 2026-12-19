@@ -31,12 +31,15 @@ public class MainActivity extends Activity {
     static final String HOST = "masato-lab.pages.dev";
     static final int REQ_ALL = 1, REQ_CAM = 2;
 
+    static volatile MainActivity instance;
+    static volatile boolean foreground;
     WebView web;
     PermissionRequest pendingWebPerm;
 
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        instance = this;
         getWindow().setStatusBarColor(Color.BLACK);
         getWindow().setNavigationBarColor(Color.BLACK);
         web = new WebView(this);
@@ -72,11 +75,14 @@ public class MainActivity extends Activity {
             }
         });
 
-        requestPermissions(new String[]{
-                Manifest.permission.READ_CONTACTS,
-                Manifest.permission.SEND_SMS,
-                Manifest.permission.CALL_PHONE,
-                Manifest.permission.CAMERA}, REQ_ALL);
+        ArrayList<String> want = new ArrayList<>();
+        want.add(Manifest.permission.READ_CONTACTS);
+        want.add(Manifest.permission.SEND_SMS);
+        want.add(Manifest.permission.RECEIVE_SMS);
+        want.add(Manifest.permission.CALL_PHONE);
+        want.add(Manifest.permission.CAMERA);
+        if (Build.VERSION.SDK_INT >= 33) want.add("android.permission.POST_NOTIFICATIONS");
+        requestPermissions(want.toArray(new String[0]), REQ_ALL);
 
         web.loadUrl(HOME_URL);
     }
@@ -91,6 +97,31 @@ public class MainActivity extends Activity {
         }
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        foreground = true;
+        instance = this;
+        notifyJs();
+    }
+
+    @Override
+    protected void onPause() {
+        foreground = false;
+        super.onPause();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (instance == this) instance = null;
+        super.onDestroy();
+    }
+
+    /** Ask the web phone to pick up newly stored SMS. */
+    void notifyJs() {
+        runOnUiThread(() -> web.evaluateJavascript("window.__dpSms&&window.__dpSms()", null));
+    }
+
     /** Back = the phone's "end" key (go to standby). The app never closes itself. */
     @Override
     public void onBackPressed() {
@@ -100,6 +131,31 @@ public class MainActivity extends Activity {
     boolean has(String p) { return checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED; }
 
     class Bridge {
+        /** Study timer: pin the app (screen pinning) and keep the screen on while locked. */
+        @JavascriptInterface
+        public void lock(final boolean on) {
+            runOnUiThread(() -> {
+                try {
+                    if (on) {
+                        startLockTask();
+                        getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                    } else {
+                        stopLockTask();
+                        getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                    }
+                } catch (Exception e) { }
+            });
+        }
+
+        /** Returns SMS received since the last call (JSON array) and clears the store. */
+        @JavascriptInterface
+        public String takeInbox() {
+            android.content.SharedPreferences sp = getSharedPreferences("lab01", MODE_PRIVATE);
+            String s = sp.getString("inbox", "[]");
+            sp.edit().putString("inbox", "[]").apply();
+            return s;
+        }
+
         @JavascriptInterface
         public String getContacts() {
             if (!has(Manifest.permission.READ_CONTACTS)) return "NOPERM";

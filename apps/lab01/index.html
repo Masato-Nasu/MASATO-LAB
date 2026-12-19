@@ -291,7 +291,7 @@ const standby={
     fr(bx,101,bw+1,1);
     if(st)fr(px,101,bx+bw-px+1,2);
     fr(px,103,1,1);fr(px-1,104,3,1);fr(px-2,105,5,1);
-    sb('メール','','メニュー');
+    sb(unread()?'メール●':'メール','','メニュー');
   },
   key(k){
     if(k==='ok'||k==='softR')go(menu);
@@ -627,11 +627,10 @@ function contactDetail(c){
 /* ---------- mail ---------- */
 function compose(init,idx,to){/* to: contact */
   const ed=editor({title:'メール作成',init,softL:'メニュー',onSoftL(){
-    go(listScreen({title:'メニュー',num:true,items:()=>[{t:'SMSで おくる'},{t:'Eメールで おくる'},{t:'ほぞん'},{t:'ぜんぶけす'}],pick(i){
+    go(listScreen({title:'メニュー',num:true,items:()=>[{t:'おくる'},{t:'ほぞん'},{t:'ぜんぶけす'}],pick(i){
       const str=ed.text();
       if(i===0){if(!str){toast('からです');return}if(to&&!to.t){toast('ばんごうが ありません');return}go(to?confirmSend(to.t,to.n,str):recipient(str))}
-      else if(i===1){if(!str){toast('からです');return}go(to&&to.e?confirmEmail(to.e,str):emailTo(str))}
-      else if(i===2){
+      else if(i===1){
         if(!str){toast('からです');return}
         if(idx!=null&&mails[idx]!=null)mails[idx]=str;else{mails.unshift(str);idx=0}
         mails=mails.slice(0,30);saveMails();back();toast('ほぞんしました');
@@ -670,10 +669,35 @@ const INBOX=[
 ];
 function mailMenu(){
   return listScreen({title:'メール',num:true,
-    items:()=>[{t:'新規作成'},{t:'受信BOX'},{t:`保存BOX(${mails.length})`}],
+    items:()=>[{t:'新規作成'},{t:unread()?`受信BOX ●${unread()}`:'受信BOX'},{t:`保存BOX(${mails.length})`}],
     pick(i){if(i===0)go(compose('',null));else if(i===1)go(inbox());else go(saved())}});
 }
-function inbox(){return listScreen({title:'受信BOX',items:()=>INBOX,pick(i){go(viewer(INBOX[i].t,INBOX[i].b))}})}
+/* ---------- received SMS (filled by the Android app) ---------- */
+let rx=[];try{rx=JSON.parse(localStorage.getItem('dp_rx')||'[]')}catch(e){}
+if(!Array.isArray(rx))rx=[];
+const saveRx=()=>{try{localStorage.setItem('dp_rx',JSON.stringify(rx.slice(0,100)))}catch(e){}};
+const unread=()=>rx.filter(m=>!m.r).length;
+const telOf=n=>String(n||'').replace(/^\s*\+81[\s-]*/,'0').replace(/[^0-9*#]/g,'');
+const nameOf=n=>{const d=telOf(n);const c=contacts.find(x=>x.t===d);return c?c.n:(d||String(n||'?'))};
+function ringIn(){const a=ac();if(a&&S.sound){const t=a.currentTime;[[784,0],[988,.16],[1175,.32],[988,.56],[1175,.72],[1568,.88]].forEach(([f,d])=>tone(f,t+d,.13,.06))}}
+function pullSms(){
+  const B=BR();if(!B||!B.takeInbox)return;
+  let arr=[];try{arr=JSON.parse(B.takeInbox()||'[]')}catch(e){return}
+  if(!arr.length)return;
+  arr.forEach(m=>rx.unshift({n:m.n,b:m.b,at:m.t,r:0}));
+  saveRx();ringIn();toast('しんちゃくメール');
+}
+window.__dpSms=pullSms;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pullSms()});
+function inbox(){
+  return listScreen({title:'受信BOX',softL:'へんしん',
+    items:()=>[...rx.map(m=>({t:(m.r?'':'●')+nameOf(m.n)+' '+m.b.replace(/\n/g,' '),m})),...INBOX],
+    pick(i,it){
+      if(it.m){it.m.r=1;saveRx();go(viewer(nameOf(it.m.n),it.m.b,{softL:'へんしん',onSoftL(){go(compose('',null,{n:nameOf(it.m.n),t:telOf(it.m.n)}))}}))}
+      else go(viewer(it.t,it.b));
+    },
+    onSoftL(i){const m=rx[i];if(m)go(compose('',null,{n:nameOf(m.n),t:telOf(m.n)}));else toast('へんしん できません')}});
+}
 function saved(){
   return listScreen({title:'保存BOX',empty:'ほぞんなし',softL:'さくじょ',
     items:()=>mails.map(m=>({t:m.replace(/\n/g,' ').slice(0,9)||'(なし)'})),
@@ -1090,6 +1114,7 @@ window.addEventListener('keydown',e=>{
 
 stack.push(standby);
 if(studyActive())lockApp(true);else if(studyEnd)setStudy(0);
+pullSms();
 window.__dp={press,stack,cur};
 requestAnimationFrame(frame);
 })();
