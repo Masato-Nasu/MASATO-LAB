@@ -283,10 +283,13 @@ const standby={
     if(Math.floor(tm/500)%2===0||true){if((d.getSeconds()%2)===0){fr(cx+2,y0+9,4,4);fr(cx+2,y0+20,4,4)}}
     const x2=cx+colon+gap;
     digit(mm[0],x2,y0,gw,32,4);digit(mm[1],x2+gw+gap,y0,gw,32,4);
-    setFont(12);ctr(`${d.getMonth()+1}月${d.getDate()}日(${WD[d.getDay()]})`,76);
-    const bx=10,bw=100,secs=d.getHours()*3600+d.getMinutes()*60+d.getSeconds(),px=bx+Math.round(bw*secs/86400);
+    const st=studyActive();
+    setFont(12);ctr(st?`のこり ${remText()}`:`${d.getMonth()+1}月${d.getDate()}日(${WD[d.getDay()]})`,76);
+    const bx=10,bw=100,secs=d.getHours()*3600+d.getMinutes()*60+d.getSeconds();
+    const prog=st&&studyTotal?Math.min(1,Math.max(0,1-(studyEnd-Date.now())/studyTotal)):secs/86400,px=bx+Math.round(bw*prog);
     for(let i=0;i<=24;i++)fr(bx+Math.round(i*bw/24),i%6===0?95:98,1,i%6===0?6:3);
     fr(bx,101,bw+1,1);
+    if(st)fr(px,101,bx+bw-px+1,2);
     fr(px,103,1,1);fr(px-1,104,3,1);fr(px-2,105,5,1);
     sb('メール','','メニュー');
   },
@@ -923,6 +926,43 @@ function stopwatch(){
   return s;
 }
 
+/* ---------- study timer: the app can't be left until time is up; every phone function still works ---------- */
+let studyEnd=0,studyTotal=0;
+try{studyEnd=+localStorage.getItem('dp_study')||0;studyTotal=+localStorage.getItem('dp_study_total')||0}catch(e){}
+const studyActive=()=>studyEnd>Date.now();
+const setStudy=(end,total)=>{studyEnd=end;studyTotal=total||0;try{if(end){localStorage.setItem('dp_study',String(end));localStorage.setItem('dp_study_total',String(studyTotal))}else{localStorage.removeItem('dp_study');localStorage.removeItem('dp_study_total')}}catch(e){}};
+const lockApp=on=>{try{const B=BR();if(B&&B.lock)B.lock(!!on)}catch(e){}};
+const remText=()=>{const t=Math.ceil(Math.max(0,studyEnd-Date.now())/1000),h=Math.floor(t/3600),m=Math.floor(t/60)%60,sc=t%60,p=n=>String(n).padStart(2,'0');return h>0?`${h}:${p(m)}:${p(sc)}`:`${p(m)}:${p(sc)}`};
+function finishStudy(){
+  setStudy(0);lockApp(false);
+  toast('じかんです。おつかれさま!');
+  const a=ac();if(a){[0,1.6,3.2].forEach(d=>[880,1100,880,1100].forEach((f,i)=>tone(f,a.currentTime+d+i*.18,.14,.06)))}
+}
+function startStudy(m){
+  setStudy(Date.now()+m*60000,m*60000);lockApp(true);
+  home();toast(`${m}ふん べんきょう かいし`);
+}
+function studyInfo(){
+  return {
+    kind:'study',
+    draw(){
+      title('べんきょうタイマー');setFont(12);
+      if(!studyActive()){ctr('タイマーは とまっています',60);sb('','','もどる');return}
+      ctr('のこり',24);
+      setFont(16,500);ctr(remText(),44);
+      setFont(12);ctr('じかんまで アプリは',72);ctr('おわれません',88);
+      sb('','','もどる');
+    },
+    key(k){if(k==='softR'||k==='clear'||k==='ok')back()}
+  };
+}
+function studySetup(){
+  if(studyActive())return studyInfo();
+  return listScreen({title:'べんきょうタイマー',
+    items:()=>[15,25,30,45,60,90,120,180].map(m=>({t:`${m}ふん`,m})),
+    pick(i,it){go(confirmScreen(`${it.m}ふんの あいだ アプリを おわれなくします。\nでんわや メールは つかえます。`,()=>startStudy(it.m)))}});
+}
+
 /* ---------- dial / calling ---------- */
 function dial(first){
   let num=first||'';
@@ -985,8 +1025,8 @@ function settings(){
     }});
 }
 const menu=listScreen({title:'メニュー',num:true,
-  items:()=>[{t:'メール'},{t:'アドレス帳'},{t:'写メ'},{t:'着メロ'},{t:'ゲーム'},{t:'ストップウォッチ'},{t:'せってい'}],
-  pick(i){[()=>go(mailMenu()),()=>go(contactList()),()=>go(photoMenu()),()=>go(melody()),()=>go(snake()),()=>go(stopwatch()),()=>go(settings())][i]()}});
+  items:()=>[{t:'メール'},{t:'アドレス帳'},{t:'写メ'},{t:'着メロ'},{t:'ゲーム'},{t:'ストップウォッチ'},{t:'べんきょうタイマー'},{t:'せってい'}],
+  pick(i){[()=>go(mailMenu()),()=>go(contactList()),()=>go(photoMenu()),()=>go(melody()),()=>go(snake()),()=>go(stopwatch()),()=>go(studySetup()),()=>go(settings())][i]()}});
 
 /* ---------- render ---------- */
 function render(tm){
@@ -1013,6 +1053,7 @@ function render(tm){
 let last=performance.now();
 function frame(t){
   const dt=Math.min(100,t-last);last=t;
+  if(studyEnd&&!studyActive())finishStudy();
   const s=cur();if(s.tick)s.tick(dt,t);
   render(t);requestAnimationFrame(frame);
 }
@@ -1048,6 +1089,7 @@ window.addEventListener('keydown',e=>{
 });
 
 stack.push(standby);
+if(studyActive())lockApp(true);else if(studyEnd)setStudy(0);
 window.__dp={press,stack,cur};
 requestAnimationFrame(frame);
 })();
