@@ -474,7 +474,7 @@ function editor(o){
       if(k==='#'){mode=(mode+1)%MODES.length;pend=null;toast('にゅうりょく: '+['ひらがな','ABC','abc','すうじ'][mode]);return}
       if(mode===3&&/^[0-9]$/.test(k)){if(t.length<max){t.splice(cur0,0,k);cur0++}pend=null;return}
       if(MAP[k]){
-        let set=[...MAP[k]];
+        let set=[...MAP[k],k];
         if(mode>0){set=[...AL[k]];if(mode===2)set=set.map(c=>c.toLowerCase())}
         if(pend&&pend.k===k&&n-pend.t0<900){pend.i=(pend.i+1)%set.length;t[cur0-1]=set[pend.i];pend.t0=n}
         else if(t.length<max){t.splice(cur0,0,set[0]);cur0++;pend={k,i:0,t0:n}}
