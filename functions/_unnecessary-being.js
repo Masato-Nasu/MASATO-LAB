@@ -1,7 +1,7 @@
 const entry = {
   "title": "UNNECESSARY BEING / 無用生成",
   "slug": "unnecessary-being",
-  "description": "無用なものを無用なまま収蔵する、5ジャンル・55枚のAIアート作品。カードを返すと、短い観察記録や一句が現れます。日英対応。",
+  "description": "無用なものを無用なまま収蔵する、5ジャンル・107枚のAIアート作品。カードを返すと、短い観察記録や一句が現れます。日英対応。",
   "image": "/apps/unnecessary-being/art/000001.webp",
   "imageRatio": "1:1",
   "imageFit": "contain",
