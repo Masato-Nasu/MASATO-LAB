@@ -90,6 +90,9 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
         super.onRequestPermissionsResult(code, perms, res);
+        if (code == REQ_ALL) {
+            web.evaluateJavascript("window.__dpSync&&window.__dpSync()", null);
+        }
         if (code == REQ_CAM && pendingWebPerm != null) {
             boolean ok = res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED;
             if (ok) pendingWebPerm.grant(pendingWebPerm.getResources()); else pendingWebPerm.deny();

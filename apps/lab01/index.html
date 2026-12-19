@@ -540,7 +540,7 @@ function confirmScreen(msg,yes){
 let contacts=[];try{contacts=JSON.parse(localStorage.getItem('dp_contacts')||'[]')}catch(e){}
 if(!Array.isArray(contacts))contacts=[];
 const saveContacts=()=>{contacts.sort((a,b)=>a.n.localeCompare(b.n,'ja'));try{localStorage.setItem('dp_contacts',JSON.stringify(contacts))}catch(e){}};
-function addContacts(list){
+function addContacts(list,quiet){
   let add=0;
   list.forEach(c=>{
     const t=String(c.t||'').replace(/^\s*\+81[\s-]*/,'0').replace(/[^0-9*#]/g,'');
@@ -550,7 +550,7 @@ function addContacts(list){
     if(ex){if(e&&!ex.e){ex.e=e;add++}return}
     const o={n:String(c.n||t||e).slice(0,8),t};if(e)o.e=e;contacts.push(o);add++;
   });
-  saveContacts();toast(`${add}けん よみこみました`);
+  saveContacts();if(!quiet)toast(`${add}けん よみこみました`);return add;
 }
 function parseVcf(txt){
   const out=[];
@@ -572,6 +572,17 @@ function importVcf(){
     addContacts(list)}catch(e){toast('よみこめませんでした')}};
   f.click();
 }
+/* Android app: keep the address book in sync with the phone's own contacts */
+function syncContacts(){
+  const B=BR();if(!B||!B.getContacts)return;
+  try{
+    const raw=B.getContacts();if(!raw||raw==='NOPERM'||raw==='ERR')return;
+    const n=addContacts(JSON.parse(raw),true);
+    if(n)toast(`でんわちょうから ${n}けん`);
+  }catch(e){}
+}
+window.__dpSync=syncContacts;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncContacts()});
 async function importContacts(){
   try{
     let list=[];const B=BR();
@@ -641,7 +652,7 @@ function compose(init,idx,to){/* to: contact */
 }
 function recipient(body){
   return listScreen({title:'あてさき',
-    items:()=>[{t:'ばんごうを いれる',a:1},...contacts.map(c=>({t:c.n,c}))],
+    items:()=>[{t:'ばんごうを いれる',a:1},...contacts.filter(c=>c.t).map(c=>({t:c.n,c}))],
     pick(i,it){
       if(it.a)go(numInput('あてさき','',n=>go(confirmSend(n,'',body))));
       else go(confirmSend(it.c.t,it.c.n,body));
@@ -1114,7 +1125,7 @@ window.addEventListener('keydown',e=>{
 
 stack.push(standby);
 if(studyActive())lockApp(true);else if(studyEnd)setStudy(0);
-pullSms();
+pullSms();syncContacts();
 window.__dp={press,stack,cur};
 requestAnimationFrame(frame);
 })();
