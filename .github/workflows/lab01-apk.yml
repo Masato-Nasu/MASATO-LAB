@@ -1,0 +1,34 @@
+name: LAB 01 APK
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'android/lab01/**'
+      - '.github/workflows/lab01-apk.yml'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Build debug APK
+        run: gradle -p android/lab01 assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lab01-apk
+          path: android/lab01/app/build/outputs/apk/debug/app-debug.apk
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp android/lab01/app/build/outputs/apk/debug/app-debug.apk lab01.apk
+          gh release delete lab01-apk --yes --cleanup-tag || true
+          gh release create lab01-apk lab01.apk --title "LAB 01 Android" --notes "LAB 01 携帯 Androidアプリ(デバッグ署名)" --target "${{ github.sha }}"
