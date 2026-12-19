@@ -950,7 +950,8 @@ function stopwatch(){
       const x1=x0+2*gw+gap+12;
       digit(b[0],x1,y0,gw,30,4);digit(b[1],x1+gw+gap,y0,gw,30,4);
       digit(d[0],x1,82,10,18,2);digit(d[1],x1+13,82,10,18,2);fr(x1-5,98,3,3);
-      sb(run?'ストップ':'スタート',run?'':'C:リセット','もどる');
+      if(!run&&el>0){setFont(12);ctr('CLEAR:リセット',H-34)}
+      sb(run?'ストップ':'スタート','','もどる');
     },
     key(k){
       if(k==='ok'||k==='softL'){if(run){run=false}else{run=true;t0=performance.now()-el}}
