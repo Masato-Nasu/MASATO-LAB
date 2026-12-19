@@ -2834,6 +2834,126 @@
         }
       ],
       "section": "nitaro no nasachili tsubuisero"
+    },
+    {
+      "number": 126,
+      "id": "SE-000126",
+      "revision": 1,
+      "title": "nasachili nomoro mu rumise tsutsuro",
+      "body": "nasachili nomoro mu rumise tsutsuro na, niro imaro no rugamase-veta suragaro le rikahiro mu rumetsuase.\n\ntsutsuro no tashiro la kuose-veta nomoro mu kioli-vani se-veni rumise. isoholi jinearo le tsutsuro mu geujoro la sukagouse-vami, chitakaro ga rikihane ruemise rokotoro mu sugasase.",
+      "references": [
+        "SE-000124",
+        "SE-000018",
+        "SE-000022"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-126.svg",
+          "caption_sana": "tsutsuro te niro imaro no suragaro",
+          "labels": [
+            "tsutsuro",
+            "suragaro",
+            "jinearo"
+          ]
+        }
+      ],
+      "section": "nitaro no ruberashise guudoro"
+    },
+    {
+      "number": 127,
+      "id": "SE-000127",
+      "revision": 1,
+      "title": "itoali-vani mu rumise tsutsuro",
+      "body": "itoali-vani mu rumise tsutsuro na, nakione suragaro le itoali nomoro no rikahiro mu rumetsuase.\n\numone chiiiro imaro no suragaro le sono chitakaro mu kioli-vani rumise. shihoro ya mayaro no chitakaro mu ruberashise kitoro, tsutsuro mu idaro no euro le kazushili la sukagouse.",
+      "references": [
+        "SE-000046",
+        "SE-000090",
+        "SE-000038"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-127.svg",
+          "caption_sana": "itoali shihoro te rikahiro no chimiro",
+          "labels": [
+            "shihoro",
+            "rikahiro",
+            "idaro"
+          ]
+        }
+      ],
+      "section": "nitaro no ruberashise guudoro"
+    },
+    {
+      "number": 128,
+      "id": "SE-000128",
+      "revision": 1,
+      "title": "samooro mu ruberakuse guudoro",
+      "body": "samooro mu ruberakuse guudoro na, kanamanro le ruesasase-veta koyoro no uboro te tsutafuaro no rasaro mu tsumose.\n\nupoiro la ruberashise nomoro mu kuose-vami, uhotaro la samooro no rukawase nomoro mu kuose. uboro ga iheisuli la runaase-veka, tsutafuaro no samooro na jinaoli core.",
+      "references": [
+        "SE-000083",
+        "SE-000088",
+        "SE-000076"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-128.svg",
+          "caption_sana": "uboro te tsutafuaro no rasaro",
+          "labels": [
+            "uboro",
+            "rasaro",
+            "iheisuli"
+          ]
+        }
+      ],
+      "section": "nitaro no ruberashise guudoro"
+    },
+    {
+      "number": 129,
+      "id": "SE-000129",
+      "revision": 1,
+      "title": "kikuro no rakachiro mu rukahaase guudoro",
+      "body": "kikuro na nu ruemise ga, nomoro mu suose rakachiro mu tsumose.\n\nisoholi dakuro no kanaro no itakiero na, sono rakachiro ga ruwakase te geujoro la kugouse. rimomeiro mu muyose te, kitenro no kahenro mu rushise rikagatero la runaase.",
+      "references": [
+        "SE-000084",
+        "SE-000090",
+        "SE-000059"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-129.svg",
+          "caption_sana": "dakuro no kanaro no itakiero",
+          "labels": [
+            "dakuro",
+            "itakiero",
+            "rimomeiro"
+          ]
+        }
+      ],
+      "section": "nitaro no ruberashise guudoro"
+    },
+    {
+      "number": 130,
+      "id": "SE-000130",
+      "revision": 1,
+      "title": "kugauhoro mu sumeshise riharo",
+      "body": "kugauhoro mu sumeshise riharo na, yujili la ruwamase isoholi riharo mu koharo no kanaro la kuose-veta guudoro core.\n\nriharo no upoiro na bohoine takiro mu sumeshise. nefuro ya udosanro hadene, zuchiro te uaase-vaca-veni musususe kumuse-vami mu rumekashitase.",
+      "references": [
+        "SE-000038",
+        "SE-000042",
+        "SE-000043"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-130.svg",
+          "caption_sana": "koharo te ruwamase riharo",
+          "labels": [
+            "koharo",
+            "riharo",
+            "takiro"
+          ]
+        }
+      ],
+      "section": "nitaro no ruberashise guudoro"
     }
   ]
 }
