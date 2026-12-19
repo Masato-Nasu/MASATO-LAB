@@ -10,7 +10,7 @@ const seeds=script.slice(script.indexOf('const editorial='),script.indexOf('asyn
 function setup({apiKey='test-key',fail=false}={}){
  const nodes=new Map(),renders=[],calls=[],sites={};
  const node=()=>({classList:{remove(){}},append(){},prepend(){},remove(){},textContent:''});
- const context=vm.createContext({sites,apiKey,ticket:1,controller:null,AbortController,$:id=>{if(!nodes.has(id))nodes.set(id,node());return nodes.get(id)},ensureCatalog:async()=>{},allQuery:q=>q==='アプリ一覧',directory:q=>calls.push('directory'),norm:q=>q.toLowerCase(),compact:q=>q.toLowerCase().replace(/\s+/g,''),renderResults:(q,found)=>renders.push([...found]),el:node,view:s=>calls.push('view'),ai:async()=>{calls.push('ai');if(fail)throw Error('test');return {sections:[{heading:'test',body:'test'}]}},clean:(x,q,i)=>({...x,query:q,id:q+'-'+i}),save:()=>true});
+ const context=vm.createContext({sites,apiKey,ticket:1,controller:null,AbortController,$:id=>{if(!nodes.has(id))nodes.set(id,node());return nodes.get(id)},ensureCatalog:async()=>{},ensureValley:async()=>[],allQuery:q=>q==='アプリ一覧',directory:q=>calls.push('directory'),norm:q=>q.toLowerCase(),compact:q=>q.toLowerCase().replace(/\s+/g,''),renderResults:(q,found)=>renders.push([...found]),el:node,view:s=>calls.push('view'),ai:async()=>{calls.push('ai');if(fail)throw Error('test');return {sections:[{heading:'test',body:'test'}]}},clean:(x,q,i)=>({...x,query:q,id:q+'-'+i}),save:()=>true});
  vm.runInContext(seeds+'\n'+logic,context);
  return {run:q=>context.search(q,1),open:s=>context.openSite(s,1),calls,renders,sites,nodes};
 }
