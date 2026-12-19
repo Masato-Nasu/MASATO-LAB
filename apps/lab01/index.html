@@ -690,7 +690,19 @@ const saveRx=()=>{try{localStorage.setItem('dp_rx',JSON.stringify(rx.slice(0,100
 const unread=()=>rx.filter(m=>!m.r).length;
 const telOf=n=>String(n||'').replace(/^\s*\+81[\s-]*/,'0').replace(/[^0-9*#]/g,'');
 const nameOf=n=>{const d=telOf(n);const c=contacts.find(x=>x.t===d);return c?c.n:(d||String(n||'?'))};
-function ringIn(){const a=ac();if(a&&S.sound){const t=a.currentTime;[[784,0],[988,.16],[1175,.32],[988,.56],[1175,.72],[1568,.88]].forEach(([f,d])=>tone(f,t+d,.13,.06))}}
+function playMel(m,u,vol){
+  const a=ac();if(!a)return;const t0=a.currentTime+.06;
+  for(let i=0;i<m.length;i++){
+    const v=m[i];if(v<0)continue;
+    let len=1;while(m[i+len]===-2)len++;
+    tone(noteFreq(v),t0+i*u,len*u*.9,vol);
+  }
+}
+function ringIn(){
+  const a=ac();if(!a||!S.sound)return;
+  if(mel.some(v=>v>=0))playMel(mel.slice(0,16),.15,.06);
+  else{const t=a.currentTime;[[784,0],[988,.16],[1175,.32],[988,.56],[1175,.72],[1568,.88]].forEach(([f,d])=>tone(f,t+d,.13,.06))}
+}
 function pullSms(){
   const B=BR();if(!B||!B.takeInbox)return;
   let arr=[];try{arr=JSON.parse(B.takeInbox()||'[]')}catch(e){return}
@@ -819,21 +831,33 @@ function photoMenu(){
 
 /* ---------- melody ---------- */
 const T=-2,R=-1;
+const song=t=>t.split(' ').map(x=>x==='-'?T:x==='0'?R:(+x[0]-1)+7+(x[1]==="'"?7:x[1]===','?-7:0));
 const PRE=[
-  {s:[7,8,9,10,11,12,13,14]},
-  {s:[7,7,11,11,12,12,11,T,10,10,9,9,8,8,7,T]}
+  {n:'スケール',s:[7,8,9,10,11,12,13,14]},
+  {n:'きらきら星',s:[7,7,11,11,12,12,11,T,10,10,9,9,8,8,7,T]},
+  {n:'かえるの合唱',s:song('1 2 3 4 3 2 1 - 3 4 5 6 5 4 3 - 1 - 1 - 1 - 1 - 1 1 2 2 3 3 4 4')},
+  {n:'よろこびの歌',s:song('3 3 4 5 5 4 3 2 1 1 2 3 3 - 2 2 3 3 4 5 5 4 3 2 1 1 2 3 2 - 1 1')},
+  {n:'メリーさんのひつじ',s:song('3 2 1 2 3 3 3 - 2 2 2 - 3 5 5 - 3 2 1 2 3 3 3 3 2 2 3 2 1 - - -')},
+  {n:'ジングルベル',s:song('3 3 3 - 3 3 3 - 3 5 1 2 3 - - - 4 4 4 4 4 3 3 3 3 2 2 3 2 - 5 -')},
+  {n:'ロンドンばし',s:song('5 6 5 4 3 4 5 - 2 3 4 - 3 4 5 - 5 6 5 4 3 4 5 - 2 - 5 - 3 1 - -')},
+  {n:'ちょうちょう',s:song('5 3 3 - 4 2 2 - 1 2 3 4 5 5 5 - 5 3 3 3 4 2 2 2 1 3 5 5 3 3 3 -')}
 ];
 let mel=PRE[1].s.slice();
 try{const m=JSON.parse(localStorage.getItem('dp_mel')||'null');if(Array.isArray(m)&&m.length)mel=m}catch(e){}
 const saveMel=()=>{try{localStorage.setItem('dp_mel',JSON.stringify(mel))}catch(e){}};
 function melody(){
-  let c=mel.length,oct=1,ti=1,pl=null,pre=1;
+  let c=mel.length,oct=1,ti=1,pl=null,pre=1,help=true;
   const U=[210,150,105],CW=6,PG=20;
   const s={
     tick(dt,tm){if(pl&&tm>pl.t0+pl.len*U[ti]+80)pl=null},
     leave(){stopTones();pl=null},
     draw(tm){
-      title('着メロ',pl?'♪':`${mel.length}/32`);setFont(12);
+      if(help){
+        title('着メロ つかいかた');setFont(12);
+        ['1-7  おんぷ','ドレミファソラシ','8 きゅうふ  9 のばす','0 1つけす  * テンポ','うえした オクターブ','OK ならす','つくった曲は','しんちゃくの音です'].forEach((l,i)=>txt(l,4,17+i*13));
+        sb('','','とじる');return;
+      }
+      title('着メロ',pl?'♪':`${mel.length}/32おん`);setFont(12);
       let col=Math.min(c,31);
       if(pl){const e=Math.max(0,Math.floor((tm-pl.t0)/U[ti]));col=Math.min(e,Math.max(0,mel.length-1))}
       const ws=Math.floor(col/PG)*PG;
@@ -853,16 +877,17 @@ function melody(){
       for(let i=0;i<3;i++){const x=72+i*12;if(i===oct)fr(x,91,8,8);else{fr(x,91,8,1);fr(x,98,8,1);fr(x,91,1,8);fr(x+7,91,1,8)}}
       txt('テンポ',2,106);
       for(let i=0;i<3;i++){const x=72+i*12,lit=i<=ti;if(lit)fr(x,109,8,8);else{fr(x,109,8,1);fr(x,116,8,1);fr(x,109,1,8);fr(x+7,109,1,8)}}
-      sb(pl?'とめる':'サンプル','','もどる');
+      sb(pl?'とめる':'ほかの曲','','もどる');
     },
     key(k){
+      if(help){help=false;return}
       const a=ac();
       if(pl){if(k==='ok'||k==='softL'){stopTones();pl=null}else if(k==='softR'){back()}return}
       const adv=()=>{c=Math.min(c+1,mel.length<32?mel.length:31)};
       if(/^[1-7]$/.test(k)){
         const n=oct*7+(+k-1);
         if(c<mel.length)mel[c]=n;else if(mel.length<32)mel.push(n);else return;
-        adv();if(a)tone(noteFreq(n),a.currentTime,.14,.05);saveMel();
+        adv();if(a)tone(noteFreq(n),a.currentTime,.14,.05);saveMel();toast(['ド','レ','ミ','ファ','ソ','ラ','シ'][n%7]);
       }
       else if(k==='8'||k==='9'){
         const v=k==='8'?R:T;
@@ -876,7 +901,7 @@ function melody(){
       else if(k==='down'){oct=Math.max(0,oct-1);if(a)tone(noteFreq(oct*7),a.currentTime,.1,.04)}
       else if(k==='left')c=Math.max(0,c-1);
       else if(k==='right')c=Math.min(mel.length,c+1);
-      else if(k==='softL'){pre=(pre+1)%PRE.length;mel=PRE[pre].s.slice();c=mel.length;saveMel();toast(['スケール','きらきら星'][pre])}
+      else if(k==='softL'){pre=(pre+1)%PRE.length;mel=PRE[pre].s.slice();c=mel.length;saveMel();toast(PRE[pre].n)}
       else if(k==='softR')back();
       else if(k==='ok'){
         if(!mel.length){toast('おとが ありません');return}
