@@ -92,12 +92,13 @@ button:focus-visible{outline:2px solid #fff}
 @media (hover:hover) and (min-width:700px){.hint{display:block}}
 
 /* small screens: the black body fills the whole display, edge to edge */
-@media (max-width:700px){
+@media (max-width:700px),(max-aspect-ratio:1/1){
   :root{--pw:min(100vw,calc(100dvh / 1.9))}
   html,body{background:#08080a}
   body{display:block;background-image:none}
   .shell{width:100vw;height:100dvh;display:flex;justify-content:center;background:#08080a}
   .phone{width:var(--pw);height:100%}
+  .hint{display:none!important}
   .front{height:100%;border-radius:0;justify-content:space-between;box-shadow:none;padding-top:5cqw;padding-bottom:6cqw}
   .shell{container-type:normal}
   .phone{container-type:inline-size}
