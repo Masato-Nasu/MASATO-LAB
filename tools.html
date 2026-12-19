@@ -523,8 +523,8 @@
         if(!items.some(tool=>titleKey(tool.title)==='sana encyclopaedia')){
           items.push({title:'SANA ENCYCLOPAEDIA',description:'An illustrated encyclopaedia from another world, written in SANA.',image:'/apps/sana-encyclopaedia/pages/cover.svg',imageFit:'contain',appUrl:'/apps/sana-encyclopaedia/',category:'art-concept',platform:'web',toolsPlacement:'other',__synthetic:true});
         }
-        const lensCard={title:'SANA LENS',description:'SANA文字にカメラをかざすと、日本語の訳が重なって表示されます。読み取った行を残しながら、見開きの文章を続けて読めます。',image:'/apps/sana-language/icons/icon-512.png',imageFit:'contain',appUrl:'/apps/sana-language/lens/',repoUrl:'https://github.com/Masato-Nasu/SANA-LANGUAGE/tree/main/lens',category:'language-learning',platform:'web',tags:['SANA','OCR','PWA'],toolsPlacement:'main',__synthetic:true};
-        const lensIndex=items.findIndex(tool=>titleKey(tool.title)==='sana lens');
+        const lensCard={title:'SANA LENS',description:'SANA文字にカメラをかざすと、日本語の訳が重なって表示されます。読み取った行を残しながら、見開きの文章を続けて読めます。',image:'/apps/sana-language/icons/icon-512.png',imageFit:'contain',appUrl:'/apps/sana-language/lens/',repoUrl:'https://github.com/Masato-Nasu/SANA-LANGUAGE/tree/main/lens',category:'language-learning',platform:'web',tags:['SANA','OCR','PWA'],toolsPlacement:'other',toolsPlacementEdited:true,__synthetic:true};
+        const lensIndex=items.findIndex(tool=>['sana lens','sana lenz'].includes(titleKey(tool.title)));
         if(lensIndex<0)items.push(lensCard);
         else items[lensIndex]={...lensCard,...items[lensIndex],appUrl:lensCard.appUrl,repoUrl:lensCard.repoUrl};
         const slugs=buildSlugs(items);
