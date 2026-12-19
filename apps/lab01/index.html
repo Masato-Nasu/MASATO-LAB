@@ -845,8 +845,17 @@ const PRE=[
 let mel=PRE[1].s.slice();
 try{const m=JSON.parse(localStorage.getItem('dp_mel')||'null');if(Array.isArray(m)&&m.length)mel=m}catch(e){}
 const saveMel=()=>{try{localStorage.setItem('dp_mel',JSON.stringify(mel))}catch(e){}};
+function melodyMenu(){
+  return listScreen({title:'着メロ',
+    items:()=>[{t:'つくる・きく'},{t:'つかいかた'}],
+    pick(i){
+      if(i===0)go(melody());
+      else go(viewer('着メロ つかいかた',
+        '1ド 2レ 3ミ 4ファ\n5ソ 6ラ 7シ\n8 きゅうふ\n9 のばす\n0 1つけす\nうえした たかさ\n* テンポ\n# ぜんぶけす\nOK ならす\nひだり ほかの曲\n\nつくった曲は、しんちゃくメールの音になります。'));
+    }});
+}
 function melody(){
-  let c=mel.length,oct=1,ti=1,pl=null,pre=1,help=true;
+  let c=mel.length,oct=1,ti=1,pl=null,pre=1,help=false;
   const U=[210,150,105],CW=6,PG=20;
   const s={
     tick(dt,tm){if(pl&&tm>pl.t0+pl.len*U[ti]+80)pl=null},
@@ -1087,7 +1096,7 @@ function settings(){
 }
 const menu=listScreen({title:'メニュー',num:true,
   items:()=>[{t:'メール'},{t:'アドレス帳'},{t:'写メ'},{t:'着メロ'},{t:'ゲーム'},{t:'ストップウォッチ'},{t:'べんきょうタイマー'},{t:'せってい'}],
-  pick(i){[()=>go(mailMenu()),()=>go(contactList()),()=>go(photoMenu()),()=>go(melody()),()=>go(snake()),()=>go(stopwatch()),()=>go(studySetup()),()=>go(settings())][i]()}});
+  pick(i){[()=>go(mailMenu()),()=>go(contactList()),()=>go(photoMenu()),()=>go(melodyMenu()),()=>go(snake()),()=>go(stopwatch()),()=>go(studySetup()),()=>go(settings())][i]()}});
 
 /* ---------- render ---------- */
 function render(tm){
