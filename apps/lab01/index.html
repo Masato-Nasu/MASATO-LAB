@@ -360,13 +360,19 @@ function sendEmail(addr,body){
   toast('メールアプリを ひらきます');
 }
 const lastAddr=()=>{try{return localStorage.getItem('dp_lastaddr')||''}catch(e){return ''}};
-function emailFlow(body){
-  const ed=editor({title:'Eメール',init:lastAddr(),multi:false,max:60,mode:2,softL:'けってい',
+function emailTo(body){
+  return listScreen({title:'あてさき',
+    items:()=>[{t:'アドレスを いれる',a:1},...contacts.map(c=>({t:c.e?c.n:c.n+' (メアドなし)',c}))],
+    pick(i,it){if(it.a)go(emailFlow(body));else if(it.c.e)go(confirmEmail(it.c.e,body));else go(emailFlow(body,it.c))}});
+}
+function emailFlow(body,ct){
+  const ed=editor({title:'Eメール',init:ct?'':lastAddr(),multi:false,max:60,mode:2,softL:'けってい',
     onSoftL:e=>done(e.text()),onDone:done});
   function done(a){
     a=a.trim();
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(a)){toast('アドレスが ただしくありません');return}
     try{localStorage.setItem('dp_lastaddr',a)}catch(e){}
+    if(ct){ct.e=a;saveContacts()}
     go(confirmEmail(a,body));
   }
   return ed;
@@ -533,7 +539,14 @@ if(!Array.isArray(contacts))contacts=[];
 const saveContacts=()=>{contacts.sort((a,b)=>a.n.localeCompare(b.n,'ja'));try{localStorage.setItem('dp_contacts',JSON.stringify(contacts))}catch(e){}};
 function addContacts(list){
   let add=0;
-  list.forEach(c=>{const t=String(c.t||'').replace(/[^0-9*#]/g,'');if(!t)return;if(contacts.some(x=>x.t===t))return;contacts.push({n:String(c.n||t).slice(0,8),t});add++});
+  list.forEach(c=>{
+    const t=String(c.t||'').replace(/^\s*\+81[\s-]*/,'0').replace(/[^0-9*#]/g,'');
+    const e=String(c.e||'').trim();
+    if(!t&&!e)return;
+    const ex=contacts.find(x=>(t&&x.t===t)||(!t&&e&&x.e===e));
+    if(ex){if(e&&!ex.e){ex.e=e;add++}return}
+    const o={n:String(c.n||t||e).slice(0,8),t};if(e)o.e=e;contacts.push(o);add++;
+  });
   saveContacts();toast(`${add}けん よみこみました`);
 }
 function parseVcf(txt){
@@ -542,7 +555,8 @@ function parseVcf(txt){
     let n=(b.match(/^FN[^:]*:(.*)$/im)||[])[1]||'';
     const tel=(b.match(/^TEL[^:]*:(.*)$/im)||[])[1]||'';
     if(/ENCODING=QUOTED-PRINTABLE/i.test(b)&&n){try{n=decodeURIComponent(n.replace(/=([0-9A-F]{2})/gi,'%$1'))}catch(e){}}
-    if(tel)out.push({n:n.trim(),t:tel});
+    const em=(b.match(/^EMAIL[^:]*:(.*)$/im)||[])[1]||'';
+    if(tel||em)out.push({n:n.trim(),t:tel,e:em.trim()});
   });
   return out;
 }
@@ -558,10 +572,10 @@ function importVcf(){
 async function importContacts(){
   try{
     let list=[];const B=BR();
-    if(B&&B.getContacts){list=JSON.parse(B.getContacts())}
+    if(B&&B.getContacts){const raw=B.getContacts();if(raw==='NOPERM'){toast('れんらくさきの きょかが ありません。せっていで きょかしてください');return}if(raw==='ERR'){toast('よみこめませんでした');return}list=JSON.parse(raw)}
     else if(navigator.contacts&&navigator.contacts.select){
-      const r=await navigator.contacts.select(['name','tel'],{multiple:true});
-      r.forEach(c=>{const nm=(c.name&&c.name[0])||'';if(c.tel&&c.tel[0])list.push({n:nm,t:c.tel[0]})});
+      const r=await navigator.contacts.select(['name','tel','email'],{multiple:true});
+      r.forEach(c=>{const nm=(c.name&&c.name[0])||'';if((c.tel&&c.tel[0])||(c.email&&c.email[0]))list.push({n:nm,t:(c.tel&&c.tel[0])||'',e:(c.email&&c.email[0])||''})});
     }else{toast('このブラウザでは よみこめません。Chromeで ひらいてください');return}
     if(!list.length){toast('えらばれませんでした');return}
     addContacts(list);
@@ -583,30 +597,37 @@ function newContact(ex){
   function nameStep(name){
     if(!name){toast('なまえが からです');return}
     go(numInput('でんわばんごう',ex?ex.t:'',tel=>{
-      if(ex){ex.n=name;ex.t=tel}else contacts.push({n:name,t:tel});
-      saveContacts();back();back();toast('とうろくしました');
+      const fin=em=>{
+        em=(em||'').trim();
+        if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast('アドレスが ただしくありません');return false}
+        if(ex){ex.n=name;ex.t=tel;if(em)ex.e=em;else delete ex.e}else{const o={n:name,t:tel};if(em)o.e=em;contacts.push(o)}
+        saveContacts();back();back();back();toast('とうろくしました');return true;
+      };
+      const ed=editor({title:'メアド',init:ex&&ex.e||'',multi:false,max:60,mode:2,softL:'とうろく',onSoftL:e=>fin(e.text()),onDone:fin});
+      go(ed);
     }));
   }
   go(editor({title:'なまえ',init:ex?ex.n:'',multi:false,max:8,softL:'つぎへ',onSoftL:e=>nameStep(e.text()),onDone:nameStep}));
 }
 function contactDetail(c){
   return listScreen({title:()=>c.n,
-    items:()=>[{t:c.t},{t:'メールをおくる'},{t:'へんしゅう'},{t:'さくじょ'}],
+    items:()=>[{t:c.t||'(ばんごうなし)'},{t:'メールをおくる'},{t:c.e||'(メアドなし)'},{t:'へんしゅう'},{t:'さくじょ'}],
     pick(i){
-      if(i===0)callNumber(c.t);
+      if(i===0){if(c.t)callNumber(c.t);else toast('ばんごうが ありません')}
       else if(i===1)go(compose('',null,c));
-      else if(i===2)newContact(c);
+      else if(i===2){if(c.e)toast(c.e);else newContact(c)}
+      else if(i===3)newContact(c);
       else go(confirmScreen(`${c.n}を さくじょしますか?`,()=>{contacts.splice(contacts.indexOf(c),1);saveContacts();back();back();toast('さくじょしました')}));
     }});
 }
 
 /* ---------- mail ---------- */
-function compose(init,idx,to){
+function compose(init,idx,to){/* to: contact */
   const ed=editor({title:'メール作成',init,softL:'メニュー',onSoftL(){
     go(listScreen({title:'メニュー',num:true,items:()=>[{t:'SMSで おくる'},{t:'Eメールで おくる'},{t:'ほぞん'},{t:'ぜんぶけす'}],pick(i){
       const str=ed.text();
-      if(i===0){if(!str){toast('からです');return}go(to?confirmSend(to.t,to.n,str):recipient(str))}
-      else if(i===1){if(!str){toast('からです');return}go(emailFlow(str))}
+      if(i===0){if(!str){toast('からです');return}if(to&&!to.t){toast('ばんごうが ありません');return}go(to?confirmSend(to.t,to.n,str):recipient(str))}
+      else if(i===1){if(!str){toast('からです');return}go(to&&to.e?confirmEmail(to.e,str):emailTo(str))}
       else if(i===2){
         if(!str){toast('からです');return}
         if(idx!=null&&mails[idx]!=null)mails[idx]=str;else{mails.unshift(str);idx=0}
