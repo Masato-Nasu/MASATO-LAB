@@ -698,9 +698,13 @@ function playMel(m,u,vol){
     tone(noteFreq(v),t0+i*u,len*u*.9,vol);
   }
 }
+let ringSel=-1;
+try{const v=localStorage.getItem('dp_ringsel');if(v!==null)ringSel=+v}catch(e){}
+const ringMel=()=>ringSel>=0&&PRE[ringSel]?PRE[ringSel].s:mel;
 function ringIn(){
   const a=ac();if(!a||!S.sound)return;
-  if(mel.some(v=>v>=0))playMel(mel.slice(0,16),.15,.06);
+  const rm=ringMel();
+  if(rm.some(v=>v>=0))playMel(rm.slice(0,16),.15,.06);
   else{const t=a.currentTime;[[784,0],[988,.16],[1175,.32],[988,.56],[1175,.72],[1568,.88]].forEach(([f,d])=>tone(f,t+d,.13,.06))}
 }
 function pullSms(){
@@ -845,13 +849,24 @@ const PRE=[
 let mel=PRE[1].s.slice();
 try{const m=JSON.parse(localStorage.getItem('dp_mel')||'null');if(Array.isArray(m)&&m.length)mel=m}catch(e){}
 const saveMel=()=>{try{localStorage.setItem('dp_mel',JSON.stringify(mel))}catch(e){}};
+function ringPicker(){
+  return listScreen({title:'ちゃくしんおん',
+    items:()=>[{t:'じぶんの曲',v:-1},...PRE.map((p,i)=>({t:p.n,v:i}))].map(o=>({...o,t:(ringSel===o.v?'● ':'　')+o.t})),
+    pick(i,it){
+      ringSel=it.v;try{localStorage.setItem('dp_ringsel',String(ringSel))}catch(e){}
+      const m=ringMel(),a=ac();
+      stopTones();if(a&&S.sound)playMel(m.slice(0,16),.15,.06);
+      toast('せっていしました');
+    }});
+}
 function melodyMenu(){
   return listScreen({title:'着メロ',
-    items:()=>[{t:'つくる・きく'},{t:'つかいかた'}],
+    items:()=>[{t:'つくる・きく'},{t:'ちゃくしんおんを えらぶ'},{t:'つかいかた'}],
     pick(i){
       if(i===0)go(melody());
+      else if(i===1)go(ringPicker());
       else go(viewer('着メロ つかいかた',
-        '1ド 2レ 3ミ 4ファ\n5ソ 6ラ 7シ\n8 きゅうふ\n9 のばす\n0 1つけす\nうえした たかさ\n* テンポ\n# ぜんぶけす\nOK ならす\nひだり ほかの曲\n\nつくった曲は、しんちゃくメールの音になります。'));
+        '1ド 2レ 3ミ 4ファ\n5ソ 6ラ 7シ\n8 きゅうふ\n9 のばす\n0 1つけす\nうえした たかさ\n* テンポ\n# ぜんぶけす\nOK ならす\nひだり ほかの曲\n\n「ちゃくしんおんを えらぶ」で、しんちゃくメールの音を きめます。'));
     }});
 }
 function melody(){
