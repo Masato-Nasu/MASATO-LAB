@@ -11,6 +11,7 @@ import {ensurePhiCode} from '../_phi-code.js';
 import {ensureAdmiralIndustries} from '../_admiral-industries.js';
 import {ensureSanaRadio} from '../_sana-radio.js';
 import {ensureTotoNippo} from '../_toto-nippo.js';
+import {ensureAppIntroPages} from '../_app-intro-pages.js';
 import {isMainTool} from '../../tools-selection.js';
 function escapeHtml(value = '') {
   return String(value)
@@ -188,6 +189,7 @@ export async function onRequestGet(context) {
   data = ensureSequenceMicroscope(data);
   data = ensureSanaTime(ensureSanaSearch(ensureElevator(data)));
   data = ensurePhiCode(ensureAdmiralIndustries(ensureSanaRadio(ensureUnnecessaryBeing(ensureTotoNippo(data)))));
+  data = ensureAppIntroPages(data);
   data = ensureZic(data || {});
   const items = Array.isArray(data?.tools) ? data.tools : [];
   // The public listing appends the hosted DUB RIDDIM launch item on API reads.

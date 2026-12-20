@@ -976,14 +976,14 @@
           items.push({title:'SANA ENCYCLOPAEDIA',description:'An illustrated encyclopaedia from another world, written in SANA.',image:'/apps/sana-encyclopaedia/pages/cover.svg',imageFit:'contain',appUrl:'/apps/sana-encyclopaedia/',category:'art-concept',platform:'web',toolsPlacement:'other',__synthetic:true});
         }
         for(const item of challengeTools){if(!items.some(tool=>titleKey(tool.title)===titleKey(item.title)))items.push(item);}
-        const lensCard={title:'SANA LENS',description:'SANA文字にカメラをかざすと、日本語の訳が重なって表示されます。読み取った行を残しながら、見開きの文章を続けて読めます。',image:'/apps/sana-language/icons/icon-512.png',imageFit:'contain',appUrl:'/apps/sana-language/lens/',repoUrl:'https://github.com/Masato-Nasu/SANA-LANGUAGE/tree/main/lens',category:'language-learning',platform:'web',tags:['SANA','OCR','PWA'],toolsPlacement:'other',toolsPlacementEdited:true,__synthetic:true};
+        const lensCard={title:'SANA LENS',description:'SANA文字にカメラをかざすと、日本語の訳が重なって表示されます。読み取った行を残しながら、見開きの文章を続けて読めます。',image:'/apps/sana-language/icons/icon-512.png',imageFit:'contain',appUrl:'/apps/sana-language/lens/',repoUrl:'https://github.com/Masato-Nasu/SANA-LANGUAGE/tree/main/lens',category:'language-learning',platform:'web',tags:['SANA','OCR','PWA'],toolsPlacement:'other',toolsPlacementEdited:true,slug:'sana-lens'};
         const lensIndex=items.findIndex(tool=>['sana lens','sana lenz'].includes(titleKey(tool.title)));
         if(lensIndex<0)items.push(lensCard);
-        else items[lensIndex]={...lensCard,...items[lensIndex],appUrl:lensCard.appUrl,repoUrl:lensCard.repoUrl};
-        const brokenCard={title:'BROKEN AI',description:'学習するほど壊れていくクローズド天然インテリジェンス。モデル不要で、真面目な不条理を即座に生成する対話装置。',image:'/apps/broken-ai/icon.png',imageFit:'contain',appUrl:'/apps/broken-ai/',category:'art-concept',platforms:['web','ai'],tags:['CNI','Neo-Dada','Local'],toolsPlacement:'other',toolsPlacementEdited:true,__synthetic:true};
+        else items[lensIndex]={...lensCard,...items[lensIndex],appUrl:lensCard.appUrl,repoUrl:lensCard.repoUrl,slug:lensCard.slug};
+        const brokenCard={title:'BROKEN AI',description:'学習するほど壊れていくクローズド天然インテリジェンス。モデル不要で、真面目な不条理を即座に生成する対話装置。',image:'/apps/broken-ai/icon.png',imageFit:'contain',appUrl:'/apps/broken-ai/',category:'art-concept',platforms:['web','ai'],tags:['CNI','Neo-Dada','Local'],toolsPlacement:'other',toolsPlacementEdited:true,slug:'broken-ai'};
         const brokenIndex=items.findIndex(tool=>titleKey(tool.title)==='broken ai');
         if(brokenIndex<0)items.push(brokenCard);
-        else items[brokenIndex]={...brokenCard,...items[brokenIndex],appUrl:brokenCard.appUrl,description:brokenCard.description,tags:brokenCard.tags,toolsPlacement:'other',toolsPlacementEdited:true};
+        else items[brokenIndex]={...brokenCard,...items[brokenIndex],appUrl:brokenCard.appUrl,description:brokenCard.description,tags:brokenCard.tags,toolsPlacement:'other',toolsPlacementEdited:true,slug:brokenCard.slug};
         const slugs=buildSlugs(items);
         const allItems=items.map((tool,index)=>({...tool,__detailSlug:slugs[index]}));
         const visibleTools=allItems.filter(tool=>tool.slug!=='zeta-iteration-cipher' && titleKey(tool.title)!=='zeta iteration cipher');
