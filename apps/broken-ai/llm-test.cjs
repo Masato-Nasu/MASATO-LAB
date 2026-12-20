@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict'),E=require('./engine.js'),L=require('./local-llm.js');
+let state=E.initialState();
+const request=L.buildRequest('人工知能が仕事と創造性に与える影響について教えてください。',[],state,'ja');
+assert(request.messages[0].content.includes('1箇所だけ'));assert.equal(request.messages.at(-1).role,'user');assert.equal(request.stream,true);assert.throws(()=>L.buildRequest('a'.repeat(2401),[],state,'en'),/INPUT_TOO_LONG/);
+const hist=[{role:'user',text:'hello'},{role:'bot',text:'classic nonsense',meta:{source:'classic'}},{role:'user',text:'AI and creativity'},{role:'bot',text:'a relevant answer',meta:{source:'llm'}}];
+const r=L.buildRequest('continue',hist,state,'en');assert(r.messages.some(m=>m.content==='a relevant answer'));assert(!r.messages.some(m=>m.content==='classic nonsense'));assert(r.messages[0].content.includes('Exactly one subtle slip'));
+for(let i=0;i<100;i++){const result=L.resultState(E,'人工知能について教えてください',state,'ja');state=result.state;assert(result.meta.source==='llm')};
+assert.equal(state.damage,99);assert(state.memory.length<=80);assert(L.instructions(state,'ja').includes('最大2箇所'));assert(L.buildRequest('覚えていますか？',[],state,'ja').messages[0].content.includes('保存済み'));
+class FakeWorker {postMessage(m){queueMicrotask(()=>{if(m.type==='load'){this.onmessage({data:{id:m.id,type:'progress',progress:.3,text:'test'}});this.onmessage({data:{id:m.id,type:'ready',model:'TEST'}})}if(m.type==='generate'){this.onmessage({data:{id:m.id,type:'chunk',text:'hello'}});this.onmessage({data:{id:m.id,type:'done',text:'hello'}})}})}terminate(){}}
+;(async()=>{const c=new L.LocalEngine(()=>new FakeWorker());let got='';const load=await c.load('standard',p=>assert.equal(p.progress,.3));assert.equal(load.model,'TEST');const done=await c.generate(request,x=>got+=x);assert.equal(got,done.text);c.dispose();assert.equal(c.ready,false);console.log('PASS: subtle-fault instructions, context budget, real/legacy history separation, memory recall, damage cap and worker protocol.');})().catch(e=>{console.error(e);process.exit(1)})
