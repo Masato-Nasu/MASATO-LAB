@@ -105,7 +105,26 @@ public class MainActivity extends Activity {
         super.onResume();
         foreground = true;
         instance = this;
+        releaseIfExpired();
         notifyJs();
+    }
+
+    /** Study timer end time, kept natively so the pin is released even if the web page is paused or reloaded. */
+    private final android.os.Handler pinHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable pinRelease = new Runnable() { public void run() { releaseIfExpired(); } };
+
+    void releaseIfExpired() {
+        long end = getSharedPreferences("lab01", MODE_PRIVATE).getLong("study_end", 0);
+        pinHandler.removeCallbacks(pinRelease);
+        if (end <= 0) return;
+        long now = System.currentTimeMillis();
+        if (now >= end) {
+            try { stopLockTask(); } catch (Exception e) { }
+            try { getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); } catch (Exception e) { }
+            getSharedPreferences("lab01", MODE_PRIVATE).edit().putLong("study_end", 0).apply();
+        } else {
+            pinHandler.postDelayed(pinRelease, Math.min(end - now + 300, 60000));
+        }
     }
 
     @Override
@@ -134,6 +153,15 @@ public class MainActivity extends Activity {
     boolean has(String p) { return checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED; }
 
     class Bridge {
+        /** Study timer end (epoch ms as string, "0" = none). */
+        @JavascriptInterface
+        public void setStudyEnd(final String ms) {
+            long v = 0;
+            try { v = Long.parseLong(ms); } catch (Exception e) { }
+            getSharedPreferences("lab01", MODE_PRIVATE).edit().putLong("study_end", v).apply();
+            runOnUiThread(() -> releaseIfExpired());
+        }
+
         /** Study timer: pin the app (screen pinning) and keep the screen on while locked. */
         @JavascriptInterface
         public void lock(final boolean on) {
