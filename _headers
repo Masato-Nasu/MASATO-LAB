@@ -100,3 +100,13 @@
   Cache-Control: no-cache
   Permissions-Policy: camera=(self), microphone=(), geolocation=()
   Referrer-Policy: no-referrer
+
+
+/apps/broken-ai/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+/apps/broken-ai/
+  Cache-Control: no-cache
+/apps/broken-ai/index.html
+  Cache-Control: no-cache

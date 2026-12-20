@@ -331,6 +331,7 @@
     "source": "repository-created",
     "sourceRef": "https://github.com/Masato-Nasu/SANA-LANGUAGE"
   },
+  "BROKEN AI": {"date":"2026-12-20","source":"confirmed-launch","sourceRef":"https://masato-lab.pages.dev/apps/broken-ai/"},
   "SANA LENS": {
     "date": "2026-12-19",
     "source": "confirmed-launch",
@@ -979,6 +980,8 @@
         const lensIndex=items.findIndex(tool=>['sana lens','sana lenz'].includes(titleKey(tool.title)));
         if(lensIndex<0)items.push(lensCard);
         else items[lensIndex]={...lensCard,...items[lensIndex],appUrl:lensCard.appUrl,repoUrl:lensCard.repoUrl};
+        const brokenAiCard={"title":"BROKEN AI","description":"学習するほど知能は劣化する。CNI（クローズド天然インテリジェンス）による、外部AI不使用の架空対話装置。","category":"art-concept","platform":"web","platforms":["web"],"toolsPlacement":"other","toolsPlacementEdited":true,"image":"/apps/broken-ai/cover.png","imageRatio":"4:3","imageFit":"contain","appUrl":"/apps/broken-ai/","repoUrl":"https://github.com/Masato-Nasu/MASATO-LAB/tree/main/apps/broken-ai","tags":["CNI","GENERATIVE","NO-AI"],"__synthetic":true};
+        if(!items.some(tool=>titleKey(tool.title)==='broken ai'||String(tool.appUrl||'').includes('/apps/broken-ai/')))items.push(brokenAiCard);
         const slugs=buildSlugs(items);
         const allItems=items.map((tool,index)=>({...tool,__detailSlug:slugs[index]}));
         const visibleTools=allItems.filter(tool=>tool.slug!=='zeta-iteration-cipher' && titleKey(tool.title)!=='zeta iteration cipher');
