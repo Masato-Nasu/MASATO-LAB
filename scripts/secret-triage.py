@@ -11,7 +11,7 @@ import sys
 spec=importlib.util.spec_from_file_location('fleet',Path(__file__).with_name('fleet-audit.py'))
 fleet=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(fleet)
-NAMES=('KAKEI-BO','KAKEI-BO2','KAKEI-BO3','SirenTerminal','TANGO-CHO','horoscope-100pct')
+NAMES=('MASATO-LAB',)
 
 def category(secret):
     if not isinstance(secret,str) or not secret or len(secret)>4096:
