@@ -592,7 +592,7 @@ function isSanaLensItem(tool){
   const title = String(tool?.title || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   return title === 'sanalens' || title === 'sanalenz' || /\/apps\/sana-language\/lens(?:[/?#]|$)/i.test(String(tool?.appUrl || ''));
 }
-const brokenAiTemplate = {"title":"BROKEN AI","description":"学習するほど知能は劣化する。CNI（クローズド天然インテリジェンス）による、外部AI不使用の架空対話装置。","category":"art-concept","platform":"web","platforms":["web"],"toolsPlacement":"other","toolsPlacementEdited":true,"image":"/apps/broken-ai/cover.png","imageRatio":"4:3","imageFit":"contain","appUrl":"/apps/broken-ai/","repoUrl":"https://github.com/Masato-Nasu/MASATO-LAB/tree/main/apps/broken-ai","tags":["CNI","GENERATIVE","NO-AI"]};
+const brokenAiTemplate = {"title":"BROKEN AI","description":"学習するほど知能は劣化する。CNI（クローズド天然インテリジェンス）。端末内の小型LLMによる、微妙に故障した架空対話装置。外部推論API不要。","category":"art-concept","platform":"web","platforms":["web"],"toolsPlacement":"other","toolsPlacementEdited":true,"image":"/apps/broken-ai/cover.png","imageRatio":"4:3","imageFit":"contain","appUrl":"/apps/broken-ai/","repoUrl":"https://github.com/Masato-Nasu/MASATO-LAB/tree/main/apps/broken-ai","tags":["CNI","LOCAL-LLM","NO-API"]};
 function isBrokenAiItem(tool){return String(tool?.title||'').toLowerCase().replace(/[^a-z0-9]/g,'')==='brokenai'||String(tool?.appUrl||'').includes('/apps/broken-ai/');}
 function normalizeData(data = {}){
   const savedTools = Array.isArray(data.tools) ? data.tools : [];
