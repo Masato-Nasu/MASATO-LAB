@@ -5,19 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#000000">
 <meta name="robots" content="noindex, nofollow">
-<meta name="description" content="BROKEN AI — 学習するほど壊れていく、端末内の小型LLMで動くクローズド天然インテリジェンス。">
+<meta name="description" content="BROKEN AI — 学習するほど壊れていく、モデル不要の架空の知能装置。">
 <title>BROKEN AI — ADMIRAL INDUSTRIES</title>
 <link rel="icon" href="icon.png" type="image/png">
 <link rel="apple-touch-icon" href="icon.png">
-<link rel="stylesheet" href="style.css?v=20261220-cpu">
-<script src="engine.js" defer></script>
-<script src="local-llm.js?v=20261220-fast" defer></script>
-<script src="app.js?v=20261220-fast" defer></script>
+<link rel="stylesheet" href="style.css?v=20261220-dada">
+<script src="engine.js?v=20261220-dada" defer></script>
+<script src="app.js?v=20261220-dada" defer></script>
 </head>
 <body>
 <main class="shell">
 <header class="top"><div class="identity"><img src="icon.png" alt="" width="28" height="28"><h1>BROKEN AI</h1></div><div class="top-actions"><button id="diagnosticToggle" aria-expanded="false" aria-controls="diagnostics" type="button" data-i="details">設定</button><button id="language" type="button" aria-label="Switch language">EN</button></div></header>
-<p class="trial" data-i="trialNotice">実験版 · CPU生成はテスト済み。スマートフォン実機は未検証。</p>
 <section class="settings">
 <aside class="diagnostics is-collapsed" id="diagnostics" aria-label="Diagnostics"><div class="aside-title"><h2 data-i="diagnostic">システム診断</h2><span class="mono desktop-live">LIVE</span></div>
 <div class="damage-panel"><div class="metric-heading"><span data-i="damage">故障率</span><span id="stage" class="stage">軽度故障</span></div><div class="damage-value"><span id="damage">05</span><small>%</small></div><div class="meter" id="meter" role="meter" aria-label="Damage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="5"><div id="meterFill"></div></div><div class="ticks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div></div>
@@ -27,13 +25,9 @@
 <p class="aside-note" data-i="note">新規会話でも故障と記憶は残ります。完全初期化で工場出荷状態に戻ります。</p>
 </aside>
 </section>
-<div class="engine"><label class="sr-only" for="modelSelect" data-i="engine">モデル</label><select id="modelSelect"><option value="cpu" data-i="cpu">CPU LLM · 0.5B (GPU不要)</option><option value="light" data-i="light">軽量 LLM · 0.5B</option><option value="standard" data-i="standard">標準 LLM · 1.5B</option><option value="classic" data-i="classic">旧式 CNI · 辞書方式</option></select><span id="localStatus" class="sr-only">モデル未起動</span><span id="activity" class="sr-only">OFFLINE</span><button type="button" id="loadModel" class="aux" data-i="load">モデルを準備</button><button type="button" id="cancelModel" hidden data-i="cancel">中止</button></div>
 <div id="messages" class="messages" role="log" aria-live="polite" aria-relevant="additions"></div>
-<div id="samples" class="examples"><div data-i="try">試しに質問する</div><div class="sample-buttons"><button type="button" data-example="0"></button><button type="button" data-example="1"></button><button type="button" data-example="2"></button></div></div>
-
-<div id="modelStatus" class="status" role="status" aria-live="polite">初回送信時にモデルを準備します。</div><progress id="modelProgress" value="0" max="100" hidden></progress>
-<form id="composer" class="composer"><label class="sr-only" for="prompt" data-i="label">メッセージ</label><textarea id="prompt" rows="2" maxlength="2400" placeholder="BROKEN AIに質問する…"></textarea><div class="compose-bottom"><span class="counter"><span id="count">0</span> / <span id="maxCount">2400</span></span><button type="submit" id="send">送信</button></div></form>
-<p class="disclaimer" data-i="disclaimer">故障を演出する創作アプリです。回答は不正確な場合があります。</p>
+<form id="composer" class="composer"><label class="sr-only" for="prompt" data-i="label">メッセージ</label><textarea id="prompt" rows="2" maxlength="2400" placeholder="BROKEN AIに質問する…"></textarea><div class="compose-bottom"><span class="counter" id="count">0 / 2400</span><button type="submit" id="send">送信</button></div></form>
+<p class="disclaimer" data-i="disclaimer">架空の知能装置です。重要な判断には使用しないでください。</p>
 </main>
 <template id="message-template"><article class="message"><div class="message-meta"><span class="message-icon"></span><strong class="speaker"></strong><span class="message-info mono"></span></div><div class="message-content"></div><button type="button" class="copy" title="Copy"></button></article></template>
 

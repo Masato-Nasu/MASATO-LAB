@@ -980,10 +980,10 @@
         const lensIndex=items.findIndex(tool=>['sana lens','sana lenz'].includes(titleKey(tool.title)));
         if(lensIndex<0)items.push(lensCard);
         else items[lensIndex]={...lensCard,...items[lensIndex],appUrl:lensCard.appUrl,repoUrl:lensCard.repoUrl};
-        const brokenCard={title:'BROKEN AI',description:'学習するほど壊れていくクローズド天然インテリジェンス。端末内の小型LLMで動作する実験的な対話アプリ。',image:'/apps/broken-ai/icon.png',imageFit:'contain',appUrl:'/apps/broken-ai/',category:'art-concept',platforms:['web','ai'],tags:['LLM','CNI','Local AI'],toolsPlacement:'other',toolsPlacementEdited:true,__synthetic:true};
+        const brokenCard={title:'BROKEN AI',description:'学習するほど壊れていくクローズド天然インテリジェンス。モデル不要で、真面目な不条理を即座に生成する対話装置。',image:'/apps/broken-ai/icon.png',imageFit:'contain',appUrl:'/apps/broken-ai/',category:'art-concept',platforms:['web','ai'],tags:['CNI','Neo-Dada','Local'],toolsPlacement:'other',toolsPlacementEdited:true,__synthetic:true};
         const brokenIndex=items.findIndex(tool=>titleKey(tool.title)==='broken ai');
         if(brokenIndex<0)items.push(brokenCard);
-        else items[brokenIndex]={...brokenCard,...items[brokenIndex],appUrl:brokenCard.appUrl,toolsPlacement:'other',toolsPlacementEdited:true};
+        else items[brokenIndex]={...brokenCard,...items[brokenIndex],appUrl:brokenCard.appUrl,description:brokenCard.description,tags:brokenCard.tags,toolsPlacement:'other',toolsPlacementEdited:true};
         const slugs=buildSlugs(items);
         const allItems=items.map((tool,index)=>({...tool,__detailSlug:slugs[index]}));
         const visibleTools=allItems.filter(tool=>tool.slug!=='zeta-iteration-cipher' && titleKey(tool.title)!=='zeta iteration cipher');
