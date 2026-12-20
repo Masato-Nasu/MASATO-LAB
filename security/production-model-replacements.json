@@ -1,0 +1,16 @@
+{
+  "message-bottle": {
+    "type": "worker",
+    "variable": "OPENAI_MODEL",
+    "previous": ["gpt-5-mini", "gpt-5-mini-2025-08-07"],
+    "replacement": "gpt-6-luna"
+  },
+  "ai-kirei-filter": {
+    "type": "pages",
+    "variable": "OPENAI_MODEL",
+    "previous": ["gpt-4.1-mini", "gpt-4.1-mini-2025-04-14"],
+    "replacement": "gpt-6-luna",
+    "repository": "Masato-Nasu/Kirei-Filter",
+    "commit": "d3ff642ed41608b6d7a833f95bb1316274328ef7"
+  }
+}
