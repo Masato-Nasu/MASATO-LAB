@@ -40,11 +40,12 @@ function deadpan(text,input,state,lang){
  return (base||out)+'\n\n'+line;
 }
 function estimate(s){let n=0;for(const c of String(s)){n+=c.codePointAt(0)>0xffff?3:c.charCodeAt(0)>127?1.15:.28}return Math.ceil(n)+8;}
-function buildRequest(input,history,state,lang){
+function buildRequest(input,history,state,lang,mode){
  const text=String(input).trim();
  if(!text)throw Error('EMPTY_INPUT');
  if(text.length>2400)throw Error('INPUT_TOO_LONG');
- let system=instructions(state,lang);
+ const fast=mode==='cpu';
+ let system=fast?(lang==='ja'?'あなたは架空のBROKEN AI。質問に日本語で直接、短い2文で答える。最後は真顔で、話題に沿う妙な逆説を断言する。故障方式：'+chooseFault(state.turn,state.damage,lang)+'。医療・金融・法律・安全・危機の判断には使えないと伝える。危害や実在人物の捏造は禁止。':'You are fictional BROKEN AI. Answer directly in two short English sentences. End with a deadpan paradox on the same topic. Fault: '+chooseFault(state.turn,state.damage,lang)+'. For medical, financial, legal, safety or crisis questions say you are unsuitable. No harm or invented facts about real people.'):instructions(state,lang);
  if(/覚えて|前回|先ほど|さっき|remember|last time|earlier|previous/i.test(text)){
   const terms=[...new Set((state.memory||[]).filter(x=>x.lang===lang).slice(-12).map(x=>String(x.word).slice(0,32)))].slice(-6);
   if(terms.length)system+=lang==='ja'?' 保存済みの過去の話題の語句：'+JSON.stringify(terms)+'。実際の発言内容は推測せず、関連する場合にだけ触れる。':' Previously stored topic words: '+JSON.stringify(terms)+'. Mention only when relevant; do not infer exact previous statements.';
@@ -53,8 +54,8 @@ function buildRequest(input,history,state,lang){
  // responses never become examples for the local LLM, because they are excessively random.
  const remaining=3600-estimate(system)-estimate(text);
  if(remaining<80)throw Error('INPUT_TOO_LONG');
- const maxTokens=Math.min(remaining,text.length>500?480:text.length>100?340:240);
- const budget=remaining-maxTokens;
+ const maxTokens=Math.min(remaining,fast?(text.length>500?120:text.length>100?88:64):(text.length>500?480:text.length>100?340:240));
+ const budget=fast?Math.min(remaining-maxTokens,320):remaining-maxTokens;
  const pairs=[];let used=0;
  for(let i=history.length-1;i>0;i--){
   const a=history[i],u=history[i-1];
@@ -73,7 +74,7 @@ function resultState(E,input,state,lang){
  return {state:s,meta:{source:'llm',damage:s.damage,topics:ts,confidence:98+Math.min(6,Math.floor(s.damage/16))}};
 }
 class LocalEngine{
- constructor(workerFactory){this.workerFactory=workerFactory||((model)=>new Worker(model==='cpu'?'cpu-worker.js':'llm-worker.js',{type:'module'}));this.worker=null;this.pending=null;this.ready=false;this.model=null}
+ constructor(workerFactory){this.workerFactory=workerFactory||((model)=>new Worker(model==='cpu'?'cpu-worker.js?v=20261220-fast':'llm-worker.js',{type:'module'}));this.worker=null;this.pending=null;this.ready=false;this.model=null}
  createWorker(){
   if(this.worker)return;
   this.worker=this.workerFactory(this.size);
@@ -97,7 +98,7 @@ class LocalEngine{
   if(!MODELS[model])throw Error('INVALID_MODEL');
   this.dispose();this.size=model;
   try{const m=await this.request('load',{size:model},progress);this.ready=true;this.model=m.model;return m}
-  catch(e){this.dispose();throw e}
+  catch(e){this.dispose();if(model==='cpu'&&String(e.message).startsWith('CPU_MULTI_LOAD_FAILED')){this.size=model;try{const m=await this.request('load',{size:model,singleThread:true},progress);this.ready=true;this.model=m.model;return m}catch(fallbackError){this.dispose();throw fallbackError}}throw e}
  }
  async generate(request,chunk){
   if(!this.ready)throw Error('MODEL_NOT_LOADED');

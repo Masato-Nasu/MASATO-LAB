@@ -107,12 +107,20 @@
   Cache-Control: no-cache
   X-Robots-Tag: noindex, nofollow
 /apps/broken-ai/
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'
 /apps/broken-ai/index.html
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'
 /apps/broken-ai/llm-worker.js
+  Cross-Origin-Embedder-Policy: require-corp
   Content-Security-Policy: default-src 'none'; script-src 'self' blob: 'wasm-unsafe-eval'; connect-src https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'
 /apps/broken-ai/cpu-worker.js
+  Cross-Origin-Embedder-Policy: require-corp
   Content-Security-Policy: default-src 'none'; script-src 'self' blob: 'wasm-unsafe-eval'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co; worker-src 'self' blob:; object-src 'none'; base-uri 'none'
 /apps/broken-ai/vendor/wllama.wasm
+  Content-Type: application/wasm
+/apps/broken-ai/vendor/wllama-mt.wasm
   Content-Type: application/wasm
