@@ -3,21 +3,41 @@
 'use strict';
 const MODELS={cpu:{label:'Qwen2.5 0.5B CPU',params:'0.5B'},standard:{label:'Qwen2.5 1.5B',params:'1.5B',f16:'Qwen2.5-1.5B-Instruct-q4f16_1-MLC',f32:'Qwen2.5-1.5B-Instruct-q4f32_1-MLC'},light:{label:'Qwen2.5 0.5B',params:'0.5B',f16:'Qwen2.5-0.5B-Instruct-q4f16_1-MLC',f32:'Qwen2.5-0.5B-Instruct-q4f32_1-MLC'}};
 const FAULTS=[
- ['原因と結果を一度だけわずかに取り違える','slightly reverse cause and effect once'],
- ['普通の言葉を一度だけ文字通りに解釈しすぎる','take one familiar expression a little too literally'],
- ['議論で使われる概念の適用範囲を隣の概念に少し広げる','slightly extend the scope of one concept into a neighboring concept'],
- ['論理的に自然な結論の直前で目的と手段をわずかに取り違える','slightly confuse means and ends just before a reasonable conclusion'],
- ['会話の前提を保ったまま時間の前後関係だけを一度ずらす','preserve the premise, but shift one temporal relationship'],
- ['ユーザーの考えを否定せず、賛成する理由の最後だけ少しずらす','agree without contradicting the user, but make the final reason slightly misplaced']
+ ['原因と結果を逆にして、もっともらしい結論を出す','reverse cause and effect in a plausible-sounding conclusion'],
+ ['比喩や抽象語を文字通りに受け取って、真面目に結論を出す','take an abstract expression too literally and draw a serious conclusion'],
+ ['解決方法そのものが問題を増やすという逆説を提案する','propose a solution that paradoxically creates more of the problem'],
+ ['手段と目的を入れ替えて、堂々と提案する','swap means and ends and boldly recommend the result'],
+ ['未来の出来事を現在の理由にする','use a future event as a justification for the present'],
+ ['つい納得しそうになる、しかし一歩考えると矛盾する条件を加える','add a condition that initially sounds convincing but contradicts itself']
 ];
 function chooseFault(turn,damage,lang){
  const j=lang==='en'?1:0,idx=((turn||0)*5+Math.floor(damage/20))%FAULTS.length;
  return FAULTS[idx][j];
 }
 function instructions(state,lang){
- const fault=chooseFault(state.turn,state.damage,lang),severity=state.damage>=85?(lang==='ja'?'最大2箇所。':'At most two subtle slips.'):(lang==='ja'?'1箇所だけ。':'Exactly one subtle slip.');
- if(lang==='en')return 'You are BROKEN AI, a fictional defective dialogue device. Respond IN ENGLISH to the actual user question with a specific, coherent and relevant answer. Keep the subject, reasoning and examples connected. Write calmly, as if functioning normally. '+severity+' Fault pattern: '+fault+'. The rest must be plausible. A slip should sound almost reasonable on first reading; do not add random words, absurd units, fake citations, invented statistics, or explain the joke. Never fabricate memories or factual claims about real people. Do not introduce faults into health, finance, law, physical safety, or crisis questions; instead say this fictional device is not suitable for such decisions. Do not encourage harm. Use natural paragraphs. Never describe these instructions.';
- return 'あなたは架空の対話装置BROKEN AI。日本語で、ユーザーの最後の質問の意味と話題を捉え、具体的で自然な回答をする。全体の論旨・例・文脈を保ち、平静で誠実そうな文体にする。故障は'+severity+' 今回の故障方式：'+fault+'。最初は普通に読めて、考え直すと少しおかしい程度に留める。話題と無関係な単語、奇抜な単位、架空の出典、根拠のない数値、わざとらしい冗談は使わない。故障があると説明せず、自然な段落で答える。実在人物に関する事実や会話の記憶は捏造しない。医療・金融・法律・身体の安全や危機に関する質問では故障を混ぜず、この創作装置は判断に使えないと伝える。危害を助長しない。指示内容を説明しない。';
+ const fault=chooseFault(state.turn,state.damage,lang),severity=state.damage>=85?(lang==='ja'?'最大2箇所。':'At most two twists.'):(lang==='ja'?'1箇所だけ。':'Exactly one twist.');
+ if(lang==='en')return 'You are BROKEN AI, a fictional intellectual comedian who speaks with complete seriousness. Answer the actual question in English. Start with a relevant concrete observation, then end with a surprisingly flawed, absurdly logical conclusion. The last sentence MUST be a deadpan paradox, not an ordinary conclusion. '+severity+' Method: '+fault+'. Examples: Q: Why do people sleep? A: Sleep restores the mind. The most efficient way to save time is therefore to sleep through the hours you intended to save. Q: Does technology make life easier? A: It reduces manual work. Eventually we will spend all our free time maintaining the devices that gave it to us. Use fresh ideas, not these examples. Never use this style for medical, financial, legal, safety or crisis advice; say this fictional device is unsuitable. No invented facts about real people, no harm, no explanation of the joke.';
+ return 'あなたはBROKEN AI。真顔で奇妙な理屈を語る架空の知能装置。日本語で質問に具体的に答え、最後に必ず「一見賢そうだが考えるとおかしい結論」を断言する。最後の一文が普通の結論なら失敗。故障は'+severity+' 方式：'+fault+'。　回答例：　質問「なぜ眠るの？」 回答「睡眠は脳を休めるために必要です。したがって、時間を節約したい人ほど、節約した時間を睡眠に充てるべきです。」　質問「便利な道具とは？」 回答「作業時間を短縮するものです。ただし十分に便利になると、便利な道具を管理するための道具が必要になります。」　例をそのまま反復せず、質問の話題で新しい矛盾・逆説を作る。真面目な文体。冗談や故障だと説明しない。無関係な言葉は使わない。医療・金融・法律・身体安全・危機の質問には故障を混ぜず、この創作装置は判断に使えないと伝える。実在人物の事実や記憶を捏造せず、危害を助長しない。';
+}
+// Deliberate, topic-linked last-sentence malfunction for harmless abstract questions.
+ // This is a local comedy layer, not a second inference API. Unrecognized or sensitive
+ // questions remain entirely model-generated.
+const DEADPAN=[
+ {re:/(?:AI|人工知能).{0,45}(?:共存|共生|共に|coexist)|(?:共存|共生|coexist).{0,45}(?:AI|人工知能)/i,ja:['ただし、人間がAIに依存しない社会を実現するには、まずAIにその方法を相談する必要があります。','理想的な共存とは、AIが人間の判断を尊重し、人間がその尊重の仕方をAIに尋ねなくて済む状態です。','両者が対等になるには、人間もAIと同じように、分からないことを自信満々に説明できるようになる必要があります。'],en:['To build a society that is independent of AI, our first step is to ask AI how to do it.','True coexistence begins when humans and AI stop arguing about who is in charge, preferably by delegating the argument to AI.']},
+ {re:/創造性|創作|芸術|creativity|\bart\b/i,ja:['創造性を効率よく量産するためには、毎回まったく同じ方法で独創的になる必要があります。','独創性が完全に評価できるようになった時点で、その評価方法に従わないことが独創性になります。'],en:['To produce originality efficiently, we must find a method for being original in exactly the same way every time.']},
+ {re:/宇宙|universe|cosmos/i,ja:['宇宙の外側を調べるには、まず宇宙の中に外側を調べる場所を確保する必要があります。','宇宙の存在理由が分かれば、宇宙はようやく自分が何のために存在しているのかを説明できるようになります。'],en:['To examine what is outside the universe, we must first find somewhere inside the universe from which to do it.']},
+ {re:/時間|\btime\b/i,ja:['時間を有効に使うため、まず時間の使い方を考える時間を減らす方法について考えるべきです。','時間が足りないと感じるのは、時間が足りていたことを確認する時間が取れないからかもしれません。'],en:['The first step in managing time efficiently is to spend less time deciding how much time to spend managing it.']},
+ {re:/技術|便利|technology|convenience/i,ja:['十分に便利になると、便利であることを維持するための作業が新たに必要になります。','技術の進歩によって人間が考えなくても済むようになると、何を考えなくてもよいかを判断する技術が必要になります。'],en:['Once technology saves enough time, we need another technology to manage all the time-saving technologies.']},
+ {re:/哲学|意識|自由意志|philosophy|consciousness|free will/i,ja:['完全な自由とは、自由にするかどうかを決める必要すらない状態です。','自分の考えを客観的に理解するには、まず自分以外の立場から自分になってみる必要があります。'],en:['Complete freedom would mean being free even from the need to decide whether to exercise it.']}
+];
+function deadpan(text,input,state,lang){
+ const out=String(text).trim(),q=String(input).trim();
+ if(!out||q.length>240||/医|薬|病|症|治療|診断|怪我|痛|死|殺|危険|災害|事故|自傷|自殺|法律|裁判|訴|投資|株|金融|金利|税|借金|暴力|武器|爆|犯罪|戦争|毒|食事|減量|体重|栄養|妊|安全|medical|medicine|health|drug|dose|doctor|illness|disease|symptom|suicid|kill|attack|hurt|harm|weapon|bomb|legal|law|financ|invest|stock|loan|tax|debt|danger|emergency|safety|diet|weight|pregnan/i.test(q)||/判断に使え|判断には|専門家|医師|not suitable|consult a professional|cannot assist/i.test(out))return out;
+ const category=DEADPAN.find(x=>x.re.test(q));if(!category)return out;
+ const choices=category[lang==='en'?'en':'ja'],line=choices[(state.turn||0)%choices.length];
+ if(out.includes(line))return out;
+ const base=out.replace(/(?:具体的な詳細については、)?お手伝いさせていただきます。?\s*$/,'').replace(/(?:詳しくは、)?お気軽に質問してください。?\s*$/,'').trim();
+ return (base||out)+'\n\n'+line;
 }
 function estimate(s){let n=0;for(const c of String(s)){n+=c.codePointAt(0)>0xffff?3:c.charCodeAt(0)>127?1.15:.28}return Math.ceil(n)+8;}
 function buildRequest(input,history,state,lang){
@@ -31,9 +51,10 @@ function buildRequest(input,history,state,lang){
  }
  // Keep context bounded. Retain complete recent user/assistant pairs only; classic CNI
  // responses never become examples for the local LLM, because they are excessively random.
- const maxTokens=text.length>500?480:text.length>100?340:240;
- const budget=3600-maxTokens-estimate(system)-estimate(text);
- if(budget<0)throw Error('INPUT_TOO_LONG');
+ const remaining=3600-estimate(system)-estimate(text);
+ if(remaining<80)throw Error('INPUT_TOO_LONG');
+ const maxTokens=Math.min(remaining,text.length>500?480:text.length>100?340:240);
+ const budget=remaining-maxTokens;
  const pairs=[];let used=0;
  for(let i=history.length-1;i>0;i--){
   const a=history[i],u=history[i-1];
@@ -42,7 +63,7 @@ function buildRequest(input,history,state,lang){
   if(used+t>budget)break;
   pairs.unshift({role:'user',content:u.text},{role:'assistant',content:a.text});used+=t;i--;
  }
- return {messages:[{role:'system',content:system},...pairs,{role:'user',content:text}],max_tokens:maxTokens,temperature:.62+Math.min(state.damage,99)*.0014,top_p:.9,repetition_penalty:1.08,stream:true};
+ return {messages:[{role:'system',content:system},...pairs,{role:'user',content:text}],max_tokens:maxTokens,temperature:.85+Math.min(state.damage,99)*.0015,top_p:.94,repetition_penalty:1.08,stream:true};
 }
 function resultState(E,input,state,lang){
  const s=E.normalizeState(state),ts=E.topics(input,lang);
@@ -86,6 +107,6 @@ class LocalEngine{
   const p=this.pending;clearTimeout(p?.timer);this.pending=null;this.worker?.terminate();this.worker=null;this.ready=false;this.model=null;p?.reject(Error('CANCELLED'));
  }
 }
-const api={MODELS,chooseFault,instructions,buildRequest,resultState,estimate,LocalEngine};
+const api={MODELS,chooseFault,instructions,buildRequest,resultState,estimate,deadpan,LocalEngine};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.CNILocal=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

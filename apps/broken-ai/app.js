@@ -95,7 +95,7 @@ async function send(){
     if(token!==operation)return;partial+=delta;replyNode.content.textContent=partial;$('messages').scrollTop=$('messages').scrollHeight;
    });
    if(token!==operation)return;
-   const res=L.resultState(E,input,state,lang);reply={text:finished.text,state:res.state,meta:res.meta};
+   const res=L.resultState(E,input,state,lang);reply={text:L.deadpan(finished.text,input,state,lang),state:res.state,meta:res.meta};
   }
   if(token!==operation)return;
   state=reply.state;lastMeta=reply.meta;history=[...previous,user,{role:'bot',text:reply.text,meta:{source:reply.meta.source,damage:reply.meta.damage,confidence:reply.meta.confidence}}].slice(-60);
