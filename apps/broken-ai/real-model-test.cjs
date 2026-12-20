@@ -13,7 +13,7 @@ const server=http.createServer((req,res)=>{
  let file;
  if(files.has(name))file=path.join(__dirname,name);
  else if(fixtures&&name==='test-runtime.js')file=runtime;
- else if(fixtures&&/^test-model\/[\w.-]+$/.test(name))file=path.join(fixtures,path.basename(name));
+ else if(fixtures&&/^test-model\/(?:resolve\/main\/)?[\w.-]+$/.test(name))file=path.join(fixtures,path.basename(name));
  if(!file||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404).end();return}
  res.writeHead(200,{'Content-Type':MIME[path.extname(file)]||'application/octet-stream','Content-Security-Policy':name==='llm-worker.js'?workerCSP:pageCSP,...(name==='llm-worker.js'&&fixtures?{}:{'Content-Length':fs.statSync(file).size})});
  if(name==='llm-worker.js'&&fixtures){
