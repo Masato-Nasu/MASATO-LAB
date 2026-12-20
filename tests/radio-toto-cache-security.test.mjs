@@ -41,6 +41,6 @@ test('newspaper key changes cancel generation and abort checks precede saving',(
   assert.match(js,/issues=await allIssues\(db\);check\(\);const generatedElsewhere/);
   assert.match(js,/check\(\);try\{await addIssues\(db,\[issue\]\)/);
   assert.match(js,/setTimeout\(\(\)=>generation.abort\(\),150000\)/);
-  assert.match(read('apps/toto-nippo/index.html'),/app\.js\?v=0\.4\.6-security1/);
+  assert.match(read('apps/toto-nippo/index.html'),/app\.js\?v=0\.4\.7-security1/);
  });
 });

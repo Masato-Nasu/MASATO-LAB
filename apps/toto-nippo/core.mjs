@@ -141,7 +141,22 @@ const WORLD_ADS=[
     "url": "/admiral-industries/products/eternal-elevator/"
   }
 ];
-export function worldAds(date){if(!validDate(date)||date<'2026-12-05')return [];const day=Math.floor((Date.parse(date)-Date.parse('2026-12-05'))/86400000);return [WORLD_ADS[day%WORLD_ADS.length],WORLD_ADS[(day+4)%WORLD_ADS.length],WORLD_ADS[(day+5)%WORLD_ADS.length]];}
+// Featured placements: from 2026-12-20 one slot of each issue alternates between these two. Earlier issues are unchanged.
+const FEATURED_ADS=[
+  {
+    "title": "小さな黒い携帯",
+    "body": "白黒の小さな画面に、電話とメールと写真。できないことは、最初から付けておりません。",
+    "company": "LAB 01 携帯",
+    "url": "/apps/lab01/"
+  },
+  {
+    "title": "答えが、すぐに返ります",
+    "body": "閉鎖式天然知能。読み込みの待ち時間はありません。答えの正しさは保証いたしません。",
+    "company": "BROKEN AI / CNI-01",
+    "url": "/apps/broken-ai/"
+  }
+];
+export function worldAds(date){if(!validDate(date)||date<'2026-12-05')return [];const day=Math.floor((Date.parse(date)-Date.parse('2026-12-05'))/86400000);const ads=[WORLD_ADS[day%WORLD_ADS.length],WORLD_ADS[(day+4)%WORLD_ADS.length],WORLD_ADS[(day+5)%WORLD_ADS.length]];if(date>='2026-12-20')ads[2]=FEATURED_ADS[day%FEATURED_ADS.length];return ads;}
 
  
 // Deterministic newspaper service pages; older issues remain readable without an API call.

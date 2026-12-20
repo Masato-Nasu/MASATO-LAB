@@ -159,7 +159,7 @@ async function generateBulletin(station,key,previous,signal){
 
 // Shared editorial schedule is the exact module used by the newspaper.
 let scheduleModulePromise;
-function scheduleModule(){return scheduleModulePromise||(scheduleModulePromise=import('../toto-nippo/core.mjs?v=0.4.6').catch(e=>{scheduleModulePromise=null;throw e}))}
+function scheduleModule(){return scheduleModulePromise||(scheduleModulePromise=import('../toto-nippo/core.mjs?v=0.4.7').catch(e=>{scheduleModulePromise=null;throw e}))}
 function jstClock(now=new Date()){
  const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now).map(p=>[p.type,p.value]));
  return {date:parts.year+'-'+parts.month+'-'+parts.day,minute:Number(parts.hour)*60+Number(parts.minute)};
@@ -168,7 +168,7 @@ async function newspaperFor(date,id){
  // Read only the same-origin private local archive. Never upload or regenerate it.
  let db;
  try{
- const {openStore,allIssues}=await import('../toto-nippo/store.mjs?v=0.4.6');db=await openStore();
+ const {openStore,allIssues}=await import('../toto-nippo/store.mjs?v=0.4.7');db=await openStore();
  const issues=(await allIssues(db)).filter(i=>i.date===date);
  return issues.find(i=>i.id===id)||issues.sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt)))[0]||null;
  }catch{return null}finally{db?.close()}
