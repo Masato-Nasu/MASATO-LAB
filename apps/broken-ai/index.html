@@ -9,15 +9,15 @@
 <title>BROKEN AI — ADMIRAL INDUSTRIES</title>
 <link rel="icon" href="icon.png" type="image/png">
 <link rel="apple-touch-icon" href="icon.png">
-<link rel="stylesheet" href="style.css?v=20261220-sendfix">
+<link rel="stylesheet" href="style.css?v=20261220-cpu">
 <script src="engine.js" defer></script>
-<script src="local-llm.js?v=20261220-sendfix" defer></script>
-<script src="app.js?v=20261220-sendfix" defer></script>
+<script src="local-llm.js?v=20261220-cpu" defer></script>
+<script src="app.js?v=20261220-cpu" defer></script>
 </head>
 <body>
 <main class="shell">
 <header class="top"><div class="identity"><img src="icon.png" alt="" width="28" height="28"><h1>BROKEN AI</h1></div><div class="top-actions"><button id="diagnosticToggle" aria-expanded="false" aria-controls="diagnostics" type="button" data-i="details">設定</button><button id="language" type="button" aria-label="Switch language">EN</button></div></header>
-<p class="trial" data-i="trialNotice">実験版 · LLMの実機生成は未検証です。</p>
+<p class="trial" data-i="trialNotice">実験版 · CPU生成はテスト済み。スマートフォン実機は未検証。</p>
 <section class="settings">
 <aside class="diagnostics is-collapsed" id="diagnostics" aria-label="Diagnostics"><div class="aside-title"><h2 data-i="diagnostic">システム診断</h2><span class="mono desktop-live">LIVE</span></div>
 <div class="damage-panel"><div class="metric-heading"><span data-i="damage">故障率</span><span id="stage" class="stage">軽度故障</span></div><div class="damage-value"><span id="damage">05</span><small>%</small></div><div class="meter" id="meter" role="meter" aria-label="Damage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="5"><div id="meterFill"></div></div><div class="ticks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div></div>
@@ -27,7 +27,7 @@
 <p class="aside-note" data-i="note">新規会話でも故障と記憶は残ります。完全初期化で工場出荷状態に戻ります。</p>
 </aside>
 </section>
-<div class="engine"><label class="sr-only" for="modelSelect" data-i="engine">モデル</label><select id="modelSelect"><option value="light" data-i="light">軽量 LLM · 0.5B</option><option value="standard" data-i="standard">標準 LLM · 1.5B</option><option value="classic" data-i="classic">旧式 CNI · 辞書方式</option></select><span id="localStatus" class="sr-only">モデル未起動</span><span id="activity" class="sr-only">OFFLINE</span><button type="button" id="loadModel" class="aux" data-i="load">モデルを準備</button><button type="button" id="cancelModel" hidden data-i="cancel">中止</button></div>
+<div class="engine"><label class="sr-only" for="modelSelect" data-i="engine">モデル</label><select id="modelSelect"><option value="cpu" data-i="cpu">CPU LLM · 0.5B (GPU不要)</option><option value="light" data-i="light">軽量 LLM · 0.5B</option><option value="standard" data-i="standard">標準 LLM · 1.5B</option><option value="classic" data-i="classic">旧式 CNI · 辞書方式</option></select><span id="localStatus" class="sr-only">モデル未起動</span><span id="activity" class="sr-only">OFFLINE</span><button type="button" id="loadModel" class="aux" data-i="load">モデルを準備</button><button type="button" id="cancelModel" hidden data-i="cancel">中止</button></div>
 <div id="messages" class="messages" role="log" aria-live="polite" aria-relevant="additions"></div>
 <div id="samples" class="examples"><div data-i="try">試しに質問する</div><div class="sample-buttons"><button type="button" data-example="0"></button><button type="button" data-example="1"></button><button type="button" data-example="2"></button></div></div>
 

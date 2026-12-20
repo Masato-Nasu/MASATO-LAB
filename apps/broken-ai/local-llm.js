@@ -1,7 +1,7 @@
 /* Browser-local CNI control layer. Prompts are sent only to a same-origin dedicated worker. */
 (function(root){
 'use strict';
-const MODELS={standard:{label:'Qwen2.5 1.5B',params:'1.5B',f16:'Qwen2.5-1.5B-Instruct-q4f16_1-MLC',f32:'Qwen2.5-1.5B-Instruct-q4f32_1-MLC'},light:{label:'Qwen2.5 0.5B',params:'0.5B',f16:'Qwen2.5-0.5B-Instruct-q4f16_1-MLC',f32:'Qwen2.5-0.5B-Instruct-q4f32_1-MLC'}};
+const MODELS={cpu:{label:'Qwen2.5 0.5B CPU',params:'0.5B'},standard:{label:'Qwen2.5 1.5B',params:'1.5B',f16:'Qwen2.5-1.5B-Instruct-q4f16_1-MLC',f32:'Qwen2.5-1.5B-Instruct-q4f32_1-MLC'},light:{label:'Qwen2.5 0.5B',params:'0.5B',f16:'Qwen2.5-0.5B-Instruct-q4f16_1-MLC',f32:'Qwen2.5-0.5B-Instruct-q4f32_1-MLC'}};
 const FAULTS=[
  ['原因と結果を一度だけわずかに取り違える','slightly reverse cause and effect once'],
  ['普通の言葉を一度だけ文字通りに解釈しすぎる','take one familiar expression a little too literally'],
@@ -52,10 +52,10 @@ function resultState(E,input,state,lang){
  return {state:s,meta:{source:'llm',damage:s.damage,topics:ts,confidence:98+Math.min(6,Math.floor(s.damage/16))}};
 }
 class LocalEngine{
- constructor(workerFactory){this.workerFactory=workerFactory||(()=>new Worker('llm-worker.js',{type:'module'}));this.worker=null;this.pending=null;this.ready=false;this.model=null}
+ constructor(workerFactory){this.workerFactory=workerFactory||((model)=>new Worker(model==='cpu'?'cpu-worker.js':'llm-worker.js',{type:'module'}));this.worker=null;this.pending=null;this.ready=false;this.model=null}
  createWorker(){
   if(this.worker)return;
-  this.worker=this.workerFactory();
+  this.worker=this.workerFactory(this.size);
   this.worker.onmessage=e=>{
    const m=e.data,p=this.pending;
    if(!p||m.id!==p.id)return;
@@ -70,11 +70,11 @@ class LocalEngine{
   if(this.pending)return Promise.reject(Error('ENGINE_BUSY'));
   this.createWorker();
   const id=(this.serial=(this.serial||0)+1);
-  return new Promise((resolve,reject)=>{const p={id,resolve,reject,progress,chunk,timer:null,arm:()=>{clearTimeout(p.timer);p.timer=setTimeout(()=>{if(this.pending!==p)return;this.pending=null;this.dispose();reject(Error(type==='load'?'MODEL_LOAD_TIMEOUT':'GENERATION_TIMEOUT'));},type==='load'?60000:120000);}};this.pending=p;p.arm();try{this.worker.postMessage({type,id,...params})}catch(e){clearTimeout(p.timer);this.pending=null;reject(e)}});
+  return new Promise((resolve,reject)=>{const p={id,resolve,reject,progress,chunk,timer:null,arm:()=>{clearTimeout(p.timer);p.timer=setTimeout(()=>{if(this.pending!==p)return;this.pending=null;this.dispose();reject(Error(type==='load'?'MODEL_LOAD_TIMEOUT':'GENERATION_TIMEOUT'));},this.size==='cpu'?180000:type==='load'?60000:120000);}};this.pending=p;p.arm();try{this.worker.postMessage({type,id,...params})}catch(e){clearTimeout(p.timer);this.pending=null;reject(e)}});
  }
  async load(model,progress){
   if(!MODELS[model])throw Error('INVALID_MODEL');
-  this.dispose();
+  this.dispose();this.size=model;
   try{const m=await this.request('load',{size:model},progress);this.ready=true;this.model=m.model;return m}
   catch(e){this.dispose();throw e}
  }
