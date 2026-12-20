@@ -17,6 +17,7 @@ const pages = [
     image: '/apps/broken-ai/icon.png',
     imageFit: 'contain',
     appUrl: '/apps/broken-ai/',
+    repoUrl: 'https://github.com/Masato-Nasu/MASATO-LAB/tree/main/apps/broken-ai',
     category: 'art-concept',
     platforms: ['web', 'ai'],
     tags: ['CNI', 'Neo-Dada', 'Local'],
