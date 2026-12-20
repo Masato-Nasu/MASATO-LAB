@@ -9,10 +9,10 @@
 <title>BROKEN AI — ADMIRAL INDUSTRIES</title>
 <link rel="icon" href="icon.png" type="image/png">
 <link rel="apple-touch-icon" href="icon.png">
-<link rel="stylesheet" href="style.css?v=20261220-simple">
+<link rel="stylesheet" href="style.css?v=20261220-sendfix">
 <script src="engine.js" defer></script>
-<script src="local-llm.js" defer></script>
-<script src="app.js?v=20261220-simple" defer></script>
+<script src="local-llm.js?v=20261220-sendfix" defer></script>
+<script src="app.js?v=20261220-sendfix" defer></script>
 </head>
 <body>
 <main class="shell">
@@ -28,11 +28,11 @@
 </aside>
 </section>
 <div class="engine"><label class="sr-only" for="modelSelect" data-i="engine">モデル</label><select id="modelSelect"><option value="light" data-i="light">軽量 LLM · 0.5B</option><option value="standard" data-i="standard">標準 LLM · 1.5B</option><option value="classic" data-i="classic">旧式 CNI · 辞書方式</option></select><span id="localStatus" class="sr-only">モデル未起動</span><span id="activity" class="sr-only">OFFLINE</span><button type="button" id="loadModel" class="aux" data-i="load">モデルを準備</button><button type="button" id="cancelModel" hidden data-i="cancel">中止</button></div>
-<div id="modelStatus" class="status" role="status"></div><progress id="modelProgress" value="0" max="100" hidden></progress>
 <div id="messages" class="messages" role="log" aria-live="polite" aria-relevant="additions"></div>
 <div id="samples" class="examples"><div data-i="try">試しに質問する</div><div class="sample-buttons"><button type="button" data-example="0"></button><button type="button" data-example="1"></button><button type="button" data-example="2"></button></div></div>
 
-<form id="composer" class="composer"><label class="sr-only" for="prompt" data-i="label">メッセージ</label><textarea id="prompt" rows="2" maxlength="2400" placeholder="BROKEN AIに質問する…"></textarea><div class="compose-bottom"><span class="counter"><span id="count">0</span> / <span id="maxCount">2400</span></span><button type="submit" id="send">モデルを準備</button></div></form>
+<div id="modelStatus" class="status" role="status" aria-live="polite">初回送信時にモデルを準備します。</div><progress id="modelProgress" value="0" max="100" hidden></progress>
+<form id="composer" class="composer"><label class="sr-only" for="prompt" data-i="label">メッセージ</label><textarea id="prompt" rows="2" maxlength="2400" placeholder="BROKEN AIに質問する…"></textarea><div class="compose-bottom"><span class="counter"><span id="count">0</span> / <span id="maxCount">2400</span></span><button type="submit" id="send">送信</button></div></form>
 <p class="disclaimer" data-i="disclaimer">故障を演出する創作アプリです。回答は不正確な場合があります。</p>
 </main>
 <template id="message-template"><article class="message"><div class="message-meta"><span class="message-icon"></span><strong class="speaker"></strong><span class="message-info mono"></span></div><div class="message-content"></div><button type="button" class="copy" title="Copy"></button></article></template>

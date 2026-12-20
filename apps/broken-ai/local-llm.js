@@ -59,18 +59,18 @@ class LocalEngine{
   this.worker.onmessage=e=>{
    const m=e.data,p=this.pending;
    if(!p||m.id!==p.id)return;
-   if(m.type==='progress')p.progress?.(m);
-   if(m.type==='chunk')p.chunk?.(m.text);
-   if(m.type==='error'){this.pending=null;p.reject(Error(m.message||'LOCAL_ENGINE_ERROR'));}
-   if(m.type==='ready'||m.type==='done'){this.pending=null;p.resolve(m);}
+   if(m.type==='progress'){p.arm();p.progress?.(m);}
+   if(m.type==='chunk'){p.arm();p.chunk?.(m.text);}
+   if(m.type==='error'){clearTimeout(p.timer);this.pending=null;p.reject(Error(m.message||'LOCAL_ENGINE_ERROR'));}
+   if(m.type==='ready'||m.type==='done'){clearTimeout(p.timer);this.pending=null;p.resolve(m);}
   };
-  this.worker.onerror=e=>{const p=this.pending;this.pending=null;this.dispose();p?.reject(Error(e.message||'WORKER_ERROR'))};
+  this.worker.onerror=e=>{const p=this.pending;clearTimeout(p?.timer);this.pending=null;this.dispose();p?.reject(Error(e.message||'WORKER_ERROR'))};
  }
  request(type,params,progress,chunk){
   if(this.pending)return Promise.reject(Error('ENGINE_BUSY'));
   this.createWorker();
   const id=(this.serial=(this.serial||0)+1);
-  return new Promise((resolve,reject)=>{this.pending={id,resolve,reject,progress,chunk};try{this.worker.postMessage({type,id,...params})}catch(e){this.pending=null;reject(e)}});
+  return new Promise((resolve,reject)=>{const p={id,resolve,reject,progress,chunk,timer:null,arm:()=>{clearTimeout(p.timer);p.timer=setTimeout(()=>{if(this.pending!==p)return;this.pending=null;this.dispose();reject(Error(type==='load'?'MODEL_LOAD_TIMEOUT':'GENERATION_TIMEOUT'));},type==='load'?60000:120000);}};this.pending=p;p.arm();try{this.worker.postMessage({type,id,...params})}catch(e){clearTimeout(p.timer);this.pending=null;reject(e)}});
  }
  async load(model,progress){
   if(!MODELS[model])throw Error('INVALID_MODEL');
@@ -83,7 +83,7 @@ class LocalEngine{
   return this.request('generate',{request},null,chunk);
  }
  dispose(){
-  const p=this.pending;this.pending=null;this.worker?.terminate();this.worker=null;this.ready=false;this.model=null;p?.reject(Error('CANCELLED'));
+  const p=this.pending;clearTimeout(p?.timer);this.pending=null;this.worker?.terminate();this.worker=null;this.ready=false;this.model=null;p?.reject(Error('CANCELLED'));
  }
 }
 const api={MODELS,chooseFault,instructions,buildRequest,resultState,estimate,LocalEngine};
