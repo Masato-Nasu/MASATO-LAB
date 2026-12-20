@@ -1,4 +1,4 @@
-const ids=new Set(['toto-nippo','sana-time','sana-search','sana-radio','jflatbad','jiji-fighter','horoscope-100pct','ippuku','dub-siren','kusudama','omikuji','elevator']);
+const ids=new Set(['toto-nippo','sana-time','sana-search','sana-radio','jflatbad','jiji-fighter','horoscope-100pct','ippuku','dub-siren','kusudama','omikuji','elevator','broken-ai']);
 const json=(value,status=200,extra={})=>Response.json(value,{status,headers:{'Cache-Control':'no-store',...extra}});
 async function smallJson(request) {
   const limit=256;

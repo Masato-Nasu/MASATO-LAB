@@ -28,3 +28,12 @@ test('rejects invalid origin, body, media type, and unknown product without writ
  assert.equal((await call('null')).status,400);
  assert.equal(writes.length,0);
 });
+test('BROKEN AI launches are counted and the stats API reads the same id',async()=>{
+ const {call,data}=fixture();
+ assert.equal((await (await call('{"id":"broken-ai"}')).json()).counted,true);
+ assert.equal(data.get('admiral:launch:broken-ai'),'1');
+ const {readFileSync}=await import('node:fs');
+ assert.match(readFileSync(new URL('../functions/api/admiral/stats.js',import.meta.url),'utf8'),/'broken-ai'/);
+ assert.match(readFileSync(new URL('../admiral-industries/assets/site.js',import.meta.url),'utf8'),/'broken-ai':50/);
+ assert.match(readFileSync(new URL('../admiral-industries/products/broken-ai/index.html',import.meta.url),'utf8'),/class="btn primary app-launch" data-launch="broken-ai"/);
+});

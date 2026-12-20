@@ -25,7 +25,7 @@
    try{fetch('/api/admiral/launch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id}),keepalive:true}).catch(()=>{});}catch(e){}
  }));
  if(document.querySelector('#metric-count')){
-  const txt=(ja,en)=>root.dataset.language==='en'?en:ja;const vals={'toto-nippo':100,'sana-search':100,'sana-radio':100,'sana-time':50,'jflatbad':100,'elevator':50};const names={'toto-nippo':txt('東都日報','THE TOTO DAILY NEWS'),'sana-search':'SANA SEARCH','sana-radio':'SANA RADIO','sana-time':'SANA TIME SERVICE',jflatbad:'JFLATBAD','elevator':txt('エターナルエレベーター','ETERNAL ELEVATOR')};
+  const txt=(ja,en)=>root.dataset.language==='en'?en:ja;const vals={'toto-nippo':100,'sana-search':100,'sana-radio':100,'sana-time':50,'jflatbad':100,'elevator':50,'broken-ai':50};const names={'toto-nippo':txt('東都日報','THE TOTO DAILY NEWS'),'sana-search':'SANA SEARCH','sana-radio':'SANA RADIO','sana-time':'SANA TIME SERVICE',jflatbad:'JFLATBAD','elevator':txt('エターナルエレベーター','ETERNAL ELEVATOR'),'broken-ai':'BROKEN AI'};
   fetch('/api/admiral/stats',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(data=>{
     if(!data.configured)throw Error('UNCONFIGURED');const counts=data.counts||{};let total=0,rev=0,leader='',max=-1;
     Object.keys(vals).forEach(id=>{const n=Number(counts[id]||0);total+=n;rev+=n*vals[id];if(n>max){max=n;leader=id}});
