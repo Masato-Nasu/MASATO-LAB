@@ -2958,7 +2958,7 @@
     {
       "number": 131,
       "id": "SE-000131",
-      "revision": 1,
+      "revision": 2,
       "title": "nehoro te tsusekanro",
       "body": "nehoro na itaro mu ruesasase itakali nbuburo core.\n\ntsutafuaro no nehoro na tsusekanro le ruganatsuase. kunikinro ga nehoro mu kuhise te, deuro ya shiaro ga rugamase.",
       "references": [
@@ -2982,7 +2982,7 @@
     {
       "number": 132,
       "id": "SE-000132",
-      "revision": 1,
+      "revision": 2,
       "title": "mero te rikahiro",
       "body": "mero la na rikahiro mu rumetsuase imeutoli adna nbuburo ga ruase.\n\nrikahiro na mero no kuoiro no isuuli kumaaro la chitakaro mu rukutsuse. ikeshinro na sono kahenro mu unoro lo bukohase.",
       "references": [
@@ -3006,7 +3006,7 @@
     {
       "number": 133,
       "id": "SE-000133",
-      "revision": 1,
+      "revision": 2,
       "title": "mimiro te tooro",
       "body": "mimiro no tosoro no chitakaro na kikuro no udoshinro mu rumetsuase.\n\nudoshinro na isuuli kumaaro te tsumiaro no nasachili nehoro mu sukagouse. wagachiuro no kumaise-veta dakuro ga kugouse-vami mu ikeshinro lo ruetatsuse.",
       "references": [
@@ -3030,7 +3030,7 @@
     {
       "number": 134,
       "id": "SE-000134",
-      "revision": 1,
+      "revision": 2,
       "title": "uzoshinro te chiero",
       "body": "uzoshinro na kunikinro le rukidease-veta rokufuro core.\n\nmujichise kitoro la chiero mu dakuro lo sudashiose-vami, rugarohise kitoro la chiero mu rutokeuse. nbero na chiero ga rudomose no mu gusefuse.",
       "references": [
@@ -3054,7 +3054,7 @@
     {
       "number": 135,
       "id": "SE-000135",
-      "revision": 1,
+      "revision": 2,
       "title": "ihairo te kikuro",
       "body": "ihairo na nemuro no kanaro la ruase yusaro tsutafuaro no ikarawayali nkakiiro core.\n\nkikuro na rusurekawadaese-veta dakuro mu rutoase-vami, nasachili rokufuro lo kudotose. chiero na kosoro le kikuro kara sosanro mu rutokeuse.",
       "references": [
@@ -3074,6 +3074,126 @@
         }
       ],
       "section": "itaro no mukushise-vami"
+    },
+    {
+      "number": 136,
+      "id": "SE-000136",
+      "revision": 1,
+      "title": "padenro no kishinjuro",
+      "body": "padenro no kishinjuro na kuzokinro no nsero le padenro mu rukeuse.\n\nrukeuse-veta padenro kara ekoro ya kugaonro no kidenro no kahenro mu sudaritose.\n\nsono kahenro mu tooro la sudomose te, itoali shobaro no ekoro mu kukise tokoaro ga rukidease.",
+      "references": [
+        "SE-000040",
+        "SE-000065",
+        "SE-000133"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-136.svg",
+          "caption_sana": "kishinjuro te tooro mu sudase nbuburo",
+          "labels": [
+            "kuzokinro no nsero",
+            "padenro",
+            "tooro"
+          ]
+        }
+      ],
+      "section": "kugakaro te tsujugiro"
+    },
+    {
+      "number": 137,
+      "id": "SE-000137",
+      "revision": 1,
+      "title": "rikahiro no butsuro mu rukewase guudoro",
+      "body": "rikahiro na nasachili butsuro fote ruezokase tokoaro ga rukidease.\n\nnbuhanro dake rikahiro mu sutose migakaro la rikahiro no butsuro mu rukuose te, tsutafuaro no chimiro no faippo butsuro mu ruketsumise.\n\nioli-vani no butsuro mu rukuose-veni, tsutafuaro no chimiro la kutsuse-veta butsuro no zukaro mu ruberakuse.",
+      "references": [
+        "SE-000132",
+        "SE-000126",
+        "SE-000136"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-137.svg",
+          "caption_sana": "rikahiro no chimiro te butsuro mu ruezokase chiusoro",
+          "labels": [
+            "rikahiro",
+            "migakaro",
+            "chiusoro"
+          ]
+        }
+      ],
+      "section": "kugakaro te tsujugiro"
+    },
+    {
+      "number": 138,
+      "id": "SE-000138",
+      "revision": 1,
+      "title": "rurenahase-veta butsuro mu ruberakuse ikakiro",
+      "body": "nitaro no shakyukenro ga kugakirishiuryoro mu tomo2ro la ruegakanse-veta kukaali no ikakiro core.\n\ntsutafuaro no butsuro mu rurenahase-veta shobaro la bukohase-vami, rezoresoaro no kahenro mu kurokise.\n\ntsutafuaro no kurokiro mu detoane ruberakuse. itoali shobaro lo ekoro mu rukuose ikakiro nu core.",
+      "references": [
+        "SE-000137",
+        "SE-000136",
+        "SE-000090"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-138.svg",
+          "caption_sana": "tsutafuaro no kusokanro chiusoro te kurokiro",
+          "labels": [
+            "butsuro",
+            "kusokanro",
+            "kurokiro"
+          ]
+        }
+      ],
+      "section": "kugakaro te tsujugiro"
+    },
+    {
+      "number": 139,
+      "id": "SE-000139",
+      "revision": 1,
+      "title": "iramiro no nkeujoro mu ruberashise ikakiro",
+      "body": "nitaro le ruegakanse-vapa-veta kukaali no imetsuharo core.\n\niramiro la sukoose-vaya togokidero mu buraese-vami, mairo no nkeujoro mu ruekaase-veni rususanikese.\n\nrunatokose kakero mu ruberakuse-veni mairo no udoukoro mu buraese. nsaikero no kakero ga zuranakane rukooase fawake.",
+      "references": [
+        "SE-000138",
+        "SE-000046",
+        "SE-000090"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-139.svg",
+          "caption_sana": "iramiro no nkeujoro mu ruberashise chiusoro",
+          "labels": [
+            "iramiro",
+            "nkeujoro",
+            "nsaikero"
+          ]
+        }
+      ],
+      "section": "kugakaro te tsujugiro"
+    },
+    {
+      "number": 140,
+      "id": "SE-000140",
+      "revision": 1,
+      "title": "kitoro no chimiro mu surushise ikakiro",
+      "body": "nitaro no ruase ruegakanse-vami hadene, butsuro no itaujoro mo rusukusokanse uhouhoro no kutasenro mo, jinaoli kokaro no nkeujoro kara rumakise.\n\nkono kukaali no ikakiro na, butsuro no itaujoro te kusokanro no kutasenro mu tsutohiro no iganali zuro la surushise.\n\nkore na tsutohiro no takaegakanro core-vami, nkejiro le rumekashitase-vapa-veta fomonai.",
+      "references": [
+        "SE-000139",
+        "SE-000138",
+        "SE-000035"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-140.svg",
+          "caption_sana": "shiuryoro no itaujoro te kutasenro mu surushise zuro",
+          "labels": [
+            "butsuro",
+            "kusokanro",
+            "kutasenro"
+          ]
+        }
+      ],
+      "section": "kugakaro te tsujugiro"
     }
   ]
 }
