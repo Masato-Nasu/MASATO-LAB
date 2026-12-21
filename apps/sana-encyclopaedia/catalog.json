@@ -2954,6 +2954,126 @@
         }
       ],
       "section": "nitaro no ruberashise guudoro"
+    },
+    {
+      "number": 131,
+      "id": "SE-000131",
+      "revision": 1,
+      "title": "nehoro te tsusekanro",
+      "body": "nehoro na itaro mu ruesasase itakali nbuburo core.\n\ntsutafuaro no nehoro na tsusekanro le ruganatsuase. kunikinro ga nehoro mu kuhise te, deuro ya shiaro ga rugamase.",
+      "references": [
+        "SE-000024",
+        "SE-000023",
+        "SE-000025"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-131.svg",
+          "caption_sana": "nshizenro no nehoro te tsusekanro",
+          "labels": [
+            "nehoro",
+            "tsusekanro",
+            "kunikinro"
+          ]
+        }
+      ],
+      "section": "itaro no mukushise-vami"
+    },
+    {
+      "number": 132,
+      "id": "SE-000132",
+      "revision": 1,
+      "title": "mero te rikahiro",
+      "body": "mero la na rikahiro mu rumetsuase imeutoli adna nbuburo ga ruase.\n\nrikahiro na mero no kuoiro no isuuli kumaaro la chitakaro mu rukutsuse. ikeshinro na sono kahenro mu unoro lo bukohase.",
+      "references": [
+        "SE-000023",
+        "SE-000022",
+        "SE-000126"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-132.svg",
+          "caption_sana": "mero no nmedanro te rikahiro no chimiro",
+          "labels": [
+            "mero",
+            "rikahiro",
+            "ikeshinro"
+          ]
+        }
+      ],
+      "section": "itaro no mukushise-vami"
+    },
+    {
+      "number": 133,
+      "id": "SE-000133",
+      "revision": 1,
+      "title": "mimiro te tooro",
+      "body": "mimiro no tosoro no chitakaro na kikuro no udoshinro mu rumetsuase.\n\nudoshinro na isuuli kumaaro te tsumiaro no nasachili nehoro mu sukagouse. wagachiuro no kumaise-veta dakuro ga kugouse-vami mu ikeshinro lo ruetatsuse.",
+      "references": [
+        "SE-000040",
+        "SE-000065",
+        "SE-000131"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-133.svg",
+          "caption_sana": "mimiro no nmedanro te tsumiaro no nehoro",
+          "labels": [
+            "mimiro",
+            "kumaaro",
+            "nehoro"
+          ]
+        }
+      ],
+      "section": "itaro no mukushise-vami"
+    },
+    {
+      "number": 134,
+      "id": "SE-000134",
+      "revision": 1,
+      "title": "uzoshinro te chiero",
+      "body": "uzoshinro na kunikinro le rukidease-veta rokufuro core.\n\nmujichise kitoro la chiero mu dakuro lo sudashiose-vami, rugarohise kitoro la chiero mu rutokeuse. nbero na chiero ga rudomose no mu gusefuse.",
+      "references": [
+        "SE-000024",
+        "SE-000135",
+        "SE-000131"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-134.svg",
+          "caption_sana": "uzoshinro no nmedanro te chiero no chimiro",
+          "labels": [
+            "uzoshinro",
+            "chiero",
+            "nbero"
+          ]
+        }
+      ],
+      "section": "itaro no mukushise-vami"
+    },
+    {
+      "number": 135,
+      "id": "SE-000135",
+      "revision": 1,
+      "title": "ihairo te kikuro",
+      "body": "ihairo na nemuro no kanaro la ruase yusaro tsutafuaro no ikarawayali nkakiiro core.\n\nkikuro na rusurekawadaese-veta dakuro mu rutoase-vami, nasachili rokufuro lo kudotose. chiero na kosoro le kikuro kara sosanro mu rutokeuse.",
+      "references": [
+        "SE-000024",
+        "SE-000134",
+        "SE-000129"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-135.svg",
+          "caption_sana": "ihairo no daero te nasachili rokufuro",
+          "labels": [
+            "ihairo",
+            "kikuro",
+            "dakuro"
+          ]
+        }
+      ],
+      "section": "itaro no mukushise-vami"
     }
   ]
 }
