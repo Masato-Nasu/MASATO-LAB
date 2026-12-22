@@ -6,6 +6,7 @@ import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {judge, loadWords, RULE} from '../apps/sana-vision/core.js';
 import {SANA_FONT} from '../apps/sana-vision/glyphs.js';
+import {ensureSanaVision} from '../functions/_sana-vision.js';
 const app = new URL('../apps/sana-vision/', import.meta.url);
 const read = path => readFileSync(new URL(path, app));
 const text = path => read(path).toString();
@@ -70,4 +71,14 @@ test('SANA VISION stays on the device and uses its own caches', () => {
   assert.equal(sw.match(/KEEP = MODEL \+ '([^']+)'/)[1], manifest.version);
   assert.ok(text('worker.js').includes(`'sana-vision-model-${manifest.version}'`));
   assert.doesNotMatch(text('index.html'), /<script(?![^>]*src=)|\son\w+=|style="/);
+});
+test('SANA VISION is listed once in Tools and keeps what the editor saved', () => {
+  const added = ensureSanaVision({tools: [{title: 'X', slug: 'x'}]});
+  assert.equal(added.tools.length, 2);
+  assert.equal(added.tools[1].appUrl, 'https://masato-lab.pages.dev/apps/sana-vision/');
+  const kept = ensureSanaVision({tools: [{...added.tools[1], toolsPlacement: 'other', image: '/mine.png'}]});
+  assert.equal(kept.tools.length, 1);
+  assert.equal(kept.tools[0].toolsPlacement, 'other');
+  assert.equal(kept.tools[0].image, '/mine.png');
+  assert.equal(ensureSanaVision(null), null);
 });

@@ -1,6 +1,7 @@
 import {ensureZic} from '../_zic.js';
 import {safeLink} from '../../lib/safe-link.mjs';
 import {ensureSanaTime} from '../_sana-time.js';
+import {ensureSanaVision} from '../_sana-vision.js';
 import {ensureSanaSearch} from '../_sana-search.js';
 import {ensureElevator} from '../_elevator.js';
 import {ensureSequenceMicroscope} from '../_sequence-microscope.js';
@@ -187,7 +188,7 @@ export async function onRequestGet(context) {
 
   data = ensureOmikuji(data);
   data = ensureSequenceMicroscope(data);
-  data = ensureSanaTime(ensureSanaSearch(ensureElevator(data)));
+  data = ensureSanaVision(ensureSanaTime(ensureSanaSearch(ensureElevator(data))));
   data = ensurePhiCode(ensureAdmiralIndustries(ensureSanaRadio(ensureUnnecessaryBeing(ensureTotoNippo(data)))));
   data = ensureAppIntroPages(data);
   data = ensureZic(data || {});
