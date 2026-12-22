@@ -76,9 +76,10 @@ test('SANA VISION is listed once in Tools and keeps what the editor saved', () =
   const added = ensureSanaVision({tools: [{title: 'X', slug: 'x'}]});
   assert.equal(added.tools.length, 2);
   assert.equal(added.tools[1].appUrl, 'https://masato-lab.pages.dev/apps/sana-vision/');
-  const kept = ensureSanaVision({tools: [{...added.tools[1], toolsPlacement: 'other', image: '/mine.png'}]});
+  const kept = ensureSanaVision({tools: [{...added.tools[1], toolsPlacement: 'main', image: '/mine.png'}]});
   assert.equal(kept.tools.length, 1);
-  assert.equal(kept.tools[0].toolsPlacement, 'other');
+  assert.equal(added.tools[1].toolsPlacement, 'other');
+  assert.equal(kept.tools[0].toolsPlacement, 'main');
   assert.equal(kept.tools[0].image, '/mine.png');
   assert.equal(ensureSanaVision(null), null);
 });

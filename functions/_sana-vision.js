@@ -15,7 +15,7 @@ const entry = {
   image: '/apps/sana-vision/card.svg', imageRatio: '16:10', imageFit: 'contain',
   appUrl: 'https://masato-lab.pages.dev/apps/sana-vision/',
   repoUrl: 'https://github.com/Masato-Nasu/MASATO-LAB/tree/main/apps/sana-vision',
-  category: 'language-learning', platform: 'web', platforms: ['web', 'ai'], toolsPlacement: 'main',
+  category: 'language-learning', platform: 'web', platforms: ['web', 'ai'], toolsPlacement: 'other', toolsPlacementEdited: true,
   tags: ['SANA', '6SEG', 'CAMERA', 'PWA']
 };
 // 編集画面で保存された内容(掲載先・画像など)を優先し、未登録のときだけ追加する。
