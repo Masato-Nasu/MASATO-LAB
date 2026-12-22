@@ -1,5 +1,5 @@
 // アプリ本体だけを扱う。認識モデルはworker.jsが別の保存領域で管理し、アプリ更新時に再取得させない。
-const PREFIX = 'sana-vision-shell-', CACHE = PREFIX + '0.1.0';
+const PREFIX = 'sana-vision-shell-', CACHE = PREFIX + '0.2.0';
 const MODEL = 'sana-vision-model-', KEEP = MODEL + 'tinyclip-45m-int8-1';
 const root = new URL('./', self.registration.scope).href;
 const files = ['', 'about.html', 'style.css', 'app.js', 'worker.js', 'core.js', 'image.js', 'glyphs.js', 'manifest.webmanifest',

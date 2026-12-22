@@ -1,93 +1,81 @@
 import {renderGlyphs, renderBlank} from './glyphs.js';
-import {toInputs, toSquare} from './image.js';
+import {toInputs, toSquare, centre} from './image.js';
 const $ = id => document.getElementById(id);
 const ja = /^ja/i.test(navigator.language || 'ja');
 const TEXT = ja ? {
-  begin: 'カメラを起動', size: '初回のみ約65MBを読み込みます。以後はオフラインで使えます。',
-  loading: '読み込み中', preparing: '準備中', aim: '物を枠に入れて撮影', looking: '認識中',
-  sure: '', candidates: '候補(確定できません)', chosen: '候補から選択', unknown: '認識できません',
-  hint: '物をひとつ、枠いっぱいに写してください。', missing: 'SANA辞書に未収録', none: '未収録',
-  shoot: '撮影', again: '撮り直す', pick: '写真を選ぶ', about: 'このアプリについて',
-  denied: 'カメラを使えません。ブラウザの設定で許可するか、写真を選んでください。',
-  failed: '読み込めませんでした。通信を確認して、もう一度押してください。', retry: 'もう一度読み込む',
-  broken: '画像を処理できませんでした。別の写真でお試しください。'
+  size: '初回のみ約65MBを読み込みます', aim: '物を写してください', looking: '認識中', preparing: '準備中', loading: '読み込み中',
+  unknown: '認識できません', missing: 'SANA辞書に未収録', denied: 'カメラを使えません。写真を選んでください',
+  failed: '読み込めません。通信を確認してください', broken: 'この画像は処理できません'
 } : {
-  begin: 'Start camera', size: 'Loads about 65 MB the first time, then works offline.',
-  loading: 'Loading', preparing: 'Preparing', aim: 'Frame an object and shoot', looking: 'Looking',
-  sure: '', candidates: 'Candidates (not certain)', chosen: 'Chosen from candidates', unknown: 'Not recognized',
-  hint: 'Fill the frame with a single object.', missing: 'Not in the SANA dictionary', none: 'no SANA word',
-  shoot: 'Shoot', again: 'Retake', pick: 'Choose a photo', about: 'About this app',
-  denied: 'The camera is unavailable. Allow it in browser settings, or choose a photo.',
-  failed: 'Loading failed. Check the connection and press again.', retry: 'Load again',
-  broken: 'This image could not be processed. Try another photo.'
+  size: 'Loads about 65 MB the first time', aim: 'Frame an object', looking: 'Looking', preparing: 'Preparing', loading: 'Loading',
+  unknown: 'Not recognized', missing: 'Not in the SANA dictionary', denied: 'No camera. Select a photo instead',
+  failed: 'Loading failed. Check the connection', broken: 'This image could not be processed'
 };
 document.documentElement.lang = ja ? 'ja' : 'en';
-for (const element of document.querySelectorAll('[data-t]')) element.textContent = TEXT[element.dataset.t];
-for (const element of document.querySelectorAll('[data-label]')) element.setAttribute('aria-label', TEXT[element.dataset.label]);
 
-const video = $('video'), shot = $('shot');
-let worker, ready = false, loading = false, stream = null, pending = null, turn = 0, view = 'intro';
+const video = $('video'), shot = $('shot'), segments = [...$('cell').children];
+let worker, ready = false, loading = false, failed = false, stream = null, pending = null, turn = 0, view = 'intro';
 
+const status = text => { $('line').hidden = false; $('line').textContent = text; };
 function show(next) {
-  view = next;
-  document.body.dataset.view = next;
-  $('shutter').setAttribute('aria-label', next === 'live' ? TEXT.shoot : TEXT.again);
-  $('shutter').disabled = next === 'looking' || next === 'intro' || (next === 'live' && !stream);
+  view = document.body.dataset.view = next;
+  const label = failed ? 'RETRY' : {intro: 'START CAMERA', live: 'SHOOT', looking: 'SHOOT', nocamera: 'START CAMERA'}[next] || 'RETAKE';
+  $('shoot').textContent = label;
+  $('tap').setAttribute('aria-label', label);
+  $('shoot').disabled = $('tap').disabled = next === 'looking' && !failed;
 }
-const status = text => { $('status').textContent = text; };
+// 読み込みの進み具合を、照準の6本の線が1本ずつ点くことで示す。
+function progress(part) {
+  if (part === null) { delete document.body.dataset.load; segments.forEach(line => line.classList.remove('lit')); return; }
+  document.body.dataset.load = '';
+  [0, 2, 4, 5, 3, 1].forEach((at, i) => segments[at].classList.toggle('lit', part * 6 >= i + 1));
+}
+const pair = word => `${word.ja} / ${word.en.toUpperCase()}`;
 function clearWords() {
   renderBlank($('glyphs'));
-  for (const id of ['roman', 'ja', 'yomi', 'en']) $(id).textContent = '';
+  $('roman').textContent = '';
   $('choices').replaceChildren();
 }
-function showWord(word) {
+// 確かなら点灯、不確かなら薄く。人が候補を選べば点灯する。
+function showSana(word, sure) {
+  document.body.dataset.sure = sure ? 'yes' : 'no';
   if (word.sana) renderGlyphs($('glyphs'), word.sana); else renderBlank($('glyphs'));
   $('roman').textContent = word.sana || TEXT.missing;
-  $('roman').classList.toggle('missing', !word.sana);
-  $('ja').textContent = word.ja;
-  $('yomi').textContent = word.yomi || '';
-  $('en').textContent = word.en;
 }
 function showResult({state, candidates}) {
-  show('result');
-  if (state === 'unknown') { clearWords(); status(''); $('ja').textContent = TEXT.unknown; $('yomi').textContent = TEXT.hint; return; }
-  if (state === 'sure') { status(TEXT.sure); showWord(candidates[0]); return; }
   clearWords();
-  status(TEXT.candidates);
-  $('choices').replaceChildren(...candidates.map(word => {
-    const item = document.createElement('li'), button = document.createElement('button');
-    const spans = [word.ja, word.en, word.sana || TEXT.none].map((text, i) => {
-      const span = document.createElement('span');
-      span.textContent = text; span.className = ['c-ja', 'c-en', 'c-sana'][i];
-      return span;
-    });
+  show('result');
+  if (state === 'unknown') { status(TEXT.unknown); return; }
+  showSana(candidates[0], state === 'sure');
+  status(pair(candidates[0]));
+  if (state === 'sure') return;
+  $('line').hidden = true;
+  $('choices').replaceChildren(...candidates.map((word, i) => {
+    const button = document.createElement('button');
     button.type = 'button';
-    button.append(...spans);
-    button.onclick = () => {
-      for (const other of $('choices').querySelectorAll('button')) other.setAttribute('aria-pressed', String(other === button));
-      showWord(word);
-      status(TEXT.chosen);
-    };
-    button.setAttribute('aria-pressed', 'false');
-    item.append(button);
-    return item;
+    button.className = 'box';
+    button.textContent = `${pair(word)} ?`;
+    button.onclick = () => { showSana(word, true); status(pair(word)); $('choices').replaceChildren(); $('shoot').focus({preventScroll: true}); };
+    return button;
   }));
 }
+function broken() { clearWords(); show('result'); status(TEXT.broken); }
 function startModel() {
   if (ready || loading) return;
-  loading = true;
-  $('retry').hidden = true;
-  $('meter').hidden = false;
+  loading = true; failed = false;
+  progress(0);
   worker?.terminate();
   worker = new Worker('./worker.js', {type: 'module'});
+  const waiting = () => view === 'live' || view === 'looking';
   worker.onmessage = ({data}) => {
+    if (failed) return;
     if (data.type === 'progress') {
-      $('meter').value = data.loaded / data.total;
-      if (view === 'live' || view === 'looking') status(`${TEXT.loading} ${Math.floor(100 * data.loaded / data.total)}%`);
-    } else if (data.type === 'preparing') { if (view === 'live' || view === 'looking') status(TEXT.preparing); }
+      progress(data.loaded / data.total);
+      if (waiting()) status(`${TEXT.loading} ${Math.floor(100 * data.loaded / data.total)}%`);
+    } else if (data.type === 'preparing') { if (waiting()) status(TEXT.preparing); }
     else if (data.type === 'ready') {
       ready = true; loading = false;
-      $('meter').hidden = true;
+      progress(null);
       document.body.dataset.timing = JSON.stringify(data.timing);
       if (pending) { status(TEXT.looking); send(); }
       else if (view === 'live') status(TEXT.aim);
@@ -96,18 +84,18 @@ function startModel() {
       showResult(data);
     } else if (data.type === 'error') {
       if (data.phase === 'start') modelFailed();
-      else if (data.id === turn) { show('result'); status(TEXT.broken); }
+      else if (data.id === turn) broken();
     }
   };
   worker.onerror = event => { event.preventDefault(); if (!ready) modelFailed(); };
   worker.postMessage({type: 'start'});
 }
 function modelFailed() {
-  loading = false;
-  $('meter').hidden = true;
-  $('retry').hidden = false;
+  loading = false; failed = true;
+  worker.terminate();
+  progress(null);
+  show(view);
   status(TEXT.failed);
-  if (view === 'looking') { pending = null; show(stream ? 'live' : 'result'); }
 }
 function send() {
   const inputs = pending;
@@ -116,13 +104,13 @@ function send() {
 }
 function look(source, width, height) {
   turn++;
-  const square = toSquare(source, width, height);
+  const square = toSquare(source, centre(width, height));
   shot.width = shot.height = square.width;
   shot.getContext('2d').drawImage(square, 0, 0);
   clearWords();
-  show('looking');
   pending = toInputs(square);
   square.width = square.height = 0;
+  show('looking');
   if (ready) { status(TEXT.looking); send(); } else startModel();
 }
 function closeCamera() { stream?.getTracks().forEach(track => track.stop()); stream = null; video.srcObject = null; }
@@ -130,28 +118,25 @@ async function openCamera() {
   try {
     if (!stream || stream.getTracks().some(track => track.readyState === 'ended')) {
       closeCamera();
-      stream = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: 'environment'}, width: {ideal: 1280}, height: {ideal: 1280}}});
+      stream = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: 'environment'}, width: {ideal: 1920}, height: {ideal: 1080}}});
       video.srcObject = stream;
       await video.play();
     }
     show('live');
-    if (ready) status(TEXT.aim);
+    status(ready ? TEXT.aim : TEXT.loading);
   } catch {
     closeCamera();
     show('nocamera');
     status(TEXT.denied);
   }
 }
-async function live() {
+$('tap').onclick = $('shoot').onclick = () => {
+  if (failed) { startModel(); show(view); if (view !== 'intro') status(TEXT.loading); return; }
+  if (view === 'live') { if (video.videoWidth) look(video, video.videoWidth, video.videoHeight); return; }
   turn++;
   clearWords();
-  await openCamera();
-}
-$('begin').onclick = () => { startModel(); live(); };
-$('retry').onclick = startModel;
-$('shutter').onclick = () => {
-  if (view === 'live') { if (video.videoWidth) look(video, video.videoWidth, video.videoHeight); }
-  else live();
+  startModel();
+  openCamera();
 };
 $('file').onchange = async event => {
   const file = event.target.files[0];
@@ -163,7 +148,7 @@ $('file').onchange = async event => {
     image.src = url;
     await image.decode();
     look(image, image.naturalWidth, image.naturalHeight);
-  } catch { clearWords(); show('result'); status(TEXT.broken); }
+  } catch { broken(); }
   finally { URL.revokeObjectURL(url); }
 };
 // 画面を離れたらカメラを止め、戻ったら再開する。
@@ -173,4 +158,5 @@ document.addEventListener('visibilitychange', () => {
 });
 clearWords();
 show('intro');
+status(TEXT.size);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js', {updateViaCache: 'none'}).catch(() => {});

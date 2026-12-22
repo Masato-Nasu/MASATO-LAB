@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SANA VISION</title>
 <meta name="description" content="物を撮影すると、その名前をサナ語・日本語・英語で表示します。APIキー不要、認識は端末の中だけで行います。">
-<meta name="theme-color" content="#c6cec8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0e1a1d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="SANA VISION">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
@@ -16,29 +16,23 @@
 </head>
 <body data-view="intro">
 <main>
-  <section class="frame">
+  <button id="tap" type="button">
     <video id="video" playsinline muted></video>
     <canvas id="shot" width="1" height="1"></canvas>
-    <div class="intro">
-      <h1>SANA VISION</h1>
-      <button id="begin" type="button" data-t="begin"></button>
-      <p data-t="size"></p>
-    </div>
-  </section>
-  <section class="panel">
-    <p class="status"><span id="status" role="status"></span><progress id="meter" max="1" value="0" hidden></progress><button id="retry" type="button" data-t="retry" hidden></button></p>
-    <div class="result" aria-live="polite">
-      <div id="glyphs" role="img"></div>
-      <p id="roman"></p>
-      <p class="names"><span lang="ja"><b id="ja"></b><small id="yomi"></small></span><span id="en" lang="en"></span></p>
-    </div>
-    <ul id="choices"></ul>
-  </section>
-  <nav>
-    <label class="side" for="file"><input id="file" type="file" accept="image/*" data-label="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4"/></svg></label>
-    <button id="shutter" type="button"></button>
-    <a class="side" href="./about.html" data-label="about"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v6M12 7v.5"/><circle cx="12" cy="12" r="9"/></svg></a>
-  </nav>
+    <svg id="cell" viewBox="0 0 100 100" aria-hidden="true">
+      <path d="M31 24H69"/><path d="M24 24L49 49"/><path d="M76 24L51 49"/>
+      <path d="M24 76L49 51"/><path d="M76 76L51 51"/><path d="M31 76H69"/>
+    </svg>
+  </button>
+  <div class="stack">
+    <h1>SANA VISION</h1>
+    <div class="box sana" aria-live="polite"><div id="glyphs" role="img"></div><p id="roman"></p></div>
+    <p class="box" id="line" role="status"></p>
+    <div id="choices"></div>
+    <button class="box" id="shoot" type="button"></button>
+    <label class="box pick" for="file">SELECT PHOTO<input id="file" type="file" accept="image/*"></label>
+    <a href="./about.html">ABOUT</a>
+  </div>
 </main>
 <script type="module" src="./app.js"></script>
 </body>

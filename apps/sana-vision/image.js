@@ -33,13 +33,17 @@ export function toInputs(square) {
   const side = square.width, inner = Math.round(side * 0.7), offset = (side - inner) / 2;
   return [tensor(shrink(square, 0, 0, side)), tensor(shrink(square, offset, offset, inner))];
 }
-// 画面の枠と同じ中央の正方形を切り出す。写真は最大1024pxに抑えてメモリを守る。
-export function toSquare(source, width, height, limit = 1024) {
-  const side = Math.min(width, height), size = Math.min(side, limit);
+// 画面の正方形と同じ範囲を切り出す。最大1024pxに抑えてメモリを守る。
+export function toSquare(source, region, limit = 1024) {
+  const size = Math.min(Math.round(region.side), limit);
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = size;
   const ctx = canvas.getContext('2d');
   ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(source, (width - side) / 2, (height - side) / 2, side, side, 0, 0, size, size);
+  ctx.drawImage(source, region.x, region.y, region.side, region.side, 0, 0, size, size);
   return canvas;
+}
+export function centre(width, height) {
+  const side = Math.min(width, height);
+  return {x: (width - side) / 2, y: (height - side) / 2, side};
 }
