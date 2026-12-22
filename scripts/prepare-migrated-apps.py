@@ -12,6 +12,11 @@ SOURCES = (
     ("double-qr", "DOUBLE-QR", "51b92e8b890f9bd99bf2c6b411098cc54ba63ba9", "dist"),
 )
 
+def correct_letterform(root):
+    """百科事典の新しいページが旧字形で届いても、公開時には正しい6SEGの字形にする。直し済みのページは変わらない。"""
+    subprocess.run(["node", str(Path(__file__).with_name("six-segment-letterform.mjs")),
+                    str(root / "apps/sana-encyclopaedia")], check=True)
+
 def prepare(root):
     for slug, repo, revision, directory in SOURCES:
         dest = root / "apps" / slug
@@ -44,4 +49,6 @@ def prepare(root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("staging_directory", type=Path)
-    prepare(parser.parse_args().staging_directory)
+    staging = parser.parse_args().staging_directory
+    prepare(staging)
+    correct_letterform(staging)

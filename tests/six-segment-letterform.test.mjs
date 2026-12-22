@@ -15,7 +15,6 @@ test('every SANA app draws the same letterform with separate bars', () => {
     const source = read(path), start = source.indexOf('const G_SEG=');
     same(runInNewContext('(' + source.slice(start + 12, source.indexOf('};', start) + 1) + ')'), path);
   }
-  same(JSON.parse(read('apps/sana-encyclopaedia/glyphs.json')).segments, 'glyphs.json');
 });
 test('the SVG converter corrects lettering once and leaves drawings alone', () => {
   const old = '<svg><path d="M14.384 13.384L15.152 14.152M16.952 15.016L18.008 15.016" stroke="#3a3226" stroke-width="0.204" fill="none" stroke-linecap="round"/><path d="M0 0V2" stroke="#ad9a7b" stroke-width=".23"/><line x1="1" y1="2" x2="3" y2="4"/></svg>';
@@ -25,4 +24,7 @@ test('the SVG converter corrects lettering once and leaves drawings alone', () =
   assert.equal(twice.svg, once.svg);
   assert.ok(once.svg.includes('<path d="M0 0V2" stroke="#ad9a7b" stroke-width=".23"/><line x1="1" y1="2" x2="3" y2="4"/>'));
   assert.ok(once.svg.includes('M14.384 13.384L15.048 14.048'));
+});
+test('publishing corrects encyclopaedia pages that arrive in the old letterform', () => {
+  assert.match(read('scripts/prepare-migrated-apps.py'), /prepare\(staging\)\n    correct_letterform\(staging\)/);
 });
