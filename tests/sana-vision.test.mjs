@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {judge, loadWords, RULE} from '../apps/sana-vision/core.js';
-import {SANA_FONT} from '../apps/sana-vision/glyphs.js';
+import {SANA_FONT, SEG, STROKE} from '../apps/sana-vision/glyphs.js';
 import {ensureSanaVision} from '../functions/_sana-vision.js';
 const app = new URL('../apps/sana-vision/', import.meta.url);
 const read = path => readFileSync(new URL(path, app));
@@ -81,4 +81,10 @@ test('SANA VISION is listed once in Tools and keeps what the editor saved', () =
   assert.equal(kept.tools[0].toolsPlacement, 'other');
   assert.equal(kept.tools[0].image, '/mine.png');
   assert.equal(ensureSanaVision(null), null);
+});
+test('SANA VISION draws six separate bars that never touch', () => {
+  const points = ([x1, y1, x2, y2]) => Array.from({length: 101}, (_, i) => [x1 + (x2 - x1) * i / 100, y1 + (y2 - y1) * i / 100]);
+  const bars = Object.values(SEG).map(points);
+  for (let a = 0; a < 6; a++) for (let b = a + 1; b < 6; b++)
+    assert.ok(Math.min(...bars[a].flatMap(p => bars[b].map(q => Math.hypot(p[0] - q[0], p[1] - q[1])))) > STROKE + 5);
 });

@@ -9,7 +9,7 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #tap{display:block;position:relative;width:100%;aspect-ratio:1;padding:0;border:0;border-radius:8px;overflow:hidden;background:#111;cursor:pointer}
 #video,#shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;visibility:hidden}
 [data-view=live] #video,[data-view=looking] #shot,[data-view=result] #shot{visibility:visible}
-#cell{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;opacity:0;transition:opacity .25s}
+#cell{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#fff;stroke-width:6.24;stroke-linecap:round;opacity:0;transition:opacity .25s}
 [data-view=intro] #cell,[data-view=nocamera] #cell,[data-view=looking] #cell,[data-load] #cell{opacity:1}
 /* 読み込みの進み具合を、6本の線が1本ずつ点くことで示す */
 [data-load] #cell path{opacity:.16}
@@ -32,11 +32,11 @@ button.box:disabled{color:#777;background:#111;cursor:default}
 .sana{min-height:92px;padding:13px 14px 8px;align-content:center;gap:4px}
 #glyphs{container-type:inline-size;width:100%;min-height:52px;display:grid;align-content:center;gap:4px}
 #glyphs span{display:flex;justify-content:center}
-#glyphs svg{width:min(52px,calc(100cqw/var(--n)));aspect-ratio:1;overflow:visible}
-#glyphs line{stroke:#fff;stroke-width:9;stroke-linecap:round}
-#glyphs .off{stroke:#262626}
+#glyphs svg{width:min(62px,calc(100cqw/var(--n)));aspect-ratio:138/116;overflow:visible}
+#glyphs line{stroke:#fff;stroke-width:12;stroke-linecap:round}
+#glyphs .off{stroke:#303030}
 #glyphs .on{animation:light .1s calc(var(--i)*40ms) both steps(2)}
-@keyframes light{from{stroke:#262626}}
+@keyframes light{from{stroke:#303030}}
 [data-sure=no] #glyphs .on{stroke:#7d7d7d;animation:none}
 #roman{font-size:13px;min-height:1.4em;color:#a6a6a6}
 .stack>a{justify-self:center;padding:12px 20px;font-size:13px;color:#a6a6a6;text-decoration:none}

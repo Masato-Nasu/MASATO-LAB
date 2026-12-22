@@ -1,5 +1,7 @@
-// 6SEG alphabet-v3。字形はSANA LANGUAGE本体と同一(tests/sana-vision.test.mjs で照合)。
-const SEG = {T:[28,16,72,16], UL:[16,16,48,48], UR:[84,16,52,48], LL:[16,84,48,52], LR:[84,84,52,52], B:[28,84,72,84]};
+// 6SEG alphabet-v3。どの線が点くかはSANA LANGUAGE本体と同一(tests/sana-vision.test.mjs で照合)。
+// 線の位置は作者の見本から実測。文字の幅と高さを100とし、太さ12の6本が互いに触れない。
+export const STROKE = 12;
+export const SEG = {T:[27.7,0,72.3,0], UL:[0,0,40.7,40.7], UR:[100,0,59.3,40.7], LL:[0,100,40.7,59.3], LR:[100,100,59.3,59.3], B:[27.7,100,72.3,100]};
 const ORDER = ['T','UL','UR','LL','LR','B'];
 export const SANA_FONT = {
   a:["T","UL","UR","LR"], b:["UL","LL","LR","B"], c:["T","UL","LL","B"], d:["T","UR","LR"],
@@ -18,7 +20,7 @@ const NS = 'http://www.w3.org/2000/svg';
 function glyph(ch, index) {
   const on = new Set(SANA_FONT[ch] || []);
   const svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('viewBox', '5 5 90 90');
+  svg.setAttribute('viewBox', '-19 -8 138 116');
   for (const name of ORDER) {
     const line = document.createElementNS(NS, 'line');
     ['x1','y1','x2','y2'].forEach((key, i) => line.setAttribute(key, SEG[name][i]));
