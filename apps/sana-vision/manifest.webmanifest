@@ -1,0 +1,11 @@
+{
+  "id": "./", "name": "SANA VISION", "short_name": "SANA VISION",
+  "description": "物を撮影すると、その名前をサナ語・日本語・英語で表示します。",
+  "lang": "ja", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "any",
+  "background_color": "#c6cec8", "theme_color": "#c6cec8",
+  "icons": [
+    {"src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "./icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

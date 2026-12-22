@@ -124,3 +124,15 @@
   Content-Type: application/wasm
 /apps/broken-ai/vendor/wllama-mt.wasm
   Content-Type: application/wasm
+
+# 認識はWebAssemblyで行う。COOP/COEPは複数スレッドでの高速化に必要。
+/apps/sana-vision/*
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(self), microphone=(), geolocation=()
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+/apps/sana-vision/sw.js
+  Cache-Control: no-cache
+/apps/sana-vision/
+  Cache-Control: no-cache

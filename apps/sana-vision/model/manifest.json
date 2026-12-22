@@ -1,0 +1,25 @@
+{
+ "version": "tinyclip-45m-int8-1",
+ "vision": [
+  {
+   "path": "model/vision-0.bin",
+   "bytes": 16958169,
+   "sha256": "8255c6385f9c6e6b7646752e1fb3acaed2f1a7193c4f5d2d3135832c16dc1bd3"
+  },
+  {
+   "path": "model/vision-1.bin",
+   "bytes": 16958169,
+   "sha256": "3e7f841d1fdfe3b8c6a06189d5ca6112497cc87d1c5bf8f7936830dc2d684783"
+  },
+  {
+   "path": "model/vision-2.bin",
+   "bytes": 16958168,
+   "sha256": "713f26280e4bb623a74baad266a628375d1ce384e2bac82dd98efb2830b27fa3"
+  }
+ ],
+ "runtime": {
+  "path": "ort/ort-wasm-simd-threaded.wasm",
+  "bytes": 14848852,
+  "sha256": "4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d"
+ }
+}

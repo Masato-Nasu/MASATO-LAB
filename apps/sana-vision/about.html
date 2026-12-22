@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SANA VISIONについて</title>
+<link rel="icon" href="./icons/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./style.css"></head><body><main class="doc">
+<h1>SANA VISIONについて</h1>
+<p>物を撮影すると、その名前をサナ語・日本語・英語で表示します。</p>
+<h2>使い方</h2>
+<p>物をひとつ、枠いっぱいに写して撮影します。確かな場合だけ名称を1つ表示し、迷った場合は候補を3つ、手がかりが足りない場合は「認識できません」と表示します。</p>
+<p>見分けられるのは、日用品・食べ物・乗り物・動植物など768種類です。それ以外の物は、似た別の名前が出ることがあります。食べられるか、安全かなどの判断には使わないでください。</p>
+<h2>写真の扱い</h2>
+<p>認識はこの端末の中だけで行います。写真は送信も保存もしません。APIキーは不要です。</p>
+<h2>サナ語について</h2>
+<p>サナ語は <a href="/apps/sana-language/">SANA LANGUAGE</a> v1.4.0-alpha.10 の辞書と変換結果をそのまま使っています。辞書にない語は、作り出さずに「未収録」と表示します。</p>
+<p>日本語語彙データの一部は、国立国語研究所『現代日本語書き言葉均衡コーパス』短単位語彙表 ver.1.0 を参照して作成した加工データです。</p>
+<h2>使用しているソフトウェア</h2>
+<p>画像認識モデル: TinyCLIP ViT-45M/32(LAION+YFCC-400M)。画像側だけを取り出し、8ビットに軽量化しています。</p>
+<pre>MIT License
+Copyright (c) Microsoft Corporation.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE
+
+=======================================================================================
+MIT license
+=======================================================================================
+- [CLIP](https://github.com/openai/CLIP)
+- [CoFi](https://github.com/princeton-nlp/CoFiPruning)
+- [OpenCLIP](https://github.com/mlfoundations/open_clip)
+
+=======================================================================================
+BSD-style license
+=======================================================================================
+- [PyTorch](https://github.com/pytorch/pytorch)</pre>
+<p>実行環境: ONNX Runtime Web 1.31.1</p>
+<pre>MIT License
+
+Copyright (c) Microsoft Corporation
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+<p><a href="./">SANA VISIONへ戻る</a></p>
+</main></body></html>

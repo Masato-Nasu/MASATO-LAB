@@ -1,0 +1,783 @@
+# EN | JA(候補を/で並べ、辞書にある最初の語を採用) | 追加の認識語
+## kitchen
+cup | コップ | drinking cup, glass of water
+mug | マグカップ/マグ | coffee mug
+coffee cup | コーヒーカップ | cup and saucer
+teacup | 湯飲み/湯呑み/湯呑 | japanese teacup
+plate | 皿 | dish
+bowl | ボウル | soup bowl, mixing bowl
+rice bowl | 茶碗 | japanese rice bowl
+chopsticks | 箸 | pair of chopsticks
+spoon | スプーン | wooden spoon
+fork | フォーク |
+kitchen knife | 包丁 | chef's knife
+knife | ナイフ | table knife, pocket knife
+cutting board | まな板/俎板/俎 | chopping board
+frying pan | フライパン | skillet
+pot | 鍋 | cooking pot, saucepan, wok
+kettle | 薬缶/やかん | electric kettle
+teapot | 急須/ティーポット | 
+ladle | お玉/御玉/杓子 | soup ladle
+spatula | へら/箆 | 
+whisk | 泡立て器 |
+grater | おろしがね | cheese grater
+strainer | ざる/笊 | colander, sieve
+rice cooker | 炊飯器 |
+microwave oven | 電子レンジ | microwave
+toaster | トースター | 
+oven | オーブン | 
+gas stove | ガスコンロ/焜炉/コンロ | stove burner, cooktop
+refrigerator | 冷蔵庫 | fridge
+dishwasher | 食器洗い機/食洗機 |
+blender | ミキサー | food blender
+coffee maker | コーヒーメーカー | espresso machine
+bottle | 瓶 | glass bottle
+plastic bottle | ペットボトル | water bottle
+can | 缶 | soda can, tin can, beer can
+wine bottle | ワイン | bottle of wine, wine
+wine glass | ワイングラス | 
+beer | ビール | glass of beer, beer bottle
+jar | 壺/壷 | clay pot, ceramic jar
+sake bottle | 徳利 | tokkuri
+earthenware pot | 土鍋 | japanese donabe
+thermos | 魔法瓶/水筒 | thermos flask
+lunch box | 弁当箱 | bento box container
+bento | 弁当 | japanese boxed lunch
+tray | 盆 | serving tray
+lid | 蓋 | 
+corkscrew | 栓抜き | bottle opener
+can opener | 缶切り |
+scale | 秤/はかり | kitchen scale, weighing scale
+measuring cup | 計量カップ |
+funnel | 漏斗/じょうご | 
+mortar and pestle | すり鉢/擂り鉢/擂鉢 | mortar
+napkin | ナプキン | paper napkin
+straw | ストロー | drinking straw
+toothpick | 爪楊枝/楊枝 |
+apron | エプロン | 
+aluminum foil | アルミホイル | 
+faucet | 蛇口 | water tap
+sink | シンク | kitchen sink
+washbasin | 洗面台 | bathroom sink
+## food
+apple | 林檎/りんご/リンゴ | red apple, green apple
+banana | バナナ |
+orange | オレンジ | orange fruit
+mandarin | 蜜柑/みかん/ミカン | tangerine, satsuma
+lemon | レモン | lime
+grape | 葡萄/ぶどう | bunch of grapes
+strawberry | 苺/いちご/イチゴ |
+peach | 桃 | nectarine
+pear | 梨 | 
+persimmon | 柿 |
+watermelon | 西瓜/すいか/スイカ | 
+melon | メロン | cantaloupe
+pineapple | パイナップル |
+kiwi | キウイ/キーウィ | kiwi fruit
+cherry | 桜ん坊 | cherries
+mango | マンゴー |
+avocado | アボカド |
+pomegranate | 石榴/柘榴/ざくろ |
+fig | イチジク |
+chestnut | 栗 |
+tomato | トマト |
+cucumber | 胡瓜/きゅうり/キュウリ |
+eggplant | 茄子/なす | aubergine
+carrot | 人参/にんじん |
+potato | ジャガ芋 | potatoes
+sweet potato | 薩摩芋/さつま芋/サツマイモ |
+onion | 玉葱/玉ねぎ/タマネギ |
+green onion | 葱/ねぎ/ネギ | leek
+garlic | 大蒜/にんにく/ニンニク | garlic bulb
+ginger | 生姜/しょうが | ginger root
+cabbage | キャベツ |
+lettuce | レタス |
+chinese cabbage | 白菜 | napa cabbage
+spinach | ほうれん草/菠薐草/ホウレンソウ |
+broccoli | ブロッコリー |
+cauliflower | カリフラワー |
+radish | 大根 | daikon radish
+bell pepper | ピーマン | green pepper, red bell pepper
+chili pepper | 唐辛子 | red hot chili
+corn | 玉蜀黍/とうもろこし/トウモロコシ | ear of corn
+pumpkin | 南瓜/かぼちゃ/カボチャ | squash
+mushroom | 茸/きのこ/キノコ | shiitake mushroom
+beans | 豆 | green beans, soybeans
+asparagus | アスパラガス |
+zucchini | ズッキーニ |
+artichoke | アーティチョーク/朝鮮薊 |
+lotus root | 蓮根/レンコン |
+bamboo shoot | 筍/竹の子 |
+egg | 卵/玉子 | chicken egg, carton of eggs
+fried egg | 目玉焼き |
+milk | 牛乳 | milk carton, bottle of milk
+cheese | チーズ |
+butter | バター |
+yogurt | ヨーグルト |
+bread | パン | loaf of bread, toast, baguette, bun
+croissant | クロワッサン |
+bagel | ベーグル |
+pretzel | プレッツェル |
+sandwich | サンドイッチ |
+hamburger | ハンバーガー | cheeseburger
+hot dog | ホットドッグ |
+pizza | ピザ |
+spaghetti | スパゲッティ/スパゲティ/パスタ | pasta
+ramen | ラーメン | bowl of ramen noodles
+udon noodles | 饂飩/うどん |
+soba noodles | 蕎麦/そば |
+rice | ご飯/御飯/飯 | bowl of cooked rice, steamed rice
+rice ball | おにぎり/お握り/御握り/握り飯 | onigiri
+sushi | 寿司/鮨 |
+sashimi | さしみ |
+tempura | 天麩羅/天ぷら/てんぷら |
+curry | カレー/カレーライス | curry and rice
+tofu | 豆腐 |
+miso soup | 味噌汁/みそ汁 |
+soup | スープ | stew
+salad | サラダ |
+steak | ステーキ | beef steak
+meat | 肉 | raw meat, slice of meat
+fried chicken | からあげ |
+sausage | ソーセージ |
+bacon | ベーコン |
+ham | ハム |
+dumplings | 餃子/ギョーザ | gyoza
+french fries | フライドポテト/ポテト |
+mashed potato | マッシュポテト |
+burrito | ブリトー |
+nuts | ナッツ/木の実 | almonds, walnuts
+peanut | 落花生/ピーナッツ | 
+cake | ケーキ | birthday cake, slice of cake
+cookie | クッキー | biscuit
+donut | ドーナツ/ドーナッツ | doughnut
+tea caddy | 茶筒 | 
+chocolate | チョコレート | chocolate bar
+candy | 飴/キャンディー | sweets, lollipop
+ice cream | アイスクリーム | ice cream cone
+popsicle | アイスキャンデー/アイスキャンディー | ice lolly
+pudding | プリン | custard pudding
+pancake | ホットケーキ/パンケーキ | pancakes
+waffle | ワッフル |
+rice cracker | 煎餅/せんべい |
+mochi | 餅 | rice cake
+dango | 団子 | skewered dumplings
+manju | 饅頭 | steamed bun
+potato chips | ポテトチップス/ポテトチップ | bag of chips
+honey | 蜂蜜 | jar of honey
+jam | ジャム | jar of jam
+salt | 塩 | salt shaker
+sugar | 砂糖 | 
+soy sauce | 醤油 | bottle of soy sauce
+ketchup | ケチャップ |
+mayonnaise | マヨネーズ |
+coffee | コーヒー/珈琲 | espresso, cup of black coffee
+tea | お茶/茶 | cup of tea, green tea
+tea bag | ティーバッグ |
+juice | ジュース | orange juice, juice carton
+## electronics
+smartphone | 携帯電話 | cell phone, mobile phone, iphone
+telephone | 電話機/電話 | landline telephone, dial telephone
+computer | コンピューター/コンピュータ/パソコン | desktop computer
+laptop | ノートパソコン | laptop computer, notebook computer
+keyboard | キーボード | computer keyboard
+computer mouse | マウス | 
+monitor | モニター/ディスプレイ/ディスプレー | computer monitor, computer screen
+television | テレビ | tv
+remote control | リモコン | tv remote
+printer | プリンター |
+photocopier | コピー機/複写機 |
+camera | カメラ | digital camera, dslr camera, film camera
+camera lens | レンズ | lens cap
+video camera | ビデオカメラ | camcorder
+tripod | 三脚 |
+speaker | スピーカー | loudspeaker
+headphones | ヘッドホン | headset
+earphones | イヤホン | earbuds
+microphone | マイク/マイクロホン |
+radio | ラジオ | 
+record player | プレーヤー/プレイヤー/蓄音機 | turntable
+record | レコード | vinyl record
+cassette tape | カセットテープ/カセット |
+CD | ＣＤ/CD/コンパクトディスク | compact disc, dvd
+battery | 電池/乾電池 | AA battery
+charger | 充電器 | phone charger, power adapter
+power cord | コード | cable, usb cable, extension cord
+power outlet | コンセント | wall socket
+plug | プラグ | electrical plug
+switch | スイッチ | light switch
+light bulb | 電球 |
+flashlight | 懐中電灯 | torch light
+lamp | ランプ/電灯 | table lamp, desk lamp, floor lamp
+chandelier | シャンデリア |
+electric fan | 扇風機 | 
+air conditioner | エアコン | 
+heater | ストーブ | space heater, radiator
+vacuum cleaner | 掃除機 |
+washing machine | 洗濯機 | 
+iron | アイロン | clothes iron
+hair dryer | ドライヤー |
+sewing machine | ミシン |
+calculator | 電卓 | 
+clock | 時計 | wall clock, analog clock
+alarm clock | 目覚まし時計/目覚し時計 | digital clock
+wristwatch | 腕時計 | watch
+stopwatch | ストップウォッチ |
+game controller | コントローラー | joystick, gamepad
+robot | ロボット | 
+projector | プロジェクター/映写機 |
+hard disk | ハードディスク |
+circuit board | 基板 |
+electric guitar amplifier | アンプ | amplifier
+## stationery
+book | 本 | open book, stack of books, paperback
+comic book | 漫画 | manga
+magazine | 雑誌 | 
+newspaper | 新聞 |
+notebook | ノート | spiral notebook
+picture book | 絵本 |
+dictionary | 辞書 |
+map | 地図 | 
+calendar | カレンダー/暦 |
+paper | 紙 | sheet of paper
+letter | 手紙 | handwritten letter
+envelope | 封筒 | 
+postcard | 葉書/はがき |
+postage stamp | 切手 |
+pen | ペン | ballpoint pen
+fountain pen | 万年筆 | 
+pencil | 鉛筆 | 
+mechanical pencil | シャープペンシル |
+marker | マーカー | felt-tip pen, highlighter
+crayon | クレヨン | crayons
+eraser | 消しゴム | rubber eraser
+pencil sharpener | 鉛筆削り |
+pencil case | ふでばこ | 
+ruler | 定規 | slide rule
+tape measure | 巻き尺/巻尺/メジャー |
+scissors | 鋏/はさみ/ハサミ | 
+glue | 糊/接着剤 | glue stick
+adhesive tape | テープ/セロハンテープ | roll of tape, packing tape
+stapler | ホチキス/ホッチキス |
+paper clip | クリップ | 
+thumbtack | 画鋲/画びょう | push pin
+rubber band | 輪ゴム |
+file folder | ファイル | binder, ring binder
+blackboard | 黒板 | chalkboard
+whiteboard | ホワイトボード |
+chalk | チョーク/白墨 |
+business card | 名刺 |
+paintbrush | 筆 | artist paintbrush, calligraphy brush
+paint | 絵の具 | paint tubes, palette of paint
+stamp seal | 判子/はんこ/印鑑 | rubber stamp
+globe | 地球儀 | 
+abacus | 算盤/そろばん |
+money | お金/紙幣/金銭 | banknote, cash
+coin | 硬貨/コイン | coins
+credit card | クレジットカード/カード | plastic card, ID card
+ticket | 切符/チケット | paper ticket
+receipt | レシート/領収書 |
+passport | パスポート/旅券 |
+magnifying glass | むしめがね | loupe
+## furniture and home
+chair | 椅子 | wooden chair, office chair, folding chair
+armchair | 肘掛け椅子 | 
+stool | スツール/腰掛け | bar stool
+bench | ベンチ | park bench
+sofa | ソファー/ソファ | couch
+table | テーブル | dining table
+desk | 机 | office desk
+bed | ベッド | 
+cradle | 揺り籠/ゆりかご | crib, baby bed
+pillow | 枕 | 
+cushion | 座布団/クッション |
+blanket | 毛布 | 
+futon | 布団 | duvet, quilt
+bookshelf | 本棚 | bookcase
+shelf | 棚 | storage shelf
+chest of drawers | 箪笥/タンス | dresser
+wardrobe | クローゼット/洋服箪笥 | closet
+drawer | 引き出し/抽斗 |
+mirror | 鏡 | 
+curtain | カーテン | 
+tablecloth | テーブルクロス |
+window blind | ブラインド | window shade
+carpet | 絨毯/カーペット | rug
+doormat | マット | floor mat
+tatami | 畳 | tatami mat
+door | 扉/ドア | wooden door
+sliding screen | 障子/襖 | shoji sliding door
+doorknob | ドアノブ/取っ手 | door handle
+window | 窓 | 
+wall | 壁 | 
+floor | 床 | wooden floor
+ceiling | 天井 |
+stairs | 階段 | staircase
+key | 鍵 | 
+padlock | 錠/錠前 | combination lock
+vase | 花瓶 | flower vase
+picture frame | 額縁 | framed picture
+painting | 絵/絵画 | painting on canvas
+photograph | 写真 | printed photo
+poster | ポスター |
+candle | 蝋燭/ろうそく/ロウソク |
+trash can | ごみ箱/ゴミ箱/塵箱 | garbage bin, wastebasket
+bucket | バケツ | pail
+basket | 籠 | wicker basket, shopping basket
+box | 箱 | wooden box, storage box
+cardboard box | 段ボール/ダンボール | carton
+plastic bag | レジ袋/ビニール袋/袋 | shopping bag, paper bag
+broom | 箒/ほうき | 
+dustpan | ちりとり |
+mop | モップ | swab
+cleaning cloth | 雑巾 | rag, dishcloth
+laundry basket | 洗濯籠 |
+clothespin | 洗濯ばさみ |
+hanger | ハンガー | clothes hanger
+bathtub | 浴槽 | bath
+shower | シャワー | shower head
+toilet | 便器/トイレ | toilet bowl
+toilet paper | トイレットペーパー | paper towel roll
+tissue paper | ティッシュペーパー/ちり紙/ティッシュ | tissue box
+towel | タオル | bath towel
+soap | 石鹸 | bar of soap, liquid hand soap bottle, soap dispenser
+shampoo | シャンプー | shampoo bottle
+detergent | 洗剤 | laundry detergent bottle
+sponge | スポンジ |
+toothbrush | 歯ブラシ | 
+toothpaste | 歯磨き粉/歯磨き | toothpaste tube
+razor | 剃刀/カミソリ/かみそり | shaver
+comb | 櫛 | hair comb
+hairbrush | ブラシ | brush
+nail clippers | つめきり | 
+tweezers | ピンセット |
+lipstick | 口紅 | 
+perfume | 香水 | perfume bottle
+lotion | ローション/化粧水 | lotion bottle, sunscreen
+face powder | 白粉/おしろい | makeup compact
+medicine | 薬 | pills, tablets, pill bottle
+bandage | 包帯 | 
+adhesive bandage | 絆創膏 | band-aid
+thermometer | 体温計/温度計 |
+syringe | 注射器 |
+stethoscope | 聴診器 |
+face mask | マスク | surgical mask
+umbrella | 傘 | 
+fire extinguisher | 消火器 |
+lighter | ライター | cigarette lighter
+match | マッチ | matchstick
+cigarette | 煙草/タバコ/たばこ | 
+ashtray | 灰皿 |
+needle and thread | 針 | sewing needle
+thread | 糸 | spool of thread
+yarn | 毛糸 | ball of wool
+button | ボタン/釦 | shirt buttons
+rope | ロープ/縄 | knot
+string | 紐/ひも | 
+chain | 鎖 | metal chain
+wind chime | 風鈴 |
+bell | 鐘/鈴 | 
+hourglass | 砂時計 |
+folding fan | 扇子 | hand fan
+music box | オルゴール |
+mailbox | ポスト/郵便受け | postbox
+## clothing
+shirt | シャツ | t-shirt, dress shirt
+sweater | セーター | cardigan, sweatshirt
+jacket | ジャケット/上着 | suit jacket
+coat | コート | trench coat, fur coat
+trousers | ズボン | pants
+jeans | ジーンズ/ジーパン | denim jeans
+skirt | スカート | miniskirt
+dress | ドレス | gown
+suit | 背広/スーツ | business suit
+kimono | 着物 | yukata
+underwear | 下着 |
+pajamas | パジャマ/寝巻き |
+swimsuit | 水着 | swimming trunks
+necktie | ネクタイ | 
+bow tie | 蝶ネクタイ |
+scarf | マフラー/スカーフ | 
+gloves | 手袋 | mitten
+baseball glove | グローブ | baseball mitt
+socks | 靴下 | sock
+stockings | ストッキング |
+hat | 帽子 | cowboy hat, straw hat, baseball cap
+helmet | ヘルメット | motorcycle helmet
+belt | ベルト | leather belt, buckle
+shoes | 靴 | leather shoe, loafer, high heels
+sneakers | スニーカー/運動靴 | running shoe
+boots | ブーツ/長靴 | cowboy boot, rain boots
+sandals | サンダル | flip flops
+slippers | スリッパ | 
+wooden clogs | 下駄/げた | geta
+glasses | 眼鏡 | eyeglasses
+sunglasses | サングラス | 
+ring | 指輪 | 
+necklace | ネックレス/首飾り | 
+earrings | イヤリング/耳飾り | 
+bracelet | 腕輪/ブレスレット | bangle
+handbag | ハンドバッグ | purse
+bag | 鞄/バッグ | tote bag, briefcase, shoulder bag
+backpack | リュックサック/リュック | rucksack
+wallet | 財布 | leather wallet, coin purse
+suitcase | スーツケース/トランク | luggage
+handkerchief | ハンカチ |
+wig | 鬘/かつら |
+zipper | ファスナー/チャック |
+ribbon | リボン |
+## tools
+hammer | 金槌/ハンマー | 
+screwdriver | ドライバー | 
+wrench | スパナ/レンチ | 
+pliers | ペンチ | 
+saw | 鋸/のこぎり/ノコギリ | 
+drill | ドリル | power drill
+nail | 釘 | metal nails
+screw | 螺子/ねじ/ネジ | bolts and nuts
+axe | 斧 | hatchet
+plane | 鉋/かんな | carpenter's plane
+chisel | 鑿/のみ |
+shovel | シャベル/スコップ | spade
+hoe | 鍬 |
+sickle | 鎌 |
+ladder | 梯子/はしご | stepladder
+wheelbarrow | 手押し車/一輪車 | 
+hose | ホース | garden hose
+watering can | じょうろ |
+toolbox | 道具箱/工具箱 | tool kit
+spring | 発条/ばね/バネ | coil spring
+gear | 歯車 | gears
+magnet | 磁石 | 
+compass | コンパス/羅針盤 | magnetic compass
+microscope | 顕微鏡 | 
+telescope | 望遠鏡 | 
+binoculars | 双眼鏡 | 
+syringe pump | ポンプ | hand pump
+test tube | 試験管 | 
+beaker | ビーカー | laboratory flask
+wire | 針金 | metal wire
+wooden board | 板 | wood plank
+brick | 煉瓦/レンガ | bricks
+tile | タイル | ceramic tile
+stone | 石 | rock, pebble
+fishing rod | 釣り竿/釣竿 | fishing reel
+net | 網 | fishing net
+tent | テント |
+barrel | 樽 | wooden barrel
+anchor | 錨/いかり |
+sword | 刀/剣 | katana
+bow and arrow | 弓 | archery bow
+shield | 盾/楯 |
+## music
+piano | ピアノ | upright piano, grand piano
+guitar | ギター | acoustic guitar, electric guitar
+violin | バイオリン/ヴァイオリン | 
+cello | チェロ | 
+drum | 太鼓/ドラム | drum kit
+flute | フルート | 
+trumpet | トランペット | cornet
+trombone | トロンボーン | 
+saxophone | サックス/サキソフォン | 
+harmonica | ハーモニカ | 
+accordion | アコーディオン | 
+harp | ハープ/竪琴 | 
+shamisen | 三味線 |
+koto | 琴 |
+xylophone | 木琴 | marimba
+organ | オルガン | pipe organ
+gong | 銅鑼 |
+castanets | カスタネット |
+ocarina | オカリナ |
+musical score | 楽譜 | sheet music
+synthesizer | シンセサイザー | music keyboard
+## toys and sports
+doll | 人形 | puppet
+stuffed animal | 縫いぐるみ/ぬいぐるみ | teddy bear, plush toy
+toy | 玩具/おもちゃ | toy car, action figure
+building blocks | 積み木/積木/ブロック | lego bricks
+puzzle | パズル | jigsaw puzzle
+playing cards | トランプ | 
+dice | 賽子/さいころ/サイコロ | 
+chess | チェス | chess board
+shogi | 将棋 | shogi board
+go board | 碁盤/囲碁 | game of go
+balloon | 風船 | 
+kite | 凧 | 
+spinning top | 独楽/こま | 
+origami | 折り紙 | paper crane
+ball | ボール/玉 | rubber ball, soccer ball, baseball ball, tennis ball, rugby ball, golf ball, ping-pong ball, croquet ball
+basketball | バスケットボール | 
+volleyball | バレーボール |
+racket | ラケット | tennis racket, badminton racket
+baseball bat | バット | 
+skateboard | スケートボード |
+skis | スキー | ski
+snowboard | スノーボード |
+surfboard | サーフボード |
+ice skates | =スケート靴 |
+dumbbell | ダンベル/亜鈴 | barbell
+whistle | 笛/ホイッスル | 
+swing | ぶらんこ/ブランコ | playground swing
+slide | 滑り台/滑台 | playground slide
+trophy | トロフィー/優勝杯 | 
+medal | メダル |
+fireworks | 花火 |
+## vehicles
+car | 自動車/車 | sedan, sports car, minivan
+taxi | タクシー | cab
+bus | バス | school bus
+truck | トラック | pickup truck, trailer truck
+van | ワゴン | moving van
+ambulance | 救急車 | 
+fire engine | 消防車 | fire truck
+police car | パトカー | 
+motorcycle | オートバイ/バイク | motorbike
+scooter | スクーター | motor scooter
+bicycle | 自転車 | mountain bike
+tricycle | 三輪車 | 
+train | 電車/列車 | electric train
+bullet train | 新幹線 | shinkansen
+steam locomotive | 機関車 | 
+tram | 路面電車/市電 | streetcar
+airplane | 飛行機 | airliner, jet
+helicopter | ヘリコプター | 
+hot air balloon | 気球 |
+ship | 船 | ocean liner, container ship
+boat | ボート | rowboat, speedboat, canoe
+sailboat | ヨット | sailing yacht
+submarine | 潜水艦 | 
+rocket | ロケット | 
+tank | 戦車 | 
+tractor | トラクター | 
+bulldozer | ブルドーザー | excavator
+crane machine | クレーン | construction crane
+wheel | 車輪 | car wheel
+tire | タイヤ | 
+stroller | 乳母車/ベビーカー | baby carriage
+wheelchair | 車椅子/車いす | 
+shopping cart | カート | 
+steering wheel | ハンドル | 
+parachute | パラシュート/落下傘 |
+horse carriage | 馬車 | horse cart
+## buildings and outdoors
+house | 家 | 
+building | 建物/ビル | office building
+skyscraper | 高層ビル | 
+tower | 塔/タワー | 
+castle | 城 | 
+temple | 寺 | japanese temple, pagoda
+shrine | 神社 | shinto shrine
+torii gate | 鳥居 |
+church | 教会 | chapel
+lighthouse | 灯台 | 
+bridge | 橋 | suspension bridge
+road | 道路/道 | street
+railway track | 線路 | railroad tracks
+tunnel | トンネル | 
+gate | 門 | 
+fence | 柵/塀/フェンス | picket fence
+stone wall | 石垣 |
+roof | 屋根 | roof tile
+chimney | 煙突 |
+fountain | 噴水 | 
+statue | 彫像/銅像 | stone statue
+stone lantern | 灯籠/燈籠/灯篭 |
+paper lantern | 提灯/ちょうちん | 
+traffic light | 信号機/信号 | 
+traffic sign | 標識 | road sign, stop sign
+signboard | 看板 | shop sign
+streetlight | 街灯 | lamp post
+utility pole | 電柱 | 
+vending machine | 自動販売機 | 
+telephone booth | 電話ボックス | 
+manhole cover | マンホール | 
+garden | 庭 | japanese garden
+well | 井戸 |
+pinwheel | 風車 | toy pinwheel
+windmill | 風車（ふうしゃ） | wind turbine
+dam | ダム | 
+swimming pool | プール | 
+grave | 墓 | gravestone
+flag | 旗 | national flag
+shop | 店/商店 | storefront
+station platform | 駅 | train station
+escalator | エスカレーター |
+elevator | エレベーター | 
+clock tower | 時計台 |
+barn | 納屋 |
+greenhouse | 温室 | 
+## nature
+tree | 木 | 
+pine tree | 松 | pine branch
+cherry blossoms | 桜 | sakura
+maple leaf | 楓 | autumn leaves
+bamboo | 竹 | 
+leaf | 葉/葉っぱ | green leaf
+grass | 草 | lawn
+flower | 花 | bouquet of flowers
+rose | 薔薇/ばら/バラ | 
+tulip | チューリップ | 
+sunflower | 向日葵/ひまわり/ヒマワリ | 
+dandelion | 蒲公英/たんぽぽ/タンポポ | 
+daisy | デイジー | 
+chrysanthemum | 菊 | 
+lily | 百合/ゆり/ユリ | 
+hydrangea | 紫陽花/あじさい/アジサイ | 
+morning glory | 朝顔/アサガオ | 
+lotus flower | 蓮/ハス | water lily
+orchid | 蘭/ラン | lady's slipper orchid
+camellia | 椿 |
+plum blossoms | 梅 |
+cactus | サボテン/仙人掌 | succulent plant
+moss | 苔/コケ | 
+fern | 羊歯/シダ |
+ivy | 蔦 |
+houseplant | 観葉植物/鉢植え/盆栽 | potted plant
+bonsai | 盆栽 | bonsai tree
+flowerpot | 植木鉢 | empty plant pot
+acorn | 団栗/どんぐり/ドングリ | 
+pine cone | まつぼっくり | 
+seed | 種 | seeds
+wheat | 小麦/麦 | wheat ears
+rice plant | 稲 | rice paddy
+mountain | 山 | 
+volcano | 火山 | 
+river | 川 | 
+waterfall | 滝 | 
+lake | 湖 | 
+sea | 海 | ocean
+beach | 砂浜/浜辺 | seashore
+island | 島 |
+cliff | 崖 | 
+valley | 谷 | 
+forest | 森 | 
+desert | 砂漠 |
+cave | 洞窟/洞穴 |
+sky | 空 | blue sky
+cloud | 雲 | 
+rainbow | 虹 | 
+sun | 太陽 | 
+moon | 月 | full moon
+stars | 星 | starry sky
+snow | 雪 | snow field
+ice | 氷 | ice cubes
+snowman | 雪だるま |
+fire | 火/炎 | flame, bonfire
+water | 水 | 
+seashell | 貝/貝殻 | conch
+coral | 珊瑚/サンゴ | coral reef
+crystal | 水晶/結晶 | gemstone
+feather | 羽/羽根 | bird feather
+## animals
+dog | 犬 | puppy
+cat | 猫 | kitten, tabby cat
+rabbit | 兎/うさぎ/ウサギ | 
+hamster | ハムスター | 
+mouse animal | 鼠/ねずみ/ネズミ | rat
+squirrel | 栗鼠/リス | chipmunk
+hedgehog | 針鼠/ハリネズミ | 
+horse | 馬 | 
+donkey | 驢馬/ロバ | 
+zebra | 縞馬/シマウマ | 
+cow | 牛 | ox, bull
+pig | 豚 | piglet
+wild boar | 猪/イノシシ | 
+sheep | 羊 | lamb
+goat | 山羊/ヤギ | 
+deer | 鹿 | antelope
+camel | 駱駝/ラクダ | 
+llama | ラマ/リャマ | alpaca
+giraffe | 麒麟/キリン | 
+elephant | 象/ゾウ | 
+hippopotamus | 河馬/カバ | 
+rhinoceros | 犀/サイ |
+lion | ライオン/獅子 | 
+tiger | 虎/トラ | 
+leopard | 豹/ヒョウ | cheetah, jaguar
+bear | 熊 | brown bear, black bear
+polar bear | 白熊/シロクマ | 
+panda | パンダ | giant panda
+raccoon dog | 狸/タヌキ | 
+raccoon | アライグマ |
+fox | 狐/キツネ | red fox
+wolf | 狼/オオカミ | 
+monkey | 猿/サル | macaque
+gorilla | ゴリラ | 
+chimpanzee | チンパンジー |
+koala | コアラ | 
+kangaroo | カンガルー | wallaby
+sloth | ナマケモノ/怠け者 |
+bat animal | 蝙蝠/コウモリ | 
+weasel | 鼬/イタチ | ferret
+otter | 川獺/カワウソ | 
+seal | 海豹/アザラシ | sea lion
+dolphin | 海豚/イルカ | 
+whale | 鯨/クジラ | 
+shark | 鮫/サメ | 
+bird | 鳥 | small bird
+sparrow | 雀/スズメ | finch
+crow | 烏/カラス | raven
+pigeon | 鳩 | dove
+swallow | 燕/ツバメ | 
+chicken | 鶏/にわとり/ニワトリ | hen, rooster
+duck | 鴨 | mallard
+domestic duck | アヒル | white duck
+swan | 白鳥 | 
+goose | ガチョウ | 
+crane bird | 鶴 | heron, egret
+flamingo | フラミンゴ | 
+peacock | 孔雀/クジャク | 
+parrot | 鸚鵡/オウム | parakeet, macaw
+owl | 梟/フクロウ | 
+eagle | 鷲/鷹 | hawk, bald eagle
+gull | 鴎/カモメ | seagull
+penguin | ペンギン | 
+ostrich | 駝鳥/ダチョウ | 
+bird nest | 巣 | 
+turtle | 亀 | tortoise
+frog | 蛙/カエル | tree frog
+snake | 蛇 | 
+lizard | 蜥蜴/トカゲ | gecko
+crocodile | 鰐/ワニ | alligator
+dinosaur | 恐竜 | dinosaur skeleton
+goldfish | 金魚 | 
+carp | 鯉 | koi
+fish | 魚 | raw fish, tropical fish
+jellyfish | 水母/海月/クラゲ | 
+octopus | 蛸/タコ | 
+squid | 烏賊/イカ | 
+crab | 蟹/カニ | 
+shrimp | 海老/エビ | lobster, prawn
+starfish | 海星/ヒトデ | 
+sea urchin | 雲丹/ウニ |
+oyster | 牡蠣/カキ | clam
+butterfly | 蝶 | 
+moth | 蛾 |
+bee | 蜂 | honeybee, wasp
+ant | 蟻 | 
+fly | 蠅/蝿/ハエ | 
+mosquito | 蚊 |
+dragonfly | 蜻蛉/トンボ/とんぼ | 
+grasshopper | 飛蝗/バッタ | cricket insect
+cicada | 蝉/セミ | 
+beetle | 甲虫/カブトムシ | 
+ladybug | テントウムシ | 
+mantis | 蟷螂/カマキリ | 
+cockroach | ごきぶり | 
+caterpillar | 芋虫/毛虫 |
+spider | 蜘蛛/クモ | 
+spider web | =蜘蛛の巣 | 
+scorpion | 蠍/サソリ | 
+snail | 蝸牛/カタツムリ | 
+earthworm | 蚯蚓/ミミズ |
+bone | 骨 | skeleton, skull
+## people
+person | 人 | man, woman, portrait of a person
+baby | 赤ん坊/赤ちゃん | infant
+child | 子供/子ども | kid
+hand | 手 | human hand, fingers
+foot | 足 | bare foot
+face | 顔 | human face closeup
+eye | 目 | human eye closeup
+ear | 耳 | human ear
