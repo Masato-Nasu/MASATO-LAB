@@ -3194,6 +3194,126 @@
         }
       ],
       "section": "kugakaro te tsujugiro"
+    },
+    {
+      "number": 141,
+      "id": "SE-000141",
+      "revision": 1,
+      "title": "padenro mu rukuose ikakiro",
+      "body": "padenro mu rukuose ikakiro na, kidenro no kahenro mu padenro la ruekaase-veni, kuzokinro no nsero kara rasoro lo rukuose.\n\nekoro ya kugaonro no kahenro mu padenro la runesakase te, itoali kishinjuro le tooro la sudomose tokoaro ga rukidease.\n\nkore na izatsujiro no nsemuro nshitsuro no mukushise-vami core.",
+      "references": [
+        "SE-000136",
+        "SE-000133",
+        "SE-000065"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-141.svg",
+          "caption_sana": "padenro mu rukuose ikakiro no buinaro",
+          "labels": [
+            "nshiusoro",
+            "chukuro nsero",
+            "padenro"
+          ]
+        }
+      ],
+      "section": "ojiraro te iramiro no kugaukoro"
+    },
+    {
+      "number": 142,
+      "id": "SE-000142",
+      "revision": 1,
+      "title": "usouhoaro mu rukutsuse yahero",
+      "body": "usouhoaro tsushiro hadene, ekoro te kugaonro mu tsutohiro no rureganase-vami la rumetomaase.\n\niketoro la uaase-vaca-veni migubanro mu rukuose-vami, nitaro no eiro te tonamiro le jinaoli tooro mu kukise.\n\nrusuusouhose uyoinaro na kurokise-veni, detoane ruberashise.",
+      "references": [
+        "SE-000141",
+        "SE-000065",
+        "SE-000091"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-142.svg",
+          "caption_sana": "ekoro te kugaonro mu rukuose usouhoaro tsushiro",
+          "labels": [
+            "ekoro",
+            "kugaonro",
+            "kurokiro"
+          ]
+        }
+      ],
+      "section": "ojiraro te iramiro no kugaukoro"
+    },
+    {
+      "number": 143,
+      "id": "SE-000143",
+      "revision": 1,
+      "title": "shiuryoro no kurokiro mu tooro la se ojiraro",
+      "body": "nitaro no shakyukenro ga kugakirishiuryoro mu tomo2ro la ruegakanse-veta kukaali no ojiraro core.\n\ntsutafuaro no shobaro le butsuro mu rusukusokanse-vami, sono kurokiro no kahenro mu tooro no uyomoro la ruekaase.\n\ntsutafuaro no kurokiro mu detoane ruberakuse. itoali shobaro lo rikahiro yori iyahaali-vani batokoro mu rukuose tokoaro na nu rukidease.",
+      "references": [
+        "SE-000138",
+        "SE-000137",
+        "SE-000142"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-143.svg",
+          "caption_sana": "butsuro no kusokanro te tooro no uyomoro",
+          "labels": [
+            "butsuro",
+            "kusokanro",
+            "tooro"
+          ]
+        }
+      ],
+      "section": "ojiraro te iramiro no kugaukoro"
+    },
+    {
+      "number": 144,
+      "id": "SE-000144",
+      "revision": 1,
+      "title": "iramiro kara izagenro no udoukoro mu ruberashise ikakiro",
+      "body": "nitaro no itekero no ruegakanse-vami mu kugaukoro la rugerohise-veta kukaali no kisanikero core.\n\nmuzonose iramiro mu buraese te, sono iramiro la uoitase izagenro no udoukoro mu kugyali la rususanikese-veni sumeshise.\n\njiuhyoro na tsutohiro no iseunokaro core-vami, iramiro mu tsujikukali la rusugenyose fomonai.",
+      "references": [
+        "SE-000139",
+        "SE-000140",
+        "SE-000143"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-144.svg",
+          "caption_sana": "iramiro kara izagenro no udoukoro mu rususankugyase chiusoro",
+          "labels": [
+            "iramiro",
+            "izagenro",
+            "udoukoro"
+          ]
+        }
+      ],
+      "section": "ojiraro te iramiro no kugaukoro"
+    },
+    {
+      "number": 145,
+      "id": "SE-000145",
+      "revision": 1,
+      "title": "nkajiro kugaukoro no tsushikenjiro",
+      "body": "nkajiro kugaukoro no tsushikenjiro hadene, togokidero no jojunro te nkajiro no saganaro mu ikakiro no ikemoro le ruberakuse.\n\nrunatokose udoukoro mu buraese-veta kuto9se-vami no kurokiro mu ruberanase-vami, iramiro no nkeujoro no kahenro mu ruberashise.\n\nkore na nitaro no kukaali no kugaukoro core-vami, tsujigenro no nkajiro ukoryoro nu core.",
+      "references": [
+        "SE-000144",
+        "SE-000140",
+        "SE-000139"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-145.svg",
+          "caption_sana": "togokidero no jojunro mu ruberakuse chiusoro",
+          "labels": [
+            "togokidero",
+            "jojunro",
+            "nkajiro"
+          ]
+        }
+      ],
+      "section": "ojiraro te iramiro no kugaukoro"
     }
   ]
 }
