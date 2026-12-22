@@ -89,3 +89,6 @@ test('SANA VISION draws six separate bars that never touch', () => {
   for (let a = 0; a < 6; a++) for (let b = a + 1; b < 6; b++)
     assert.ok(Math.min(...bars[a].flatMap(p => bars[b].map(q => Math.hypot(p[0] - q[0], p[1] - q[1])))) > STROKE + 5);
 });
+test('SANA VISION has a launch date, so Other tools can place it newest first', () => {
+  assert.match(readFileSync(new URL('../tools-other.html', import.meta.url), 'utf8'), /"SANA VISION": \{"date":"2026-12-22","source":"confirmed-launch"/);
+});
