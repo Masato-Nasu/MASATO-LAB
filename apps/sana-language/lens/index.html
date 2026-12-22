@@ -37,11 +37,14 @@ header{flex:none;gap:8px;padding:3px 0;min-width:0}header h1{font-size:19px;lett
 const med=a=>{const b=a.slice().sort((x,y)=>x-y);return b[Math.floor(b.length/2)]||0};
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function runs(a,gap=1){const out=[];let s=-1,p=-1;for(let i=0;i<a.length;i++)if(a[i]){if(s<0||i-p>gap){if(s>=0)out.push([s,p+1]);s=i}p=i}if(s>=0)out.push([s,p+1]);return out}
+// The six bars never touch, so a glyph such as "v" or "1" is two column runs.
+// Join runs across the narrow centre opening, which is far smaller than a letter gap.
+function glyphRuns(cols,span){const out=[];for(const [l,r] of runs(cols)){const prev=out.at(-1);if(prev&&l-prev[1]<=Math.max(1,span*.13)&&r-prev[0]<=span*1.35)prev[1]=r;else out.push([l,r])}return out}
 function imageData(canvas){const scale=Math.min(1,1700/Math.max(canvas.width,canvas.height));const c=document.createElement("canvas");c.width=Math.max(1,Math.round(canvas.width*scale));c.height=Math.max(1,Math.round(canvas.height*scale));const ctx=c.getContext("2d",{willReadFrequently:true});ctx.fillStyle="white";ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(canvas,0,0,c.width,c.height);const {data}=ctx.getImageData(0,0,c.width,c.height),w=c.width,h=c.height,gray=new Uint8Array(w*h);for(let i=0,j=0;i<gray.length;i++,j+=4)gray[i]=(data[j]*77+data[j+1]*150+data[j+2]*29)>>8;return {gray,w,h}}
 function inkMask(gray,w,h,contrast=22,ceiling=205){const stride=w+1,ii=new Float64Array(stride*(h+1));for(let y=0;y<h;y++){let s=0;for(let x=0;x<w;x++){s+=gray[y*w+x];ii[(y+1)*stride+x+1]=s+ii[y*stride+x+1]}}const mask=new Uint8Array(w*h),r=Math.max(8,Math.min(30,Math.round(w/65)));for(let y=0;y<h;y++){const a=Math.max(0,y-r),b=Math.min(h,y+r+1);for(let x=0;x<w;x++){const l=Math.max(0,x-r),q=Math.min(w,x+r+1),avg=(ii[b*stride+q]-ii[a*stride+q]-ii[b*stride+l]+ii[a*stride+l])/((b-a)*(q-l));mask[y*w+x]=gray[y*w+x]<avg-contrast&&gray[y*w+x]<ceiling?1:0}}return mask}
 function extract(mask,w,h,x0,y0,x1,y1){const width=x1-x0,height=y1-y0,buf=new Uint8Array(width*height);for(let y=0;y<height;y++)buf.set(mask.subarray((y+y0)*w+x0,(y+y0)*w+x1),y*width);return {mask:buf,w:width,h:height}}
 function candidates(mask,w,h){const out=[];const seen=new Set();for(const frac of [1,.85,.65,.38,.22]){const span=Math.min(w,Math.max(24,Math.round(w*frac))),step=Math.max(1,Math.floor(span*.42));for(let left=0;;left+=step){left=Math.min(left,w-span);const right=left+span,rows=new Uint8Array(h);for(let y=0;y<h;y++){let n=0;for(let x=left;x<right;x++)n+=mask[y*w+x];rows[y]=n>=Math.max(2,span*.004)?1:0}for(const [top,bottom] of runs(rows,2)){const rh=bottom-top;if(rh<5||rh>Math.min(130,h*.55))continue;const cols=new Uint8Array(span);for(let x=left;x<right;x++){for(let y=top;y<bottom;y++)if(mask[y*w+x]){cols[x-left]=1;break}}for(const [a,b] of runs(cols,Math.max(3,Math.round(rh*1.6)))){let l=left+a,r=left+b;if(r-l<rh*2.4)continue;let n=0;for(let y=top;y<bottom;y++)for(let x=l;x<r;x++)n+=mask[y*w+x];const density=n/((r-l)*rh);if(density<.035||density>.43)continue;const key=[l,top,r,bottom].map(v=>Math.round(v/4)).join(",");if(seen.has(key))continue;seen.add(key);const score=Math.min(32,(r-l)/rh)*Math.min(1,density/.09)*Math.min(1,.25/density)*Math.min(1,rh/14);out.push({l,r,top,bottom,score})}}if(right>=w)break}}return out.sort((a,b)=>b.score-a.score).filter((v,i,a)=>!a.slice(0,i).some(u=>Math.abs(u.top-v.top)<4&&Math.abs(u.bottom-v.bottom)<4&&Math.abs(u.l-v.l)<12&&Math.abs(u.r-v.r)<12)).slice(0,16)}
-const paths=[[.176,0,.824,0],[0,0,.47,.47],[1,0,.53,.47],[0,1,.47,.53],[1,1,.53,.53],[.176,1,.824,1]];
+const paths=[[.24,0,.76,0],[0,0,.43,.43],[1,0,.57,.43],[0,1,.43,.57],[1,1,.57,.57],[.24,1,.76,1]];
 function hit(mask,w,h,x,y,r){const xx=Math.round(x),yy=Math.round(y);for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const a=xx+dx,b=yy+dy;if(a>=0&&a<w&&b>=0&&b<h&&mask[b*w+a])return 1}return 0}
 function dist(px,py,x1,y1,x2,y2){const dx=x2-x1,dy=y2-y1,t=clamp(((px-x1)*dx+(py-y1)*dy)/(dx*dx+dy*dy||1),0,1);return Math.hypot(px-x1-t*dx,py-y1-t*dy)}
 function fitLine(img,engine,quick=false){const {mask,w,h}=img;let minX=w,maxX=-1,minY=h,maxY=-1;const points=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(mask[y*w+x]){minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);points.push([x,y])}if(maxY-minY<4||points.length<15)return null;
@@ -55,7 +58,7 @@ function fitSeparated(img,engine,quick=false){
  const {mask,w,h}=img,ys=new Uint32Array(h),cols=new Uint8Array(w);let count=0;
  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(mask[y*w+x]){ys[y]++;cols[x]=1;count++}
  if(count<20)return null;const rows=[...ys].map((n,i)=>({n,i})).filter(v=>v.n>0);const top=rows[0]?.i,bottom=rows.at(-1)?.i;if(top===undefined||bottom-top<5)return null;
- const span=bottom-top,rawRuns=runs(cols),groups=[];for(const [l,r] of rawRuns){const prev=groups.at(-1);if(prev&&l-prev[1]<=Math.max(1,span*.16)&&Math.min(r-l,prev[1]-prev[0])<span*.23)prev[1]=r;else groups.push([l,r])}
+ const span=bottom-top,rawRuns=glyphRuns(cols,span),groups=[];for(const [l,r] of rawRuns){const prev=groups.at(-1);if(prev&&l-prev[1]<=Math.max(1,span*.16)&&Math.min(r-l,prev[1]-prev[0])<span*.23)prev[1]=r;else groups.push([l,r])}
  const good=groups.filter(([l,r])=>r-l>=span*.30);if(good.length<3||good.length>150)return null;const width=med(good.map(([l,r])=>r-l));if(width<span*.45||width>span*2.1||good.some(([l,r])=>r-l>width*1.65))return null;
  const centers=good.map(([l,r])=>(l+r-1)/2),diffs=centers.slice(1).map((c,i)=>c-centers[i]),pitch=med(diffs.filter(d=>d>width*.7&&d<width*1.65));if(!pitch||pitch<width*.75)return null;
  const map=new Map();for(const ch of "abcdefghijklmnopqrstuvwxyz0123456789.,!?:;-_/|"){const b=engine.segMaskOf(ch);if(!map.has(b))map.set(b,ch)}
@@ -525,7 +528,7 @@ function fitPitchWords(img,engine){
  const {mask,w,h}=img,cols=new Uint8Array(w);let top=h,bottom=-1;
  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(mask[y*w+x]){cols[x]=1;top=Math.min(top,y);bottom=Math.max(bottom,y)}
  const span=bottom-top;if(span<5)return null;
- const groups=runs(cols).filter(([l,r])=>r-l>=Math.max(1,span*.16));
+ const groups=glyphRuns(cols,span).filter(([l,r])=>r-l>=Math.max(1,span*.16));
  if(groups.length<3||groups.length>150)return null;
  const centers=groups.map(([l,r])=>(l+r-1)/2),widths=groups.map(([l,r])=>r-l);
  const width=med(widths),diffs=centers.slice(1).map((x,i)=>x-centers[i]);
@@ -568,7 +571,7 @@ function fitSilhouette(img,engine){
  const span=bottom-top+1;if(span<7||span>70)return null;
  // A glyph has at least one stroke. Discard isolated specks far
  // smaller than the shortest official diagonal, including resampling noise.
- const groups=runs(cols).filter(([l,r])=>r-l>=span*.13);
+ const groups=glyphRuns(cols,span).filter(([l,r])=>r-l>=span*.13);
  if(groups.length<3||groups.length>150||groups.some(([l,r])=>r-l>span*1.6))return null;
  const map=new Map();for(const ch of "abcdefghijklmnopqrstuvwxyz0123456789.,!?:;-_/|"){const b=engine.segMaskOf(ch);if(!map.has(b))map.set(b,ch)}map.set(1," ");
  const components=groups.map(([l,r])=>{let n=0;for(let y=top;y<=bottom;y++)for(let x=l;x<r;x++)n+=mask[y*w+x];return {l,r,n}});
@@ -627,7 +630,7 @@ function estimateGlyphs(row){
  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(mask[y*w+x]){cols[x]=1;top=Math.min(top,y);bottom=Math.max(bottom,y)}
  if(bottom<top)return 0;
  const span=Math.max(4,bottom-top+1),groups=[];
- for(const [l,r] of runs(cols)){
+ for(const [l,r] of glyphRuns(cols,span)){
   const prev=groups.at(-1);
   if(prev&&l-prev[1]<=Math.max(1,span*.16)&&Math.min(r-l,prev[1]-prev[0])<span*.23)prev[1]=r;else groups.push([l,r])
  }
@@ -681,7 +684,7 @@ function fitMLGlyphs(img,engine){
  const {mask,w,h}=img,cols=new Uint8Array(w);let top=h,bottom=-1;
  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(mask[y*w+x]){cols[x]=1;top=Math.min(top,y);bottom=Math.max(bottom,y)}
  const span=bottom-top+1;if(span<6||span>72)return null;
- const groups=runs(cols).filter(([l,r])=>{let n=0;for(let y=top;y<=bottom;y++)for(let x=l;x<r;x++)n+=mask[y*w+x];return n>=Math.max(2,span*.25)});
+ const groups=glyphRuns(cols,span).filter(([l,r])=>{let n=0;for(let y=top;y<=bottom;y++)for(let x=l;x<r;x++)n+=mask[y*w+x];return n>=Math.max(2,span*.25)});
  if(groups.length<3||groups.length>150||groups.some(([l,r])=>r-l>span*1.6))return null;
  const map=new Map();for(const ch of "abcdefghijklmnopqrstuvwxyz0123456789.,!?:;-_/|"){const b=engine.segMaskOf(ch);if(!map.has(b))map.set(b,ch)}
  const gs=groups.map(([l,r])=>{const p=glyphModelPredict(mask,w,l,r,top,bottom),xs=[];for(let k=0;k<6;k++)if(p.bits&(1<<k))xs.push(paths[k][0],paths[k][2]);return {...p,l,r,lo:Math.min(...xs),hi:Math.max(...xs)}});

@@ -58524,9 +58524,10 @@ $("#addBtn").addEventListener("click",()=>{
 
 /* ================= 6-SEGMENT DISPLAY — 実フォント alphabet-v3 =================
    セグメント T/UL/UR/LL/LR/B。座標・グリフ定義とも那須さんの font から取得(推測なし)。 */
+// 正しい字形: 6本の線は離れた独立の棒で、角でも中央でも触れない。
 const G_SEG={
-  T:[28,16,72,16], UL:[16,16,48,48], UR:[84,16,52,48],
-  LL:[16,84,48,52], LR:[84,84,52,52], B:[28,84,72,84]
+  T:[34.84,16,65.16,16], UL:[16,16,43.68,43.68], UR:[84,16,56.32,43.68],
+  LL:[16,84,43.68,56.32], LR:[84,84,56.32,56.32], B:[34.84,84,65.16,84]
 };
 const G_ORDER=["T","UL","UR","LL","LR","B"];
 const SEG_ALPHABET_VERSION="alphabet-v3";
@@ -58664,9 +58665,10 @@ function localPercentile20(luma,w,h,x,y,r){
   for(let yy=Math.max(0,yi-r);yy<=Math.min(h-1,yi+r);yy++)for(let xx=Math.max(0,xi-r);xx<=Math.min(w-1,xi+r);xx++)vals.push(luma[yy*w+xx]);
   vals.sort((a,b)=>a-b);return vals[Math.floor((vals.length-1)*.2)]||255;
 }
+// 新旧どちらの字形でも線の上になる範囲だけを調べる。
 const SEG_SAMPLE_PATHS={
-  T:[[.18,.04],[.82,.04]],UL:[[.04,.04],[.47,.47]],UR:[[.96,.04],[.53,.47]],
-  LL:[[.04,.96],[.47,.53]],LR:[[.96,.96],[.53,.53]],B:[[.18,.96],[.82,.96]]
+  T:[[.28,.05],[.72,.05]],UL:[[.05,.05],[.42,.42]],UR:[[.95,.05],[.58,.42]],
+  LL:[[.05,.95],[.42,.58]],LR:[[.95,.95],[.58,.58]],B:[[.28,.95],[.72,.95]]
 };
 function sampleImageSegment(luma,w,h,bbox,path,r){
   const [x0,x1,y0,y1]=bbox,[a,b]=path,vals=[];
@@ -58765,7 +58767,12 @@ function recognize6SegCanvas(source,forcedScale=0){
   const bg=estimateLumaMode(crop,Math.max(1,Math.floor(crop.length/1000000))),lowCut=Math.max(0,bg-30),mask=new Uint8Array(crop.length),rowCount=new Uint32Array(ch);
   for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){const i=y*cw+x;if(crop[i]<lowCut){mask[i]=1;rowCount[y]++;}}
   const rowIdx=[];const rowMin=Math.max(1,Math.round(cw*.0005));for(let y=0;y<ch;y++)if(rowCount[y]>rowMin)rowIdx.push(y);
-  let rowRuns=findIndexRuns(rowIdx,2).filter(r=>r[1]-r[0]+1>=5);
+  // 上下の半分どうしも触れない。行間よりずっと狭いすき間は、同じ行としてつなぐ。
+  let rowRuns=[];for(const r of findIndexRuns(rowIdx,2)){
+    const p=rowRuns[rowRuns.length-1],gap=p?r[0]-p[1]-1:0;
+    if(p&&gap<=Math.max(2,.28*Math.min(p[1]-p[0]+1,r[1]-r[0]+1)))p[1]=r[1];else rowRuns.push([...r]);
+  }
+  rowRuns=rowRuns.filter(r=>r[1]-r[0]+1>=5);
   if(!rowRuns.length)throw new Error("6SEGの行を検出できませんでした。");
   const medianRowHeight=medianNumber(rowRuns.map(r=>r[1]-r[0]+1));
   const maxScale=MAX_DIM/Math.max(sw,sh);
@@ -58776,8 +58783,9 @@ function recognize6SegCanvas(source,forcedScale=0){
   const rows=[],allWidths=[],allGaps=[];
   for(const [y0,y1] of rowRuns){
     const colCount=new Uint32Array(cw);for(let y=y0;y<=y1;y++)for(let x=0;x<cw;x++)if(mask[y*cw+x])colCount[x]++;
-    const colIdx=[],colMin=Math.max(1,Math.round((y1-y0+1)*.02));for(let x=0;x<cw;x++)if(colCount[x]>=colMin)colIdx.push(x);
-    let xr=findIndexRuns(colIdx,1).filter(r=>r[1]-r[0]+1>=Math.max(3,(y1-y0+1)*.22));
+    // 新字形は1文字が左右に分かれて見えることがある。文字間よりずっと狭いすき間はつなぐ。
+    const colIdx=[],colJoin=Math.max(1,Math.round((y1-y0+1)*.13)),colMin=Math.max(1,Math.round((y1-y0+1)*.02));for(let x=0;x<cw;x++)if(colCount[x]>=colMin)colIdx.push(x);
+    let xr=findIndexRuns(colIdx,colJoin).filter(r=>r[1]-r[0]+1>=Math.max(3,(y1-y0+1)*.22));
     if(!xr.length)continue;
     xr.forEach(([a,b])=>allWidths.push(b-a+1));for(let i=0;i<xr.length-1;i++)allGaps.push(xr[i+1][0]-xr[i][1]-1);
     rows.push({y0,y1,xr});
