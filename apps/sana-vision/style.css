@@ -42,7 +42,10 @@ button.box:disabled{color:#777;background:#111;cursor:default}
 #roman{font-size:13px;min-height:1.4em;color:#a6a6a6}
 .stack>a{justify-self:center;padding:12px 20px;font-size:13px;color:#a6a6a6;text-decoration:none}
 
-@media (min-width:760px),(orientation:landscape) and (max-height:560px){
+/* 縦長の広い画面(スマホの「PC版サイト」表示、タブレット)は、1列のまま大きくする */
+@media (min-width:760px) and (orientation:portrait){main{zoom:1.5}}
+@media (min-width:900px) and (max-aspect-ratio:3/5){main{zoom:2}}
+@media (min-width:760px) and (orientation:landscape),(orientation:landscape) and (max-height:560px){
   main{max-width:960px;min-height:100dvh;grid-template-columns:auto minmax(280px,1fr);align-content:center;align-items:center}
   #tap{width:min(50vw,100dvh - 30px,560px)}
 }
