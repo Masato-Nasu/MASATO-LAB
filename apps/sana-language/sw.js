@@ -1,4 +1,4 @@
-const CACHE_NAME = "sana-language-v1.4.0-alpha.10-lens-r30-lab38-2";
+const CACHE_NAME = "sana-language-v1.4.0-alpha.10-lens-r30-lab38-3";
 const scope = new URL(self.registration.scope);
 const root = new URL("./", scope).href;
 const lens = new URL("lens/", scope).href;
