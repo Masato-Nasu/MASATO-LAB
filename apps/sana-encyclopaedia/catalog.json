@@ -3434,6 +3434,126 @@
         }
       ],
       "section": "nitaro no shirataali kugaukoro"
+    },
+    {
+      "number": 151,
+      "id": "SE-000151",
+      "revision": 1,
+      "title": "nitaro no chimaro no chitakaro",
+      "body": "nitaro no chimaro na wakaaro no wagauryoro no shiiaro no bekaro la rugarohise. eiro na sakataro no runatokose shobaro la buranase-vami, ndaikaro te shiharo ga eiro mu busumuse.\n\nwakaaro no ikachili-vani la na nefuro mu ruriose shobaro ga ruase. ikatali shobaro la na zekaro no nefuro mu ruekamuse shobaro ga ruase.\n\neiro no shobaro te chimiro mu zuchiro la surushise. tobitohiro na nitaro no chitakaro la uaase-vaca-veni chimaro mu rugerohise.",
+      "references": [
+        "SE-000036",
+        "SE-000038",
+        "SE-000042"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-151.svg",
+          "caption_sana": "nitaro no chimaro te wakaaro mu euro kara rumise-veta zuro",
+          "labels": [
+            "eiro",
+            "shiharo",
+            "wakaaro"
+          ]
+        }
+      ],
+      "section": "nitaro no chimaro"
+    },
+    {
+      "number": 152,
+      "id": "SE-000152",
+      "revision": 1,
+      "title": "chimaro no ndaikaro",
+      "body": "shiiaro no bekaro no chimaro hadene, chimiro na shiiaro no ndaikaro fote euro lo kuzutsuse. ndaikaro no chutoro la na kiro no kayuro ga rugarohise.\n\ntobitohiro na kokoro le tsumoniro mu kuose-vami, tsubeli no chimiro lo musususe. bekaro no kanaro no eiro lo ruihase chimiro mo ruase.\n\nndaikaro te kiro no kayuro na sakataro no runatokose eiro mu busumuse.",
+      "references": [
+        "SE-000033",
+        "SE-000034",
+        "SE-000037"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-152.svg",
+          "caption_sana": "shiiaro no ndaikaro te kiro no kayuro",
+          "labels": [
+            "ndaikaro",
+            "kiro no kayuro",
+            "eiro"
+          ]
+        }
+      ],
+      "section": "nitaro no chimaro"
+    },
+    {
+      "number": 153,
+      "id": "SE-000153",
+      "revision": 1,
+      "title": "chimaro no barohiro",
+      "body": "nitaro no chimaro no irohili shobaro hadene shi2ro ga kurahise-vapa. eieiro kara kuzutsuse chimiro na kono shobaro le uadese.\n\ntobitohiro na kiro no idaro la nomobetaro ya haro no watsuuro mu ruberanase. shi2ro ga ruwaose te idaro mu rukezutakase.\n\nrutsumase-vami no hiaro la na tobitohiro ga kokoro la rumatsuase.",
+      "references": [
+        "SE-000039",
+        "SE-000056",
+        "SE-000151"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-153.svg",
+          "caption_sana": "chimaro no barohiro te shi2ro no kiro no idaro",
+          "labels": [
+            "barohiro",
+            "kiro no idaro",
+            "ndaikaro"
+          ]
+        }
+      ],
+      "section": "nitaro no chimaro"
+    },
+    {
+      "number": 154,
+      "id": "SE-000154",
+      "revision": 1,
+      "title": "chimaro no zumiro no chimiro",
+      "body": "nitaro no chimaro hadene shiiaro no zomiro ga zumiro mu tashiro lo bukohase. zomiro na shiiaro no bekaro la usose-veni kuzutsuse.\n\neiro no ikachili-vani la na nasachili zomiro ga ruase-vami, zumiro no buchiiro mu eiro no ikachili-vani no watsuuro lo bukohase.\n\nzumiro no chimiro mu zuchiro la surushise-vami, tobitohiro na zomiro la ruchiose-veta haro ya shiiaro mu kuzonoritose.",
+      "references": [
+        "SE-000031",
+        "SE-000032",
+        "SE-000151"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-154.svg",
+          "caption_sana": "shiiaro no zomiro te chimaro no zumiro no rureganase-vami",
+          "labels": [
+            "zomiro",
+            "zumiro",
+            "watsuuro"
+          ]
+        }
+      ],
+      "section": "nitaro no chimaro"
+    },
+    {
+      "number": 155,
+      "id": "SE-000155",
+      "revision": 1,
+      "title": "chimaro no musuyase shobaro",
+      "body": "wakaaro mu suroomise shiiaro no kayuro la na tobitohiro ga musuyase shobaro ga ruase. kayuro no shihaaro la na ikuhili shiiaro no bekaro ga ruase.\n\nkiro no tashiro la ruwasuse shobaro ga ruase-vami, tobitohiro na tsumoniro mu kuose-veni musuyase.\n\neiro kara kuzutsuse chimiro te wakaaro lo rurioase ndaikaro ga kokoro le uadese.",
+      "references": [
+        "SE-000036",
+        "SE-000078",
+        "SE-000152"
+      ],
+      "plates": [
+        {
+          "src": "plates/world-155.svg",
+          "caption_sana": "wakaaro mu suroomise chimaro no musuyase shobaro",
+          "labels": [
+            "shiiaro no bekaro",
+            "kiro",
+            "ndaikaro"
+          ]
+        }
+      ],
+      "section": "nitaro no chimaro"
     }
   ]
 }
