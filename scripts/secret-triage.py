@@ -11,7 +11,7 @@ import sys
 spec=importlib.util.spec_from_file_location('fleet',Path(__file__).with_name('fleet-audit.py'))
 fleet=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(fleet)
-NAMES=('KAKEI-BO','KAKEI-BO2','KAKEI-BO3','SirenTerminal','TANGO-CHO','horoscope-100pct')
+NAMES=('MASATO-LAB',)
 
 def category(secret):
     if not isinstance(secret,str) or not secret or len(secret)>4096:
@@ -127,6 +127,22 @@ def service_hint(source,value):
     found=sorted(k for k,p in services.items() if re.search(r'https?://[^\s"\x27<>]{0,150}'+p+r'(?=[:/\s"\x27<>?]|$)',source,re.I))
     return '+'.join(found) if found else 'unknown_service'
 
+
+def fixture_evidence(source, value):
+    if not isinstance(value,str) or not value or value not in source: return 'unavailable'
+    lines=source.splitlines()
+    hits=[i for i,line in enumerate(lines) if value in line]
+    nearby='\n'.join('\n'.join(lines[max(0,i-3):i+4]) for i in hits)
+    flags=[]
+    if re.search(r'(?:test|fake|dummy|mock|sample|example|placeholder|fixture|invalid|not[-_ ]?real|wrong)',value,re.I): flags.append('literal_fixture_marker')
+    if re.search(r'\b(?:assert(?:Equal|NotEqual|True|False)?|expect|assertEquals|assert_eq|assertThat)\b',nearby,re.I): flags.append('near_assertion')
+    if re.search(r'\b(?:mock|stub|fixture|fake|dummy|monkeypatch|mockImplementation|mockResolvedValue|intercept|vi\.mock|jest\.mock)\b',nearby,re.I): flags.append('near_mock')
+    if re.search(r'\b(?:mock|stub|fixture|fake|dummy|monkeypatch|mockImplementation|mockResolvedValue|intercept|vi\.mock|jest\.mock)\b',source,re.I): flags.append('file_mock_context')
+    if re.search(r'\b(?:Authorization|Bearer|api[_-]?key|token|secret|password)\b',nearby,re.I): flags.append('near_auth_term')
+    if service_hint(nearby,value)!='unknown_service': flags.append('near_known_service')
+    if re.search(r'(?:http://localhost|https?://127\.0\.0\.1|https?://(?:example\.(?:com|org|net)|[^/\s"\x27]*\.invalid))',nearby,re.I): flags.append('near_local_or_example_url')
+    return '+'.join(flags) if flags else 'no_fixture_evidence'
+
 def source_context(repo, finding, value, head_state):
     path=finding.get('File')
     sha=finding.get('Commit')
@@ -141,6 +157,8 @@ def source_context(repo, finding, value, head_state):
             if len(raw)>2000000: continue
             source=raw.decode('utf-8','strict')
             context=semantic_context(source,value)
+            if location(path)=='test_or_example' and value in source:
+                return context+':'+fixture_evidence(source,value)
             if context=='credential_named_literal': return context+':'+detailed_usage(source,value)+':'+service_hint(source,value)
             if context!='unavailable': return context
         except (RuntimeError,UnicodeError,OSError,subprocess.TimeoutExpired): pass
