@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {judge, loadWords, RULE} from '../apps/sana-vision/core.js';
+import {toKana} from '../apps/sana-vision/voice.js';
 import {SANA_FONT, SEG, STROKE} from '../apps/sana-vision/glyphs.js';
 import {ensureSanaVision} from '../functions/_sana-vision.js';
 const app = new URL('../apps/sana-vision/', import.meta.url);
@@ -20,16 +21,21 @@ test('SANA VISION words and glyphs match the current SANA LANGUAGE', () => {
   let checked = 0;
   for (const word of meta.words) {
     assert.ok(word.en && word.ja);
-    if (!word.sana) continue;
+    assert.ok(word.sana, `${word.ja} has a SANA name`);
+    assert.match(word.say || word.sana, /^[a-z -]+$/, 'digits are spelled out for the voice');
+    if (word.up !== undefined) assert.ok(word.up >= 0 && word.up < meta.core);
+    for (const ch of word.sana.replaceAll(' ', '')) assert.ok(SANA_FONT[ch], `glyph ${ch}`);
+    if (word.made) { assert.match(word.sana, /^[a-z0-9]+ro$/); continue; }
     const key = word.key || word.ja;
     const accepted = [...(nouns.get(key) || []), sana.chunksToSana(sana.translate(key))];
     assert.ok(accepted.includes(word.sana), `${key}: ${word.sana} / ${accepted}`);
     assert.doesNotMatch(word.sana, /(?:jpx|khx|kkx)-/, `${key} must be a real word, not an escaped literal`);
     assert.match(word.sana, /^[a-z0-9 -]+$/);
-    for (const ch of word.sana.replaceAll(' ', '')) assert.ok(SANA_FONT[ch], `glyph ${ch}`);
     checked++;
   }
-  assert.ok(checked > 690);
+  assert.ok(checked > 2500);
+  assert.ok(meta.words.length > 9000);
+  assert.equal(new Set(meta.words.map(word => word.sana)).size, meta.words.length, 'no two objects share a SANA name');
   assert.equal(JSON.stringify(SANA_FONT), JSON.stringify(sana.SANA_FONT));
 });
 test('SANA VISION model files are intact and fit the Cloudflare Pages file limit', () => {
@@ -57,6 +63,21 @@ test('SANA VISION judges sure, candidates and unknown', () => {
   assert.equal(judge(bank, row(cat).map(value => -value), row(cat).map(value => -value)).state, 'unknown');
   assert.ok(RULE.sure > RULE.plausible);
 });
+test('SANA VISION falls back to the everyday name when finer names split the vote', () => {
+  // 猫が2種類の細かい名前に割れても「猫」で確定し、関係のない2語に割れたときは確定しない。
+  const make = up => ({core: 2, dim: 3, owner: [0, 1, 2, 3], scales: new Float32Array(4).fill(1 / 127),
+    words: [{en: 'cat', ja: '猫', sana: 'konero'}, {en: 'cup', ja: 'コップ', sana: 'pukoro'}, {en: 'x', ja: 'x', sana: 'x', up}, {en: 'y', ja: 'y', sana: 'y', up}],
+    matrix: Int8Array.from([0, 90, 0, 0, 0, 90, 127, 0, 0, 127, 0, 0])});
+  const grouped = judge(make(0), [1, 0, 0], [1, 0, 0]);
+  assert.equal(grouped.state, 'sure');
+  assert.equal(grouped.candidates[0].ja, '猫');
+  assert.equal(judge(make(undefined), [1, 0, 0], [1, 0, 0]).state, 'candidates');
+});
+test('SANA VISION reads SANA as it is spelled', () => {
+  for (const [sana, kana] of Object.entries({konero: 'コネロ', sakaro: 'サカロ', nkoidaro: 'ンコイダロ', shauron: 'シャウロン', 'ujo ni ro': 'ウジョ ニ ロ', tsuzucharo: 'ツズチャロ', nsawarokuro: 'ンサワロクロ', ryogyaro: 'リョギャロ'}))
+    assert.equal(toKana(sana), kana);
+  for (const word of meta.words) assert.match(toKana(word.say || word.sana), /^[ァ-ヴー ]+$/, word.sana);
+});
 test('SANA VISION stays on the device and uses its own caches', () => {
   const headers = readFileSync(new URL('../_headers', import.meta.url), 'utf8');
   const block = headers.split('\n/apps/sana-vision/*\n')[1].split('\n/')[0];
@@ -64,7 +85,7 @@ test('SANA VISION stays on the device and uses its own caches', () => {
   assert.match(block, /script-src 'self' 'wasm-unsafe-eval';/);
   assert.match(block, /camera=\(self\)/);
   assert.match(block, /Cross-Origin-Embedder-Policy: require-corp/);
-  const own = ['app.js', 'worker.js', 'core.js', 'image.js', 'glyphs.js', 'sw.js'].map(text).join('\n');
+  const own = ['app.js', 'worker.js', 'core.js', 'image.js', 'glyphs.js', 'voice.js', 'sw.js'].map(text).join('\n');
   assert.doesNotMatch(own.replaceAll('http://www.w3.org/2000/svg', ''), /https?:\/\//);
   const sw = text('sw.js');
   assert.match(sw, /key\.startsWith\(PREFIX\)/);

@@ -11,14 +11,18 @@
 | `worker.js` | モデルの取得・照合・保存と推論 |
 | `core.js` | 確定・候補・認識不能の判定(基準値は `RULE`) |
 | `glyphs.js` | 6SEG alphabet-v3 の表示 |
-| `model/words.json`, `words.bin` | 768語の3言語名称と、事前計算した語彙の埋め込み |
+| `voice.js` | サナ語の読み上げ(端末の日本語音声を使用) |
+| `model/words.json`, `words.bin` | 9,243語(基本768語+拡張8,475語)の3言語名称と、事前計算した語彙の埋め込み |
 | `model/vision-*.bin` | TinyCLIP ViT-45M/32 の画像側(INT8)。Cloudflare Pagesの1ファイル25MiB制限に合わせて3分割 |
 
 ## 語彙
 
-`model/words.json` のサナ語は SANA LANGUAGE の辞書と `translate()` から取り出したものです。`sana` が `null` の語は辞書に未収録です。`node --test tests/sana-vision.test.mjs` が、SANA LANGUAGE本体の現在の辞書・字形と一致しているかを照合します。
+- **基本語** `scripts/sana-vision/vocabulary.txt`: 手で選んだ768語。言い換えも含めて照合します。
+- **拡張語彙** `scripts/sana-vision/extended.txt`: WordNet・日本語WordNet・JMdict から、写真に写る物だけを選んだ8,475語。基本語より `RULE.rare` だけ余計に似ていないと採りません。上位にあたる基本語も記録してあり、細かい名前で割れても合計が十分なら基本語(例: 犬)で確定します。
 
-語彙の追加には、英語の認識語から埋め込みを再計算する必要があります(手順は `scripts/sana-vision/build.py`)。
+サナ語は、SANA LANGUAGE の辞書にある語はそのまま使います。ない語は本体の `addRootGuarded()` に読みを渡して作り、`made: 1` を付けて画面でも区別します。SANA LANGUAGE の辞書は変更しません。`node --test tests/sana-vision.test.mjs` が、辞書にある語と字形を現在の SANA LANGUAGE と照合します。
+
+語彙を変えたら `scripts/sana-vision/build.py` で埋め込みを作り直します。
 
 ## リアルタイム認識への拡張
 
@@ -26,4 +30,4 @@
 
 ## ライセンス
 
-TinyCLIP(MIT, Microsoft)、ONNX Runtime Web(MIT, Microsoft)。全文は `about.html` にあります。
+TinyCLIP(MIT, Microsoft)、ONNX Runtime Web(MIT, Microsoft)。全文は `about.html` にあります。名称リスト(`extended.txt`, `model/words.json`)は WordNet、日本語WordNet、JMdict (EDRDG) から作成した CC BY-SA 4.0 のデータです。

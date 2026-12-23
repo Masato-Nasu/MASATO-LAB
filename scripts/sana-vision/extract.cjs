@@ -12,5 +12,5 @@ module.exports = file => {
     location: {search: '', hash: '', href: ''}, setTimeout() {}, requestAnimationFrame() {}, URL, TextEncoder, TextDecoder, Image: el, matchMedia: () => el, addEventListener() {}};
   vm.createContext(context);
   try { vm.runInContext(source, context); } catch (error) { if (!(error instanceof Error) && !error?.stack) throw error; }
-  return vm.runInContext('({DICT,nounToken,translate,chunksToSana,SANA_FONT})', context);
+  return vm.runInContext('({DICT,addRootGuarded,nounToken,translate,chunksToSana,SANA_FONT})', context);
 };
