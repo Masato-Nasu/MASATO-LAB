@@ -1,8 +1,8 @@
 // アプリ本体だけを扱う。認識モデルはworker.jsが別の保存領域で管理し、アプリ更新時に再取得させない。
-const PREFIX = 'sana-vision-shell-', CACHE = PREFIX + '0.2.1';
+const PREFIX = 'sana-vision-shell-', CACHE = PREFIX + '0.3.0';
 const MODEL = 'sana-vision-model-', KEEP = MODEL + 'tinyclip-45m-int8-1';
 const root = new URL('./', self.registration.scope).href;
-const files = ['', 'about.html', 'style.css', 'app.js', 'worker.js', 'core.js', 'image.js', 'glyphs.js', 'manifest.webmanifest',
+const files = ['', 'about.html', 'style.css', 'app.js', 'worker.js', 'core.js', 'image.js', 'glyphs.js', 'voice.js', 'manifest.webmanifest',
   'model/manifest.json', 'model/words.json', 'model/words.bin', 'ort/ort.wasm.min.mjs', 'ort/ort-wasm-simd-threaded.mjs',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'].map(path => root + path);
 const known = new Set(files);

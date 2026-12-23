@@ -5,11 +5,12 @@
 <p>物を撮影すると、その名前をサナ語・日本語・英語で表示します。</p>
 <h2>使い方</h2>
 <p>物をひとつ、枠いっぱいに写して撮影します。確かな場合だけ名称を1つ表示し、迷った場合は「?」の付いた候補を3つ、手がかりが足りない場合は「認識できません」と表示します。</p>
-<p>見分けられるのは、日用品・食べ物・乗り物・動植物など768種類です。それ以外の物は、似た別の名前が出ることがあります。食べられるか、安全かなどの判断には使わないでください。</p>
+<p>見分けられるのは、日用品・食べ物・乗り物・動植物など9,243種類です。珍しい物ほど間違えやすくなります。それ以外の物は、似た別の名前が出ることがあります。食べられるか、安全かなどの判断には使わないでください。</p>
 <h2>写真の扱い</h2>
 <p>認識はこの端末の中だけで行います。写真は送信も保存もしません。APIキーは不要です。</p>
 <h2>サナ語について</h2>
-<p>サナ語は <a href="/apps/sana-language/">SANA LANGUAGE</a> v1.4.0-alpha.10 の辞書と変換結果をそのまま使っています。辞書にない語は、作り出さずに「未収録」と表示します。</p>
+<p>サナ語は <a href="/apps/sana-language/">SANA LANGUAGE</a> v1.4.0-alpha.10 の辞書にある語は、そのまま使っています(2,595語)。辞書にない語は、SANA LANGUAGEの語形成の規則(読みの拍を後ろから並べ、名詞の -ro を付ける)で作り、「辞書外・規則から生成」と添えて区別しています。</p>
+<p>「LISTEN」を押すと、端末に入っている日本語の声が、サナ語を綴りのとおりに読み上げます。</p>
 <p>日本語語彙データの一部は、国立国語研究所『現代日本語書き言葉均衡コーパス』短単位語彙表 ver.1.0 を参照して作成した加工データです。</p>
 <h2>使用しているソフトウェア</h2>
 <p>画像認識モデル: TinyCLIP ViT-45M/32(LAION+YFCC-400M)。画像側だけを取り出し、8ビットに軽量化しています。</p>
@@ -46,6 +47,74 @@ MIT license
 BSD-style license
 =======================================================================================
 - [PyTorch](https://github.com/pytorch/pytorch)</pre>
+<h2>名称データの出典</h2>
+<p>日本語と英語の名称は、WordNet 3.0、日本語WordNet、JMdict をもとに選びました。JMdict は Electronic Dictionary Research and Development Group の著作物で、<a href="https://www.edrdg.org/edrdg/licence.html">同グループの利用許諾</a>に従って使用しています。これらから作った名称リストは CC BY-SA 4.0 です。</p>
+<pre>WordNet Release 3.0
+
+This software and database is being provided to you, the LICENSEE, by
+Princeton University under the following license.  By obtaining, using
+and/or copying this software and database, you agree that you have
+read, understood, and will comply with these terms and conditions.:
+
+Permission to use, copy, modify and distribute this software and
+database and its documentation for any purpose and without fee or
+royalty is hereby granted, provided that you agree to comply with
+the following copyright notice and statements, including the disclaimer,
+and that the same appear on ALL copies of the software, database and
+documentation, including modifications that you make for internal
+use or for distribution.
+
+WordNet 3.0 Copyright 2006 by Princeton University.  All rights reserved.
+
+THIS SOFTWARE AND DATABASE IS PROVIDED &quot;AS IS&quot; AND PRINCETON
+UNIVERSITY MAKES NO REPRESENTATIONS OR WARRANTIES, EXPRESS OR
+IMPLIED.  BY WAY OF EXAMPLE, BUT NOT LIMITATION, PRINCETON
+UNIVERSITY MAKES NO REPRESENTATIONS OR WARRANTIES OF MERCHANT-
+ABILITY OR FITNESS FOR ANY PARTICULAR PURPOSE OR THAT THE USE
+OF THE LICENSED SOFTWARE, DATABASE OR DOCUMENTATION WILL NOT
+INFRINGE ANY THIRD PARTY PATENTS, COPYRIGHTS, TRADEMARKS OR
+OTHER RIGHTS.
+
+The name of Princeton University or Princeton may not be used in
+advertising or publicity pertaining to distribution of the software
+and/or database.  Title to copyright in this software, database and
+any associated documentation shall at all times remain with
+Princeton University and LICENSEE agrees to preserve same.</pre>
+<pre>Copyright: 2009, 2010 NICT
+
+Japanese WordNet
+
+This software and database is being provided to you, the LICENSEE, by
+the National Institute of Information and Communications Technology
+under the following license.  By obtaining, using and/or copying this
+software and database, you agree that you have read, understood, and
+will comply with these terms and conditions:
+
+  Permission to use, copy, modify and distribute this software and
+  database and its documentation for any purpose and without fee or
+  royalty is hereby granted, provided that you agree to comply with
+  the following copyright notice and statements, including the
+  disclaimer, and that the same appear on ALL copies of the software,
+  database and documentation, including modifications that you make
+  for internal use or for distribution.
+
+Japanese WordNet Copyright 2009 by the National Institute of
+Information and Communications Technology (NICT).  All rights
+reserved.
+
+THIS SOFTWARE AND DATABASE IS PROVIDED &quot;AS IS&quot; AND NICT MAKES NO
+REPRESENTATIONS OR WARRANTIES, EXPRESS OR IMPLIED.  BY WAY OF EXAMPLE,
+BUT NOT LIMITATION, NICT MAKES NO REPRESENTATIONS OR WARRANTIES OF
+MERCHANTABILITY OR FITNESS FOR ANY PARTICULAR PURPOSE OR THAT THE USE
+OF THE LICENSED SOFTWARE, DATABASE OR DOCUMENTATION WILL NOT INFRINGE
+ANY THIRD PARTY PATENTS, COPYRIGHTS, TRADEMARKS OR OTHER RIGHTS.
+
+The name of the National Institute of Information and Communications
+Technology may not be used in advertising or publicity pertaining to
+distribution of the software and/or database.  Title to copyright in
+this software, database and any associated documentation shall at all
+times remain with National Institute of Information and Communications
+Technology and LICENSEE agrees to preserve same.</pre>
 <p>実行環境: ONNX Runtime Web 1.31.1</p>
 <pre>MIT License
 

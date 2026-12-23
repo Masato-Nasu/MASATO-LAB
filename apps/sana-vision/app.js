@@ -1,20 +1,21 @@
 import {renderGlyphs, renderBlank} from './glyphs.js';
+import {canSpeak, speak, stopSpeaking} from './voice.js';
 import {toInputs, toSquare, centre} from './image.js';
 const $ = id => document.getElementById(id);
 const ja = /^ja/i.test(navigator.language || 'ja');
 const TEXT = ja ? {
-  size: '初回のみ約65MBを読み込みます', aim: '物を写してください', looking: '認識中', preparing: '準備中', loading: '読み込み中',
-  unknown: '認識できません', missing: 'SANA辞書に未収録', denied: 'カメラを使えません。写真を選んでください',
+  size: '初回のみ約70MBを読み込みます', aim: '物を写してください', looking: '認識中', preparing: '準備中', loading: '読み込み中',
+  unknown: '認識できません', made: '辞書外・規則から生成', voiceless: '日本語の音声が端末にありません', denied: 'カメラを使えません。写真を選んでください',
   failed: '読み込めません。通信を確認してください', broken: 'この画像は処理できません'
 } : {
-  size: 'Loads about 65 MB the first time', aim: 'Frame an object', looking: 'Looking', preparing: 'Preparing', loading: 'Loading',
-  unknown: 'Not recognized', missing: 'Not in the SANA dictionary', denied: 'No camera. Select a photo instead',
+  size: 'Loads about 70 MB the first time', aim: 'Frame an object', looking: 'Looking', preparing: 'Preparing', loading: 'Loading',
+  unknown: 'Not recognized', made: 'Not in the dictionary, built by rule', voiceless: 'No Japanese voice on this device', denied: 'No camera. Select a photo instead',
   failed: 'Loading failed. Check the connection', broken: 'This image could not be processed'
 };
 document.documentElement.lang = ja ? 'ja' : 'en';
 
 const video = $('video'), shot = $('shot'), segments = [...$('cell').children];
-let worker, ready = false, loading = false, failed = false, stream = null, pending = null, turn = 0, view = 'intro';
+let spoken = '', worker, ready = false, loading = false, failed = false, stream = null, pending = null, turn = 0, view = 'intro';
 
 const status = text => { $('line').hidden = false; $('line').textContent = text; };
 function show(next) {
@@ -35,12 +36,17 @@ function clearWords() {
   renderBlank($('glyphs'));
   $('roman').textContent = '';
   $('choices').replaceChildren();
+  stopSpeaking();
+  $('listen').hidden = true;
 }
 // 確かなら点灯、不確かなら薄く。人が候補を選べば点灯する。
 function showSana(word, sure) {
   document.body.dataset.sure = sure ? 'yes' : 'no';
-  if (word.sana) renderGlyphs($('glyphs'), word.sana); else renderBlank($('glyphs'));
-  $('roman').textContent = word.sana || TEXT.missing;
+  stopSpeaking();
+  renderGlyphs($('glyphs'), word.sana);
+  $('roman').textContent = word.made ? `${word.sana} ― ${TEXT.made}` : word.sana;
+  spoken = word.say || word.sana;
+  $('listen').hidden = !canSpeak;
 }
 function showResult({state, candidates}) {
   clearWords();
@@ -54,7 +60,7 @@ function showResult({state, candidates}) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'box';
-    button.textContent = `${pair(word)} ?`;
+    button.textContent = `${pair(word)}\u00a0?`;
     button.onclick = () => { showSana(word, true); status(pair(word)); $('choices').replaceChildren(); $('shoot').focus({preventScroll: true}); };
     return button;
   }));
@@ -138,6 +144,11 @@ $('tap').onclick = $('shoot').onclick = () => {
   startModel();
   openCamera();
 };
+$('listen').onclick = () => {
+  if ($('listen').hasAttribute('data-on')) { stopSpeaking(); return; }
+  $('listen').setAttribute('data-on', '');
+  speak(spoken, ok => { $('listen').removeAttribute('data-on'); if (!ok) status(TEXT.voiceless); });
+};
 $('file').onchange = async event => {
   const file = event.target.files[0];
   event.target.value = '';
@@ -153,7 +164,7 @@ $('file').onchange = async event => {
 };
 // 画面を離れたらカメラを止め、戻ったら再開する。
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) closeCamera();
+  if (document.hidden) { stopSpeaking(); closeCamera(); }
   else if (view === 'live') openCamera();
 });
 clearWords();
