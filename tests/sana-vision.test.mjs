@@ -33,10 +33,13 @@ test('SANA VISION words and glyphs match the current SANA LANGUAGE', () => {
     assert.match(word.sana, /^[a-z0-9 -]+$/);
     checked++;
   }
-  assert.ok(checked > 2500);
+  assert.ok(checked > 9000);
   assert.ok(meta.words.length > 9000);
   assert.equal(new Set(meta.words.map(word => word.sana)).size, meta.words.length, 'no two objects share a SANA name');
   assert.equal(JSON.stringify(SANA_FONT), JSON.stringify(sana.SANA_FONT));
+  // SANA VISIONから加えた語は、既存の語の後に並び、既存の語根を動かさない。
+  assert.deepEqual(['猫', '鍵', '傘', '球'].map(ja => sana.nounToken(sana.DICT.find(entry => entry.ja === ja))), ['konero', 'gikaro', 'sakaro', 'kyuuro']);
+  assert.equal(sana.chunksToSana(sana.translate('コアラとトースター')), 'raakoro feno tasutoro'.replace('feno', sana.chunksToSana(sana.translate('と'))));
 });
 test('SANA VISION model files are intact and fit the Cloudflare Pages file limit', () => {
   for (const file of [...manifest.vision, manifest.runtime]) {

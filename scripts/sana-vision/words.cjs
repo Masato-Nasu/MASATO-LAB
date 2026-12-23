@@ -15,6 +15,7 @@ function make(word, reading) {
   word.sana = sana.nounToken(sana.addRootGuarded(word.ja, reading, 'noun', null, null));
   word.made = 1;
 }
+const added = new Set(sana.SEED_VISION.map(([ja]) => ja));
 const out = [], pending = [];
 for (const line of fs.readFileSync(path.join(__dirname, 'vocabulary.txt'), 'utf8').split('\n')) {
   if (!line.trim() || line.startsWith('#')) continue;
@@ -23,7 +24,7 @@ for (const line of fs.readFileSync(path.join(__dirname, 'vocabulary.txt'), 'utf8
   const word = {en: en.replace(/^(mouse|bat|crane) (animal|bird)$/, '$1'), ja: '', sana: null};
   if (ja.startsWith('=')) { word.ja = ja.slice(1); word.sana = sana.chunksToSana(sana.translate(word.ja)); } // 辞書の語を組み合わせた句
   else {
-    const names = ja.split('/'), key = names.find(name => nouns.has(name));
+    const names = ja.split('/'), key = names.find(name => nouns.has(name) && !added.has(name)) || names.find(name => nouns.has(name)); // 元からある語を優先
     word.ja = key ? SHOW[key] || key : names[0].replace('（ふうしゃ）', '');
     if (key) {
       const entry = nouns.get(key);
