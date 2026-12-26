@@ -260,6 +260,7 @@
   try{
     const u=new URL(s,'https://masato-lab.pages.dev/');
     if(!['http:','https:'].includes(u.protocol)||u.username||u.password)return '';
+    if (/^https:\/\//i.test(s) && ['https://masato-lab.pages.dev','https://masato-lab.com'].includes(u.origin) && !u.pathname.startsWith('//')) return u.pathname+u.search+u.hash;
     return s;
   }catch{return '';}
 }

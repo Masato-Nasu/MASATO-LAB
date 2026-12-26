@@ -50,7 +50,7 @@ function showPage(){
  $('chapter-title').textContent=p.title[lang];$('paragraphs').replaceChildren(...p.body[lang].map(text=>{const el=document.createElement('p');el.textContent=text;return el}));
  $('source-link').textContent=p.source.publisher+' · '+p.source.published+' — '+p.source.title[lang];$('source-link').href=safeSourceURL(p.source.url);
  $('source-detail').textContent=p.source.summary[lang];
- const shareUrl=new URL('https://masato-lab.pages.dev/apps/tomorrow-was-today/');shareUrl.searchParams.set('page',pad(p.number));
+ const shareUrl=new URL('https://masato-lab.com/apps/tomorrow-was-today/');shareUrl.searchParams.set('page',pad(p.number));
  const intent=new URL('https://twitter.com/intent/tweet');intent.searchParams.set('text',`TOMORROW WAS TODAY — PAGE ${pad(p.number)}\n${p.date} · ${p.title[lang]}\n#AI #SF`);intent.searchParams.set('url',shareUrl.href);$('tweet').href=intent.href;$('tweet').textContent=s.tweet;
  document.title=p.title[lang]+' | TOMORROW WAS TODAY';setState('ready');
 }

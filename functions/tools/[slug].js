@@ -1,3 +1,4 @@
+import {sameSitePath} from '../../lib/site-domain.mjs';
 import {ensureDubRacer} from '../_dub-racer.js';
 import {ensureTomorrowWasToday} from '../_tomorrow-was-today.js';
 import {ensureZic} from '../_zic.js';
@@ -51,7 +52,7 @@ function normalizeTags(tags) {
 }
 
 function resolveImage(path = '') {
-  const p = String(path || '').trim();
+  const p = sameSitePath(String(path || '').trim());
   if (!p) return '';
   if (/^(https?:|data:|blob:)/i.test(p)) return p;
   if (p.startsWith('/')) return p;

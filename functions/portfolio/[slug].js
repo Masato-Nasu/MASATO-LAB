@@ -1,3 +1,4 @@
+import {sameSitePath} from '../../lib/site-domain.mjs';
 import {safeLink} from '../../lib/safe-link.mjs';
 function escapeHtml(value = '') {
   return String(value)
@@ -56,7 +57,7 @@ function normalizeLinks(item = {}) {
 }
 
 function resolveImage(path = '') {
-  const p = String(path || '').trim();
+  const p = sameSitePath(String(path || '').trim());
   if (!p) return '';
   if (/^(https?:|data:|blob:)/i.test(p)) return p;
   if (p.startsWith('/')) return p;

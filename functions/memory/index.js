@@ -13,7 +13,7 @@ export async function onRequestGet({env, request}) {
   const cards = data.memory.map((item, i) => memoryCard(item, slugs[i])).join('');
   const setText = value => ({element: el => el.setInnerContent(value)});
   const rewrite = new HTMLRewriter()
-    .on('head', {element: el => el.append('<link rel="canonical" href="https://masato-lab.pages.dev/memory">', {html: true})})
+    .on('head', {element: el => el.append('<link rel="canonical" href="https://masato-lab.com/memory">', {html: true})})
     .on('title', setText(site.name + ' / Peripheral Memory'))
     .on('#site-title', setText(site.name))
     .on('#memory-eyebrow', setText(site.tagline))
