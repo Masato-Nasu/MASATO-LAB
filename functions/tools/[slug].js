@@ -157,7 +157,7 @@ function renderPage(site, item, items = [], slugs = []) {
 <body>
   <div class="wrap">
     <h1 class="site-title">${siteName}</h1>
-    <nav class="nav" aria-label="Main navigation"><a href="/">Home</a><a href="/portfolio.html">Portfolio</a><a href="/memory.html">Peripheral Memory</a><a href="/tools.html" class="active">Tools</a><a href="/dummism/">DUMMISM</a><a href="/about.html">About</a></nav>
+    <nav class="nav" aria-label="Main navigation"><a href="/">Home</a><a href="/portfolio.html">Portfolio</a><a href="/memory.html">Peripheral Memory</a><a href="/tools.html" class="active">Tools</a><a href="/about.html">About</a></nav>
     <div class="eyebrow">${tagline}</div><br>
     <a class="back" href="${backUrl}">← ${backLabel}</a>
     <article class="detail"><div class="kicker">${isZicArchive ? '旧研究版' : 'TOOLS'}</div><h2>${title}</h2>${archiveNote}${media}${description ? `<div class="description">${description}</div>` : ''}${tagsHtml}${releaseUpdate}<div class="actions">${links}</div></article>
