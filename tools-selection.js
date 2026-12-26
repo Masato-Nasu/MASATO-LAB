@@ -21,3 +21,25 @@ export function isMainTool(tool) {
   if (tool?.toolsPlacement === 'other') return false;
   return selectedToolRank(tool) >= 0;
 }
+
+// One visibility rule for the catalogue, About stats and editor counts.
+// Archives stay editable and directly accessible. They are not active tools.
+export function isPublicTool(tool) {
+  if (!tool || typeof tool !== 'object') return false;
+  const title=String(tool.title||'').normalize('NFKC').trim();
+  if (/^DUMMISM(?:\s|$|[—–-])/i.test(title) || tool.slug==='zeta-iteration-cipher' || toolKey(title)==='zetaiterationcipher') return false;
+  for(const value of [tool.appUrl,tool.url]) {
+    if(typeof value!=='string'||!value)continue;
+    try {
+      const u=new URL(value,'https://masato-lab.com/');
+      if(['https://masato-lab.com','https://masato-lab.pages.dev'].includes(u.origin) &&
+        /^\/(?:dummism|memory\/dummism|apps\/zeta-iteration-cipher)\/?$/i.test(u.pathname)) return false;
+    } catch {}
+  }
+  return true;
+}
+export function publicToolCounts(items) {
+  const visible=(Array.isArray(items)?items:[]).filter(isPublicTool);
+  const main=visible.filter(isMainTool).length;
+  return {total:visible.length,main,other:visible.length-main};
+}

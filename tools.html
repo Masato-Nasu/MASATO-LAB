@@ -129,7 +129,7 @@
   </div>
 
   <script type="module">
-    import { isMainTool } from '/tools-selection.js';
+    import { isMainTool, isPublicTool, publicToolCounts } from '/tools-selection.js';
     const otherPage = document.body.dataset.toolsPage === 'other';
     document.querySelector('.toolbar').hidden = !otherPage;
     document.querySelector('.status-row').hidden = !otherPage;
@@ -475,8 +475,8 @@
       const query=state.query.trim().toLowerCase();
       const visible=state.items.filter(tool=>genreMatch(tool,state.genre)&&platformMatch(tool,state.platforms)&&(!query||searchableText(tool).includes(query)));
       grid.innerHTML=visible.length?visible.map(toolCard).join(''):'<div class="empty">該当するToolがありません。検索語またはフィルターを変更してください。</div>';
-      resultCount.textContent=`${visible.length} / ${state.items.length} tools`;
-      projectCount.textContent=`${state.items.length} PROJECTS`;
+      resultCount.textContent=`${visible.length} / ${state.items.length} tools（このページ）`;
+      projectCount.textContent=`全 ${state.total} TOOLS`;
       resetBtn.hidden=state.genre==='all'&&state.platforms.size===0&&!query;
     }
 
@@ -519,39 +519,14 @@
         document.getElementById('tools-eyebrow').textContent=site.tagline;
         document.getElementById('tools-intro').textContent=otherPage ? 'これまでに制作したアプリや実験。' : '日常の道具から、言葉・データ・暗号の実験、ゲームまで。';
         document.title=`${site.name} / ${otherPage ? "その他" : "Tools"}`;
-        const items=(Array.isArray(data.tools)?data.tools:[]).filter(tool=>!(/^DUMMISM(?:\s|$|[—–-])/i.test(String(tool?.title||'')) || [tool?.appUrl,tool?.url].some(url=>/^(?:https:\/\/masato-lab\.pages\.dev)?\/dummism\/?(?:[?#].*)?$/i.test(String(url||'')))));
-        // Keep the encyclopaedia in the secondary catalogue during development.
-        if(!items.some(tool=>titleKey(tool.title)==='sana encyclopaedia')){
-          items.push({title:'SANA ENCYCLOPAEDIA',description:'An illustrated encyclopaedia from another world, written in SANA.',image:'/apps/sana-encyclopaedia/pages/cover.svg',imageFit:'contain',appUrl:'/apps/sana-encyclopaedia/',category:'art-concept',platform:'web',toolsPlacement:'other',__synthetic:true});
-        }
-        const lensCard={title:'SANA LENS',description:'SANA文字にカメラをかざすと、日本語の訳が重なって表示されます。読み取った行を残しながら、見開きの文章を続けて読めます。',image:'/apps/sana-language/icons/icon-512.png',imageFit:'contain',appUrl:'/apps/sana-language/lens/',repoUrl:'https://github.com/Masato-Nasu/SANA-LANGUAGE/tree/main/lens',category:'language-learning',platform:'web',tags:['SANA','OCR','PWA'],toolsPlacement:'other',toolsPlacementEdited:true,slug:'sana-lens'};
-        const lensIndex=items.findIndex(tool=>['sana lens','sana lenz'].includes(titleKey(tool.title)));
-        if(lensIndex<0)items.push(lensCard);
-        else items[lensIndex]={...lensCard,...items[lensIndex],slug:lensCard.slug};
+        const items=Array.isArray(data.tools)?data.tools:[];
         const slugs=buildSlugs(items);
-        const allItems=items.map((tool,index)=>({...tool,__detailSlug:slugs[index]}));
-        // Keep the exact order saved by the editor. In particular, a saved
-        // DUB RIDDIM must not be removed and reinserted at position zero.
-        const normalizedItems=allItems.map(tool=>{
-          if(!isDubRiddim(tool)) return tool;
-          const merged={...featuredDubRiddim,...tool};
-          for(const key of ['image','appUrl','repoUrl']){
-            if(!merged[key]) merged[key]=featuredDubRiddim[key];
-          }
-          return merged;
-        });
-        // Only use the synthetic DUB RIDDIM card for legacy KV data where no
-        // real editable entry exists. Once saved, its position is user-defined.
-        if(!normalizedItems.some(isDubRiddim)){
-          normalizedItems.push({...featuredDubRiddim});
-        }
-        const mainItems=normalizedItems.filter(isMainTool);
-        const otherItems=normalizedItems.filter(tool=>!isMainTool(tool));
-        if(!otherPage && !allItems.some(isDubSiren)){
-          mainItems.push(featuredDubSiren);
-        }
-        state.items=otherPage ? otherItems : mainItems;
-        document.getElementById('otherToolsCount').textContent=`${otherItems.length}件のアプリを見る →`;
+        const visibleTools=items.map((tool,index)=>({...tool,__detailSlug:slugs[index]})).filter(isPublicTool);
+        const counts=publicToolCounts(visibleTools);
+        state.total=counts.total;
+        const pageItems=visibleTools.filter(tool=>otherPage ? !isMainTool(tool) : isMainTool(tool));
+        state.items=pageItems;
+        document.getElementById('otherToolsCount').textContent=`${counts.other}件のアプリを見る →`;
         state.phase='ready';
         render();
       }catch(error){

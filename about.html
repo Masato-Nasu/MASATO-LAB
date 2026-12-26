@@ -61,7 +61,8 @@
     </main>
   </div>
 
-<script>
+<script type="module">
+import {publicToolCounts} from "/tools-selection.js";
 function normalizeSite(site={}){
   return {
     name:site.name||'MASATO NASU',
@@ -133,7 +134,7 @@ async function boot(){
 
     const image=site.profileImage||'https://masato-lab.pages.dev/media/about/2026-06-13T04-02-44-750Z-image.png';
     const portrait=image?`<aside class="portrait-card"><div class="portrait-wrap"><img src="${escapeHtml(image)}" alt="Masato Nasu" loading="eager"><canvas class="scratch" id="scratchCanvas" aria-label="Scratch here to reveal portrait"></canvas></div><div class="portrait-note">SCRATCH TO REVEAL</div></aside>`:'';
-    const stats=`<div class="stats"><div class="stat"><p class="stat-label">Portfolio</p><p class="stat-value">${portfolio.length}</p></div><div class="stat"><p class="stat-label">Memory</p><p class="stat-value">${memory.length}</p></div><div class="stat"><p class="stat-label">Tools</p><p class="stat-value">${tools.length}</p></div></div>`;
+    const stats=`<div class="stats"><div class="stat"><p class="stat-label">Portfolio</p><p class="stat-value">${portfolio.length}</p></div><div class="stat"><p class="stat-label">Memory</p><p class="stat-value">${memory.length}</p></div><div class="stat"><p class="stat-label">Tools</p><p class="stat-value">${publicToolCounts(tools).total}</p></div></div>`;
     const body=site.about?`<p class="about-text">${escapeHtml(site.about)}</p>`:'<p class="about-text">About 文がまだありません。</p>';
     root.innerHTML=`<div class="about-grid">${portrait}<section class="panel">${body}${stats}</section></div>`;
     const canvas=document.getElementById('scratchCanvas');

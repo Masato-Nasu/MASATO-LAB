@@ -398,7 +398,7 @@
 </div>
 
 <script type="module">
-import {isMainTool} from "/tools-selection.js";
+import {isMainTool,publicToolCounts} from "/tools-selection.js";
 import {toolDate,todayJst} from "/tool-chronology.js";
 const siteDefaults = {
   name: 'MASATO NASU',
@@ -636,7 +636,7 @@ function render(){
   const sec = $('section-' + state.currentType);
   if(sec) sec.classList.add('active');
   $('editorTitle').textContent = collectionLabels[state.currentType] + ' 編集';
-  $('sideTitle').textContent = collectionLabels[state.currentType] + (state.currentType==='about' ? '' : ' 一覧');
+  $('sideTitle').textContent = state.currentType==='tools' ? `Tools 一覧（公開 ${publicToolCounts(state.data.tools).total} / 登録 ${state.data.tools.length}）` : collectionLabels[state.currentType] + (state.currentType==='about' ? '' : ' 一覧');
   $('newBtn').style.display = state.currentType === 'about' ? 'none' : 'inline-flex';
   $('toolSortBar').hidden = state.currentType !== 'tools';
   $('toolSort').value = state.toolSort;
