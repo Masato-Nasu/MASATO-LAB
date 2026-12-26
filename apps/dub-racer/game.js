@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js';
 import {DubAudio} from './audio.js?v=3';
-import {newDrift,advanceDrift,gridPosition,advanceRival,finishMotion} from './race-physics.js?v=3';
+import {newDrift,advanceDrift,gridPosition,advanceRival,finishMotion,footprint,resolveTraffic} from './race-physics.js?v=4';
 import {bodyMaterial,canopyMaterial} from './car-materials.js?v=3';
 import {surfaceTexture,skyTexture,shadowTexture,smokeTexture,facadeTexture,makeMountain,useTextureAtlas} from './visuals.js?v=3';
 const $=id=>document.getElementById(id), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t, wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)), PI=Math.PI;
@@ -84,7 +84,7 @@ function motion(e){const a=e.accelerationIncludingGravity;if(a?.x!=null&&a?.y!=n
 addEventListener('deviceorientation',orient);addEventListener('devicemotion',motion);
 async function sensors(){if(!tilt)return;try{if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function')await DeviceOrientationEvent.requestPermission();if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function')await DeviceMotionEvent.requestPermission()}catch{}baseline=sensorAngle}
 function reset(){s=0;lateral=0;velocity=0;speed=0;slip=0;drift=0;elapsed=0;head=0;lift=0;prevAcc=false;collision=0;driftMachine=newDrift();finishTimer=0;finishData=null;lastLapTime=0;lastLapIndex=0;lapTimes=[];if(player)place(player,0,0,0);$('finish-banner').hidden=true;$('results').hidden=true;$('hud').classList.remove('coasting');for(let o of smokes){o.life=0;o.sprite.visible=false}for(let i=0;i<rivals.length;i++){Object.assign(rivals[i],gridPosition(i));place(rivals[i].mesh,rivals[i].s,rivals[i].lane,0)}}
-function clearInput(){keys.clear();for(let k in held){held[k]=false;$(k).classList.remove('active')}}
+function clearInput(){driftMachine.liftArmed=false;driftMachine.prevAccel=false;driftMachine.accelTime=0;keys.clear();for(let k in held){held[k]=false;$(k).classList.remove('active')}}
 async function begin(){if($('start').disabled||landscapeBusy)return;
  if(mobile&&innerHeight>innerWidth&&!landscapeEnabled){landscapeBusy=true;$('start').disabled=true;await enableLandscape();landscapeBusy=false;$('start').disabled=false;$('start').textContent='START RACE';$('intro').textContent='端末を横向きにして、START RACE を押してください。';return}
  $('start').disabled=true;const resume=state==='paused';tilt=$('control').value==='tilt';const audioPromise=audio.start(!resume).catch(()=>{}),sensorPromise=sensors();if(mobile&&!landscapeEnabled)await enableLandscape();await sensorPromise;await audioPromise;audio.setEnabled($('music').checked);if(!resume)reset();clearInput();state='running';$('start').disabled=false;$('overlay').hidden=true;$('hud').hidden=false;resize();clock=performance.now()}
@@ -95,14 +95,25 @@ for(let k of Object.keys(held)){let b=$(k);b.addEventListener('pointerdown',e=>{
 addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d',' '].includes(k)){e.preventDefault();keys.add(k)}if(k==='escape'&&state==='running')pause();if(k==='c')camMode=(camMode+1)%2});addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 function input(){let active=tilt&&sensorAngle!==null&&performance.now()-sensorSeen<2000;let target=active?wrap(sensorAngle-(baseline??sensorAngle)):0;let max=Number($('sensitivity').value)*PI/180;const steerKey=Number(held.right||keys.has('arrowright')||keys.has('d'))-Number(held.left||keys.has('arrowleft')||keys.has('a'));return {target,active,steer:steerKey||clamp(target/max,-1,1),acc:held.gas||keys.has('arrowup')||keys.has('w'),brake:held.brake||keys.has('arrowdown')||keys.has('s')||keys.has(' ')}}
 function trackCurve(progress){const a=frame(progress),b=frame(progress+14);return wrap(Math.atan2(b.f.x,b.f.z)-Math.atan2(a.f.x,a.f.z))/14}
-function updateRivals(dt){for(let r of rivals){const curve=trackCurve(r.s);advanceRival(r,dt,s,curve,length);const gap=r.s-s;let desired=r.baseLane+Math.sin(r.s*.007+r.index*1.5)*.52;if(gap<0&&gap>-14&&r.speed>speed&&Math.abs(r.lane-lateral)<2.8)desired=lateral>0?-3.1:3.1;r.lane=lerp(r.lane,desired,1-Math.exp(-dt*1.65));let distance=((r.s-s+length/2)%length+length)%length-length/2;if(state==='running'&&Math.abs(distance)<4.1&&Math.abs(r.lane-lateral)<1.75&&speed>r.speed&&distance>0){speed=Math.max(r.speed*.92,speed-17*dt);velocity+=(lateral>=r.lane?1:-1)*dt*5;collision=.2}place(r.mesh,r.s,r.lane,clamp(curve*r.speed*.55,-.20,.20));r.mesh.userData.brake.value=0}}
+function updateRivals(dt){
+ for(let r of rivals){
+  const curve=trackCurve(r.s);advanceRival(r,dt,s,curve,length);
+  const gap=r.s-s;let desired=r.baseLane+Math.sin(r.s*.007+r.index*1.5)*.52;
+  if(gap<0&&gap>-14&&r.speed>speed&&Math.abs(r.lane-lateral)<2.8)desired=lateral>0?-3.1:3.1;
+  r.lane=lerp(r.lane,desired,1-Math.exp(-dt*1.65));r.yaw=clamp(curve*r.speed*.55,-.20,.20);
+ }
+ const own={s,lane:lateral,speed,yaw:slip,vx:velocity};
+ resolveTraffic([own,...rivals],length,half);
+ s=own.s;lateral=own.lane;speed=own.speed;velocity=own.vx;if(own.hit)collision=.2;
+ for(let r of rivals){place(r.mesh,r.s,r.lane,r.yaw);r.mesh.userData.brake.value=0}
+}
 function finishRace(){if(state!=='running')return;finishData={time:elapsed,rank:rank(),best:Math.min(...lapTimes),laps:[...lapTimes]};finishTimer=0;state='finishing';camMode=0;clearInput();audio.finish(3.3);$('finish-banner').hidden=false;$('hud').classList.add('coasting');$('drift').textContent='';$('status').textContent='FINISH';}
 function coast(dt){const next=finishMotion(finishTimer,dt,speed);finishTimer=next.elapsed;speed=next.speed;drift=Math.max(0,drift-dt*3);slip=lerp(slip,0,1-Math.exp(-dt*6));velocity=lerp(velocity,-lateral*.6,1-Math.exp(-dt*4));lateral+=velocity*dt;s+=speed*dt;updateRivals(dt);if(next.done){state='finished';audio.suspend();$('finish-banner').hidden=true;$('hud').hidden=true;$('results').hidden=false;$('result-rank').textContent=finishData.rank+'/6';$('result-time').textContent=format(finishData.time);$('result-best').textContent=Number.isFinite(finishData.best)?format(finishData.best):'--:--.-';$('result-laps').textContent=finishData.laps.map((t,i)=>'LAP '+(i+1)+'  '+format(t)).join('   /   ')}}
 function physics(dt,i){const previousS=s;elapsed+=dt;const a=frame(s),curve=trackCurve(s),dir=i.steer;advanceDrift(driftMachine,dt,{speed,steer:dir,acc:i.acc,brake:i.brake});drift=driftMachine.amount;
  let accel=i.acc?20.5*(1-speed/104):-3.9-speed*.017;if(i.brake)accel-=drift>.2?15:32;accel-=a.f.y*4.8;speed=clamp(speed+accel*dt,0,84);
  const centrifugal=clamp(curve*speed*speed*.24,-8,8),desire=dir*(1.7+speed*.113)*(1-drift*.30)+centrifugal*(.78+drift*.25),center=-lateral*.25;
  velocity=lerp(velocity,speed<.4?0:clamp(desire+center,-7.2,7.2),1-Math.exp(-dt*(drift>.15?3.0:8)));lateral+=velocity*dt;
- const bound=half-1.18;if(Math.abs(lateral)>bound){lateral=clamp(lateral,-bound,bound);velocity*=-.22;speed=Math.max(0,speed-(drift>.15?11:20)*dt);collision=.22}
+ const bound=half-footprint(slip).x;if(Math.abs(lateral)>bound){lateral=clamp(lateral,-bound,bound);velocity*=-.22;speed=Math.max(0,speed-(drift>.15?11:20)*dt);collision=.22}
  const yaw=-dir*.13-driftMachine.dir*drift*.65-clamp(velocity/75,-.08,.08);slip=lerp(slip,yaw,1-Math.exp(-dt*(drift>.15?5.5:9)));s+=speed*dt;collision=Math.max(0,collision-dt);updateRivals(dt);
  const lapIndex=Math.min(3,Math.floor(s/length));if(lapIndex>lastLapIndex){const line=lapIndex*length,fraction=clamp((line-previousS)/Math.max(.001,s-previousS),0,1),crossing=elapsed-dt+dt*fraction;lapTimes.push(crossing-lastLapTime);lastLapTime=crossing;lastLapIndex=lapIndex;if(lapIndex===3){elapsed=crossing;finishRace()}}
 }
@@ -112,7 +123,7 @@ function map(){const c=$('map'),g=c.getContext('2d');g.clearRect(0,0,160,120);co
 let lastMap=0, slowFrames=0;
 function tick(now){requestAnimationFrame(tick);let dt=clamp((now-clock)/1000,.001,.25);clock=now;if(dt>.047)slowFrames++;else slowFrames=Math.max(0,slowFrames-2);if(slowFrames>=12&&renderer.getPixelRatio()>.72){renderer.setPixelRatio(Math.max(.72,renderer.getPixelRatio()*.86));renderer.setSize(renderW,renderH,false);slowFrames=0}
  let i=input(),targetRoll=state==='finishing'||state==='finished'?0:i.target;roll=lerp(roll,clamp(targetRoll,-PI*.48,PI*.48),1-Math.exp(-dt*15));renderer.domElement.style.transform='translate(-50%,-50%) rotate('+(-roll*180/PI).toFixed(2)+'deg)';
- if(state==='running'||state==='finishing'){for(let n=Math.ceil(dt/.035),j=0;j<n;j++){if(state==='running')physics(dt/n,i);else if(state==='finishing')coast(dt/n)}if(player){place(player,s,lateral,slip);player.userData.brake.value=i.brake||state==='finishing'?1:0}updateSmoke(dt);world.dataset.slipDegrees=(slip*180/PI).toFixed(1);world.dataset.drift=drift.toFixed(2);world.dataset.driftPhase=driftMachine.phase;world.dataset.rivalSpeeds=rivals.map(r=>Math.round(r.speed*3.6)).join(',');world.dataset.raceState=state;
+ if(state==='running'||state==='finishing'){for(let n=Math.ceil(dt/.014),j=0;j<n;j++){if(state==='running')physics(dt/n,i);else if(state==='finishing')coast(dt/n)}if(player){place(player,s,lateral,slip);player.userData.brake.value=i.brake||state==='finishing'?1:0}updateSmoke(dt);world.dataset.slipDegrees=(slip*180/PI).toFixed(1);world.dataset.drift=drift.toFixed(2);world.dataset.driftPhase=driftMachine.phase;world.dataset.rivalSpeeds=rivals.map(r=>Math.round(r.speed*3.6)).join(',');world.dataset.raceState=state;
  $('speed').textContent=String(Math.round(speed*3.6)).padStart(3,'0');$('meter').style.width=(speed/84*100)+'%';$('position').textContent=(finishData?.rank??rank())+'/6';$('lap').textContent=Math.min(3,Math.floor(s/length)+1)+'/3';$('time').textContent=format(elapsed);$('drift').textContent=state==='running'&&drift>.17&&speed>12?'D R I F T':'';$('status').textContent=state==='finishing'?'FINISH':tilt?(i.active?'HORIZON LOCK':'傾きセンサー待機中 · 矢印でも操舵可能'):'TOUCH / KEYBOARD';$('hud').classList.toggle('sensor-active',tilt&&i.active);audio.update(speed,state==='running'&&i.acc,drift>.17);if(now-lastMap>100){lastMap=now;map()}}
  camera(dt);renderer.render(scene,cam)}
 cam.position.copy(pos(-11,0,5.5));loadCar().catch(e=>{$('error').textContent=e.message});requestAnimationFrame(tick);

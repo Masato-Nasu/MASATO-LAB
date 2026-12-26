@@ -1,32 +1,71 @@
 // Pure state machines for the arcade simulation. All units: seconds, metres, m/s.
 const cap=(v,a,b)=>Math.max(a,Math.min(b,v));
-export function newDrift(){return {phase:'grip',amount:0,dir:0,timer:0,neutral:0,lift:0,prevAccel:false,prevBrake:false}}
+// A lift-and-reapply gesture is required; steady acceleration never initiates a drift.
+// No slide duration limit. Grip returns progressively as the driver unwinds/countersteers.
+export function newDrift(){return {phase:'grip',amount:0,dir:0,liftTime:0,liftArmed:false,prevAccel:false,accelTime:0}}
 export function advanceDrift(d,dt,{speed,steer,acc,brake}){
  const magnitude=Math.abs(steer),direction=Math.sign(steer);
- const brakeTap=brake&&!d.prevBrake, gasTap=acc&&!d.prevAccel;
- if(d.prevAccel&&!acc&&speed>20)d.lift=.62;
- const liftTap=gasTap&&d.lift>0;
- d.lift=Math.max(0,d.lift-dt);d.prevAccel=acc;d.prevBrake=brake;
- if(d.phase==='grip'){
-  if(speed>23&&magnitude>.44&&(acc||brakeTap||liftTap)){
-   d.phase='slide';d.dir=direction;d.timer=0;d.neutral=0;d.lift=0;
+ const reapplied=acc&&!d.prevAccel;
+ if(d.prevAccel&&!acc){d.liftArmed=d.accelTime>.10&&speed>23;d.liftTime=0}
+ if(!acc&&d.liftArmed){d.liftTime+=dt;if(d.liftTime>.95||brake)d.liftArmed=false}
+ if(reapplied){
+  if(d.liftArmed&&d.liftTime>=.055&&d.liftTime<=.95&&speed>23&&magnitude>.36&&!brake){
+   d.phase='slide';d.dir=direction;
   }
- }else if(d.phase==='slide'){
-  d.timer+=dt;
-  if(d.timer>=1.35||magnitude<.18||direction!==d.dir||speed<14){
-   d.phase='recover';d.timer=0;d.neutral=0;
-  }
- }else if(d.phase==='recover'){
-  d.timer+=dt;
-  d.neutral=magnitude<.19?d.neutral+dt:0;
-  if(d.timer>.62&&d.amount<.04&&(d.neutral>.18||((brakeTap||liftTap)&&speed>23&&magnitude>.44))){
-   d.phase='grip';d.timer=0;d.dir=0;
-  }
+  d.liftArmed=false;
  }
- const target=d.phase==='slide'?1:0;
- d.amount+= (target-d.amount)*(1-Math.exp(-dt*(target?7:8)));
- if(d.amount<.006&&target===0)d.amount=0;
+ d.accelTime=acc?d.accelTime+dt:0;d.prevAccel=acc;
+ let target=0;
+ if(d.phase==='slide'){
+  if(speed<12||direction!==d.dir||magnitude<.12)d.phase='grip';
+  else target=cap((magnitude-.12)/.55,0,1)*cap((speed-12)/15,0,1);
+ }
+ d.amount+=(target-d.amount)*(1-Math.exp(-dt*(target>d.amount?6:4.2)));
+ if(d.amount<.006&&target===0){d.amount=0;if(d.phase==='grip')d.dir=0}
  return d;
+}
+// Conservative yaw-aware projected bounds of the actual 2.236 x 4.5 m mesh.
+// Small margins cover curvature and mesh details. Operating in track coordinates also
+// handles the start/finish seam; the step size is limited by the caller.
+export function footprint(yaw=0){
+ const c=Math.abs(Math.cos(yaw)),s=Math.abs(Math.sin(yaw));
+ return {x:1.118*c+2.25*s+.13,z:2.25*c+1.118*s+.16};
+}
+export function wrappedGap(a,b,length){return ((b-a+length/2)%length+length)%length-length/2}
+export function overlap(a,b,length){
+ const A=footprint(a.yaw),B=footprint(b.yaw),dx=b.lane-a.lane,dz=wrappedGap(a.s,b.s,length);
+ return {x:A.x+B.x-Math.abs(dx),z:A.z+B.z-Math.abs(dz),dx,dz};
+}
+export function resolveTraffic(cars,length,halfWidth){
+ const clampLane=c=>{const limit=halfWidth-footprint(c.yaw).x;c.lane=cap(c.lane,-limit,limit)};
+ for(const c of cars){c.hit=false;clampLane(c)}
+ for(let pass=0;pass<24;pass++){
+  let found=false;
+  for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++){
+   const a=cars[i],b=cars[j],o=overlap(a,b,length);
+   if(o.x<=.0001||o.z<=.0001)continue;
+   found=true;a.hit=b.hit=true;
+   if(pass<4&&o.x<o.z&&(Math.abs(o.dx)>.8||Math.abs(o.dz)<.8)){
+    const sign=o.dx>=0?1:-1,need=o.x+.035;
+    const al=halfWidth-footprint(a.yaw).x,bl=halfWidth-footprint(b.yaw).x;
+    const roomA=al+sign*a.lane,roomB=bl-sign*b.lane;
+    if(roomA+roomB>=need){
+     const da=cap(need/2,Math.max(0,need-roomB),roomA);
+     a.lane-=sign*da;b.lane+=sign*(need-da);
+     if(Number.isFinite(a.vx)&&a.vx*sign>0)a.vx=0;
+     if(Number.isFinite(b.vx)&&b.vx*sign<0)b.vx=0;
+     continue;
+    }
+   }
+   // Rear-end contact: the trailing car loses its excess closing speed and
+   // is displaced behind the leader, not allowed to pass through it.
+   const trailing=o.dz>=0?a:b,leading=o.dz>=0?b:a;
+   trailing.s-=o.z+.035;
+   if(trailing.speed>leading.speed)trailing.speed=Math.max(0,leading.speed-.6);
+  }
+  if(!found)break;
+ }
+ return cars;
 }
 export function gridPosition(i){return {s:7+Math.floor(i/2)*7,lane:i%2?2.7:-2.7,speed:0,target:81+i*1.35,accel:18.8+i*.45}}
 export function rivalSpeedTarget(r,playerS,curvature,lapLength){
