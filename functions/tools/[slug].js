@@ -1,3 +1,4 @@
+import {ensureTomorrowWasToday} from '../_tomorrow-was-today.js';
 import {ensureZic} from '../_zic.js';
 import {safeLink} from '../../lib/safe-link.mjs';
 import {ensureSanaTime} from '../_sana-time.js';
@@ -186,7 +187,7 @@ export async function onRequestGet(context) {
     }
   }
 
-  data = ensureOmikuji(data);
+  data = ensureTomorrowWasToday(ensureOmikuji(data) || {});
   data = ensureSequenceMicroscope(data);
   data = ensureSanaVision(ensureSanaTime(ensureSanaSearch(ensureElevator(data))));
   data = ensurePhiCode(ensureAdmiralIndustries(ensureSanaRadio(ensureUnnecessaryBeing(ensureTotoNippo(data)))));
