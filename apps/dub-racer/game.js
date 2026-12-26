@@ -1,7 +1,7 @@
 import * as T from './three.module.min.js';
 import {DubAudio} from './audio.js?v=6';
 import {COURSES,selectedCourse} from './courses.js?v=6';
-import {newTilt,screenRoll,pushTilt,centerTilt,readTilt} from './tilt-sensor.js?v=8';
+import {newTilt,screenRoll,pushTilt,centerTilt,readTilt} from './tilt-sensor.js?v=10';
 import {buildScenery} from './course-scenery.js?v=5';
 import {newDrift,advanceDrift,gridPosition,advanceRival,finishMotion,footprint,resolveTraffic,advanceHandling,countdownAt,newSteering,shapeSteering,advanceSteering,newPedal,recordPedal,consumePedal} from './race-physics.js?v=9';
 import {bodyMaterial,canopyMaterial} from './car-materials.js?v=3';
@@ -81,7 +81,7 @@ const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.Buf
 async function loadCar(){const [low,high]=await Promise.all([getCarGeometry('./mazz.bin'),getCarGeometry('./mazz-hd.bin').catch(()=>null)]);carGeo=low;player=makeCar(paint[0],high||low);for(let i=0;i<5;i++)rivals.push({mesh:makeCar(paint[i+1]),...gridPosition(i),index:i,baseLane:gridPosition(i).lane});place(player,0,0,0);for(let r of rivals)place(r.mesh,r.s,r.lane,0);$('start').disabled=false;$('start').textContent=mobile&&innerHeight>innerWidth?'横画面にする':'START RACE'}
 function place(g,s,x,slip){const a=frame(s);g.position.copy(a.p).addScaledVector(a.r,x);g.position.y+=.035;g.rotation.order='YXZ';g.rotation.y=Math.atan2(-a.f.x,-a.f.z)+slip;g.rotation.x=Math.asin(clamp(a.f.y,-.9,.9));}
 $('course').value=courseKey;$('course-subtitle').textContent='MAZZ MIDSHIP · '+config.name;$('intro').textContent=config.subtitle;$('finish-course').textContent=config.name;
-$('course').onchange=()=>{const u=new URL(location.href);u.searchParams.set('course',$('course').value);u.searchParams.set('v','9');u.searchParams.set('control',$('control').value);u.searchParams.set('sound',$('music').checked?'1':'0');location.assign(u)};
+$('course').onchange=()=>{const u=new URL(location.href);u.searchParams.set('course',$('course').value);u.searchParams.set('v','10');u.searchParams.set('control',$('control').value);u.searchParams.set('sound',$('music').checked?'1':'0');location.assign(u)};
 const mobile=navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches;let landscapeEnabled=false,landscapeBusy=false,lastPortrait=null;
 const keys=new Set(),held={gas:false,brake:false,left:false,right:false};
 if(!('ontouchstart' in window)&&navigator.maxTouchPoints===0)$('control').value='touch';
@@ -110,7 +110,7 @@ function gravity(x,y,type){
 }
 function orient(e){if(e.beta==null||e.gamma==null)return;let b=e.beta*PI/180,g=e.gamma*PI/180;gravity(Math.sin(g)*Math.cos(b),Math.sin(b),'orientation')}
 function motion(e){const a=e.accelerationIncludingGravity;if(a?.x!=null&&a?.y!=null)gravity(a.x/9.81,-a.y/9.81,'motion')}
-addEventListener('deviceorientation',orient);addEventListener('deviceorientationabsolute',orient);addEventListener('devicemotion',motion);
+addEventListener('deviceorientation',orient);addEventListener('devicemotion',motion);
 async function sensors(){if(!tilt)return;try{if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function')await DeviceOrientationEvent.requestPermission();if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function')await DeviceMotionEvent.requestPermission()}catch{}centerTilt(tiltSensor)}
 function reset(){s=0;lateral=0;velocity=0;speed=0;slip=0;drift=0;elapsed=0;head=0;lift=0;prevAcc=false;collision=0;driftMachine=newDrift();steering=newSteering();pedal=newPedal();yawRate=0;finishTimer=0;finishData=null;lastLapTime=0;lastLapIndex=0;lapTimes=[];wallContact=false;countdown=3;goTimer=0;signalNumber=-1;$('start-signal').hidden=true;if(player)place(player,0,0,0);$('finish-banner').hidden=true;$('results').hidden=true;$('hud').classList.remove('coasting');for(let o of smokes){o.life=0;o.sprite.visible=false}for(let i=0;i<rivals.length;i++){Object.assign(rivals[i],gridPosition(i));place(rivals[i].mesh,rivals[i].s,rivals[i].lane,0)}}
 function clearInput(){steering=newSteering();pedal=newPedal();driftMachine.requestTime=0;driftMachine.liftArmed=false;driftMachine.prevAccel=false;driftMachine.accelTime=0;keys.clear();for(let k in held){held[k]=false;$(k).classList.remove('active')}}
@@ -206,7 +206,7 @@ function tick(now){requestAnimationFrame(tick);let dt=clamp((now-clock)/1000,.00
   if(countdown===0){state='running';goTimer=.85;dt=Math.max(0,dt-old)}else dt=0;
  }
  if(state==='running'&&goTimer>0){goTimer=Math.max(0,goTimer-dt);if(goTimer===0)$('start-signal').hidden=true}
- if(state==='running'||state==='finishing'){for(let n=Math.ceil(dt/.014),j=0;j<n;j++){if(state==='running')physics(dt/n,i);else if(state==='finishing')coast(dt/n)}if(player){place(player,s,lateral,slip);player.userData.brake.value=i.brake||state==='finishing'?1:0}for(let r of rivals){place(r.mesh,r.s,r.lane,r.yaw||0);r.mesh.userData.brake.value=0}updateSmoke(dt);world.dataset.sensor=i.source||'none';world.dataset.tiltDegrees=(i.target*180/PI).toFixed(1);world.dataset.steering=steering.value.toFixed(3);world.dataset.yawRate=yawRate.toFixed(3);world.dataset.slipDegrees=(slip*180/PI).toFixed(1);world.dataset.drift=drift.toFixed(2);world.dataset.driftPhase=driftMachine.phase;world.dataset.rivalSpeeds=rivals.map(r=>Math.round(r.speed*3.6)).join(',');world.dataset.raceState=state;
+ if(state==='running'||state==='finishing'){for(let n=Math.ceil(dt/.014),j=0;j<n;j++){if(state==='running')physics(dt/n,i);else if(state==='finishing')coast(dt/n)}if(player){place(player,s,lateral,slip);player.userData.brake.value=i.brake||state==='finishing'?1:0}for(let r of rivals){place(r.mesh,r.s,r.lane,r.yaw||0);r.mesh.userData.brake.value=0}updateSmoke(dt);world.dataset.sensor=i.source||'none';world.dataset.tiltDegrees=(i.target*180/PI).toFixed(1);world.dataset.rawTiltDegrees=((i.raw??0)*180/PI).toFixed(1);world.dataset.steering=steering.value.toFixed(3);world.dataset.yawRate=yawRate.toFixed(3);world.dataset.slipDegrees=(slip*180/PI).toFixed(1);world.dataset.drift=drift.toFixed(2);world.dataset.driftPhase=driftMachine.phase;world.dataset.rivalSpeeds=rivals.map(r=>Math.round(r.speed*3.6)).join(',');world.dataset.raceState=state;
  $('speed').textContent=String(Math.round(speed*3.6)).padStart(3,'0');$('meter').style.width=(speed/84*100)+'%';$('position').textContent=(finishData?.rank??rank())+'/6';$('lap').textContent=clamp(Math.floor(s/length)+1,1,3)+'/3';$('time').textContent=format(elapsed);$('drift').textContent=state==='running'&&drift>.17&&speed>12?'D R I F T':'';$('status').textContent=state==='finishing'?'FINISH':wallContact?'GUARDRAIL':steeringStatus(i);$('hud').classList.toggle('sensor-active',tilt&&i.active);audio.update(speed,state==='running'&&i.acc,drift>.17);if(now-lastMap>100){lastMap=now;map()}}
  world.dataset.raceState=state;camera(dt);renderer.render(scene,cam)}
 cam.position.copy(pos(-11,0,5.5));loadCar().catch(e=>{$('error').textContent=e.message});requestAnimationFrame(tick);
