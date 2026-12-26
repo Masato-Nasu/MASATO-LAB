@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#102329"><title>DUB RACER | MASATO LAB</title><link rel="stylesheet" href="style.css"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#102329"><title>DUB RACER | MASATO LAB</title><link rel="stylesheet" href="style.css?v=2"></head>
 <body>
 <main id="game">
 <div id="world" aria-label="3D race view"></div>
@@ -11,7 +11,7 @@
   <div id="pedals"><div class="pedal-group"><button class="pedal brake" id="brake">BRAKE<span>ブレーキ</span></button><button class="steer" id="left" aria-label="左">◀</button></div><div class="pedal-group"><button class="steer" id="right" aria-label="右">▶</button><button class="pedal gas" id="gas">ACCEL<span>アクセル</span></button></div></div>
   <div id="status" role="status"></div>
 </div>
-<div id="overlay"><section class="panel"><p class="kicker">MASATO LAB / ORIGINAL ARCADE</p><h1>DUB<br><em>RACER</em></h1><p class="subtitle">MAZZ MIDSHIP · COASTAL MASSIVE</p><p id="intro">90年代のアーケードレースの疾走感と、ブリストルのダブ・ジャングル。</p><div class="settings"><label>操舵 <select id="control"><option value="tilt">端末の傾き（水平補正）</option><option value="touch">タッチ / キーボード</option></select></label><label>感度 <input id="sensitivity" type="range" min="15" max="40" value="25"><output id="angle">25°</output></label><label><input type="checkbox" id="music" checked> DUB JUNGLE BGM</label></div><button class="start" id="start" disabled>LOADING MAZZ…</button><p class="instructions">横向き推奨 · 左手 BRAKE / 右手 ACCEL<br>PC：← → / A D、↑ W アクセル、↓ S ブレーキ<br>高速旋回中にアクセルを離して踏み直すとドリフト</p><a href="/tools-other">MASATO LAB</a><p id="error" role="alert"></p></section></div>
-<div id="rotate" hidden>横向きでプレイすると快適です。</div>
-</main><script type="module" src="game.js"></script>
+<div id="overlay"><section class="panel"><p class="kicker">MASATO LAB / ORIGINAL ARCADE</p><h1>DUB<br><em>RACER</em></h1><p class="subtitle">MAZZ MIDSHIP · COASTAL MASSIVE</p><p id="intro">90年代のアーケードレースの疾走感と、ブリストルのダブ・ジャングル。</p><div class="settings"><label>操舵 <select id="control"><option value="tilt">端末の傾き（水平補正）</option><option value="touch">タッチ / キーボード</option></select></label><label>感度 <input id="sensitivity" type="range" min="15" max="40" value="25"><output id="angle">25°</output></label><label><input type="checkbox" id="music" checked> DUB JUNGLE BGM</label></div><button class="start" id="start" disabled>LOADING MAZZ…</button><p class="instructions">横画面専用 · 左手 BRAKE / 右手 ACCEL<br>PC：← → / A D、↑ W アクセル、↓ S ブレーキ<br>高速でハンドルを切るとドリフト。ブレーキでも開始可能。</p><a href="/tools-other">MASATO LAB</a><p id="error" role="alert"></p></section></div>
+<div id="rotate" hidden>端末を横向きにしてください。</div>
+</main><script type="module" src="game.js?v=2"></script>
 </body></html>
