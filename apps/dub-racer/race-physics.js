@@ -8,7 +8,7 @@ export function shapeSteering(raw,dead=.10){
  const x=cap(Math.abs(raw),0,1);
  if(x<=dead)return 0;
  const n=(x-dead)/(1-dead);
- return Math.sign(raw)*(.62*n+.38*n*n);
+ return Math.sign(raw)*(.92*n+.08*n*n);
 }
 export function advanceSteering(st,dt,target,speed=0){
  const desired=cap(target,-1,1),releasing=Math.abs(desired)<Math.abs(st.value)||desired*st.value<0;
