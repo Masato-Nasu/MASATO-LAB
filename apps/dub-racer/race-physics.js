@@ -2,25 +2,62 @@
 const cap=(v,a,b)=>Math.max(a,Math.min(b,v));
 // A lift-and-reapply gesture is required; steady acceleration never initiates a drift.
 // No slide duration limit. Grip returns progressively as the driver unwinds/countersteers.
-export function newDrift(){return {phase:'grip',amount:0,dir:0,liftTime:0,liftArmed:false,prevAccel:false,accelTime:0}}
-export function advanceDrift(d,dt,{speed,steer,acc,brake}){
- const magnitude=Math.abs(steer),direction=Math.sign(steer);
- const reapplied=acc&&!d.prevAccel;
- if(d.prevAccel&&!acc){d.liftArmed=d.accelTime>.10&&speed>23;d.liftTime=0}
- if(!acc&&d.liftArmed){d.liftTime+=dt;if(d.liftTime>.95||brake)d.liftArmed=false}
- if(reapplied){
-  if(d.liftArmed&&d.liftTime>=.055&&d.liftTime<=.95&&speed>23&&magnitude>.36&&!brake){
-   d.phase='slide';d.dir=direction;
-  }
-  d.liftArmed=false;
+export function newSteering(){return {value:0}}
+// Absolute dead-zone plus progressive response, especially around straight ahead.
+export function shapeSteering(raw,dead=.10){
+ const x=cap(Math.abs(raw),0,1);
+ if(x<=dead)return 0;
+ const n=(x-dead)/(1-dead);
+ return Math.sign(raw)*(.62*n+.38*n*n);
+}
+export function advanceSteering(st,dt,target,speed=0){
+ const desired=cap(target,-1,1),releasing=Math.abs(desired)<Math.abs(st.value)||desired*st.value<0;
+ // Smoothing is in simulation time, not dependent on the phone frame rate.
+ const tau=releasing?.055:.075;
+ const slew=releasing?9.0:6.2+1.0*(1-cap(speed/84,0,1));
+ const change=(desired-st.value)*(1-Math.exp(-dt/tau));
+ st.value+=cap(change,-slew*dt,slew*dt);
+ if(Math.abs(st.value)<.003&&desired===0)st.value=0;
+ return st.value;
+}
+// Capture real throttle edges even when a short tap falls between render frames.
+export function newPedal(){return {down:false,pressedAt:0,releasedAt:null,eligible:false,queuedAt:null}}
+export function recordPedal(p,down,now,enabled=true){
+ if(down===p.down)return;
+ if(down){
+  if(enabled&&p.eligible&&p.releasedAt!==null&&now-p.releasedAt>=18&&now-p.releasedAt<=950)p.queuedAt=now;
+  p.pressedAt=now;p.releasedAt=null;p.eligible=false;
+ }else{
+  p.eligible=enabled&&now-p.pressedAt>=65;p.releasedAt=now;
  }
+ p.down=down;
+}
+export function consumePedal(p,now){
+ const tap=p.queuedAt!==null&&now-p.queuedAt<=350;p.queuedAt=null;return tap;
+}
+export function newDrift(){return {phase:'grip',amount:0,dir:0,liftTime:0,liftArmed:false,prevAccel:false,accelTime:0,requestTime:0}}
+export function advanceDrift(d,dt,{speed,steer,intent=steer,acc,brake,liftTap=false}){
+ const magnitude=Math.abs(intent),direction=Math.sign(intent);
+ const reapplied=acc&&!d.prevAccel;
+ if(d.prevAccel&&!acc){d.liftArmed=d.accelTime>.065&&speed>23;d.liftTime=0;d.requestTime=0}
+ if(!acc&&d.liftArmed){d.liftTime+=dt;if(d.liftTime>.95||brake)d.liftArmed=false}
+ // A real edge-recorded pedal tap can be shorter than one rendered frame.
+ if((reapplied&&d.liftArmed&&d.liftTime>=.022&&d.liftTime<=.95)||liftTap){
+  if(speed>23&&acc&&!brake)d.requestTime=.20;
+ }
+ if(reapplied)d.liftArmed=false;
+ if(d.requestTime>0&&acc&&!brake&&speed>23&&magnitude>.19&&d.phase!=='slide'){
+   d.phase='slide';d.dir=direction;d.requestTime=0;d.amount=Math.max(d.amount,.30);
+ }
+ d.requestTime=brake||!acc?0:Math.max(0,d.requestTime-dt);
  d.accelTime=acc?d.accelTime+dt:0;d.prevAccel=acc;
  let target=0;
  if(d.phase==='slide'){
-  if(speed<12||direction!==d.dir||magnitude<.12)d.phase='grip';
-  else target=cap((magnitude-.12)/.55,0,1)*cap((speed-12)/15,0,1);
+  if(speed<12||direction!==d.dir||magnitude<.085)d.phase='grip';
+  else target=cap((magnitude-.085)/.53,.32,1)*cap((speed-12)/15,0,1);
  }
- d.amount+=(target-d.amount)*(1-Math.exp(-dt*(target>d.amount?6:4.2)));
+ // Prompt response (visual / drift state) with independent yaw acceleration below.
+ d.amount+=(target-d.amount)*(1-Math.exp(-dt*(target>d.amount?15:8)));
  if(d.amount<.006&&target===0){d.amount=0;if(d.phase==='grip')d.dir=0}
  return d;
 }
@@ -72,13 +109,24 @@ export function gridPosition(i){return {s:7+Math.floor(i/2)*7,lane:i%2?2.7:-2.7,
 // Drift provides a larger usable turning envelope at speed (not a real-world tire model).
 export function turnRate(speed,steer,drift){
  const v=Math.max(0,speed),d=cap(drift,0,1);
- const lateralAccel=28+85*d;
- const maxCurvature=.031+.017*d;
- const rate=Math.min(v*maxCurvature,lateralAccel/Math.max(1,v),1.65);
+ const lateralAccel=28+72*d;
+ const maxCurvature=.023+.014*d;
+ const rate=Math.min(v*maxCurvature,lateralAccel/Math.max(1,v),1.25);
  return cap(steer,-1,1)*rate;
 }
 export function advanceHandling(car,dt,{curve,steer,drift,halfWidth}){
- const speed=car.speed,oldHead=car.head,driver=turnRate(speed,steer,drift);
+ const speed=car.speed,oldHead=car.head;
+ // Short, bounded heading damping on straight roads, not a path-following autopilot.
+ const straight=cap(1-Math.abs(curve)/.0045,0,1);
+ const neutral=1-Math.min(1,Math.abs(steer)*2.5);
+ const stabilizer=cap(-oldHead*5.5,-.34,.34)*neutral*neutral*(.12+.88*straight)*(1-drift);
+ const envelope=oldHead*steer>0?1-.65*cap((Math.abs(oldHead)-.085)/.25,0,1):1;
+ const targetRate=turnRate(speed,steer,drift)*envelope+stabilizer;
+ const oldRate=car.yawRate??0;
+ const tau=Math.abs(targetRate)<Math.abs(oldRate)||targetRate*oldRate<0?.045:.065;
+ const maxChange=(targetRate*oldRate<0?8.0:6.5)*dt;
+ const driver=oldRate+cap((targetRate-oldRate)*(1-Math.exp(-dt/tau)),-maxChange,maxChange);
+ car.yawRate=driver;
  // Frenet frame: positive heading points right; the curve sign is track yaw.
  const factor=cap(1+curve*car.lane,.65,1.35);
  const ds=Math.max(0,speed*Math.cos(oldHead+driver*dt*.5)*dt/factor);
@@ -86,7 +134,7 @@ export function advanceHandling(car,dt,{curve,steer,drift,halfWidth}){
  const mid=(oldHead+heading)*.5;
  car.s+=ds;car.lane+=speed*Math.sin(mid)*dt;
  car.head=heading;car.vx=speed*Math.sin(heading);
- car.yaw=-heading-(car.driftDir||0)*drift*.48;
+ car.yaw=-heading-(car.driftDir||0)*drift*.38;
  // A guardrail costs real speed; holding the throttle against it won't be fast.
  const bound=halfWidth-footprint(car.yaw).x;
  const side=Math.sign(car.lane);
@@ -96,8 +144,8 @@ export function advanceHandling(car,dt,{curve,steer,drift,halfWidth}){
   car.lane=side*bound;
   if(!car.wall)car.speed*=cap(.78-outward*.007,.43,.78);
   car.speed=Math.max(0,car.speed-(24+outward*.65)*dt);
-  if(car.head*side>0)car.head*=Math.exp(-dt*8);
-  car.vx=car.speed*Math.sin(car.head);car.yaw=-car.head-(car.driftDir||0)*drift*.48;
+  if(car.head*side>0)car.head*=Math.exp(-dt*9);if(car.yawRate*side>0)car.yawRate*=Math.exp(-dt*9);
+  car.vx=car.speed*Math.sin(car.head);car.yaw=-car.head-(car.driftDir||0)*drift*.38;
  }
  car.wall=hit;
  return car;

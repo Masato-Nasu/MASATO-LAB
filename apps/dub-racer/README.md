@@ -1,8 +1,9 @@
-# DUB RACER — V6
+# DUB RACER — V7
 Original arcade racing game for MASATO LAB. Three.js r160 (MIT), no backend or API key.
 
 - Three selectable closed courses: Coastal Massive, Tokyo Express (elevated urban highway), Jungle Pressure (dense forest, ravines and waterfalls). Hong Kong and Bristol are removed from the selector and old links fall back to Coastal Massive. The course picker reloads the selected course only.
 - Three-second red-light countdown, then green GO and a short signal tone. All cars are held on the grid and the clock only begins at GO.
+- Progressive steering with a 3° tilt dead zone, speed-aware slew limits, bounded yaw acceleration and straight-road heading damping. Default tilt range 32°; adjustable 20–45°. Fast pedal edges are captured even between simulation frames; drift starts immediately after a valid lift/reapply, while actual turning torque ramps smoothly.
 - Heading-based arcade handling: steering controls the heading instead of continuously following the spline; high speeds exceed normal grip turning capacity. Driver-initiated drift increases the arcade turning envelope; braking and slower grip lines remain viable. Guardrail impacts cost speed and rivals slow for upcoming bends.
 - Three laps, five rivals with competitive speed and separate cornering targets.
 - Drift requires a deliberate throttle lift/reapply at speed while turning. Holding acceleration never initiates a drift; unwinding or countersteering returns grip progressively, with no arbitrary timeout. Yaw-aware vehicle bounds and substepped collision resolution prevent overlap between player and rivals, including rival-rival contacts and the lap seam.

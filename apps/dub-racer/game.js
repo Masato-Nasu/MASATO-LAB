@@ -2,7 +2,7 @@ import * as T from './three.module.min.js';
 import {DubAudio} from './audio.js?v=6';
 import {COURSES,selectedCourse} from './courses.js?v=6';
 import {buildScenery} from './course-scenery.js?v=5';
-import {newDrift,advanceDrift,gridPosition,advanceRival,finishMotion,footprint,resolveTraffic,advanceHandling,countdownAt} from './race-physics.js?v=6';
+import {newDrift,advanceDrift,gridPosition,advanceRival,finishMotion,footprint,resolveTraffic,advanceHandling,countdownAt,newSteering,shapeSteering,advanceSteering,newPedal,recordPedal,consumePedal} from './race-physics.js?v=7';
 import {bodyMaterial,canopyMaterial} from './car-materials.js?v=3';
 import {surfaceTexture,skyTexture,shadowTexture,smokeTexture,facadeTexture,makeMountain,useTextureAtlas} from './visuals.js?v=3';
 const $=id=>document.getElementById(id), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t, wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)), PI=Math.PI;
@@ -80,13 +80,13 @@ const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.Buf
 async function loadCar(){const [low,high]=await Promise.all([getCarGeometry('./mazz.bin'),getCarGeometry('./mazz-hd.bin').catch(()=>null)]);carGeo=low;player=makeCar(paint[0],high||low);for(let i=0;i<5;i++)rivals.push({mesh:makeCar(paint[i+1]),...gridPosition(i),index:i,baseLane:gridPosition(i).lane});place(player,0,0,0);for(let r of rivals)place(r.mesh,r.s,r.lane,0);$('start').disabled=false;$('start').textContent=mobile&&innerHeight>innerWidth?'横画面にする':'START RACE'}
 function place(g,s,x,slip){const a=frame(s);g.position.copy(a.p).addScaledVector(a.r,x);g.position.y+=.035;g.rotation.order='YXZ';g.rotation.y=Math.atan2(-a.f.x,-a.f.z)+slip;g.rotation.x=Math.asin(clamp(a.f.y,-.9,.9));}
 $('course').value=courseKey;$('course-subtitle').textContent='MAZZ MIDSHIP · '+config.name;$('intro').textContent=config.subtitle;$('finish-course').textContent=config.name;
-$('course').onchange=()=>{const u=new URL(location.href);u.searchParams.set('course',$('course').value);u.searchParams.set('v','6');u.searchParams.set('control',$('control').value);u.searchParams.set('sound',$('music').checked?'1':'0');location.assign(u)};
+$('course').onchange=()=>{const u=new URL(location.href);u.searchParams.set('course',$('course').value);u.searchParams.set('v','7');u.searchParams.set('control',$('control').value);u.searchParams.set('sound',$('music').checked?'1':'0');location.assign(u)};
 const mobile=navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches;let landscapeEnabled=false,landscapeBusy=false,lastPortrait=null;
 const keys=new Set(),held={gas:false,brake:false,left:false,right:false};
 if(!('ontouchstart' in window)&&navigator.maxTouchPoints===0)$('control').value='touch';
 const preferences=new URLSearchParams(location.search);if(['touch','tilt'].includes(preferences.get('control')))$('control').value=preferences.get('control');if(preferences.get('sound')==='0'){$('music').checked=false;$('sound').textContent='×'}
 let state='ready',s=0,lateral=0,velocity=0,speed=0,slip=0,drift=0,elapsed=0,roll=0,baseline=null,sensorAngle=null,sensorType='',sensorSeen=0,tilt=$('control').value==='tilt',head=0,prevAcc=false,lift=0,camMode=0,collision=0,clock=performance.now();
-let rectW=0,rectH=0,rectD=0,renderW=0,renderH=0;let driftMachine=newDrift(),finishTimer=0,finishData=null,lastLapTime=0,lastLapIndex=0,lapTimes=[],wallContact=false,countdown=3,goTimer=0,signalNumber=-1,pausedPhase='running';
+let rectW=0,rectH=0,rectD=0,renderW=0,renderH=0;let driftMachine=newDrift(),finishTimer=0,finishData=null,lastLapTime=0,lastLapIndex=0,lapTimes=[],wallContact=false,countdown=3,goTimer=0,signalNumber=-1,pausedPhase='running',steering=newSteering(),pedal=newPedal(),yawRate=0;
 function resize(){
  const portrait=innerHeight>innerWidth;
  if(portrait!==lastPortrait){lastPortrait=portrait;baseline=null;sensorAngle=null;roll=0}
@@ -107,8 +107,8 @@ function orient(e){if(sensorType==='motion'&&performance.now()-sensorSeen<1500)r
 function motion(e){const a=e.accelerationIncludingGravity;if(a?.x!=null&&a?.y!=null)gravity(a.x/9.81,-a.y/9.81,'motion')}
 addEventListener('deviceorientation',orient);addEventListener('devicemotion',motion);
 async function sensors(){if(!tilt)return;try{if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function')await DeviceOrientationEvent.requestPermission();if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function')await DeviceMotionEvent.requestPermission()}catch{}baseline=sensorAngle}
-function reset(){s=0;lateral=0;velocity=0;speed=0;slip=0;drift=0;elapsed=0;head=0;lift=0;prevAcc=false;collision=0;driftMachine=newDrift();finishTimer=0;finishData=null;lastLapTime=0;lastLapIndex=0;lapTimes=[];wallContact=false;countdown=3;goTimer=0;signalNumber=-1;$('start-signal').hidden=true;if(player)place(player,0,0,0);$('finish-banner').hidden=true;$('results').hidden=true;$('hud').classList.remove('coasting');for(let o of smokes){o.life=0;o.sprite.visible=false}for(let i=0;i<rivals.length;i++){Object.assign(rivals[i],gridPosition(i));place(rivals[i].mesh,rivals[i].s,rivals[i].lane,0)}}
-function clearInput(){driftMachine.liftArmed=false;driftMachine.prevAccel=false;driftMachine.accelTime=0;keys.clear();for(let k in held){held[k]=false;$(k).classList.remove('active')}}
+function reset(){s=0;lateral=0;velocity=0;speed=0;slip=0;drift=0;elapsed=0;head=0;lift=0;prevAcc=false;collision=0;driftMachine=newDrift();steering=newSteering();pedal=newPedal();yawRate=0;finishTimer=0;finishData=null;lastLapTime=0;lastLapIndex=0;lapTimes=[];wallContact=false;countdown=3;goTimer=0;signalNumber=-1;$('start-signal').hidden=true;if(player)place(player,0,0,0);$('finish-banner').hidden=true;$('results').hidden=true;$('hud').classList.remove('coasting');for(let o of smokes){o.life=0;o.sprite.visible=false}for(let i=0;i<rivals.length;i++){Object.assign(rivals[i],gridPosition(i));place(rivals[i].mesh,rivals[i].s,rivals[i].lane,0)}}
+function clearInput(){steering=newSteering();pedal=newPedal();driftMachine.requestTime=0;driftMachine.liftArmed=false;driftMachine.prevAccel=false;driftMachine.accelTime=0;keys.clear();for(let k in held){held[k]=false;$(k).classList.remove('active')}}
 function showSignal(){
  const phase=countdownAt(countdown),el=$('start-signal');
  el.hidden=false;el.classList.toggle('green',phase.go);
@@ -131,12 +131,29 @@ async function begin(){if($('start').disabled||landscapeBusy)return;
  else{clearInput();state=pausedPhase;if(state==='countdown'){signalNumber=-1;showSignal()}}
  landscapeBusy=false;$('start').disabled=false;$('overlay').hidden=true;$('hud').hidden=false;$('rotate').hidden=true;resize();clock=performance.now()
 }
-$('start').onclick=begin;$('race-again').onclick=begin;$('return-menu').onclick=()=>{state='ready';reset();$('hud').hidden=true;$('overlay').hidden=false;$('start').textContent='START RACE';$('intro').textContent=config.name+' · 3 LAP RACE'};$('sensitivity').oninput=()=>{$('angle').value=$('sensitivity').value+'°'};$('calibrate').onclick=()=>{baseline=sensorAngle;roll=0;$('status').textContent='CENTER RESET'};$('camera').onclick=()=>{camMode=(camMode+1)%2};$('sound').onclick=()=>{$('music').checked=!$('music').checked;audio.setEnabled($('music').checked);$('sound').textContent=$('music').checked?'♫':'×'};
+$('start').onclick=begin;$('race-again').onclick=begin;$('return-menu').onclick=()=>{state='ready';reset();$('hud').hidden=true;$('overlay').hidden=false;$('start').textContent='START RACE';$('intro').textContent=config.name+' · 3 LAP RACE'};$('sensitivity').oninput=()=>{$('angle').value=$('sensitivity').value+'°'};$('calibrate').onclick=()=>{baseline=sensorAngle;roll=0;steering=newSteering();$('status').textContent='CENTER RESET'};$('camera').onclick=()=>{camMode=(camMode+1)%2};$('sound').onclick=()=>{$('music').checked=!$('music').checked;audio.setEnabled($('music').checked);$('sound').textContent=$('music').checked?'♫':'×'};
 function pause(){if(state!=='running'&&state!=='countdown')return;pausedPhase=state;state='paused';$('start-signal').hidden=true;clearInput();audio.suspend();$('overlay').hidden=false;$('start').textContent='RESUME';$('intro').textContent='PAUSED — レースを再開できます。'}
 $('pause').onclick=pause;document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});addEventListener('blur',clearInput);
-for(let k of Object.keys(held)){let b=$(k);b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);held[k]=true;b.classList.add('active')});for(let ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{held[k]=false;b.classList.remove('active')})}
-addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d',' '].includes(k)){e.preventDefault();keys.add(k)}if(k==='escape'&&(state==='running'||state==='countdown'))pause();if(k==='c')camMode=(camMode+1)%2});addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
-function input(){let active=tilt&&sensorAngle!==null&&performance.now()-sensorSeen<2000;let target=active?wrap(sensorAngle-(baseline??sensorAngle)):0;let max=Number($('sensitivity').value)*PI/180;const steerKey=Number(held.right||keys.has('arrowright')||keys.has('d'))-Number(held.left||keys.has('arrowleft')||keys.has('a'));return {target,active,steer:steerKey||clamp(target/max,-1,1),acc:held.gas||keys.has('arrowup')||keys.has('w'),brake:held.brake||keys.has('arrowdown')||keys.has('s')||keys.has(' ')}}
+const gasPressed=()=>held.gas||keys.has('arrowup')||keys.has('w');
+function pedalEdge(){recordPedal(pedal,gasPressed(),performance.now(),state==='running')}
+for(let k of Object.keys(held)){
+ let b=$(k);
+ b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);held[k]=true;b.classList.add('active');if(k==='gas')pedalEdge()});
+ for(let ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{
+  const was=held[k];held[k]=false;b.classList.remove('active');
+  if(k==='gas'&&was){if(ev==='pointercancel')pedal=newPedal();else pedalEdge()}
+ });
+}
+addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d',' '].includes(k)){e.preventDefault();keys.add(k);if(k==='arrowup'||k==='w')pedalEdge()}if(k==='escape'&&(state==='running'||state==='countdown'))pause();if(k==='c')camMode=(camMode+1)%2});
+addEventListener('keyup',e=>{let k=e.key.toLowerCase();keys.delete(k);if(k==='arrowup'||k==='w')pedalEdge()});
+function input(){
+ let active=tilt&&sensorAngle!==null&&performance.now()-sensorSeen<450;
+ let target=active?wrap(sensorAngle-(baseline??sensorAngle)):0;
+ let max=Number($('sensitivity').value)*PI/180;
+ const steerKey=Number(held.right||keys.has('arrowright')||keys.has('d'))-Number(held.left||keys.has('arrowleft')||keys.has('a'));
+ const analog=shapeSteering(target/max,Math.min(.25,(PI/180*3.0)/max));
+ return {target,active,steer:steerKey||analog,acc:gasPressed(),brake:held.brake||keys.has('arrowdown')||keys.has('s')||keys.has(' ')};
+}
 function trackCurve(progress){const a=frame(progress),b=frame(progress+14);return wrap(Math.atan2(b.f.x,b.f.z)-Math.atan2(a.f.x,a.f.z))/14}
 function updateRivals(dt){
  for(let r of rivals){
@@ -152,17 +169,18 @@ function updateRivals(dt){
 }
 function finishRace(){if(state!=='running')return;finishData={time:elapsed,rank:rank(),best:Math.min(...lapTimes),laps:[...lapTimes]};finishTimer=0;state='finishing';$('start-signal').hidden=true;camMode=0;clearInput();audio.finish(3.3);$('finish-banner').hidden=false;$('hud').classList.add('coasting');$('drift').textContent='';$('status').textContent='FINISH';}
 function coast(dt){const next=finishMotion(finishTimer,dt,speed);finishTimer=next.elapsed;speed=next.speed;drift=Math.max(0,drift-dt*3);slip=lerp(slip,0,1-Math.exp(-dt*6));velocity=lerp(velocity,-lateral*.6,1-Math.exp(-dt*4));lateral+=velocity*dt;s+=speed*dt;updateRivals(dt);if(next.done){state='finished';audio.suspend();$('finish-banner').hidden=true;$('hud').hidden=true;$('results').hidden=false;$('result-rank').textContent=finishData.rank+'/6';$('result-time').textContent=format(finishData.time);$('result-best').textContent=Number.isFinite(finishData.best)?format(finishData.best):'--:--.-';$('result-laps').textContent=finishData.laps.map((t,i)=>'LAP '+(i+1)+'  '+format(t)).join('   /   ')}}
-function physics(dt,i){const previousS=s;elapsed+=dt;const a=frame(s),before=frame(s-1.5),after=frame(s+1.5),curve=wrap(Math.atan2(after.f.x,after.f.z)-Math.atan2(before.f.x,before.f.z))/3,dir=i.steer;advanceDrift(driftMachine,dt,{speed,steer:dir,acc:i.acc,brake:i.brake});drift=driftMachine.amount;
+function physics(dt,i){const previousS=s;elapsed+=dt;const a=frame(s),before=frame(s-1.5),after=frame(s+1.5),curve=wrap(Math.atan2(after.f.x,after.f.z)-Math.atan2(before.f.x,before.f.z))/3,dir=advanceSteering(steering,dt,i.steer,speed);advanceDrift(driftMachine,dt,{speed,steer:dir,intent:i.steer,acc:i.acc,brake:i.brake,liftTap:consumePedal(pedal,performance.now())});drift=driftMachine.amount;
  let accel=i.acc?20.5*(1-speed/104):-3.9-speed*.017;if(i.brake)accel-=drift>.2?15:32;accel-=a.f.y*4.8;speed=clamp(speed+accel*dt,0,84);
- const car={s,lane:lateral,speed,head,yaw:slip,vx:velocity,wall:wallContact,driftDir:driftMachine.dir};
+ const car={s,lane:lateral,speed,head,yaw:slip,vx:velocity,wall:wallContact,driftDir:driftMachine.dir,yawRate};
  advanceHandling(car,dt,{curve,steer:dir,drift,halfWidth:half});
- s=car.s;lateral=car.lane;speed=car.speed;head=car.head;velocity=car.vx;wallContact=car.wall;
- slip=lerp(slip,car.yaw,1-Math.exp(-dt*(drift>.15?8:12)));
+ s=car.s;lateral=car.lane;speed=car.speed;head=car.head;velocity=car.vx;wallContact=car.wall;yawRate=car.yawRate;
+ slip=lerp(slip,car.yaw,1-Math.exp(-dt*(drift>.15?14:9)));
  collision=wallContact?.25:Math.max(0,collision-dt);updateRivals(dt);
  const lapIndex=Math.min(3,Math.floor(s/length));if(lapIndex>lastLapIndex){const line=lapIndex*length,fraction=clamp((line-previousS)/Math.max(.001,s-previousS),0,1),crossing=elapsed-dt+dt*fraction;lapTimes.push(crossing-lastLapTime);lastLapTime=crossing;lastLapIndex=lapIndex;if(lapIndex===3){elapsed=crossing;finishRace()}}
 }
 const format=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+(t%60).toFixed(1).padStart(4,'0');const rank=()=>1+rivals.filter(r=>r.s>s).length;
-function camera(dt){const a=frame(s),target=pos(s+9,lateral*.67,1.1),p=camMode?pos(s,lateral,1.25):pos(s-9.5,lateral*.88,3.8+speed*.009);if(state==='ready'){p.copy(pos(-9.5,0,3.9));target.copy(pos(11,0,1))}cam.position.lerp(p,1-Math.exp(-dt*10));cam.up.set(0,1,0);cam.lookAt(target);if(player)player.visible=!camMode||state==='ready'}
+const cameraLook=new T.Vector3();let cameraLookReady=false;
+function camera(dt){const a=frame(s),target=pos(s+9,lateral*.67,1.1),p=camMode?pos(s,lateral,1.25):pos(s-9.5,lateral*.88,3.8+speed*.009);if(state==='ready'){p.copy(pos(-9.5,0,3.9));target.copy(pos(11,0,1))}cam.position.lerp(p,1-Math.exp(-dt*8));if(!cameraLookReady||state==='ready'){cameraLook.copy(target);cameraLookReady=true}else cameraLook.lerp(target,1-Math.exp(-dt*12));cam.up.set(0,1,0);cam.lookAt(cameraLook);if(player)player.visible=!camMode||state==='ready'}
 const mapMinX=Math.min(...P.map(p=>p.x)),mapMaxX=Math.max(...P.map(p=>p.x)),mapMinZ=Math.min(...P.map(p=>p.z)),mapMaxZ=Math.max(...P.map(p=>p.z)),mapScale=Math.min(136/(mapMaxX-mapMinX),96/(mapMaxZ-mapMinZ));
 function map(){const c=$('map'),g=c.getContext('2d');g.clearRect(0,0,160,120);const trans=p=>[12+(p.x-mapMinX)*mapScale,108-(p.z-mapMinZ)*mapScale];g.strokeStyle='#d9e4d7';g.lineWidth=3;g.beginPath();for(let i=0;i<=N;i+=10){let [x,y]=trans(P[i]);i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();for(let r of rivals){let [x,y]=trans(frame(r.s).p);g.fillStyle='#f07f48';g.fillRect(x-2,y-2,4,4)}let [x,y]=trans(frame(s).p);g.fillStyle='#f6e94d';g.beginPath();g.arc(x,y,4,0,PI*2);g.fill()}
 let lastMap=0, slowFrames=0;
@@ -175,7 +193,7 @@ function tick(now){requestAnimationFrame(tick);let dt=clamp((now-clock)/1000,.00
   if(countdown===0){state='running';goTimer=.85;dt=Math.max(0,dt-old)}else dt=0;
  }
  if(state==='running'&&goTimer>0){goTimer=Math.max(0,goTimer-dt);if(goTimer===0)$('start-signal').hidden=true}
- if(state==='running'||state==='finishing'){for(let n=Math.ceil(dt/.014),j=0;j<n;j++){if(state==='running')physics(dt/n,i);else if(state==='finishing')coast(dt/n)}if(player){place(player,s,lateral,slip);player.userData.brake.value=i.brake||state==='finishing'?1:0}updateSmoke(dt);world.dataset.slipDegrees=(slip*180/PI).toFixed(1);world.dataset.drift=drift.toFixed(2);world.dataset.driftPhase=driftMachine.phase;world.dataset.rivalSpeeds=rivals.map(r=>Math.round(r.speed*3.6)).join(',');world.dataset.raceState=state;
+ if(state==='running'||state==='finishing'){for(let n=Math.ceil(dt/.014),j=0;j<n;j++){if(state==='running')physics(dt/n,i);else if(state==='finishing')coast(dt/n)}if(player){place(player,s,lateral,slip);player.userData.brake.value=i.brake||state==='finishing'?1:0}updateSmoke(dt);world.dataset.steering=steering.value.toFixed(3);world.dataset.yawRate=yawRate.toFixed(3);world.dataset.slipDegrees=(slip*180/PI).toFixed(1);world.dataset.drift=drift.toFixed(2);world.dataset.driftPhase=driftMachine.phase;world.dataset.rivalSpeeds=rivals.map(r=>Math.round(r.speed*3.6)).join(',');world.dataset.raceState=state;
  $('speed').textContent=String(Math.round(speed*3.6)).padStart(3,'0');$('meter').style.width=(speed/84*100)+'%';$('position').textContent=(finishData?.rank??rank())+'/6';$('lap').textContent=clamp(Math.floor(s/length)+1,1,3)+'/3';$('time').textContent=format(elapsed);$('drift').textContent=state==='running'&&drift>.17&&speed>12?'D R I F T':'';$('status').textContent=state==='finishing'?'FINISH':wallContact?'GUARDRAIL':tilt?(i.active?'HORIZON LOCK':'傾きセンサー待機中 · 矢印でも操舵可能'):'TOUCH / KEYBOARD';$('hud').classList.toggle('sensor-active',tilt&&i.active);audio.update(speed,state==='running'&&i.acc,drift>.17);if(now-lastMap>100){lastMap=now;map()}}
  world.dataset.raceState=state;camera(dt);renderer.render(scene,cam)}
 cam.position.copy(pos(-11,0,5.5));loadCar().catch(e=>{$('error').textContent=e.message});requestAnimationFrame(tick);
