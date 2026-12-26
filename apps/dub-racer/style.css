@@ -23,3 +23,7 @@
 .result-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 12px}.result-grid small{display:block;font-size:10px;font-weight:800;color:#b1d0d5;letter-spacing:.15em}.result-grid strong{display:block;font-size:clamp(23px,5vh,39px);font-weight:900;color:#fff;font-style:italic;font-variant-numeric:tabular-nums}
 #result-laps{font-size:10px;color:#d8e7e9;letter-spacing:.03em;margin:6px 0 14px}.result-actions{display:flex;gap:12px;justify-content:center;align-items:center}.result-actions button{min-height:40px}.result-actions #return-menu{background:#193643;color:#e7eff0;border:1px solid #a5c0c878;padding:8px 12px;font-weight:800}
 @media(orientation:portrait){.landscape-fallback #finish-banner span{font-size:48px}.landscape-fallback .result-rank{font-size:54px}.landscape-fallback .result-grid strong{font-size:25px}}
+
+/* Course selection remains accessible in short landscape viewports. */
+.course-choice select{min-width:0;max-width:80%;font-weight:900;letter-spacing:.02em;color:#f6e94d}
+@media(max-height:440px){.course-choice select{padding:3px 6px}.settings select{max-height:30px}.panel .instructions{font-size:10px;line-height:1.3}.panel #intro{font-size:11px}.panel h1{font-size:51px}.panel .settings{gap:3px}}
