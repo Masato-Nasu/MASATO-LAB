@@ -1,3 +1,4 @@
+import {ensureDubRacer} from '../_dub-racer.js';
 import {ensureTomorrowWasToday} from '../_tomorrow-was-today.js';
 import {ensureZic} from '../_zic.js';
 import {ensureSanaTime} from '../_sana-time.js';
@@ -85,6 +86,7 @@ const DEFAULT_DATA = {
 // Keep distinct from the original compact DUB SIREN.
 function applyFixedClassifications(data) {
   data = ensureTomorrowWasToday(ensureOmikuji(data));
+  data = ensureDubRacer(data);
   data = ensureSequenceMicroscope(data);
   data = ensureSanaVision(ensureSanaTime(ensureSanaSearch(ensureElevator(data))));
   data = ensurePhiCode(ensureAdmiralIndustries(ensureFeaturedMemory(ensureSanaRadio(ensureUnnecessaryBeing(ensureTotoNippo(data))))));

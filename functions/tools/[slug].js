@@ -1,3 +1,4 @@
+import {ensureDubRacer} from '../_dub-racer.js';
 import {ensureTomorrowWasToday} from '../_tomorrow-was-today.js';
 import {ensureZic} from '../_zic.js';
 import {safeLink} from '../../lib/safe-link.mjs';
@@ -188,6 +189,7 @@ export async function onRequestGet(context) {
   }
 
   data = ensureTomorrowWasToday(ensureOmikuji(data) || {});
+  data = ensureDubRacer(data);
   data = ensureSequenceMicroscope(data);
   data = ensureSanaVision(ensureSanaTime(ensureSanaSearch(ensureElevator(data))));
   data = ensurePhiCode(ensureAdmiralIndustries(ensureSanaRadio(ensureUnnecessaryBeing(ensureTotoNippo(data)))));
