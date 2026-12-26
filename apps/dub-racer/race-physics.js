@@ -8,13 +8,13 @@ export function shapeSteering(raw,dead=.10){
  const x=cap(Math.abs(raw),0,1);
  if(x<=dead)return 0;
  const n=(x-dead)/(1-dead);
- return Math.sign(raw)*(.92*n+.08*n*n);
+ return Math.sign(raw)*(.72*n+.28*Math.sqrt(n));
 }
 export function advanceSteering(st,dt,target,speed=0){
  const desired=cap(target,-1,1),releasing=Math.abs(desired)<Math.abs(st.value)||desired*st.value<0;
  // Smoothing is in simulation time, not dependent on the phone frame rate.
- const tau=releasing?.055:.075;
- const slew=releasing?9.0:6.2+1.0*(1-cap(speed/84,0,1));
+ const tau=releasing?.027:.038;
+ const slew=releasing?12.0:9.0+1.0*(1-cap(speed/84,0,1));
  const change=(desired-st.value)*(1-Math.exp(-dt/tau));
  st.value+=cap(change,-slew*dt,slew*dt);
  if(Math.abs(st.value)<.003&&desired===0)st.value=0;
@@ -109,7 +109,7 @@ export function gridPosition(i){return {s:7+Math.floor(i/2)*7,lane:i%2?2.7:-2.7,
 // Drift provides a larger usable turning envelope at speed (not a real-world tire model).
 export function turnRate(speed,steer,drift){
  const v=Math.max(0,speed),d=cap(drift,0,1);
- const lateralAccel=28+72*d;
+ const lateralAccel=34+70*d;
  const maxCurvature=.023+.014*d;
  const rate=Math.min(v*maxCurvature,lateralAccel/Math.max(1,v),1.25);
  return cap(steer,-1,1)*rate;
@@ -118,13 +118,13 @@ export function advanceHandling(car,dt,{curve,steer,drift,halfWidth}){
  const speed=car.speed,oldHead=car.head;
  // Short, bounded heading damping on straight roads, not a path-following autopilot.
  const straight=cap(1-Math.abs(curve)/.0045,0,1);
- const neutral=1-Math.min(1,Math.abs(steer)*2.5);
+ const neutral=1-Math.min(1,Math.abs(steer)*5.5);
  const stabilizer=cap(-oldHead*5.5,-.34,.34)*neutral*neutral*(.12+.88*straight)*(1-drift);
- const envelope=oldHead*steer>0?1-.65*cap((Math.abs(oldHead)-.085)/.25,0,1):1;
+ const envelope=oldHead*steer>0?1-.48*cap((Math.abs(oldHead)-.085)/.25,0,1):1;
  const targetRate=turnRate(speed,steer,drift)*envelope+stabilizer;
  const oldRate=car.yawRate??0;
- const tau=Math.abs(targetRate)<Math.abs(oldRate)||targetRate*oldRate<0?.045:.065;
- const maxChange=(targetRate*oldRate<0?8.0:6.5)*dt;
+ const tau=Math.abs(targetRate)<Math.abs(oldRate)||targetRate*oldRate<0?.028:.039;
+ const maxChange=(targetRate*oldRate<0?10.0:8.5)*dt;
  const driver=oldRate+cap((targetRate-oldRate)*(1-Math.exp(-dt/tau)),-maxChange,maxChange);
  car.yawRate=driver;
  // Frenet frame: positive heading points right; the curve sign is track yaw.
@@ -134,7 +134,7 @@ export function advanceHandling(car,dt,{curve,steer,drift,halfWidth}){
  const mid=(oldHead+heading)*.5;
  car.s+=ds;car.lane+=speed*Math.sin(mid)*dt;
  car.head=heading;car.vx=speed*Math.sin(heading);
- car.yaw=-heading-(car.driftDir||0)*drift*.38;
+ car.yaw=-heading-(car.driftDir||0)*drift*.38-steer*.060*(1-drift*.7);
  // A guardrail costs real speed; holding the throttle against it won't be fast.
  const bound=halfWidth-footprint(car.yaw).x;
  const side=Math.sign(car.lane);
@@ -145,7 +145,7 @@ export function advanceHandling(car,dt,{curve,steer,drift,halfWidth}){
   if(!car.wall)car.speed*=cap(.78-outward*.007,.43,.78);
   car.speed=Math.max(0,car.speed-(24+outward*.65)*dt);
   if(car.head*side>0)car.head*=Math.exp(-dt*9);if(car.yawRate*side>0)car.yawRate*=Math.exp(-dt*9);
-  car.vx=car.speed*Math.sin(car.head);car.yaw=-car.head-(car.driftDir||0)*drift*.38;
+  car.vx=car.speed*Math.sin(car.head);car.yaw=-car.head-(car.driftDir||0)*drift*.38-steer*.060*(1-drift*.7);
  }
  car.wall=hit;
  return car;

@@ -33,7 +33,7 @@ function corner(speed,steer,drift,curve=bend,seconds=2,feedback=false){
  return {...c,hits};
 }
 const grip=corner(75,1,0),fast=corner(75,1,1,bend,2,true),slow=corner(45,1,0,bend,2,true);
-assert.ok(grip.hits>0&&grip.speed<40);assert.equal(fast.hits,0);assert.equal(fast.speed,75);assert.equal(slow.hits,0);assert.equal(slow.speed,45);
+assert.ok(grip.hits>0&&grip.speed<45);assert.equal(fast.hits,0);assert.equal(fast.speed,75);assert.equal(slow.hits,0);assert.equal(slow.speed,45);
 assert.ok(corner(75,0,0,bend,3).hits>0);assert.equal(corner(75,0,0,0,3).speed,75);
 const reverse=corner(75,-1,1,.012,2,true);assert.equal(reverse.hits,0);
 assert.equal(countdownAt(3).number,3);assert.equal(countdownAt(2).lights,2);assert.equal(countdownAt(1).lights,3);assert.equal(countdownAt(0).go,true);
@@ -42,10 +42,15 @@ console.log('PASS: high-speed grip wall contact, drift speed advantage, slow gri
 // Real-device jitter, sudden full steering, and sub-frame throttle tap.
 const st=newSteering();
 for(let i=0;i<500;i++)assert.equal(advanceSteering(st,.01,shapeSteering(Math.sin(i)*.08,.10),75),0);
-let prior=0;for(let i=0;i<50;i++){let current=advanceSteering(st,.01,1,75);assert.ok(current-prior<.075);prior=current}
+let prior=0;for(let i=0;i<50;i++){let current=advanceSteering(st,.01,1,75);assert.ok(current-prior<.105);prior=current}
 assert.ok(st.value>.95);for(let i=0;i<50;i++)advanceSteering(st,.01,0,75);assert.equal(st.value,0);
 let steady={speed:75,s:0,lane:0,head:.045,yaw:0,wall:false,driftDir:0,yawRate:0};for(let i=0;i<120;i++)advanceHandling(steady,.01,{curve:0,steer:0,drift:0,halfWidth:7.2});assert.ok(Math.abs(steady.head)<.003&&Math.abs(steady.lane)<1.1&&!steady.wall);
 const p=newPedal();recordPedal(p,true,100);recordPedal(p,false,500);recordPedal(p,true,525);assert.equal(consumePedal(p,540),true);assert.equal(consumePedal(p,541),false);
 const instant=newDrift();advanceDrift(instant,.014,{speed:60,steer:.18,intent:.7,acc:true,brake:false,liftTap:true});assert.equal(instant.phase,'slide');assert.ok(instant.amount>.30);
 const edge=newDrift();advanceDrift(edge,.014,{speed:60,steer:0,intent:0,acc:true,brake:false,liftTap:true});assert.equal(edge.phase,'grip');advanceDrift(edge,.014,{speed:60,steer:.05,intent:.5,acc:true,brake:false});assert.equal(edge.phase,'slide');assert.ok(edge.amount>.30);
 console.log('PASS: dead zone, steering ramp, stable neutral, 25 ms pedal tap, immediate drift entry and buffered intent');
+// Five-degree steering must give a useful response within 140ms, yet not snap.
+const responsive=newSteering();let responseCar={speed:65,s:0,lane:0,head:0,yaw:0,wall:false,driftDir:0};
+for(let i=0;i<10;i++)advanceHandling(responseCar,.014,{curve:0,steer:advanceSteering(responsive,.014,shapeSteering(5/20,1.25/20),65),drift:0,halfWidth:7.2});
+assert.ok(responsive.value>.24&&responsive.value<.3);assert.ok(responseCar.yaw<-.02&&!responseCar.wall);
+console.log('PASS: 5-degree response in 140ms with bounded yaw');
