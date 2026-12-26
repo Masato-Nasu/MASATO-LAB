@@ -260,6 +260,7 @@
   try{
     const u=new URL(s,'https://masato-lab.pages.dev/');
     if(!['http:','https:'].includes(u.protocol)||u.username||u.password)return '';
+    if (/^https:\/\//i.test(s) && ['https://masato-lab.pages.dev','https://masato-lab.com'].includes(u.origin) && !u.pathname.startsWith('//')) return u.pathname+u.search+u.hash;
     return s;
   }catch{return '';}
 }
@@ -518,7 +519,7 @@
         document.getElementById('tools-eyebrow').textContent=site.tagline;
         document.getElementById('tools-intro').textContent=otherPage ? 'これまでに制作したアプリや実験。' : '日常の道具から、言葉・データ・暗号の実験、ゲームまで。';
         document.title=`${site.name} / ${otherPage ? "その他" : "Tools"}`;
-        const items=(Array.isArray(data.tools)?data.tools:[]).filter(tool=>!(/^DUMMISM(?:\s|$|[—–-])/i.test(String(tool?.title||'')) || [tool?.appUrl,tool?.url].some(url=>/^(?:https:\/\/masato-lab\.pages\.dev)?\/dummism\/?(?:[?#].*)?$/i.test(String(url||''))))).map(tool=>titleKey(tool.title)==='sana encyclopaedia'?{...tool,toolsPlacement:'other',toolsPlacementEdited:true}:tool);
+        const items=(Array.isArray(data.tools)?data.tools:[]).filter(tool=>!(/^DUMMISM(?:\s|$|[—–-])/i.test(String(tool?.title||'')) || [tool?.appUrl,tool?.url].some(url=>/^(?:https:\/\/masato-lab\.pages\.dev)?\/dummism\/?(?:[?#].*)?$/i.test(String(url||'')))));
         // Keep the encyclopaedia in the secondary catalogue during development.
         if(!items.some(tool=>titleKey(tool.title)==='sana encyclopaedia')){
           items.push({title:'SANA ENCYCLOPAEDIA',description:'An illustrated encyclopaedia from another world, written in SANA.',image:'/apps/sana-encyclopaedia/pages/cover.svg',imageFit:'contain',appUrl:'/apps/sana-encyclopaedia/',category:'art-concept',platform:'web',toolsPlacement:'other',__synthetic:true});
@@ -526,7 +527,7 @@
         const lensCard={title:'SANA LENS',description:'SANA文字にカメラをかざすと、日本語の訳が重なって表示されます。読み取った行を残しながら、見開きの文章を続けて読めます。',image:'/apps/sana-language/icons/icon-512.png',imageFit:'contain',appUrl:'/apps/sana-language/lens/',repoUrl:'https://github.com/Masato-Nasu/SANA-LANGUAGE/tree/main/lens',category:'language-learning',platform:'web',tags:['SANA','OCR','PWA'],toolsPlacement:'other',toolsPlacementEdited:true,slug:'sana-lens'};
         const lensIndex=items.findIndex(tool=>['sana lens','sana lenz'].includes(titleKey(tool.title)));
         if(lensIndex<0)items.push(lensCard);
-        else items[lensIndex]={...lensCard,...items[lensIndex],appUrl:lensCard.appUrl,repoUrl:lensCard.repoUrl,slug:lensCard.slug};
+        else items[lensIndex]={...lensCard,...items[lensIndex],slug:lensCard.slug};
         const slugs=buildSlugs(items);
         const allItems=items.map((tool,index)=>({...tool,__detailSlug:slugs[index]}));
         // Keep the exact order saved by the editor. In particular, a saved

@@ -1,1 +1,1 @@
-Sitemap: https://masato-lab.pages.dev/sitemap.xml
+Sitemap: https://masato-lab.com/sitemap.xml

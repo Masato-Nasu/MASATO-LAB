@@ -1,3 +1,5 @@
+import {applyFixedClassifications} from './_catalogue.js';
+import {normalizePublicLinks} from '../lib/site-domain.mjs';
 import {ensureUnnecessaryBeing} from './_unnecessary-being.js';
 import {migratedTool} from './_migrated-tool.js';
 import {ensureSanaRadio} from './_sana-radio.js';
@@ -52,14 +54,15 @@ const isDubRiddimTool = tool => {
   return title.startsWith('dubriddim') || slug === 'dub-riddim' || repo.includes('/dub-riddim');
 };
 export function projectData(data, mode = 'public') {
-  data = ensureFeaturedMemory(ensureSanaRadio(ensureUnnecessaryBeing(ensureTotoNippo(data))));
+  data = mode === 'editor' ? applyFixedClassifications(data) : ensureFeaturedMemory(ensureSanaRadio(ensureUnnecessaryBeing(ensureTotoNippo(data))));
   const items = Array.isArray(data.portfolio) ? data.portfolio : [];
   const paths = slugs(items);
   const tools = Array.isArray(data.tools) ? data.tools : [];
   const editorTools = mode === 'editor' && !tools.some(isDubRiddimTool)
     ? [{...dubRiddimTool}, ...tools]
     : tools;
-  return {...data, tools: editorTools.map(migratedTool), portfolio: items.map((item,i) => ({...item, slug: paths[i], secretRoom: isSecret(item)})).filter(item => mode === 'editor' || (mode === 'secret' ? item.secretRoom : !item.secretRoom))};
+  const projected = {...data, tools: editorTools.map(migratedTool), portfolio: items.map((item,i) => ({...item, slug: paths[i], secretRoom: isSecret(item)})).filter(item => mode === 'editor' || (mode === 'secret' ? item.secretRoom : !item.secretRoom))};
+  return mode === 'editor' ? projected : normalizePublicLinks(projected);
 }
 export async function readData(env) {
   const raw = await env.SITE_DATA?.get('site-data');
@@ -72,7 +75,7 @@ export function assetPaths(items, origin) {
     if (typeof value === 'string' && /^(https?:\/\/|\/?(?:media|images)\/)/.test(value)) {
       try {
         const url = new URL(value,origin);
-        if (url.origin === origin || url.hostname === 'masato-lab.pages.dev') paths.add(decodeURIComponent(url.pathname));
+        if (url.origin === origin || ['masato-lab.pages.dev','masato-lab.com'].includes(url.hostname)) paths.add(decodeURIComponent(url.pathname));
       } catch {}
     } else if (Array.isArray(value)) value.forEach(walk);
     else if (value && typeof value === 'object') Object.values(value).forEach(walk);

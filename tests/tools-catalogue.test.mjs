@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { test } from 'node:test';
 
+import * as chronology from '../tool-chronology.js';
+
 const selection = await import('data:text/javascript;base64,' +
   Buffer.from(readFileSync(new URL('../tools-selection.js', import.meta.url))).toString('base64'));
 
@@ -48,8 +50,9 @@ function setup(page, fetch) {
     querySelectorAll: selector => selector === '[data-genre]' ? genre : platform,
   };
   const source = script.replace(/^\s*import[^\n]+from '\/tools-selection\.js';/m, '')
+    .replace(/^\s*import[^\n]+from "\/tool-chronology\.js";/m, '')
     .replace(/\bmain\(\);\s*$/, 'globalThis.catalogue = { main, state };');
-  const context = { document, fetch, URL, console: { error() {} }, ...selection };
+  const context = { document, fetch, URL, console: { error() {} }, ...selection, ...chronology };
   runInNewContext(source, context, { timeout: 1000 });
   assert.ok(context.catalogue);
   return { ...context.catalogue, get, genre, platform };

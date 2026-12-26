@@ -1,18 +1,4 @@
-import {ensureDubRacer} from '../_dub-racer.js';
-import {ensureTomorrowWasToday} from '../_tomorrow-was-today.js';
-import {ensureZic} from '../_zic.js';
-import {ensureSanaTime} from '../_sana-time.js';
-import {ensureSanaVision} from '../_sana-vision.js';
-import {ensureSanaSearch} from '../_sana-search.js';
-import {ensureElevator} from '../_elevator.js';
-import {ensureSequenceMicroscope} from '../_sequence-microscope.js';
-import {ensureOmikuji} from '../_omikuji.js';
-import {ensureUnnecessaryBeing} from '../_unnecessary-being.js';
-import {ensurePhiCode} from '../_phi-code.js';
-import {ensureAdmiralIndustries} from '../_admiral-industries.js';
-import {ensureSanaRadio} from '../_sana-radio.js';
-import {ensureTotoNippo} from '../_toto-nippo.js';
-import {ensureFeaturedMemory} from '../_featured-memory.js';
+import {applyFixedClassifications} from '../_catalogue.js';
 const DEFAULT_DATA = {
   "site": {
     "name": "MASATO NASU",
@@ -81,47 +67,6 @@ const DEFAULT_DATA = {
     }
   ]
 };
-
-// An always-visible launch card for the hosted DUB RIDDIM version.
-// Keep distinct from the original compact DUB SIREN.
-function applyFixedClassifications(data) {
-  data = ensureTomorrowWasToday(ensureOmikuji(data));
-  data = ensureDubRacer(data);
-  data = ensureSequenceMicroscope(data);
-  data = ensureSanaVision(ensureSanaTime(ensureSanaSearch(ensureElevator(data))));
-  data = ensurePhiCode(ensureAdmiralIndustries(ensureFeaturedMemory(ensureSanaRadio(ensureUnnecessaryBeing(ensureTotoNippo(data))))));
-  if (!data || !Array.isArray(data.tools)) return data;
-  data = ensureZic(data);
-  for (const tool of data.tools) {
-    const title = String(tool?.title || '').normalize('NFKC').toLowerCase();
-    // Rename the existing Decimal Loop card without changing its URL or stored KV data.
-    if (['multiply decimal loop', 'decimal loop', 'decimaloop', 'pure zeta'].includes(title.trim()) || /^(?:https:\/\/masato-lab\.pages\.dev)?\/(?:apps\/)?pure-zeta\/?$/.test(String(tool?.appUrl || ''))) {
-      tool.title = 'DECIMALOOP';
-      if (typeof tool.description === 'string') tool.description = tool.description.replace(/(?:MULTIPLY )?DECIMAL LOOP/gi, 'DECIMALOOP');
-    }
-    if (title.includes('oulipo')) {
-      tool.category = 'art-concept';
-    }
-  }
-  const exists = data.tools.some(tool => /^dub[\s_-]*riddim\b/i.test(String(tool?.title || '')));
-  if (!exists) {
-    data.tools.push({
-      title: 'DUB RIDDIM',
-      description: 'DUB RIDDIMは、ドラム、ベース、スカンク、バブルなど6パートの音をステップとピアノロールで編集し、パターンを組み合わせて一曲作れるDUB専用リズムマシーン。AIR HORN、DUB SPACE、REWIND、THUNDERを演奏中に操作でき、録音やWAV書き出しにも対応。',
-      image: 'https://raw.githubusercontent.com/Masato-Nasu/DUB-RIDDIM/main/icon-512.png',
-      imageRatio: '4:3',
-      imageFit: 'contain',
-      appUrl: 'https://masato-lab.pages.dev/apps/dub-riddim/',
-      repoUrl: 'https://github.com/Masato-Nasu/DUB-RIDDIM',
-      category: 'music-sound',
-      platform: 'web',
-      platforms: ['web'],
-      toolsPlacement: 'main',
-      tags: ['DUB', 'MUSIC', 'PIANO ROLL', 'PWA']
-    });
-  }
-  return data;
-}
 
 export async function onRequestGet(context) {
   const headers = {

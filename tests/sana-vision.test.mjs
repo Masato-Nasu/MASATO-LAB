@@ -1,3 +1,4 @@
+import {toolDate} from '../tool-chronology.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync, statSync, readdirSync} from 'node:fs';
@@ -114,5 +115,6 @@ test('SANA VISION draws six separate bars that never touch', () => {
     assert.ok(Math.min(...bars[a].flatMap(p => bars[b].map(q => Math.hypot(p[0] - q[0], p[1] - q[1])))) > STROKE + 5);
 });
 test('SANA VISION has a launch date, so Other tools can place it newest first', () => {
-  assert.match(readFileSync(new URL('../tools-other.html', import.meta.url), 'utf8'), /"SANA VISION": \{"date":"2026-12-22","source":"confirmed-launch"/);
+  assert.equal(toolDate({title:'SANA VISION'}).date,'2026-12-22');
+  assert.equal(toolDate({title:'SANA VISION'}).source,'confirmed-launch');
 });
