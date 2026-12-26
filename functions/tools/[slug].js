@@ -1,3 +1,4 @@
+import {applyFixedClassifications} from '../_catalogue.js';
 import {sameSitePath} from '../../lib/site-domain.mjs';
 import {ensureDubRacer} from '../_dub-racer.js';
 import {ensureTomorrowWasToday} from '../_tomorrow-was-today.js';
@@ -189,13 +190,7 @@ export async function onRequestGet(context) {
     }
   }
 
-  data = ensureTomorrowWasToday(ensureOmikuji(data) || {});
-  data = ensureDubRacer(data);
-  data = ensureSequenceMicroscope(data);
-  data = ensureSanaVision(ensureSanaTime(ensureSanaSearch(ensureElevator(data))));
-  data = ensurePhiCode(ensureAdmiralIndustries(ensureSanaRadio(ensureUnnecessaryBeing(ensureTotoNippo(data)))));
-  data = ensureAppIntroPages(data);
-  data = ensureZic(data || {});
+  data = ensureAppIntroPages(applyFixedClassifications(data || {}));
   const items = Array.isArray(data?.tools) ? data.tools : [];
   // The public listing appends the hosted DUB RIDDIM launch item on API reads.
   // Add it here as well, since detail pages normally load KV directly.

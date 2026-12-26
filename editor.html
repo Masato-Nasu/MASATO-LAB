@@ -108,6 +108,7 @@
         <button class="btn ghost" id="newBtn">新規作成</button>
       </div>
 
+      <label id="toolSortBar" hidden>表示順 <select id="toolSort"><option value="date">新しい日付順（自動）</option><option value="saved">保存順・手動並べ替え</option></select></label>
       <div class="list" id="itemList"></div>
       <div class="reorderbar" id="reorderBar">
         <button class="btn ghost" id="moveTopBtn">⇡ 先頭へ</button>
@@ -273,6 +274,7 @@
       <section class="section" id="section-tools">
         <div class="stack">
           <div class="field"><label>Title</label><input id="tools-title"></div>
+          <div class="field"><label for="tools-date">登録・公開日</label><input type="date" id="tools-date"></div>
           <div class="field"><label for="tools-placement">掲載先</label><select id="tools-placement"><option value="other">その他</option><option value="main">TOOLS</option></select><div class="helper-note">TOOLSには主なアプリを掲載し、それ以外は「その他」ページにまとめます。</div></div>
           <div class="grid2">
             <div class="field">
@@ -397,6 +399,7 @@
 
 <script type="module">
 import {isMainTool} from "/tools-selection.js";
+import {toolDate,todayJst} from "/tool-chronology.js";
 const siteDefaults = {
   name: 'MASATO NASU',
   tagline: 'Product Design · Computational Experiments · Personal Lab',
@@ -425,7 +428,8 @@ const state = {
   },
   currentType: 'portfolio',
   selectedIndex: -1,
-  dirty: false
+  dirty: false,
+  toolSort: 'date'
 };
 
 const $ = (id)=>document.getElementById(id);
@@ -613,7 +617,7 @@ async function loadData(){
       const res = await fetch(url, { cache: 'no-store' });
       if(res.ok){
         state.data = normalizeData(await res.json());
-        state.selectedIndex = state.currentType === 'about' ? -1 : 0;
+        state.selectedIndex = state.currentType === 'about' ? -1 : state.currentType === 'tools' && state.toolSort === 'date' ? (state.data.tools.map((item,i)=>({item,i})).sort((a,b)=>toolDate(b.item).date.localeCompare(toolDate(a.item).date))[0]?.i ?? -1) : 0;
         render();
         return;
       }
@@ -634,7 +638,9 @@ function render(){
   $('editorTitle').textContent = collectionLabels[state.currentType] + ' 編集';
   $('sideTitle').textContent = collectionLabels[state.currentType] + (state.currentType==='about' ? '' : ' 一覧');
   $('newBtn').style.display = state.currentType === 'about' ? 'none' : 'inline-flex';
-  $('reorderBar').hidden = state.currentType === 'about';
+  $('toolSortBar').hidden = state.currentType !== 'tools';
+  $('toolSort').value = state.toolSort;
+  $('reorderBar').hidden = state.currentType === 'about' || (state.currentType === 'tools' && state.toolSort === 'date');
   renderList();
   renderForm();
   updateHelperVisibility();
@@ -654,13 +660,15 @@ function renderList(){
     list.innerHTML = '<div class="item"><div class="item-title">まだ項目がありません</div><div class="item-meta">「新規作成」で追加してください</div></div>';
     return;
   }
-  list.innerHTML = arr.map((item, i)=>{
+  const indexed = arr.map((item,i)=>({item,i}));
+  if(state.currentType === 'tools' && state.toolSort === 'date') indexed.sort((a,b)=>toolDate(b.item).date.localeCompare(toolDate(a.item).date));
+  list.innerHTML = indexed.map(({item, i})=>{
     const title = escapeHtml(item.title || '(無題)');
     const meta = state.currentType === 'portfolio'
       ? escapeHtml([item.secretRoom ? '🔒 SECRET ROOM' : '公開', item.year, item.role, item.noImageIndex ? 'image noindex' : '', item.noSnippet ? 'data-nosnippet' : ''].filter(Boolean).join(' / '))
       : state.currentType === 'memory'
       ? escapeHtml([item.date, item.url].filter(Boolean).join(' / '))
-      : escapeHtml([isMainTool(item) ? 'TOOLS' : 'その他', item.appUrl, item.repoUrl].filter(Boolean).join(' / '));
+      : escapeHtml([toolDate(item).date || '日付未確認', isMainTool(item) ? 'TOOLS' : 'その他', item.appUrl, item.repoUrl].filter(Boolean).join(' / '));
     return `<div class="item ${i===state.selectedIndex?'active':''}" data-index="${i}"><div class="item-title">${title}</div><div class="item-meta">${meta}</div></div>`;
   }).join('');
   list.scrollTop = previousScrollTop;
@@ -744,6 +752,7 @@ function renderForm(){
 
   const t = (state.currentType==='tools' && state.selectedIndex>=0) ? state.data.tools[state.selectedIndex] : getBlank('tools');
   $('tools-title').value = t.title || '';
+  $('tools-date').value = state.currentType==='tools' && state.selectedIndex<0 ? todayJst() : toolDate(t).date;
   $('tools-placement').value = isMainTool(t) ? 'main' : 'other';
   $('tools-category').value = t.category || '';
   $('tools-description').value = t.description || '';
@@ -819,6 +828,7 @@ function collectTools(){
     platforms: [...document.querySelectorAll('input[name="tools-platform"]:checked')].map(input=>input.value),
     category: $('tools-category').value,
     title: $('tools-title').value.trim(),
+    date: $('tools-date').value || (state.selectedIndex<0 ? todayJst() : ''),
     toolsPlacement: $('tools-placement').value,
     toolsPlacementEdited: true,
     description: $('tools-description').value,
@@ -1062,11 +1072,12 @@ function renderJsonPreview(){ $('jsonPreview').textContent = JSON.stringify(stat
 document.querySelectorAll('.tab').forEach(btn=>{
   btn.addEventListener('click', ()=>{
     state.currentType = btn.dataset.type;
-    state.selectedIndex = state.currentType === 'about' ? -1 : 0;
+    state.selectedIndex = state.currentType === 'about' ? -1 : state.currentType === 'tools' && state.toolSort === 'date' ? (state.data.tools.map((item,i)=>({item,i})).sort((a,b)=>toolDate(b.item).date.localeCompare(toolDate(a.item).date))[0]?.i ?? -1) : 0;
     render();
   });
 });
 
+$('toolSort').addEventListener('change',()=>{ state.toolSort=$('toolSort').value; render(); });
 $('newBtn').addEventListener('click', ()=>{ state.selectedIndex = -1; render(); });
 $('saveAboutBtn').addEventListener('click', ()=>{ state.data.site = normalizeSite(collectSite()); markDirty(true); render(); showMessage('Site / About を保存候補に反映しました。続けて「サイトに保存」を押してください。', true); });
 $('savePortfolioBtn').addEventListener('click', ()=>saveCurrentItem('portfolio'));
@@ -1093,7 +1104,7 @@ $('importFile').addEventListener('change', async (e)=>{
   if(!file) return;
   const text = await file.text();
   state.data = normalizeData(JSON.parse(text));
-  state.selectedIndex = state.currentType === 'about' ? -1 : 0;
+  state.selectedIndex = state.currentType === 'about' ? -1 : state.currentType === 'tools' && state.toolSort === 'date' ? (state.data.tools.map((item,i)=>({item,i})).sort((a,b)=>toolDate(b.item).date.localeCompare(toolDate(a.item).date))[0]?.i ?? -1) : 0;
   render();
   markDirty(true);
   showMessage('data.json を読み込みました。', true);
