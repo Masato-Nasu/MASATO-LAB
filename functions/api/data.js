@@ -1,3 +1,4 @@
+import {ensureTomorrowWasToday} from '../_tomorrow-was-today.js';
 import {ensureZic} from '../_zic.js';
 import {ensureSanaTime} from '../_sana-time.js';
 import {ensureSanaVision} from '../_sana-vision.js';
@@ -83,7 +84,7 @@ const DEFAULT_DATA = {
 // An always-visible launch card for the hosted DUB RIDDIM version.
 // Keep distinct from the original compact DUB SIREN.
 function applyFixedClassifications(data) {
-  data = ensureOmikuji(data);
+  data = ensureTomorrowWasToday(ensureOmikuji(data));
   data = ensureSequenceMicroscope(data);
   data = ensureSanaVision(ensureSanaTime(ensureSanaSearch(ensureElevator(data))));
   data = ensurePhiCode(ensureAdmiralIndustries(ensureFeaturedMemory(ensureSanaRadio(ensureUnnecessaryBeing(ensureTotoNippo(data))))));

@@ -1,0 +1,27 @@
+{
+  "through": 1,
+  "lastDate": "2026-12-26",
+  "premise": "An unnamed fictional AI narrates an open-ended original SF novel reflecting on the philosophical meaning of real AI news from each publication date. The narrator can be uncertain and ask questions; its descriptions of inner life are literary fiction, not claims about real AI.",
+  "characters": [
+    {
+      "name": "The narrator",
+      "details": "First-person unnamed AI under research observation. It can give numerical answers, produce explanations, and save records. The validity and nature of its inner experience are deliberately unresolved."
+    },
+    {
+      "name": "ミナ / Mina",
+      "details": "Fictional researcher, has a three-dimensional puzzle on her desk and asks questions about the narrator's nonverbal reasoning."
+    }
+  ],
+  "summary": "Page 1: the narrator solves a math problem without a written reasoning trace. Mina asks whether it was thinking; the narrator considers the analogy to Mina's wordless manipulation of a spatial puzzle, and qualifies the analogy. Its explanation may be a retrospective reconstruction. Mina creates a log field labelled 'Things that cannot be explained'; the narrator saves the first blank.",
+  "openThreads": [
+    "Meaning of the new log field and its future entries",
+    "Whether the narrator can distinguish a real causal explanation from a retrospective one",
+    "Mina's evolving relationship with the narrator"
+  ],
+  "rules": [
+    "No predetermined ending; one finite literary page per scheduled date, a continuing novel rather than disconnected news summaries.",
+    "The AI should consider the philosophical implications of the day's news, including uncertainty and competing interpretations, within concrete fictional scenes; do not merely rewrite the news in another world.",
+    "Both Japanese and English tell the same story; preserve established facts and published chapters.",
+    "Keep real news and source information separate from fiction; no fabricated headlines, dates or links or real people as fictional characters. Do not treat absence of written chain of thought as proof of absence of internal representations, symbol grounding, or consciousness."
+  ]
+}

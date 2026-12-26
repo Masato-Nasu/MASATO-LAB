@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f3ed">
+  <meta name="description" content="現実のAIニュースから、毎日一頁ずつ生まれる終わりのないSF小説。">
+  <title>TOMORROW WAS TODAY</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./reader.mjs"></script>
+</head>
+<body>
+  <header class="masthead">
+    <a class="home" href="/tools-other" aria-label="MASATO LAB">MASATO LAB</a>
+    <div class="header-controls">
+      <button type="button" id="archive-toggle" aria-expanded="false" aria-controls="archive">目次</button>
+      <div class="language" aria-label="Language">
+        <button type="button" id="ja" lang="ja" aria-pressed="true">JP</button>
+        <button type="button" id="en" lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="identity" aria-labelledby="work-title">
+      <h1 id="work-title">TOMORROW<br>WAS TODAY<span>.</span></h1>
+      <p id="tagline">現実のAIニュースから、毎日一頁ずつ生まれる小説。</p>
+    </section>
+    <section class="archive" id="archive" hidden aria-labelledby="archive-title">
+      <h2 id="archive-title">目次</h2>
+      <div class="archive-controls">
+        <label><span id="year-label">年</span><select id="year"></select></label>
+        <label><span id="page-label">頁</span><select id="chapter"></select></label>
+        <button type="button" id="archive-open">開く</button>
+      </div>
+      <p id="archive-status" role="status"></p>
+    </section>
+    <article id="paper" class="paper" aria-busy="true">
+      <div class="folio">
+        <span id="folio-number">PAGE —</span>
+        <time id="date"></time>
+      </div>
+      <div class="story" id="story" hidden>
+        <h2 id="chapter-title" tabindex="-1"></h2>
+        <div id="paragraphs"></div>
+      </div>
+      <div id="loading" role="status">頁を開いています…</div>
+      <div id="error" role="alert" hidden><p id="error-copy"></p><button type="button" id="retry">再読み込み</button></div>
+      <aside id="source" class="source" hidden aria-labelledby="source-label">
+        <h3 id="source-label">本日の着想元</h3>
+        <a id="source-link" target="_blank" rel="noopener noreferrer"></a>
+        <p id="source-detail"></p>
+      </aside>
+      <nav class="page-nav" aria-label="ページ移動">
+        <button type="button" id="first" disabled aria-label="最初の頁" title="最初の頁">|‹</button>
+        <button type="button" id="previous" aria-label="前の頁" disabled>‹ <span id="prev-label">前頁</span></button>
+        <span id="counter">— / ∞</span>
+        <button type="button" id="next" aria-label="次の頁" disabled><span id="next-label">次頁</span> ›</button>
+        <button type="button" id="latest" disabled aria-label="最新頁" title="最新頁">›|</button>
+      </nav>
+      <p class="end-note" id="end-note"></p>
+      <div class="share-row" id="share-row" hidden><a id="tweet" class="tweet" target="_blank" rel="noopener noreferrer">Xでツイート</a></div>
+    </article>
+    <footer>
+      <p id="disclaimer">実在のニュースを着想元にAIが執筆するフィクションです。登場人物・組織・出来事は架空です。</p>
+      <p>MASATO LAB · 2026—</p>
+    </footer>
+  </main>
+  <noscript>この小説を読むにはJavaScriptを有効にしてください。 Please enable JavaScript to read the novel.</noscript>
+</body>
+</html>

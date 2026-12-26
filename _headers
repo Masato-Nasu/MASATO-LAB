@@ -136,3 +136,9 @@
   Cache-Control: no-cache
 /apps/sana-vision/
   Cache-Control: no-cache
+
+/apps/tomorrow-was-today/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'
+  Cache-Control: no-cache
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
