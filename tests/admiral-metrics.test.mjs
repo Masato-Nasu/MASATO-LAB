@@ -37,3 +37,24 @@ test('BROKEN AI launches are counted and the stats API reads the same id',async(
  assert.match(readFileSync(new URL('../admiral-industries/assets/site.js',import.meta.url),'utf8'),/'broken-ai':50/);
  assert.match(readFileSync(new URL('../admiral-industries/products/broken-ai/index.html',import.meta.url),'utf8'),/class="btn primary app-launch" data-launch="broken-ai"/);
 });
+
+test('SANA VISION is a listed product, tracks launches and reports the same id',async()=>{
+ const {call,data}=fixture();
+ assert.equal((await (await call('{"id":"sana-vision"}')).json()).counted,true);
+ assert.equal((await (await call('{"id":"sana-vision"}')).json()).counted,false);
+ const {onRequestGet}=await import('../functions/api/admiral/stats.js');
+ const result=await (await onRequestGet({env:{ADMIRAL_METRICS:{get:async key=>data.get(key)}}})).json();
+ assert.equal(result.counts['sana-vision'],1);
+ const {readFileSync,existsSync}=await import('node:fs');
+ const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+ const home=read('admiral-industries/index.html');
+ const detail=read('admiral-industries/products/sana-vision/index.html');
+ assert.match(home,/href="products\/sana-vision\/" data-product="sana-vision"/);
+ assert.match(detail,/REALITY TRANSLATION SYSTEM/);
+ assert.match(detail,/data-launch="sana-vision" href="\/apps\/sana-vision\/"/);
+ assert.match(detail,/href="\.\.\/\.\.\/#products"/);
+ assert.match(detail,/class="ja">世界は、まだ翻訳されていない。<\/span><span class="en">The world has yet to be translated.<\/span>/);
+ assert.match(detail,/https:\/\/masato-lab\.com\/admiral-industries\/products\/sana-vision\//);
+ assert.ok(existsSync(new URL('../apps/sana-vision/card.svg',import.meta.url)));
+ assert.match(read('admiral-industries/assets/site.js'),/'sana-vision':50/);
+});
