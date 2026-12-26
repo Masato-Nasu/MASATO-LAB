@@ -37,3 +37,22 @@
 #start-signal.green i{background:#2ffe88;border-color:#ceffdc;box-shadow:0 0 17px #21fe7c,inset 0 0 8px #fff6}
 #signal-text{font-size:clamp(30px,10vh,70px);line-height:1;font-weight:1000;font-style:italic;color:#fff}
 #start-signal.green #signal-text{color:#77ff9d}
+
+/* Mobile landscape entry: never rotate the DOM. The title appears only
+   after the physical viewport becomes landscape. Also works before WebGL loads. */
+#rotate{display:none;position:absolute;inset:0;top:0;bottom:0;left:0;width:100%;max-width:none;transform:none;z-index:20;place-items:center;background:radial-gradient(ellipse at 48% 36%,#29484b,#091c25 78%);border-radius:0;padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));pointer-events:auto;text-align:center}
+#game.portrait-blocked #rotate{display:grid}
+#game.portrait-blocked #overlay,#game.portrait-blocked #hud,#game.portrait-blocked #results{visibility:hidden;pointer-events:none}
+.rotate-panel{display:grid;justify-items:center;gap:20px;width:min(100%,360px)}
+.rotate-panel .wordmark{font-size:clamp(34px,10vw,48px)}
+.rotate-panel p{font-size:16px;margin:0;line-height:1.6}
+.rotate-panel .rotate-note{font-size:12px;color:#afc8cb}
+.rotate-panel .start{min-width:0;width:100%;max-width:270px;font-size:18px;padding:12px 16px;font-style:normal}
+.phone-rotate{position:relative;width:118px;height:86px;display:grid;place-items:center}
+.phone-rotate i{display:block;width:92px;height:51px;border:3px solid #f1e65b;border-radius:9px;transform:rotate(-16deg);box-shadow:0 1px 16px #f6e94d24}
+.phone-rotate i:after{content:"";display:block;position:absolute;right:5px;top:18px;width:3px;height:9px;border-radius:2px;background:#f1e65b}
+.phone-rotate span{position:absolute;right:1px;top:-8px;font-size:34px;color:#fff;line-height:1}
+@media(orientation:portrait) and (any-pointer:coarse){
+ #rotate:not([hidden]){display:grid}
+ #game:not(.portrait-blocked) #overlay{visibility:hidden;pointer-events:none}
+}

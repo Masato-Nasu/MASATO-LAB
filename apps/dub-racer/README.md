@@ -1,4 +1,4 @@
-# DUB RACER — V14
+# DUB RACER — V15
 Original arcade racing game for MASATO LAB. Three.js r160 (MIT), no backend or API key.
 
 - Three selectable closed courses: Coastal Massive, Tokyo Express (elevated urban highway), Jungle Pressure (dense forest, ravines and waterfalls). Hong Kong and Bristol are removed from the selector and old links fall back to Coastal Massive. The course picker reloads the selected course only.
@@ -8,7 +8,7 @@ Original arcade racing game for MASATO LAB. Three.js r160 (MIT), no backend or A
 - Three laps, five rivals with competitive speed and separate cornering targets.
 - Drift requires a deliberate throttle lift/reapply at speed while turning. Holding acceleration never initiates a drift; unwinding or countersteering returns grip progressively, with no arbitrary timeout. Yaw-aware vehicle bounds and substepped collision resolution prevent overlap between player and rivals, including rival-rival contacts and the lap seam.
 - After crossing the finish, the vehicle coasts for 3.6 seconds and a result panel displays position, total time and fastest lap. Restart and return to menu are available.
-- Physical landscape tilt steering, with opposite canvas rotation for a level environmental horizon and fixed HUD/pedals; touch and keyboard also supported. If native lock fails, the player must physically rotate the phone. Portrait menus stay upright and racing pauses if the device enters portrait.
+- Physical landscape tilt steering, with opposite canvas rotation for a level environmental horizon and fixed HUD/pedals; touch and keyboard also supported. If native lock fails, the player must physically rotate the phone. On mobile the title and results are landscape-only: portrait shows a dedicated orientation prompt and fullscreen/lock button, and racing pauses when entering portrait. Native orientation lock requires a user gesture; unsupported browsers use physical rotation. Desktop menus are unaffected.
 - Three active original instrumental dub-jungle soundtracks, one for each course. Crossfade at loop boundaries and finish fade; synthesized engine sound.
 - Original generated photographic texture atlases, themed directional signs, architecture and landmark-inspired geometry. All assets are local.
 

@@ -78,10 +78,10 @@ async function getCarGeometry(file){const r=await fetch(file);if(!r.ok)throw Err
 const parents=Array.from({length:nv},(_,i)=>i);function root(i){while(i!==parents[i]){parents[i]=parents[parents[i]];i=parents[i]}return i}for(let i=0;i<ix.length;i+=3){let a=root(ix[i]);parents[root(ix[i+1])]=a;parents[root(ix[i+2])]=a}const comp=new Map();for(let i=0;i<nv;i++){let key=root(i),o=comp.get(key)||{min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity]};for(let j=0;j<3;j++){o.min[j]=Math.min(o.min[j],xyz[i*3+j]);o.max[j]=Math.max(o.max[j],xyz[i*3+j])}comp.set(key,o)}
 let bins=[[],[],[],[],[]];for(let i=0;i<ix.length;i+=3){let o=comp.get(root(ix[i])),mi=o.min,ma=o.max,kind=0;if(mi[1]>.8&&ma[1]>1.45&&ma[0]-mi[0]>1.1)kind=1;else if(mi[1]>1.06&&ma[1]<1.3&&ma[0]-mi[0]<.42)kind=4;else if(mi[1]<.05&&ma[1]<.9&&ma[2]-mi[2]<1.1){kind=2;const p=[0,0,0];for(let k=0;k<3;k++)for(let j=0;j<3;j++)p[j]+=xyz[ix[i+k]*3+j]/3;const rad=Math.hypot(p[1]-(mi[1]+ma[1])/2,p[2]-(mi[2]+ma[2])/2);if(rad<.22&&Math.abs(p[0])>Math.max(Math.abs(mi[0]),Math.abs(ma[0]))-.08)kind=3}else if(ma[2]<-1.5&&ma[0]-mi[0]<.2)kind=3;bins[kind].push(ix[i],ix[i+1],ix[i+2])}
 const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.BufferAttribute(xyz,3));geometry.setIndex(new T.BufferAttribute(new Uint16Array(bins.flat()),1));let offset=0;for(let [i,b] of bins.entries()){geometry.addGroup(offset,b.length,i);offset+=b.length}geometry.rotateY(Math.PI);geometry.computeVertexNormals();return geometry}
-async function loadCar(){const [low,high]=await Promise.all([getCarGeometry('./mazz.bin'),getCarGeometry('./mazz-hd.bin').catch(()=>null)]);carGeo=low;player=makeCar(paint[0],high||low);for(let i=0;i<5;i++)rivals.push({mesh:makeCar(paint[i+1]),...gridPosition(i),index:i,baseLane:gridPosition(i).lane});place(player,0,0,0);for(let r of rivals)place(r.mesh,r.s,r.lane,0);$('start').disabled=false;$('start').textContent=mobile&&innerHeight>innerWidth?'横画面にする':'START RACE'}
+async function loadCar(){const [low,high]=await Promise.all([getCarGeometry('./mazz.bin'),getCarGeometry('./mazz-hd.bin').catch(()=>null)]);carGeo=low;player=makeCar(paint[0],high||low);for(let i=0;i<5;i++)rivals.push({mesh:makeCar(paint[i+1]),...gridPosition(i),index:i,baseLane:gridPosition(i).lane});place(player,0,0,0);for(let r of rivals)place(r.mesh,r.s,r.lane,0);$('start').disabled=false;$('start').textContent='START RACE'}
 function place(g,s,x,slip){const a=frame(s);g.position.copy(a.p).addScaledVector(a.r,x);g.position.y+=.035;g.rotation.order='YXZ';g.rotation.y=Math.atan2(-a.f.x,-a.f.z)+slip;g.rotation.x=Math.asin(clamp(a.f.y,-.9,.9));}
 $('course').value=courseKey;$('course-subtitle').textContent='MAZZ MIDSHIP · '+config.name;$('intro').textContent=config.subtitle;$('finish-course').textContent=config.name;
-$('course').onchange=()=>{const u=new URL(location.href);u.searchParams.set('course',$('course').value);u.searchParams.set('v','14');u.searchParams.set('control',$('control').value);u.searchParams.set('sound',$('music').checked?'1':'0');location.assign(u)};
+$('course').onchange=()=>{const u=new URL(location.href);u.searchParams.set('course',$('course').value);u.searchParams.set('v','15');u.searchParams.set('control',$('control').value);u.searchParams.set('sound',$('music').checked?'1':'0');location.assign(u)};
 const mobile=navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches;let landscapeEnabled=false,landscapeBusy=false,lastPortrait=null;
 const keys=new Set(),held={gas:false,brake:false,left:false,right:false};
 if(!('ontouchstart' in window)&&navigator.maxTouchPoints===0)$('control').value='touch';
@@ -97,11 +97,25 @@ function resize(){
  rectW=w;rectH=h;rectD=Math.ceil(Math.hypot(w,h));renderW=tilt?rectD:w;renderH=tilt?rectD:h;
  renderer.setSize(renderW,renderH,false);renderer.domElement.style.width=renderW+'px';renderer.domElement.style.height=renderH+'px';cam.aspect=renderW/renderH;cam.fov=2*Math.atan(Math.tan(48*PI/360)*renderH/h)*180/PI;cam.updateProjectionMatrix();
  if(mobile&&portrait&&(state==='running'||state==='countdown'))pause();
- if(mobile&&(state==='ready'||state==='paused')&&!$('start').disabled)$('start').textContent=portrait?'横画面にする':state==='paused'?'RESUME':'START RACE';
- $('rotate').hidden=!(mobile&&portrait&&state==='paused');
+ if(mobile&&(state==='ready'||state==='paused')&&!$('start').disabled)$('start').textContent=state==='paused'?'RESUME':'START RACE';
+ const blocked=mobile&&portrait;
+ $('game').classList.toggle('portrait-blocked',blocked);$('rotate').hidden=!blocked;
+ for(const id of ['overlay','hud','results'])$(id).inert=blocked;
 }
-addEventListener('resize',resize);screen.orientation?.addEventListener('change',()=>{tiltSensor=newTilt();roll=0;resize()});document.addEventListener('fullscreenchange',resize);resize();
-async function enableLandscape(){if(!mobile)return;landscapeEnabled=true;try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch{}try{if(screen.orientation?.lock)await screen.orientation.lock('landscape')}catch{}resize()}
+addEventListener('resize',resize);screen.orientation?.addEventListener('change',()=>{tiltSensor=newTilt();roll=0;resize()});document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)landscapeEnabled=false;resize()});resize();
+async function enableLandscape(){
+ if(!mobile)return;
+ let locked=false;
+ try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch{}
+ try{if(screen.orientation?.lock){await screen.orientation.lock('landscape');locked=true}}catch{}
+ landscapeEnabled=locked||!!document.fullscreenElement;resize();
+}
+$('landscape-start').onclick=async()=>{
+ if(landscapeBusy)return;landscapeBusy=true;$('landscape-start').disabled=true;
+ try{await enableLandscape()}finally{landscapeBusy=false;$('landscape-start').disabled=false}
+ if(innerHeight>innerWidth)$('rotate-note').textContent='自動で切り替わらない場合は、端末を横向きにしてください。';
+};
+$('landscape-start').disabled=false;
 // Determine gravity relative to physical screen, then use the inverse roll for the rendered world.
 function gravity(x,y,type){
  const a=screen.orientation?.angle??window.orientation??0;
@@ -124,7 +138,7 @@ async function begin(){if($('start').disabled||landscapeBusy)return;
  landscapeBusy=true;$('start').disabled=true;
  if(mobile&&innerHeight>innerWidth){
   if(!landscapeEnabled)await enableLandscape();
-  landscapeBusy=false;$('start').disabled=false;$('start').textContent=innerHeight>innerWidth?'横画面にする':state==='paused'?'RESUME':'START RACE';$('intro').textContent='端末を横向きにしてからスタートしてください。';resize();return;
+  landscapeBusy=false;$('start').disabled=false;resize();return;
  }
  const resume=state==='paused';tilt=$('control').value==='tilt';
  // Audio/sensor permission calls are started inside the actual user gesture.
@@ -136,7 +150,7 @@ async function begin(){if($('start').disabled||landscapeBusy)return;
  else{clearInput();state=pausedPhase;if(state==='countdown'){signalNumber=-1;showSignal()}}
  landscapeBusy=false;$('start').disabled=false;$('overlay').hidden=true;$('hud').hidden=false;$('rotate').hidden=true;resize();clock=performance.now()
 }
-$('start').onclick=begin;$('race-again').onclick=begin;$('return-menu').onclick=()=>{state='ready';reset();$('hud').hidden=true;$('overlay').hidden=false;$('start').textContent='START RACE';$('intro').textContent=config.name+' · 3 LAP RACE'};$('sensitivity').oninput=()=>{$('angle').value=$('sensitivity').value+'°'};$('calibrate').onclick=()=>{centerTilt(tiltSensor);roll=0;steering=newSteering();$('status').textContent='CENTER RESET'};$('camera').onclick=()=>{camMode=(camMode+1)%2};$('sound').onclick=()=>{$('music').checked=!$('music').checked;audio.setEnabled($('music').checked);$('sound').textContent=$('music').checked?'♫':'×'};
+$('start').onclick=begin;$('race-again').onclick=begin;$('return-menu').onclick=()=>{state='ready';reset();$('hud').hidden=true;$('overlay').hidden=false;$('start').textContent='START RACE';$('intro').textContent=config.name+' · 3 LAP RACE';resize()};$('sensitivity').oninput=()=>{$('angle').value=$('sensitivity').value+'°'};$('calibrate').onclick=()=>{centerTilt(tiltSensor);roll=0;steering=newSteering();$('status').textContent='CENTER RESET'};$('camera').onclick=()=>{camMode=(camMode+1)%2};$('sound').onclick=()=>{$('music').checked=!$('music').checked;audio.setEnabled($('music').checked);$('sound').textContent=$('music').checked?'♫':'×'};
 function pause(){if(state!=='running'&&state!=='countdown')return;pausedPhase=state;state='paused';$('start-signal').hidden=true;clearInput();audio.suspend();$('overlay').hidden=false;$('start').textContent='RESUME';$('intro').textContent='PAUSED — レースを再開できます。'}
 $('pause').onclick=pause;document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});addEventListener('blur',clearInput);
 const gasPressed=()=>held.gas||keys.has('arrowup')||keys.has('w');
