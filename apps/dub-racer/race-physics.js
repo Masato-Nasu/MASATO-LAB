@@ -1,26 +1,10 @@
 // Pure state machines for the arcade simulation. All units: seconds, metres, m/s.
 const cap=(v,a,b)=>Math.max(a,Math.min(b,v));
-const smooth=x=>{x=cap(x,0,1);return x*x*(3-2*x)};
-// A lift-and-reapply gesture is required; steady acceleration never initiates a drift.
-// No slide duration limit. Grip returns progressively as the driver unwinds/countersteers.
+// Restore the direct input of V1/V2. The original lateral movement supplies
+// the natural response time; no extra steering gate, curve or yaw integrator.
 export function newSteering(){return {value:0}}
-// Small linear dead-zone and bounded, nearly linear steering gain.
-export function shapeSteering(raw,dead=.10){
- const x=cap(Math.abs(raw),0,1);
- if(x<=dead)return 0;
- const n=(x-dead)/(1-dead);
- return Math.sign(raw)*(n*(.78+.22*n));
-}
-export function advanceSteering(st,dt,target,speed=0){
- const desired=cap(target,-1,1),releasing=Math.abs(desired)<Math.abs(st.value)||desired*st.value<0;
- // Smoothing is in simulation time, not dependent on the phone frame rate.
- const tau=releasing?.032:.046;
- const slew=releasing?9.0:6.0+1.2*(1-cap(speed/84,0,1));
- const change=(desired-st.value)*(1-Math.exp(-dt/tau));
- st.value+=cap(change,-slew*dt,slew*dt);
- if(Math.abs(st.value)<.003&&desired===0)st.value=0;
- return st.value;
-}
+export function shapeSteering(raw){return cap(raw,-1,1)}
+export function advanceSteering(st,dt,target,speed=0){st.value=cap(target,-1,1);return st.value}
 // Capture real throttle edges even when a short tap falls between render frames.
 export function newPedal(){return {down:false,pressedAt:0,releasedAt:null,eligible:false,queuedAt:null}}
 export function recordPedal(p,down,now,enabled=true){
@@ -106,51 +90,34 @@ export function resolveTraffic(cars,length,halfWidth){
  return cars;
 }
 export function gridPosition(i){return {s:7+Math.floor(i/2)*7,lane:i%2?2.7:-2.7,speed:0,target:81+i*1.35,accel:18.8+i*.45}}
-// Arcade driver chooses heading; the road does NOT automatically rotate the car.
-// Drift provides a larger usable turning envelope at speed (not a real-world tire model).
-export function turnRate(speed,steer,drift){
- const v=Math.max(0,speed),d=cap(drift,0,1);
- const lateralAccel=30+54*d;
- const maxCurvature=.019+.010*d;
- const rate=Math.min(v*maxCurvature,lateralAccel/Math.max(1,v),.85+.24*d);
- return cap(steer,-1,1)*rate;
-}
-export function advanceHandling(car,dt,{curve,steer,drift,halfWidth}){
- const speed=car.speed,oldHead=car.head;
- // Gentle straight-line assistance only: the car follows the tangent on
- // nearly straight road at neutral, but never follows meaningful corners.
- const straight=1-smooth((Math.abs(curve)-.0022)/.0022);
- const neutral=1-smooth(Math.abs(steer)/.22);
- const assist=straight*neutral*(1-drift);
- const align=cap(-oldHead*5.5,-.34,.34);
- const roadComp=cap(-curve*speed,-.20,.20);
- const targetRate=turnRate(speed,steer,drift)+assist*(align+roadComp);
- const oldRate=car.yawRate??0;
- const tau=Math.abs(targetRate)<Math.abs(oldRate)||targetRate*oldRate<0?.04:.062;
- const maxChange=(targetRate*oldRate<0?7.5:5.5)*dt;
- const driver=oldRate+cap((targetRate-oldRate)*(1-Math.exp(-dt/tau)),-maxChange,maxChange);
- car.yawRate=driver;
- // Frenet frame: positive heading points right; the curve sign is track yaw.
- const factor=cap(1+curve*car.lane,.65,1.35);
- const ds=Math.max(0,speed*Math.cos(oldHead+driver*dt*.5)*dt/factor);
- const heading=cap(oldHead+driver*dt+curve*ds,-1.25,1.25);
- const mid=(oldHead+heading)*.5;
- car.s+=ds;car.lane+=speed*Math.sin(mid)*dt;
- car.head=heading;car.vx=speed*Math.sin(heading);
- car.yaw=-heading-(car.driftDir||0)*drift*.24-steer*.045*(1-drift*.7);
- // A guardrail costs real speed; holding the throttle against it won't be fast.
- const bound=halfWidth-footprint(car.yaw).x;
- const side=Math.sign(car.lane);
- const hit=Math.abs(car.lane)>bound;
- if(hit){
-  const outward=Math.max(0,car.vx*side);
-  car.lane=side*bound;
-  if(!car.wall)car.speed*=cap(.78-outward*.007,.43,.78);
-  car.speed=Math.max(0,car.speed-(24+outward*.65)*dt);
-  if(car.head*side>0)car.head*=Math.exp(-dt*9);if(car.yawRate*side>0)car.yawRate*=Math.exp(-dt*9);
-  car.vx=car.speed*Math.sin(car.head);car.yaw=-car.head-(car.driftDir||0)*drift*.24-steer*.045*(1-drift*.7);
+// Road-relative movement restored from the verified V1/V2 source.
+// V2 (default) is the first refined arcade physics. V1 is available for
+// comparison. Current lift/reapply drift and yaw-aware collision stay intact.
+export function classicTarget(speed,curve,lane,steer,drift=0,original=false){
+ const d=cap(drift,0,1),dir=cap(steer,-1,1);
+ if(original){
+  const centrifugal=cap(curve*speed*speed*.43,-12,12);
+  return speed<.4?0:(dir*(3+speed*.235)+centrifugal)*(1+.28*d);
  }
- car.wall=hit;
+ const centrifugal=cap(curve*speed*speed*.16,-5,5);
+ const desire=dir*(1.8+speed*.085)*(1-d*.32)+centrifugal*(.65+d*.4);
+ const center=-lane*(d>.15?.16:.32);
+ return speed<.4?0:cap(desire+center,-5.7,5.7);
+}
+export function advanceHandling(car,dt,{curve,steer,drift,halfWidth,original=false}){
+ const d=cap(drift,0,1),dir=cap(steer,-1,1),speed=car.speed;
+ const target=classicTarget(speed,curve,car.lane,dir,d,original);
+ const response=original?(d>.15?3.2:8):(d>.15?2.6:7);
+ car.vx=(car.vx||0)+(target-(car.vx||0))*(1-Math.exp(-dt*response));
+ car.lane+=car.vx*dt;
+ const oldYaw=car.yaw||0;
+ const targetYaw=original?-dir*(.13+.35*d)-cap(car.vx/80,-.12,.12):-dir*(.14+d*.76)-cap(car.vx/65,-.1,.1);
+ car.yaw=oldYaw+(targetYaw-oldYaw)*(1-Math.exp(-dt*(original?7:d>.15?5:9)));
+ car.yawRate=(car.yaw-oldYaw)/dt;car.head=0;
+ const bound=halfWidth-footprint(car.yaw).x;
+ const hit=Math.abs(car.lane)>bound;
+ if(hit){car.lane=cap(car.lane,-bound,bound);car.vx*=original?-.26:-.18;car.speed=Math.max(0,speed-(original?19:d>.15?5:13)*dt)}
+ car.wall=hit;car.s+=car.speed*dt;
  return car;
 }
 export function countdownAt(remaining){

@@ -1,9 +1,9 @@
 import * as T from './three.module.min.js';
 import {DubAudio} from './audio.js?v=6';
 import {COURSES,selectedCourse} from './courses.js?v=6';
-import {newTilt,screenRoll,pushTilt,centerTilt,readTilt} from './tilt-sensor.js?v=11';
+import {newTilt,screenRoll,pushTilt,centerTilt,readTilt} from './tilt-sensor.js?v=13';
 import {buildScenery} from './course-scenery.js?v=5';
-import {newDrift,advanceDrift,gridPosition,advanceRival,finishMotion,footprint,resolveTraffic,advanceHandling,countdownAt,newSteering,shapeSteering,advanceSteering,newPedal,recordPedal,consumePedal} from './race-physics.js?v=12';
+import {newDrift,advanceDrift,gridPosition,advanceRival,finishMotion,footprint,resolveTraffic,advanceHandling,countdownAt,newSteering,shapeSteering,advanceSteering,newPedal,recordPedal,consumePedal} from './race-physics.js?v=13';
 import {bodyMaterial,canopyMaterial} from './car-materials.js?v=3';
 import {surfaceTexture,skyTexture,shadowTexture,smokeTexture,facadeTexture,makeMountain,useTextureAtlas} from './visuals.js?v=3';
 const $=id=>document.getElementById(id), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t, wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)), PI=Math.PI;
@@ -81,7 +81,7 @@ const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.Buf
 async function loadCar(){const [low,high]=await Promise.all([getCarGeometry('./mazz.bin'),getCarGeometry('./mazz-hd.bin').catch(()=>null)]);carGeo=low;player=makeCar(paint[0],high||low);for(let i=0;i<5;i++)rivals.push({mesh:makeCar(paint[i+1]),...gridPosition(i),index:i,baseLane:gridPosition(i).lane});place(player,0,0,0);for(let r of rivals)place(r.mesh,r.s,r.lane,0);$('start').disabled=false;$('start').textContent=mobile&&innerHeight>innerWidth?'横画面にする':'START RACE'}
 function place(g,s,x,slip){const a=frame(s);g.position.copy(a.p).addScaledVector(a.r,x);g.position.y+=.035;g.rotation.order='YXZ';g.rotation.y=Math.atan2(-a.f.x,-a.f.z)+slip;g.rotation.x=Math.asin(clamp(a.f.y,-.9,.9));}
 $('course').value=courseKey;$('course-subtitle').textContent='MAZZ MIDSHIP · '+config.name;$('intro').textContent=config.subtitle;$('finish-course').textContent=config.name;
-$('course').onchange=()=>{const u=new URL(location.href);u.searchParams.set('course',$('course').value);u.searchParams.set('v','10');u.searchParams.set('control',$('control').value);u.searchParams.set('sound',$('music').checked?'1':'0');location.assign(u)};
+$('course').onchange=()=>{const u=new URL(location.href);u.searchParams.set('course',$('course').value);u.searchParams.set('v','13');u.searchParams.set('control',$('control').value);u.searchParams.set('sound',$('music').checked?'1':'0');location.assign(u)};
 const mobile=navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches;let landscapeEnabled=false,landscapeBusy=false,lastPortrait=null;
 const keys=new Set(),held={gas:false,brake:false,left:false,right:false};
 if(!('ontouchstart' in window)&&navigator.maxTouchPoints===0)$('control').value='touch';
@@ -155,7 +155,7 @@ function input(){
  const sensor=tilt?readTilt(tiltSensor,performance.now()):{active:false,target:0,source:null};
  const max=Number($('sensitivity').value)*PI/180;
  const steerKey=Number(held.right||keys.has('arrowright')||keys.has('d'))-Number(held.left||keys.has('arrowleft')||keys.has('a'));
- const analog=shapeSteering(sensor.target/max,Math.min(.15,(PI/180*.9)/max));
+ const analog=shapeSteering(sensor.target/max);
  return {...sensor,steer:steerKey||analog,acc:gasPressed(),brake:held.brake||keys.has('arrowdown')||keys.has('s')||keys.has(' ')};
 }
 function steeringStatus(i){
@@ -182,18 +182,22 @@ function updateRivals(dt){
 }
 function finishRace(){if(state!=='running')return;finishData={time:elapsed,rank:rank(),best:Math.min(...lapTimes),laps:[...lapTimes]};finishTimer=0;state='finishing';$('start-signal').hidden=true;camMode=0;clearInput();audio.finish(3.3);$('finish-banner').hidden=false;$('hud').classList.add('coasting');$('drift').textContent='';$('status').textContent='FINISH';}
 function coast(dt){const next=finishMotion(finishTimer,dt,speed);finishTimer=next.elapsed;speed=next.speed;drift=Math.max(0,drift-dt*3);slip=lerp(slip,0,1-Math.exp(-dt*6));velocity=lerp(velocity,-lateral*.6,1-Math.exp(-dt*4));lateral+=velocity*dt;s+=speed*dt;updateRivals(dt);if(next.done){state='finished';audio.suspend();$('finish-banner').hidden=true;$('hud').hidden=true;$('results').hidden=false;$('result-rank').textContent=finishData.rank+'/6';$('result-time').textContent=format(finishData.time);$('result-best').textContent=Number.isFinite(finishData.best)?format(finishData.best):'--:--.-';$('result-laps').textContent=finishData.laps.map((t,i)=>'LAP '+(i+1)+'  '+format(t)).join('   /   ')}}
-function physics(dt,i){const previousS=s;elapsed+=dt;const a=frame(s),curve=lookupCurve(s,curvatureShort),dir=advanceSteering(steering,dt,i.steer,speed);advanceDrift(driftMachine,dt,{speed,steer:dir,intent:i.steer,acc:i.acc,brake:i.brake,liftTap:consumePedal(pedal,performance.now())});drift=driftMachine.amount;
+const originalHandling=new URLSearchParams(location.search).get("handling")==="original";
+function physics(dt,i){const previousS=s;elapsed+=dt;const a=frame(s),ahead=frame(s+11),curve=wrap(Math.atan2(ahead.f.x,ahead.f.z)-Math.atan2(a.f.x,a.f.z))/11,dir=advanceSteering(steering,dt,i.steer,speed);advanceDrift(driftMachine,dt,{speed,steer:dir,intent:i.steer,acc:i.acc,brake:i.brake,liftTap:consumePedal(pedal,performance.now())});drift=driftMachine.amount;
  let accel=i.acc?20.5*(1-speed/104):-3.9-speed*.017;if(i.brake)accel-=drift>.2?15:32;accel-=a.f.y*4.8;speed=clamp(speed+accel*dt,0,84);
  const car={s,lane:lateral,speed,head,yaw:slip,vx:velocity,wall:wallContact,driftDir:driftMachine.dir,yawRate};
- advanceHandling(car,dt,{curve,steer:dir,drift,halfWidth:half});
+ advanceHandling(car,dt,{curve,steer:dir,drift,halfWidth:half,original:originalHandling});
  s=car.s;lateral=car.lane;speed=car.speed;head=car.head;velocity=car.vx;wallContact=car.wall;yawRate=car.yawRate;
- slip=lerp(slip,car.yaw,1-Math.exp(-dt*(drift>.15?20:16)));
+ slip=car.yaw;
  collision=wallContact?.25:Math.max(0,collision-dt);updateRivals(dt);
  const lapIndex=Math.min(3,Math.floor(s/length));if(lapIndex>lastLapIndex){const line=lapIndex*length,fraction=clamp((line-previousS)/Math.max(.001,s-previousS),0,1),crossing=elapsed-dt+dt*fraction;lapTimes.push(crossing-lastLapTime);lastLapTime=crossing;lastLapIndex=lapIndex;if(lapIndex===3){elapsed=crossing;finishRace()}}
 }
 const format=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+(t%60).toFixed(1).padStart(4,'0');const rank=()=>1+rivals.filter(r=>r.s>s).length;
-const cameraLook=new T.Vector3();let cameraLookReady=false;
-function camera(dt){const a=frame(s),target=pos(s+9,lateral*.67,1.1),p=camMode?pos(s,lateral,1.25):pos(s-9.5,lateral*.88,3.8+speed*.009);if(state==='ready'){p.copy(pos(-9.5,0,3.9));target.copy(pos(11,0,1))}cam.position.lerp(p,1-Math.exp(-dt*14));if(!cameraLookReady||state==='ready'){cameraLook.copy(target);cameraLookReady=true}else cameraLook.lerp(target,1-Math.exp(-dt*17));cam.up.set(0,1,0);cam.lookAt(cameraLook);if(player)player.visible=!camMode||state==='ready'}
+function camera(dt){
+ const target=pos(s+9,lateral*.67,1.1),p=camMode?pos(s,lateral,1.25):pos(s-9.5,lateral*.88,3.8+speed*.009);
+ if(state==='ready'){p.copy(pos(-9.5,0,3.9));target.copy(pos(11,0,1))}
+ cam.position.lerp(p,1-Math.exp(-dt*10));cam.up.set(0,1,0);cam.lookAt(target);if(player)player.visible=!camMode||state==='ready'
+}
 const mapMinX=Math.min(...P.map(p=>p.x)),mapMaxX=Math.max(...P.map(p=>p.x)),mapMinZ=Math.min(...P.map(p=>p.z)),mapMaxZ=Math.max(...P.map(p=>p.z)),mapScale=Math.min(136/(mapMaxX-mapMinX),96/(mapMaxZ-mapMinZ));
 function map(){const c=$('map'),g=c.getContext('2d');g.clearRect(0,0,160,120);const trans=p=>[12+(p.x-mapMinX)*mapScale,108-(p.z-mapMinZ)*mapScale];g.strokeStyle='#d9e4d7';g.lineWidth=3;g.beginPath();for(let i=0;i<=N;i+=10){let [x,y]=trans(P[i]);i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();for(let r of rivals){let [x,y]=trans(frame(r.s).p);g.fillStyle='#f07f48';g.fillRect(x-2,y-2,4,4)}let [x,y]=trans(frame(s).p);g.fillStyle='#f6e94d';g.beginPath();g.arc(x,y,4,0,PI*2);g.fill()}
 let lastMap=0, slowFrames=0;
