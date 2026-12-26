@@ -68,16 +68,55 @@ export function resolveTraffic(cars,length,halfWidth){
  return cars;
 }
 export function gridPosition(i){return {s:7+Math.floor(i/2)*7,lane:i%2?2.7:-2.7,speed:0,target:81+i*1.35,accel:18.8+i*.45}}
+// Arcade driver chooses heading; the road does NOT automatically rotate the car.
+// Drift provides a larger usable turning envelope at speed (not a real-world tire model).
+export function turnRate(speed,steer,drift){
+ const v=Math.max(0,speed),d=cap(drift,0,1);
+ const lateralAccel=28+85*d;
+ const maxCurvature=.031+.017*d;
+ const rate=Math.min(v*maxCurvature,lateralAccel/Math.max(1,v),1.65);
+ return cap(steer,-1,1)*rate;
+}
+export function advanceHandling(car,dt,{curve,steer,drift,halfWidth}){
+ const speed=car.speed,oldHead=car.head,driver=turnRate(speed,steer,drift);
+ // Frenet frame: positive heading points right; the curve sign is track yaw.
+ const factor=cap(1+curve*car.lane,.65,1.35);
+ const ds=Math.max(0,speed*Math.cos(oldHead+driver*dt*.5)*dt/factor);
+ const heading=cap(oldHead+driver*dt+curve*ds,-1.25,1.25);
+ const mid=(oldHead+heading)*.5;
+ car.s+=ds;car.lane+=speed*Math.sin(mid)*dt;
+ car.head=heading;car.vx=speed*Math.sin(heading);
+ car.yaw=-heading-(car.driftDir||0)*drift*.48;
+ // A guardrail costs real speed; holding the throttle against it won't be fast.
+ const bound=halfWidth-footprint(car.yaw).x;
+ const side=Math.sign(car.lane);
+ const hit=Math.abs(car.lane)>bound;
+ if(hit){
+  const outward=Math.max(0,car.vx*side);
+  car.lane=side*bound;
+  if(!car.wall)car.speed*=cap(.78-outward*.007,.43,.78);
+  car.speed=Math.max(0,car.speed-(24+outward*.65)*dt);
+  if(car.head*side>0)car.head*=Math.exp(-dt*8);
+  car.vx=car.speed*Math.sin(car.head);car.yaw=-car.head-(car.driftDir||0)*drift*.48;
+ }
+ car.wall=hit;
+ return car;
+}
+export function countdownAt(remaining){
+ const n=Math.max(0,Math.ceil(remaining));
+ return {number:n,lights:n===0?3:4-Math.min(3,n),go:n===0};
+}
 export function rivalSpeedTarget(r,playerS,curvature,lapLength){
- const bend=cap(Math.abs(curvature)*75,0,1);
+ const curve=Math.max(.0001,Math.abs(curvature));
  const gap=playerS-r.s;
- const paceCorrection=cap(gap/90,-2.2,3.6);
- const variation=Math.sin(r.s*.013+r.target)*1.25;
- return cap(r.target-bend*(9.2+(r.target-81)*.75)+paceCorrection+variation,59,89);
+ const paceCorrection=cap(gap/110,-1.8,2.2);
+ const variation=Math.sin(r.s*.013+r.target)*.75;
+ const corner=Math.sqrt((48+(r.target-81)*1.55)/curve);
+ return cap(Math.min(r.target+paceCorrection+variation,corner+1.5),25,86);
 }
 export function advanceRival(r,dt,playerS,curvature,lapLength){
  const target=rivalSpeedTarget(r,playerS,curvature,lapLength);
- const acceleration=r.speed<target?r.accel*(1-r.speed/(target+12)):-24;
+ const acceleration=r.speed<target?r.accel*(1-r.speed/(target+12)):-38;
  const next=r.speed+acceleration*dt;
  r.speed=cap(r.speed<target?Math.min(next,target):Math.max(next,target),0,89);
  r.s+=r.speed*dt;return r;

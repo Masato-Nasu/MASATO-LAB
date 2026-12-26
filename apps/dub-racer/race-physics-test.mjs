@@ -22,3 +22,19 @@ for(let i=0;i<1000;i++){for(const c of cars)c.s+=c.speed*.014;resolveTraffic(car
 let r=gridPosition(4);for(let i=0;i<1200;i++)advanceRival(r,.016,0,0,2000);assert.ok(r.speed>75&&r.speed<89);
 let f={elapsed:0,speed:80,done:false};while(!f.done)f=finishMotion(f.elapsed,.016,f.speed);assert.equal(f.elapsed,3.6);assert.ok(f.speed<10);
 console.log('PASS: no auto-drift, lift/reapply, no timeout, steering release, rear/side/seam/6-car collision, 1000 substeps, AI pace, finish');
+
+// A high-speed 83-m-radius corner is not passable at full grip pace;
+// driver-controlled drift can hold it at speed, and slow grip remains valid.
+const {advanceHandling,turnRate,countdownAt}=await import('./race-physics.js');
+const bend=-.012;
+function corner(speed,steer,drift,curve=bend,seconds=2){
+ const c={speed,s:0,lane:0,head:0,yaw:0,vx:0,wall:false,driftDir:Math.sign(steer)};let hits=0;
+ for(let i=0;i<Math.round(seconds/.01);i++){advanceHandling(c,.01,{curve,steer,drift,halfWidth:7.2});if(c.wall)hits++}
+ return {...c,hits};
+}
+const grip=corner(75,1,0),fast=corner(75,.012*75/turnRate(75,1,1),1),slow=corner(45,.012*45/turnRate(45,1,0),0);
+assert.ok(grip.hits>0&&grip.speed<40);assert.equal(fast.hits,0);assert.equal(fast.speed,75);assert.equal(slow.hits,0);assert.equal(slow.speed,45);
+assert.ok(corner(75,0,0,bend,3).hits>0);assert.equal(corner(75,0,0,0,3).speed,75);
+const reverse=corner(75,-.012*75/turnRate(75,1,1),1,.012);assert.equal(reverse.hits,0);
+assert.equal(countdownAt(3).number,3);assert.equal(countdownAt(2).lights,2);assert.equal(countdownAt(1).lights,3);assert.equal(countdownAt(0).go,true);
+console.log('PASS: high-speed grip wall contact, drift speed advantage, slow grip, straight and reverse corner, starting signal');

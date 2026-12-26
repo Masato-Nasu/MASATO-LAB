@@ -27,3 +27,13 @@
 /* Course selection remains accessible in short landscape viewports. */
 .course-choice select{min-width:0;max-width:80%;font-weight:900;letter-spacing:.02em;color:#f6e94d}
 @media(max-height:440px){.course-choice select{padding:3px 6px}.settings select{max-height:30px}.panel .instructions{font-size:10px;line-height:1.3}.panel #intro{font-size:11px}.panel h1{font-size:51px}.panel .settings{gap:3px}}
+/* Physical landscape only. Keep the portrait menu readable and avoid rotated DOM clipping. */
+#game{position:fixed;inset:0;width:100%;height:100%;transform:none}
+@media(orientation:portrait){#overlay .panel{width:min(94%,480px);padding:12px 16px;margin:auto;max-width:100%}#overlay h1{font-size:clamp(47px,17vw,90px);line-height:.8}#overlay .settings{max-width:100%}.settings select{max-width:74%}#rotate{top:auto;bottom:12px;z-index:10;max-width:95%;width:max-content}}
+#start-signal{position:absolute;z-index:7;left:50%;top:38%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:10px;pointer-events:none;text-shadow:0 4px 9px #00121e}
+.signal-housing{display:flex;gap:clamp(10px,2.4vw,24px);background:linear-gradient(#19232b,#071018);border:2px solid #96a3a7;border-radius:9px;padding:clamp(8px,1.8vw,14px) clamp(12px,3vw,28px);box-shadow:0 5px 14px #000b}
+.signal-housing i{display:block;width:clamp(25px,6vw,48px);aspect-ratio:1;border:2px solid #778082;border-radius:50%;background:#321819;box-shadow:inset 0 2px 6px #000b}
+#start-signal[data-lights="1"] i:nth-child(1),#start-signal[data-lights="2"] i:nth-child(-n+2),#start-signal[data-lights="3"] i{background:#ff2b32;border-color:#ffc2ae;box-shadow:0 0 13px #ff3434,inset 0 0 8px #fff6}
+#start-signal.green i{background:#2ffe88;border-color:#ceffdc;box-shadow:0 0 17px #21fe7c,inset 0 0 8px #fff6}
+#signal-text{font-size:clamp(30px,10vh,70px);line-height:1;font-weight:1000;font-style:italic;color:#fff}
+#start-signal.green #signal-text{color:#77ff9d}
