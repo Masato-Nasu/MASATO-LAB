@@ -1,7 +1,7 @@
-// A steering wheel should stay at its chosen angle, not chase accelerometer noise.
-// Per-source angular hysteresis + spike rejection, with sticky source selection.
+// Continuous, speed-adaptive angle filtering: no stepped nonzero hold thresholds.
+// Short median rejects spikes; smooth gain preserves deliberate small changes.
 const PI=Math.PI,R=PI/180,wrap=x=>Math.atan2(Math.sin(x),Math.cos(x));
-const channel=()=>({angle:null,held:null,zero:null,seen:-Infinity,samples:[],candidateSign:0,candidateCount:0});
+const channel=()=>({angle:null,held:null,zero:null,seen:-Infinity,samples:[],candidate:null,lastUpdate:null});
 export const newTilt=()=>({orientation:channel(),motion:channel(),source:null,switchedAt:-Infinity,fallbackSince:null,fallbackType:null});
 export function screenRoll(x,y,screenAngle=0){
  if(!Number.isFinite(x)||!Number.isFinite(y)||Math.hypot(x,y)<.07)return null;
@@ -12,32 +12,36 @@ function medianAngle(samples,reference){
  const offsets=samples.map(a=>wrap(a-reference)).sort((a,b)=>a-b);
  return wrap(reference+offsets[Math.floor(offsets.length/2)]);
 }
+function filter(v,now){
+ if(v.candidate===null||v.held===null)return;
+ const dt=Math.max(0,Math.min(.12,(now-(v.lastUpdate??now))/1000));
+ v.lastUpdate=now;
+ const error=wrap(v.candidate-v.held);
+ // A smooth gain change, not a threshold or a snap. Small errors are filtered
+ // more strongly; larger intentional changes follow within a few samples.
+ const n=Math.min(1,Math.abs(error)/(3*R)),gain=n*n*(3-2*n);
+ const tau=.095-.071*gain;
+ v.held=wrap(v.held+error*(1-Math.exp(-dt/tau)));
+}
 export function pushTilt(t,type,angle,now){
  if(!Number.isFinite(angle)||!t[type])return;
  const v=t[type],gap=now-v.seen;
  v.angle=angle;v.seen=now;
- if(v.held===null){v.held=v.zero=angle;v.samples=[angle];return}
+ if(v.held===null){v.held=v.zero=v.candidate=angle;v.samples=[angle];v.lastUpdate=now;return}
  if(gap>85)v.samples=[];
  v.samples.push(angle);if(v.samples.length>3)v.samples.shift();
- // Use the median of three recent readings (a single spike cannot move the wheel).
- const candidate=v.samples.length===3?medianAngle(v.samples,v.held):angle;
- const delta=wrap(candidate-v.held),abs=Math.abs(delta),sign=Math.sign(delta);
- // A fixed ANGLE is retained, including nonzero cornering angles.
- // Deliberate moves >2.6° are accepted immediately; smaller corrections need
- // two consistent readings, or one sparse event. No continuously creeping average.
- if(abs<=1.45*R){v.candidateCount=0;v.candidateSign=0;return}
- if(sign===v.candidateSign)v.candidateCount++;else{v.candidateSign=sign;v.candidateCount=1}
- if(abs>=2.6*R||v.candidateCount>=2||gap>85){
-  v.held=candidate;v.candidateCount=0;v.candidateSign=0;
- }
+ v.candidate=v.samples.length===3?medianAngle(v.samples,v.held):angle;
+ filter(v,now);
 }
 export function centerTilt(t){
  for(const type of ['orientation','motion']){
-  const v=t[type];v.zero=v.held=v.angle;v.samples=v.angle===null?[]:[v.angle];v.candidateCount=0;v.candidateSign=0;
+  const v=t[type];v.zero=v.held=v.candidate=v.angle;v.samples=v.angle===null?[]:[v.angle];v.lastUpdate=v.seen;
  }
  t.fallbackSince=null;t.fallbackType=null;
 }
 export function readTilt(t,now){
+ // Complete a sparse sensor update even when no new samples arrive.
+ for(const type of ['orientation','motion']){const v=t[type];if(v.held!==null&&now-v.seen>60){v.candidate=v.angle;filter(v,now)}}
  const fresh=type=>t[type].held!==null&&now-t[type].seen<4000;
  const delta=type=>wrap(t[type].held-t[type].zero);
  const o=fresh('orientation'),m=fresh('motion');

@@ -3,17 +3,17 @@ const cap=(v,a,b)=>Math.max(a,Math.min(b,v));
 // A lift-and-reapply gesture is required; steady acceleration never initiates a drift.
 // No slide duration limit. Grip returns progressively as the driver unwinds/countersteers.
 export function newSteering(){return {value:0}}
-// Absolute dead-zone plus progressive response, especially around straight ahead.
+// Small linear dead-zone and bounded, nearly linear steering gain.
 export function shapeSteering(raw,dead=.10){
  const x=cap(Math.abs(raw),0,1);
  if(x<=dead)return 0;
  const n=(x-dead)/(1-dead);
- return Math.sign(raw)*(.72*n+.28*Math.sqrt(n));
+ return Math.sign(raw)*(n*(.94+.06*n));
 }
 export function advanceSteering(st,dt,target,speed=0){
  const desired=cap(target,-1,1),releasing=Math.abs(desired)<Math.abs(st.value)||desired*st.value<0;
  // Smoothing is in simulation time, not dependent on the phone frame rate.
- const tau=releasing?.027:.038;
+ const tau=releasing?.024:.032;
  const slew=releasing?12.0:9.0+1.0*(1-cap(speed/84,0,1));
  const change=(desired-st.value)*(1-Math.exp(-dt/tau));
  st.value+=cap(change,-slew*dt,slew*dt);
@@ -118,10 +118,9 @@ export function advanceHandling(car,dt,{curve,steer,drift,halfWidth}){
  const speed=car.speed,oldHead=car.head;
  // Short, bounded heading damping on straight roads, not a path-following autopilot.
  const straight=cap(1-Math.abs(curve)/.0045,0,1);
- const neutral=1-Math.min(1,Math.abs(steer)*5.5);
+ const neutral=1-Math.min(1,Math.abs(steer)/.075);
  const stabilizer=cap(-oldHead*5.5,-.34,.34)*neutral*neutral*(.12+.88*straight)*(1-drift);
- const envelope=oldHead*steer>0?1-.48*cap((Math.abs(oldHead)-.085)/.25,0,1):1;
- const targetRate=turnRate(speed,steer,drift)*envelope+stabilizer;
+ const targetRate=turnRate(speed,steer,drift)+stabilizer;
  const oldRate=car.yawRate??0;
  const tau=Math.abs(targetRate)<Math.abs(oldRate)||targetRate*oldRate<0?.028:.039;
  const maxChange=(targetRate*oldRate<0?10.0:8.5)*dt;
