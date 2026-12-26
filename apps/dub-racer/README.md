@@ -1,5 +1,9 @@
 # DUB RACER — V15
-Original arcade racing game for MASATO LAB. Three.js r160 (MIT), no backend or API key.
+Original 90s-inspired 3D arcade racing game for MASATO LAB, starring the designer’s MAZZ MIDSHIP. Built with Three.js r160 (MIT), no backend or API key.
+
+**[PLAY DUB RACER](https://masato-lab.pages.dev/apps/dub-racer/)** · [MASATO LAB project page](https://masato-lab.pages.dev/tools/dub-racer)
+
+90年代のアーケードレースの疾走感を現代のブラウザで楽しむオリジナルゲーム。横画面での傾き操舵、ドリフト、3コース、オリジナルのダブ・ラガジャングルBGM。PCではキーボードでもプレイできます。
 
 - Three selectable closed courses: Coastal Massive, Tokyo Express (elevated urban highway), Jungle Pressure (dense forest, ravines and waterfalls). Hong Kong and Bristol are removed from the selector and old links fall back to Coastal Massive. The course picker reloads the selected course only.
 - Three-second red-light countdown, then green GO and a short signal tone. All cars are held on the grid and the clock only begins at GO.
