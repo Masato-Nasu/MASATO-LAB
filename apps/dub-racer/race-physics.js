@@ -104,9 +104,24 @@ export function classicTarget(speed,curve,lane,steer,drift=0,original=false){
  const center=-lane*(d>.15?.16:.32);
  return speed<.4?0:cap(desire+center,-5.7,5.7);
 }
+// Tire demand grows with speed squared. Keep the exact classic steering
+// below the limit; only excessive demand produces a progressive outward push.
+// These are generous arcade, not real-world acceleration limits.
+export function cornerLoad(speed,curve,drift=0){
+ const demand=Math.abs(curve)*speed*speed,limit=24+72*cap(drift,0,1);
+ const excess=Math.max(0,demand-limit),x=cap(excess/26,0,1);
+ return {demand,limit,excess,loss:x*x*(3-2*x)};
+}
+export function cornerTarget(speed,curve,lane,steer,drift=0){
+ const {loss,excess}=cornerLoad(speed,curve,drift);
+ const grip=classicTarget(speed,curve,lane,steer*(1-.87*loss),drift,false);
+ return cap(grip+Math.sign(curve)*Math.min(5.7,excess*.14),-5.7,5.7);
+}
 export function advanceHandling(car,dt,{curve,steer,drift,halfWidth,original=false}){
  const d=cap(drift,0,1),dir=cap(steer,-1,1),speed=car.speed;
- const target=classicTarget(speed,curve,car.lane,dir,d,original);
+ const load=original?{loss:0}:cornerLoad(speed,curve,d);
+ const target=original?classicTarget(speed,curve,car.lane,dir,d,true):cornerTarget(speed,curve,car.lane,dir,d);
+ car.gripLoss=load.loss;
  const response=original?(d>.15?3.2:8):(d>.15?2.6:7);
  car.vx=(car.vx||0)+(target-(car.vx||0))*(1-Math.exp(-dt*response));
  car.lane+=car.vx*dt;
@@ -116,7 +131,10 @@ export function advanceHandling(car,dt,{curve,steer,drift,halfWidth,original=fal
  car.yawRate=(car.yaw-oldYaw)/dt;car.head=0;
  const bound=halfWidth-footprint(car.yaw).x;
  const hit=Math.abs(car.lane)>bound;
- if(hit){car.lane=cap(car.lane,-bound,bound);car.vx*=original?-.26:-.18;car.speed=Math.max(0,speed-(original?19:d>.15?5:13)*dt)}
+ if(hit){car.lane=cap(car.lane,-bound,bound);car.vx*=original?-.26:-.18;car.speed=Math.max(0,speed-((original?19:d>.15?5:13)+18*load.loss)*dt)}
+ // Excess lateral load also scrubs speed. Braking early or drifting avoids
+ // this loss; wall-riding on full throttle cannot be the fastest strategy.
+ car.speed=Math.max(0,car.speed-36*load.loss*dt);
  car.wall=hit;car.s+=car.speed*dt;
  return car;
 }

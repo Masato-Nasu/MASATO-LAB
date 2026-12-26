@@ -1,10 +1,10 @@
-# DUB RACER — V13
+# DUB RACER — V14
 Original arcade racing game for MASATO LAB. Three.js r160 (MIT), no backend or API key.
 
 - Three selectable closed courses: Coastal Massive, Tokyo Express (elevated urban highway), Jungle Pressure (dense forest, ravines and waterfalls). Hong Kong and Bristol are removed from the selector and old links fall back to Coastal Massive. The course picker reloads the selected course only.
 - Three-second red-light countdown, then green GO and a short signal tone. All cars are held on the grid and the clock only begins at GO.
 - Classic road-relative handling restored from the verified V2 commit 46c2e4ac; optional `?handling=original` restores the V1 grip formula (1f50d8ba). Direct calibrated tilt input, original 25° default, no added steering curve, dead zone, angle gate or heading integrator. Original lateral velocity smoothing and V2 lane-centering apply. Current drift gesture and collision constraints remain, so the whole build is not a byte-for-byte rollback.
-- Ordinary cornering is possible at speed; this restoration prioritizes a usable grip baseline over forcing drift in every tight bend. Drift still requires lift/reapply. Further drift balancing is intentionally deferred.
+- Classic grip steering remains identical below the arcade lateral-load limit. Demand scales with speed squared and curvature; excess demand progressively reduces steering authority and pushes outward. Drift raises the threshold, so high-speed bends need drift or braking. The V1 comparison remains unmodified by this rule.
 - Three laps, five rivals with competitive speed and separate cornering targets.
 - Drift requires a deliberate throttle lift/reapply at speed while turning. Holding acceleration never initiates a drift; unwinding or countersteering returns grip progressively, with no arbitrary timeout. Yaw-aware vehicle bounds and substepped collision resolution prevent overlap between player and rivals, including rival-rival contacts and the lap seam.
 - After crossing the finish, the vehicle coasts for 3.6 seconds and a result panel displays position, total time and fastest lap. Restart and return to menu are available.

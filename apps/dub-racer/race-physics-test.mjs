@@ -27,9 +27,10 @@ console.log('PASS: no auto-drift, lift/reapply, no timeout, steering release, re
 // Compare both historical grip formulas on identical courses/inputs without
 // guardrail contact. The only deliberate changes are collision bounds and
 // the already-tested current drift state.
-const {advanceHandling,classicTarget,countdownAt,newSteering,shapeSteering,advanceSteering,newPedal,recordPedal,consumePedal}=await import('./race-physics.js');
+const {advanceHandling,classicTarget,cornerLoad,cornerTarget,countdownAt,newSteering,shapeSteering,advanceSteering,newPedal,recordPedal,consumePedal}=await import('./race-physics.js');
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 for(const original of [false,true])for(const speed of [10,35,75])for(const curve of [0,-.002,.009])for(const dir of [-.3,0,.3]){
+ if(!original&&cornerLoad(speed,curve,0).loss>0)continue;
  let lane=.5,velocity=.1,yaw=.03,s=0;
  const c={speed,lane,vx:velocity,yaw,s,wall:false};const dt=.014;
  for(let i=0;i<100;i++){
@@ -50,4 +51,28 @@ for(const original of [false,true]){
 const st=newSteering();for(const x of [-1,-.2,0,.02,.2,1])assert.equal(advanceSteering(st,.014,shapeSteering(x)),x);
 assert.equal(countdownAt(3).number,3);assert.equal(countdownAt(0).go,true);
 const p=newPedal();recordPedal(p,true,100);recordPedal(p,false,500);recordPedal(p,true,525);assert.equal(consumePedal(p,540),true);assert.equal(consumePedal(p,541),false);
-console.log('PASS: V1/V2 exact grip equations (5,400 steps), straight neutral, direct steering, countdown and fast pedal tap');
+console.log('PASS: V1/V2 exact grip equations below traction limit, straight neutral, direct steering, countdown and fast pedal tap');
+
+// The previous V2 limit was purely a lateral speed cap; full grip could
+// counter every high-speed bend. Test the new limit against the strongest
+// possible steering input, and test drift at exactly the same speed/curve.
+for(const sign of [-1,1]){
+ const curve=sign*.012;
+ const run=(speed,drift,seconds)=>{
+  const c={speed,s:0,lane:0,vx:0,yaw:0,wall:false};let hits=0;
+  for(let n=0;n<Math.ceil(seconds/.014);n++){
+   const goal=-.8*c.lane-.15*c.vx;
+   let lo=-1,hi=1;
+   for(let k=0;k<20;k++){const m=(lo+hi)/2;if(cornerTarget(c.speed,curve,c.lane,m,drift)<goal)lo=m;else hi=m}
+   advanceHandling(c,.014,{curve,steer:(lo+hi)/2,drift,halfWidth:7.2});if(c.wall)hits++;
+  }
+  return {...c,hits};
+ };
+ const fastGrip=run(75,0,3),fastDrift=run(75,1,3),slowGrip=run(43,0,3);
+ console.log('bend',sign,'fast grip',fastGrip.hits,fastGrip.speed.toFixed(1),'drift',fastDrift.hits,fastDrift.speed,'slow grip',slowGrip.hits,slowGrip.speed);
+ assert.ok(fastGrip.speed<65);
+ assert.equal(fastDrift.hits,0);assert.equal(fastDrift.speed,75);
+ assert.equal(slowGrip.hits,0);assert.equal(slowGrip.speed,43);
+ assert.ok(cornerLoad(75,curve,0).loss>.9&&cornerLoad(75,curve,1).loss===0);
+}
+console.log('PASS: high-speed full grip cannot hold bend; deliberate drift or braking can');
