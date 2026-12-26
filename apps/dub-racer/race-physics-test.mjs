@@ -51,15 +51,38 @@ const edge=newDrift();advanceDrift(edge,.014,{speed:60,steer:0,intent:0,acc:true
 console.log('PASS: dead zone, steering ramp, stable neutral, 25 ms pedal tap, immediate drift entry and buffered intent');
 // Five-degree steering must give a useful response within 140ms, yet not snap.
 const responsive=newSteering();let responseCar={speed:65,s:0,lane:0,head:0,yaw:0,wall:false,driftDir:0};
-for(let i=0;i<10;i++)advanceHandling(responseCar,.014,{curve:0,steer:advanceSteering(responsive,.014,shapeSteering(5/20,.55/20),65),drift:0,halfWidth:7.2});
-assert.ok(responsive.value>.20&&responsive.value<.25);assert.ok(responseCar.yaw<-.02&&!responseCar.wall);
+for(let i=0;i<10;i++)advanceHandling(responseCar,.014,{curve:0,steer:advanceSteering(responsive,.014,shapeSteering(5/20,.9/20),65),drift:0,halfWidth:7.2});
+assert.ok(responsive.value>.16&&responsive.value<.21);assert.ok(responseCar.yaw<-.010&&!responseCar.wall);
 console.log('PASS: 5-degree response in 140ms with bounded yaw');
 
 // Linear gains and course-independent, sustained steering rate.
-let last=0;for(let a=.55;a<=20;a+=.1){const x=shapeSteering(a/20,.55/20);assert.ok(x>=last-1e-10&&x-last<.006);last=x}
+let last=0;for(let a=.9;a<=20;a+=.1){const x=shapeSteering(a/20,.9/20);assert.ok(x>=last-1e-10&&x-last<.007);last=x}
 for(const dir of [-1,1])for(const h of [-.3,0,.3]){
  const c={speed:65,s:0,lane:0,head:h,yaw:0,wall:false,driftDir:0,yawRate:0};
  const u=dir*.23;for(let i=0;i<35;i++)advanceHandling(c,.01,{curve:0,steer:u,drift:0,halfWidth:100});
  assert.ok(Math.abs(c.yawRate-turnRate(65,u,0))<.001)
 }
 console.log('PASS: continuous near-linear gain and fixed yaw rate independent of road-relative heading');
+
+// Ignore tiny neutral bias/noise and follow only shallow road curvature.
+// Large curves must still require steering; no lane-centering autopilot.
+for(const curve of [0,.0008,-.0008,.0012,-.0012,.002,-.002]){
+ const c={speed:75,s:0,lane:.6,head:.01,yaw:0,wall:false,driftDir:0,yawRate:0},steering=newSteering();
+ let peak=0;for(let i=0;i<1000;i++){
+  const tilt=.52+.31*Math.sin(i*.73);
+  const cmd=shapeSteering(tilt/20,.9/20);
+  advanceHandling(c,.01,{curve,steer:advanceSteering(steering,.01,cmd,75),drift:0,halfWidth:7.2});peak=Math.max(peak,Math.abs(c.lane-.6));
+ }
+ console.log('near straight',curve,'lane deviation',peak.toFixed(3));
+ assert.ok(!c.wall&&peak<.65&&Math.abs(c.head)<.005)
+}
+for(const drift of [0,1])for(const speed of [35,55,75]){
+ const c={speed,s:0,lane:0,head:0,yaw:0,wall:false,driftDir:1,yawRate:0},st=newSteering();
+ let last=0,peak=0;for(let i=0;i<60;i++){
+  advanceHandling(c,.01,{curve:-.012,steer:advanceSteering(st,.01,1,speed),drift,halfWidth:100});
+  peak=Math.max(peak,Math.abs(c.yawRate));assert.ok(Math.abs(c.yawRate-last)<=.056);last=c.yawRate
+ }
+ assert.ok(peak<=(drift?1.09:.85)+1e-9)
+}
+assert.ok(turnRate(75,1,0)<.5&&turnRate(75,1,1)>.9);
+console.log('PASS: straight-line stability with neutral noise, bounded corner response, drift turning advantage');

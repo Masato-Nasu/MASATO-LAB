@@ -7,7 +7,7 @@ for(const a of [0,90,180,270]){
  const t=newTilt();pushTilt(t,'orientation',screenRoll(...xy(0),a),0);
  pushTilt(t,'orientation',screenRoll(...xy(rad(7)),a),1000);
  let i=readTilt(t,1700);assert.equal(i.active,true);assert.ok(Math.abs(i.target-rad(7))<rad(.15));
- assert.ok(shapeSteering(i.target/rad(20),.55/20)>.30);
+ assert.ok(shapeSteering(i.target/rad(20),.9/20)>.25);
  pushTilt(t,'motion',screenRoll(...xy(0),a),1800);
  pushTilt(t,'motion',screenRoll(...xy(rad(7)),a),2000);
  i=readTilt(t,5200);assert.equal(i.source,'motion');assert.ok(Math.abs(i.target-rad(7))<rad(.15));
@@ -22,13 +22,13 @@ for(const a of [-15,-8,0,8,15]){
  for(let n=0;n<35;n++)pushTilt(t,type,rad(a),now+=16);
  const fixed=readTilt(t,now).target;assert.ok(Math.abs(fixed-rad(a))<rad(.02));
  let peak=0,steerPeak=0;
- const st=newSteering(),target=shapeSteering(fixed/rad(20),.55/20);
+ const st=newSteering(),target=shapeSteering(fixed/rad(20),.9/20);
  for(let n=0;n<100;n++)advanceSteering(st,.016,target,60);
  for(let n=0;n<600;n++){
   const jitter=n%113===50?5:1.05*Math.sin(n*1.71);
   pushTilt(t,type,rad(a+jitter),now+=16);
   const r=readTilt(t,now);peak=Math.max(peak,Math.abs(r.target-fixed));
-  steerPeak=Math.max(steerPeak,Math.abs(advanceSteering(st,.016,shapeSteering(r.target/rad(20),.55/20),60)-target));
+  steerPeak=Math.max(steerPeak,Math.abs(advanceSteering(st,.016,shapeSteering(r.target/rad(20),.9/20),60)-target));
  }
  console.log('angle',a,'peak error°',(peak/rad(1)).toFixed(3),'steering deviation',steerPeak.toFixed(3));
  assert.ok(peak<rad(.45));assert.ok(steerPeak<.025);

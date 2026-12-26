@@ -3,7 +3,7 @@ import {DubAudio} from './audio.js?v=6';
 import {COURSES,selectedCourse} from './courses.js?v=6';
 import {newTilt,screenRoll,pushTilt,centerTilt,readTilt} from './tilt-sensor.js?v=11';
 import {buildScenery} from './course-scenery.js?v=5';
-import {newDrift,advanceDrift,gridPosition,advanceRival,finishMotion,footprint,resolveTraffic,advanceHandling,countdownAt,newSteering,shapeSteering,advanceSteering,newPedal,recordPedal,consumePedal} from './race-physics.js?v=11';
+import {newDrift,advanceDrift,gridPosition,advanceRival,finishMotion,footprint,resolveTraffic,advanceHandling,countdownAt,newSteering,shapeSteering,advanceSteering,newPedal,recordPedal,consumePedal} from './race-physics.js?v=12';
 import {bodyMaterial,canopyMaterial} from './car-materials.js?v=3';
 import {surfaceTexture,skyTexture,shadowTexture,smokeTexture,facadeTexture,makeMountain,useTextureAtlas} from './visuals.js?v=3';
 const $=id=>document.getElementById(id), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t, wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)), PI=Math.PI;
@@ -155,7 +155,7 @@ function input(){
  const sensor=tilt?readTilt(tiltSensor,performance.now()):{active:false,target:0,source:null};
  const max=Number($('sensitivity').value)*PI/180;
  const steerKey=Number(held.right||keys.has('arrowright')||keys.has('d'))-Number(held.left||keys.has('arrowleft')||keys.has('a'));
- const analog=shapeSteering(sensor.target/max,Math.min(.15,(PI/180*.55)/max));
+ const analog=shapeSteering(sensor.target/max,Math.min(.15,(PI/180*.9)/max));
  return {...sensor,steer:steerKey||analog,acc:gasPressed(),brake:held.brake||keys.has('arrowdown')||keys.has('s')||keys.has(' ')};
 }
 function steeringStatus(i){
