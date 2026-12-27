@@ -1,3 +1,4 @@
+import {publicDomainRedirect} from '../../lib/public-domain-redirect.mjs';
 import {applyFixedClassifications} from '../_catalogue.js';
 import {sameSitePath} from '../../lib/site-domain.mjs';
 import {ensureDubRacer} from '../_dub-racer.js';
@@ -234,7 +235,7 @@ export async function onRequestGet(context) {
   }
   if (requested === 'one-time-vault' || requested === 'one-time-vault/') {
     const vault = items.find(isVault);
-    if (vault) return new Response(renderPage(data?.site || {}, vault, items, slugs), {
+    if (vault) return publicDomainRedirect(context.request, 'tools') || new Response(renderPage(data?.site || {}, vault, items, slugs), {
       headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store'}
     });
   }
@@ -244,6 +245,8 @@ export async function onRequestGet(context) {
     return new Response('Tool not found', {status:404, headers:{'content-type':'text/plain; charset=utf-8','cache-control':'no-store'}});
   }
 
+  const moved = publicDomainRedirect(context.request, 'tools');
+  if (moved) return moved;
   return new Response(renderPage(data?.site || {}, items[index], items, slugs), {
     headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store'}
   });

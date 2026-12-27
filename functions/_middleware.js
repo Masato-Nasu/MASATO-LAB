@@ -1,3 +1,4 @@
+import {publicDomainRedirect} from '../lib/public-domain-redirect.mjs';
 import {isSecret, slugs, projectData, readData, assetPaths, token, authenticated, privateHeaders, json, safeNext, loginPage} from './_secret-room.js';
 import {adminAuthenticated, requireAdmin} from './_admin-access.js';
 // Native same-origin form POSTs need their real Origin; no-referrer makes it null.
@@ -128,9 +129,17 @@ export async function onRequest(context) {
       }
       return new Response(response.body,{status:response.status,headers});
     }
+    if (requestedSlug && allSlugs.includes(requestedSlug) && response.status === 200 && (response.headers.get('content-type') || '').includes('text/html')) {
+      const moved = publicDomainRedirect(request, 'portfolio');
+      if (moved) return moved;
+    }
     return response;
   }
   const response = await context.next();
+  if (response.status === 200 && (response.headers.get('content-type') || '').includes('text/html')) {
+    const moved = publicDomainRedirect(request);
+    if (moved) return moved;
+  }
   if (['/portfolio','/portfolio.html'].includes(path) && (response.headers.get('content-type')||'').includes('text/html')) {
     const headers = new Headers(response.headers); headers.delete('content-length'); headers.set('cache-control','no-store');
     const body = await response.text();

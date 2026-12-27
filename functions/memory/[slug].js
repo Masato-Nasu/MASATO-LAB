@@ -1,3 +1,4 @@
+import {publicDomainRedirect} from '../../lib/public-domain-redirect.mjs';
 import {dummismHtml} from '../_dummism-memory.js';
 import {safeLink} from '../../lib/safe-link.mjs';
 import {escapeHtml, buildSlugs} from '../../lib/memory-render.mjs';
@@ -34,6 +35,8 @@ export async function onRequestGet(context) {
   try { slug = decodeURIComponent(slug); } catch {}
   const index = slugs.indexOf(slug);
   if (index < 0) return new Response('Memory item not found', {status: 404});
+  const moved = publicDomainRedirect(context.request, 'memory');
+  if (moved) return moved;
   return new Response(slug === 'dummism' ? dummismHtml : renderPage(data.site, data.memory[index], slug), {
     headers: {'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store'}
   });
