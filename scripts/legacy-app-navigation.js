@@ -4,7 +4,7 @@
 self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
-  if (url.origin !== 'https://masato-lab.pages.dev' || request.method !== 'GET' ||
+  if (url.protocol !== 'https:' || url.hostname !== 'masato-lab.pages.dev' || url.port || request.method !== 'GET' ||
       request.mode !== 'navigate' || request.headers.has('authorization') ||
       request.headers.get('sec-fetch-site') === 'same-origin' || url.searchParams.has('legacy')) return;
   const scope = new URL(self.registration.scope);
