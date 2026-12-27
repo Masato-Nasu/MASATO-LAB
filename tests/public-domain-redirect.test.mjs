@@ -26,3 +26,18 @@ test('stateful, private, unknown and non-navigation URLs stay in place',()=>{
     assert.equal(publicDomainRedirect(new Request(url)),null);
   }
 });
+
+test('historical public UNNECESSARY BEING artwork links preserve exact work number',()=>{
+  for (const path of ['/apps/unnecessary-being/?work=000094','/apps/unnecessary-being/?work=000200&utm_source=twitter','/apps/unnecessary-being/index.html?work=000001','/apps/unnecessary-being?work=000001']){
+    const res=move(path);
+    assert.equal(res.status,302);
+    assert.equal(res.headers.get('location'),'https://masato-lab.com'+path);
+    assert.equal(res.headers.get('cache-control'),'no-store');
+  }
+  for(const path of ['/apps/unnecessary-being/','/apps/unnecessary-being/?work=000000','/apps/unnecessary-being/?work=94','/apps/unnecessary-being/?work=000094&work=000200','/apps/unnecessary-being/?work=000094&secret=abc','/apps/unnecessary-being/sw.js?work=000094','/apps/unnecessary-being/art/000094.webp?work=000094']){
+    assert.equal(move(path),null,path);
+  }
+  assert.equal(move('/apps/unnecessary-being/?work=000094','catalogue',{method:'POST'}),null);
+  assert.equal(move('/apps/unnecessary-being/?work=000094','catalogue',{headers:{cookie:'CF_Authorization=abc'}}),null);
+  assert.equal(publicDomainRedirect(new Request('https://masato-lab.com/apps/unnecessary-being/?work=000094')),null);
+});

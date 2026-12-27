@@ -1,5 +1,5 @@
 const prefix = 'masato-unnecessary-being-';
-const cacheName = prefix + '7';
+const cacheName = prefix + '8';
 const root = new URL('./', self.location.href);
 const files = [
   "./",
@@ -223,5 +223,11 @@ self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET' || url.origin !== root.origin || !url.pathname.startsWith(root.pathname)) return;
   const isPage = event.request.mode === 'navigate' && (url.pathname === root.pathname || url.pathname === root.pathname + 'index.html');
   const key = isPage ? root.href : event.request;
+  // A historical numbered artwork link must reach the server's canonical
+  // redirect even when the legacy PWA has an offline copy of the gallery.
+  if (isPage && root.origin === 'https://masato-lab.pages.dev' && url.searchParams.has('work')) {
+    event.respondWith(fetch(event.request).catch(async () => (await (await caches.open(cacheName)).match(key)) || Response.error()));
+    return;
+  }
   event.respondWith(caches.open(cacheName).then(async cache => (await cache.match(key)) || fetch(event.request)));
 });
