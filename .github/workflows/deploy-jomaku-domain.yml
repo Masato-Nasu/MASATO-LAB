@@ -1,0 +1,99 @@
+name: JOMAKU custom-domain compatibility release
+on:
+  push:
+    branches: [domain-migration-jomaku-deploy]
+    paths: ['.github/workflows/deploy-jomaku-domain.yml']
+permissions:
+  contents: read
+concurrency:
+  group: jomaku-domain-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Masato-Nasu/JOMAKU
+          ref: c92cf8c5671e7b9f2e78a4225b96ccb91861d0ef
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Validate exact release without production credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --test tests/share-security.test.mjs
+          test -f 'cloudflare/functions/api/shares/[[path]].ts'
+          python3 - <<'PY'
+          from pathlib import Path
+          import re, subprocess
+          s=Path('index.html').read_text()
+          assert "const SHARE_ORIGIN='https://jomaku.masato-lab.com'" in s
+          assert "const LEGACY_SHARE_ORIGIN='https://masato-jomaku.pages.dev'" in s
+          for script in re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>',s,re.S|re.I):
+              subprocess.run(['node','--check','-'],input=script,text=True,check=True)
+          PY
+          npm install --prefix "$RUNNER_TEMP/wrangler" --ignore-scripts --no-audit --no-fund wrangler@4.172.1
+          stage="$RUNNER_TEMP/jomaku-static"
+          mkdir "$stage"
+          cp index.html "$stage/"
+          cd cloudflare
+          "$RUNNER_TEMP/wrangler/node_modules/.bin/wrangler" pages functions build functions --outfile "$RUNNER_TEMP/jomaku-worker.mjs"
+          test -s "$RUNNER_TEMP/jomaku-worker.mjs"
+      - name: Confirm exact existing production project and storage, deploy without migrations
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/masato-jomaku"
+          curl -fsS --max-time 30 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api" -o "$RUNNER_TEMP/jomaku-before.json"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          p=json.loads((Path(os.environ['RUNNER_TEMP'])/'jomaku-before.json').read_text())
+          assert p['success']
+          r=p['result']
+          assert r['name']=='masato-jomaku'
+          assert r['production_branch']=='main'
+          assert 'jomaku.masato-lab.com' in r['domains']
+          assert r['deployment_configs']['production']['d1_databases']['DB']['id']
+          print('Existing production D1 binding verified; no database migration.')
+          PY
+          cd cloudflare
+          "$RUNNER_TEMP/wrangler/node_modules/.bin/wrangler" pages deploy "$RUNNER_TEMP/jomaku-static" --project-name masato-jomaku --branch main
+          curl -fsS --max-time 30 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api" -o "$RUNNER_TEMP/jomaku-after.json"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          root=Path(os.environ['RUNNER_TEMP'])
+          before=json.loads((root/'jomaku-before.json').read_text())['result']
+          after=json.loads((root/'jomaku-after.json').read_text())['result']
+          assert before['deployment_configs']['production']['d1_databases']==after['deployment_configs']['production']['d1_databases']
+          assert 'jomaku.masato-lab.com' in after['domains']
+          print('Existing D1 configuration retained.')
+          PY
+      - name: Verify old and new public origins without writing records
+        shell: bash
+        run: |
+          set -euo pipefail
+          for base in https://jomaku.masato-lab.com https://masato-jomaku.pages.dev; do
+            ok=0
+            for attempt in 1 2 3 4 5 6; do
+              if curl -fsS --max-time 20 "$base/" -o "$RUNNER_TEMP/home.html" &&
+                grep -Fq "const SHARE_ORIGIN='https://jomaku.masato-lab.com'" "$RUNNER_TEMP/home.html" &&
+                curl -fsS --max-time 20 -X OPTIONS -H "Origin: $base" -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: Content-Type' "$base/api/shares" -D "$RUNNER_TEMP/cors.txt" -o /dev/null &&
+                tr -d '\r' < "$RUNNER_TEMP/cors.txt" | grep -Fiqx "access-control-allow-origin: $base"; then
+                ok=1; break
+              fi
+              sleep 10
+            done
+            test "$ok" = 1
+            echo "Verified $base"
+          done
