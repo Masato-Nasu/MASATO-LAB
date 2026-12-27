@@ -127,6 +127,7 @@ function renderPage(site, item, items = [], slugs = []) {
   const tags = normalizeTags(item.tags).filter(tag => !/^\s*(category|genre|platform)\s*:/i.test(tag));
   const appUrl = safeLink(migratedTool(item).appUrl);
   const repoUrl = safeLink(item.repoUrl);
+  const legacyUrl = safeLink(item.legacyAppUrl);
 
   const media = image ? `<figure class="media"><img src="${escapeHtml(image)}" alt="${title}" style="object-fit:${fit}"></figure>` : '';
   const tagsHtml = tags.length ? `<div class="tags">${tags.map(tag => `<span class="tag">#${escapeHtml(tag)}</span>`).join('')}</div>` : '';
@@ -134,6 +135,7 @@ function renderPage(site, item, items = [], slugs = []) {
   const links = [
     isZicArchive ? '<a class="btn primary" href="/pure-zeta/">DECIMAL LOOP の紹介を読む</a>' : '',
     appUrl ? `<a class="btn${isZicArchive ? '' : ' primary'}" href="${escapeHtml(appUrl)}" target="_blank" rel="noopener noreferrer">${isZicArchive ? '旧研究版を開く' : isVault(item) ? 'PROJECT SITE' : 'OPEN APP'}</a>` : '',
+    legacyUrl && legacyUrl !== appUrl ? `<a class="btn" href="${escapeHtml(legacyUrl)}" target="_blank" rel="noopener noreferrer" title="以前の端末内保存データを使う場合はこちら">旧URL（保存データ）</a>` : '',
     repoUrl ? `<a class="btn" href="${escapeHtml(repoUrl)}" target="_blank" rel="noopener noreferrer">GITHUB</a>` : '',
     `<a class="btn" href="${backUrl}">${backLabel}</a>`,
     `<a class="btn" href="/apps/sana-search/#search=${encodeURIComponent(String(item.title||""))}">SANA SEARCH</a>`

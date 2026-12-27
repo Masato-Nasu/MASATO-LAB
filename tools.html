@@ -403,6 +403,8 @@
       const detailLink=isDubRiddim(tool)?'<a class="btn" href="/dub-riddim.html">READ MORE</a>':(tool.__synthetic?'':`<a class="btn" href="/tools/${encodeURIComponent(detailSlug)}">READ MORE</a>`);
       const appUrl=safeLink(tool.appUrl),repoUrl=safeLink(tool.repoUrl);
       const appLink=appUrl?`<a class="btn primary" href="${escapeHtml(appUrl)}" target="_blank" rel="noopener noreferrer">OPEN</a>`:'';
+      const legacyUrl=safeLink(tool.legacyAppUrl);
+      const legacyLink=legacyUrl&&legacyUrl!==appUrl?`<a class="btn" href="${escapeHtml(legacyUrl)}" target="_blank" rel="noopener noreferrer" title="以前の端末内保存データを使う場合はこちら">旧URL（保存データ）</a>`:'';
       const repoLink=repoUrl?`<a class="btn" href="${escapeHtml(repoUrl)}" target="_blank" rel="noopener noreferrer">GITHUB</a>`:'';
       return `<article class="card">
         ${mediaHtml(tool,title)}
@@ -411,7 +413,7 @@
           <h3 class="tool-title">${title}</h3>
           ${desc?`<p class="desc">${desc}</p>`:'<p class="desc"></p>'}
           <div class="meta">${tagHtml}</div>
-          <div class="links">${detailLink}${appLink}${repoLink}</div>
+          <div class="links">${detailLink}${appLink}${legacyLink}${repoLink}</div>
         </div>
       </article>`;
     }
