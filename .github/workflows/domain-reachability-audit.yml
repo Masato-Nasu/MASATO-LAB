@@ -1,0 +1,25 @@
+name: Custom domain HTTPS reachability audit
+on:
+  push:
+    branches: [domain-migration-jomaku-deploy]
+    paths: ['.github/workflows/domain-reachability-audit.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read-only HTTPS checks for 59 configured domains
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import concurrent.futures, subprocess
+          hosts = ["masato-lab.com","sana.masato-lab.com","kusudama.masato-lab.com","jomaku.masato-lab.com","mirror.masato-lab.com","tsukumogami.masato-lab.com","afterlight.masato-lab.com","jflatbad.masato-lab.com","five-words.masato-lab.com","ai-no-hitorigoto.masato-lab.com","phi-code.masato-lab.com","hyper-haiku.masato-lab.com","message.masato-lab.com","turing-rdstream-motion.masato-lab.com","7d-camera.masato-lab.com","jiji-fighter.masato-lab.com","code-904.masato-lab.com","tok-tok.masato-lab.com","iroha-pwa.masato-lab.com","fog-glass.masato-lab.com","glyph-cypher.masato-lab.com","glyph-cypher-6seg-revised.masato-lab.com","6seg-script.masato-lab.com","zeta-stage-trace-cypher.masato-lab.com","zeta-trace-cypher.masato-lab.com","iimachigai-saishucho.masato-lab.com","year4000-o-parts.masato-lab.com","kotoba-bridge.masato-lab.com","dem-hidden-cypher.masato-lab.com","meaning-machine.masato-lab.com","horoscope-100pct-rev.masato-lab.com","inner-animal.masato-lab.com","loop.masato-lab.com","kaleidoscope.masato-lab.com","zeta-cipher-2.masato-lab.com","turing-cypher-2.masato-lab.com","ai-kirei-filter.masato-lab.com","dream-analyzer.masato-lab.com","turing-cypher.masato-lab.com","small-memory.masato-lab.com","ai-kirei-filter-air.masato-lab.com","shift-balance-pwa.masato-lab.com","air-trace-p02.masato-lab.com","five-words-test.masato-lab.com","kakei-bo3.masato-lab.com","kakei-bo2.masato-lab.com","kakei-bo.masato-lab.com","aipix.masato-lab.com","ai-kirei-filteryy.masato-lab.com","peripheral-memory-003.masato-lab.com","peripheral-memory-002.masato-lab.com","peripheral-memory-001.masato-lab.com","tangocho2-notifications.masato-lab.com","time-will-tell.masato-lab.com","message-bottle.masato-lab.com","realtime-translator.masato-lab.com","robohon-chatgpt-worker.masato-lab.com","peripheral-memory.masato-lab.com","lyricspocket-translate.masato-lab.com"]
+          def check(host):
+              p=subprocess.run(['curl','--silent','--show-error','--max-time','18','--head','--output','/dev/null','--write-out','%{http_code} %{ssl_verify_result}','https://'+host+'/'],capture_output=True,text=True)
+              return host,p.returncode,p.stdout.strip()
+          with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
+              for host,code,status in executor.map(check,hosts):
+                  print(f'DOMAIN_AUDIT {host} curl={code} http_tls={status}',flush=True)
+          PY
