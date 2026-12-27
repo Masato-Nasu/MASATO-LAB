@@ -46,9 +46,18 @@ def prepare(root):
     worker.write_text(body)
     (root / "apps/double-qr/_headers").unlink()
 
+def protect_legacy_navigation(root):
+    """Keep old PWA caches from swallowing public canonical redirects."""
+    guard = Path(__file__).with_name("legacy-app-navigation.js").read_text()
+    for worker in sorted((root / "apps").rglob("sw.js")):
+        body = worker.read_text()
+        if "Shared legacy-domain navigation guard" not in body:
+            worker.write_text(guard + "\n" + body)
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("staging_directory", type=Path)
     staging = parser.parse_args().staging_directory
     prepare(staging)
     correct_letterform(staging)
+    protect_legacy_navigation(staging)

@@ -21,6 +21,9 @@ with tempfile.TemporaryDirectory() as temp:
         p = src / "public" / name
         # Only same-origin path literals change. Lesson text and prompts are untouched.
         p.write_text(re.sub(r"""(?<=["'])/(?=[\w"'])""", base + "/", p.read_text()))
+    worker = src / "public/sw.js"
+    guard = Path(__file__).with_name("legacy-app-navigation.js").read_text()
+    worker.write_text(guard + "\n" + worker.read_text())
     app = src / "public/app.js"
     helper = (Path(__file__).resolve().parents[1] / "shared/ai/confirm.mjs").read_text()
     app.write_text(helper.replace("export ", "") + "\n" +
