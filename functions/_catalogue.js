@@ -1,3 +1,4 @@
+import {ensureBSide} from './_b-side.js';
 import {ensureDubRacer} from './_dub-racer.js';
 import {ensureTomorrowWasToday} from './_tomorrow-was-today.js';
 import {ensureZic} from './_zic.js';
@@ -48,7 +49,7 @@ export function ensureCatalogueExtras(data) {
 }
 
 export function applyFixedClassifications(data) {
-  data = ensureTomorrowWasToday(ensureOmikuji(data));
+  data = ensureBSide(ensureTomorrowWasToday(ensureOmikuji(data)));
   data = ensureDubRacer(data);
   data = ensureSequenceMicroscope(data);
   data = ensureSanaVision(ensureSanaTime(ensureSanaSearch(ensureElevator(data))));
