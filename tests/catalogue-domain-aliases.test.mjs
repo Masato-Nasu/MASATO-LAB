@@ -26,3 +26,10 @@ test('public projection has new and legacy app URLs while stored catalogue is un
   assert.equal(data.tools[0].description,old);
   assert.deepEqual(original,{tools:[{appUrl:old,description:old}],portfolio:[]});
 });
+
+test('LyricsPocket migrates to its verified custom URL and retains old app storage link',()=>{
+ const old='https://masato-nasu.github.io/LyricsPocket/';
+ assert.deepEqual(preferredAppLinks({appUrl:old}),{appUrl:'https://lyricspocket.masato-lab.com/',legacyAppUrl:old});
+ const rescue=old+'rescue.html';
+ assert.equal(preferredAppLinks({appUrl:rescue}).appUrl,rescue);
+});
