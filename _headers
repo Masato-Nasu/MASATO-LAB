@@ -142,3 +142,16 @@
   Cache-Control: no-cache
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# APIキーを使う3作品。送信先を、このサイトとOpenAIなどの決まった相手だけに限る。
+# 中のscriptを書き換えたら sha256 も直す（tests/byok-csp.test.mjs が正しい値を出す）。
+/apps/toto-nippo/*
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-zi6k5eBmYoSJUdXGCiNfW5/Q9AfLljyfeQxifqFDKLQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.openai.com https://models.dev; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'
+  Referrer-Policy: no-referrer
+/apps/sana-search/*
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-XwombQR3kC0FtWWuOuGL22fongQ+wT5lqNmdfVnSt5o='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self' https://api.openai.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'
+  Referrer-Policy: no-referrer
+/apps/sana-language/lens
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-zi6k5eBmYoSJUdXGCiNfW5/Q9AfLljyfeQxifqFDKLQ=' 'sha256-1ZzOFC9hKA1h39aV2Fqb7VC8TNw6Hh0/FLGTA0hRNWg=' 'sha256-O9NBOr5ekKJf0WftbOXx46o+Ewh6rTlW2mvGTG1Rz98='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.openai.com; media-src 'self' blob:; worker-src 'self' blob:; frame-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'
+/apps/sana-language/lens/*
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-zi6k5eBmYoSJUdXGCiNfW5/Q9AfLljyfeQxifqFDKLQ=' 'sha256-1ZzOFC9hKA1h39aV2Fqb7VC8TNw6Hh0/FLGTA0hRNWg=' 'sha256-O9NBOr5ekKJf0WftbOXx46o+Ewh6rTlW2mvGTG1Rz98='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.openai.com; media-src 'self' blob:; worker-src 'self' blob:; frame-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'
