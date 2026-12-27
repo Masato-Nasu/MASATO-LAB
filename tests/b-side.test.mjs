@@ -1,8 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
 import {onRequestGet,onRequestPost} from '../functions/api/b-side.js';
 const U='https://masato-lab.com/api/b-side',id='ab'.repeat(20),v='A'.repeat(16)+'.'+'B'.repeat(40);
-const db=()=>{const m=new Map;return{prepare:q=>({bind:(i,x)=>({first:async()=>m.has(i)?{v:m.get(i)}:null,run:async()=>{const n=m.has(i)?0:1;if(n)m.set(i,x);return{meta:{changes:n}}}})})}};
+const db=()=>{const s=new DatabaseSync(':memory:');s.exec('CREATE TABLE sides (id TEXT PRIMARY KEY, v TEXT NOT NULL, at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)');
+ const run=(q,a)=>({first:async()=>s.prepare(q).get(...a)??null,run:async()=>({meta:{changes:Number(s.prepare(q).run(...a).changes)}})});
+ return{s,prepare:q=>({bind:(...a)=>run(q,a),first:()=>run(q,[]).first(),run:()=>run(q,[]).run()})}};
 const post=(b,o='https://masato-lab.com')=>new Request(U,{method:'POST',headers:{origin:o,'content-type':'application/json'},body:JSON.stringify(b)});
 const get=i=>new Request(U+'?id='+encodeURIComponent(i));
 test('stores once and never overwrites',async()=>{const env={BSIDE_DB:db()};
@@ -18,3 +21,21 @@ test('rejects foreign origins, bad ids and oversize bodies',async()=>{const env=
 test('the published text is readable without a database',async()=>{
  const r=await onRequestGet({request:get('5496e58bb7db32f7a3176d8e4fc75e3a90fc331a'),env:{}});assert.equal(r.status,200);assert.ok((await r.json()).v.length>1000);
  assert.equal((await onRequestGet({request:get(id),env:{}})).status,503)});
+const from=(n,ip)=>{const r=post({id:n.toString(16).padStart(40,'0'),v});r.headers.set('cf-connecting-ip',ip);return r};
+test('limits new texts per line, creates its counter table, and keeps reading open',async()=>{const d=db(),env={BSIDE_DB:d};let n=1;
+ for(;n<=60;n++)assert.equal((await onRequestPost({request:from(n,'2001:db8:1:2::'+n.toString(16)),env})).status,201);
+ assert.equal((await onRequestPost({request:from(n,'2001:db8:1:2:ffff::1'),env})).status,429);
+ const before=JSON.stringify(d.s.prepare('SELECT * FROM puts ORDER BY k').all());
+ assert.equal((await onRequestPost({request:from(n,'2001:0db8:1:2::1'),env})).status,429);
+ assert.equal(JSON.stringify(d.s.prepare('SELECT * FROM puts ORDER BY k').all()),before);
+ assert.equal((await onRequestPost({request:from(n,'192.0.2.1'),env})).status,201);
+ assert.equal((await (await onRequestGet({request:get('1'.padStart(40,'0')),env})).json()).v,v);
+ assert.ok(!before.includes('2001'))});
+test('caps the whole site per day and drops counts from earlier days',async()=>{const d=db(),env={BSIDE_DB:d};
+ assert.equal((await onRequestPost({request:from(1,'192.0.2.1'),env})).status,201);
+ const day=new Date().toISOString().slice(0,10);
+ d.s.prepare('UPDATE puts SET n=1000 WHERE k=?').run('all|'+day);
+ assert.equal((await onRequestPost({request:from(2,'192.0.2.2'),env})).status,429);
+ d.s.exec("DELETE FROM puts WHERE k LIKE 'all|%'");d.s.exec("INSERT INTO puts VALUES ('old',5,'2020-01-01')");
+ assert.equal((await onRequestPost({request:from(3,'192.0.2.3'),env})).status,201);
+ assert.equal(d.s.prepare("SELECT COUNT(*) c FROM puts WHERE k='old'").get().c,0)});

@@ -112,20 +112,22 @@ function make(buf,src){
  let best=null;for(let i=0;i<60;i++){const o=fresh(!out.length).o;if(!best||Math.abs(o.length-(L-n))<Math.abs(best.length-(L-n)))best=o}
  out.push(best);if(out.length<2)return best;
  let r='',c=0;out.forEach((o,i)=>{r+=o+(/だろうか$/.test(o)?'？':'。');c+=o.length+1;if(c>160&&i<out.length-2){r+='\n';c=0}});return r}
+let fresh_=false; // 新しく置いたか、元に戻しただけか
 async function flip(text,key,store){
+ fresh_=false;
  const m=await master(key),v=await store.get(await addr(m,text));
  if(v)return open_(m,text,v);
  for(let i=0;i<50;i++){
   const y=make(await mac(m,'g|'+i+'|'+norm(text)),text);if(norm(y)===norm(text))continue;
   const id=await addr(m,y),old=await store.get(id);
   if(old){if(norm(await open_(m,y,old))===norm(text))return y;continue}
-  await store.put(id,await seal(m,y,text));return y}
+  await store.put(id,await seal(m,y,text));fresh_=true;return y}
  throw Error('full')}
 const limit=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(Error('time')),ms))]);
 const api='/api/b-side';
 const site={
  get:async i=>{const r=await limit(fetch(api+'?id='+i,{cache:'no-store'}),10000);if(!r.ok)throw Error('get');return (await r.json()).v},
- put:async(i,v)=>{const r=await limit(fetch(api,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:i,v})}),15000);if(!r.ok)throw Error('put')}};
+ put:async(i,v)=>{const r=await limit(fetch(api,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:i,v})}),15000);if(!r.ok)throw Error(r.status===429?'many':'put')}};
 const say=s=>$('m').textContent=s;
 const size=()=>{const n=norm($('t').value).length;$('q').textContent=n>60?n+'字':'';return n>200?'l':n>60?'m':''};
 const cls=x=>$('t').className=size()+' '+x;
@@ -140,7 +142,8 @@ $('f').onclick=async()=>{
   const y=await flip(text,key,site);
   cls('a');await new Promise(r=>setTimeout(r,220));
   document.documentElement.classList.toggle('b');$('t').value=y;$('t').scrollTop=0;cls('b');
- }catch(e){say('置き場所に届きませんでした。文はそのままです。もう一度押してください。')}
+  if(fresh_&&[...key].length<8)say('短いキーは、当てられやすくなります。');
+ }catch(e){say(e.message==='many'?'いまは、これ以上置けません。文はそのままです。時間をおいて押してください。':'置き場所に届きませんでした。文はそのままです。もう一度押してください。')}
  $('t').readOnly=false;busy=false};
 $('c').onclick=async()=>{const s=$('t').value;if(!s)return;try{await navigator.clipboard.writeText(s);say('コピーしました。')}catch(e){$('t').focus();$('t').select();say('選択しました。長押しでコピーしてください。')}};
 $('t').oninput=()=>cls('');
