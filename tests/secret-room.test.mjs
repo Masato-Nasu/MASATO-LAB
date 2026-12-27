@@ -20,11 +20,11 @@ assert(!await authenticated(req('/',{headers:{cookie:`__Host-masato-room=${await
 assert(!await authenticated(req('/',{headers:{cookie}}),{SECRET_ROOM_PASSWORD:'changed-password'}));
 assert.equal(safeNext('//evil.example'),'/secret-room');
 assert.equal(safeNext('/portfolio/abc'),'/portfolio/abc');
-async function call(path,{auth=false,method='GET',body,origin}={}) {
+async function call(path,{auth=false,method='GET',body,origin,host='https://masato-lab.pages.dev'}={}) {
  let nextCount=0;
  const headers = {...(auth?{cookie}:{}),...(origin?{origin}:{})};
  if(body) headers['content-type']='application/x-www-form-urlencoded';
- const response=await onRequest({env,request:req(path,{method,headers,body}),next:async()=>{
+ const response=await onRequest({env,request:new Request(host+path,{method,headers,body}),next:async()=>{
    nextCount++;
    if(path.startsWith('/api/data')||path==='/data.json')return new Response(JSON.stringify(fixture),{headers:{'content-type':'application/json'}});
    return new Response(html,{headers:{'content-type':'text/html'}});
@@ -71,7 +71,11 @@ assert.equal(saved.secretRoom,true);assert.equal(saved.slug,'existing-slug');ass
 const editorLogin=(await call('/secret-room/login?next=%2Feditor%2F')).response;
 assert.equal(editorLogin.status,303);assert.equal(editorLogin.headers.get('location'),'/editor/');
 
-assert((await (await call('/portfolio')).response.text()).includes('id="secret-room-entry"'));
+const oldPortfolio = (await call('/portfolio')).response;
+assert.equal(oldPortfolio.status,302);
+assert.equal(oldPortfolio.headers.get('location'),'https://masato-lab.com/portfolio');
+assert((await (await call('/portfolio',{host:'https://masato-lab.com'})).response.text()).includes('id="secret-room-entry"'));
+assert((await (await call('/portfolio',{auth:true})).response.text()).includes('id="secret-room-entry"'));
 assert.equal((await call('/secret-room/login',{method:'POST',origin:'https://evil.example',body:'password=x'})).response.status,403);
 assert.equal((await call('/secret-room/login',{method:'POST',origin:'https://masato-lab.pages.dev',body:'password=wrong'})).response.status,401);
 const signedIn=await call('/secret-room/login',{method:'POST',origin:'https://masato-lab.pages.dev',body:'password='+env.SECRET_ROOM_PASSWORD});

@@ -5,10 +5,10 @@ import {onRequestGet as detail} from '../functions/tools/[slug].js';
 
 const slug = 'tomorrow-was-today';
 const appUrl = '/apps/tomorrow-was-today/';
-const base = 'https://masato-lab.pages.dev';
-const makeContext = (stored, path) => ({
+const base = 'https://masato-lab.com';
+const makeContext = (stored, path, origin=base) => ({
   env: {SITE_DATA:{get:async()=>JSON.stringify(stored)}},
-  params:{slug}, request:new Request(base+path)
+  params:{slug}, request:new Request(origin+path)
 });
 test('new novel is present in both catalogue and tool detail with legacy KV', async()=>{
   const stored={site:{name:'MASATO NASU'},tools:[{title:'Another app',slug:'another-app'}]};
@@ -31,4 +31,11 @@ test('editor-saved details are preserved and unknown routes still return 404',as
   const ctx=makeContext(stored,'/tools/not-a-real-tool');
   ctx.params.slug='not-a-real-tool';
   const missing=await detail(ctx);assert.equal(missing.status,404);
+});
+
+test('old public novel links redirect to the new detail, not the app',async()=>{
+ const path='/tools/'+slug+'?utm_source=twitter';
+ const res=await detail(makeContext({site:{},tools:[]},path,'https://masato-lab.pages.dev'));
+ assert.equal(res.status,302);
+ assert.equal(res.headers.get('location'),base+path);
 });
