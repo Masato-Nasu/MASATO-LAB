@@ -1107,11 +1107,12 @@ function calling(num){
 /* ---------- settings / menu ---------- */
 function settings(){
   return listScreen({title:'せってい',num:true,
-    items:()=>[{t:'おと '+(S.sound?'あり':'なし')},{t:'バックライト '+(S.night?'ON':'OFF')},{t:'つうしん '+(demo()?'デモ':'じっさい')},{t:'この携帯について'}],
+    items:()=>[{t:'おと '+(S.sound?'あり':'なし')},{t:'バックライト '+(S.night?'ON':'OFF')},{t:'つうしん '+(demo()?'デモ':'じっさい')},{t:'この携帯について'},...(location.hostname==='masato-lab.com'?[{t:'まえのデータ'}]:[])],
     pick(i){
       if(i===0){S.sound=!S.sound;saveS()}
       else if(i===1){S.night=!S.night;saveS();fit()}
       else if(i===2){S.demo=!demo();saveS()}
+      else if(i===4)go(confirmScreen('まえの住所で ほぞんした メールや アドレス帳を ひらきます。',()=>{location.href='https://masato-lab.pages.dev/apps/lab01/?legacy=1'}));
       else go(viewer('この携帯について','LAB 01\nプロトタイプ 0.2\n\n白黒液晶の小さな携帯です。写メは、わざと粗い2色の画質にしています。'));
     }});
 }
