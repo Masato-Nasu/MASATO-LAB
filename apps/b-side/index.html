@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>B-SIDE</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#000;--sub:#6b6b6b}
+:root.b{color-scheme:dark;--bg:#000;--ink:#fff;--sub:#a0a0a0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body,textarea,input,button{font-family:"Helvetica Neue",Helvetica,Arial,"Shin Go","A-OTF Shin Go Pro","BIZ UDPGothic","Hiragino Sans","Noto Sans JP",sans-serif}
+body{background:var(--bg);color:var(--ink);font-size:16px;line-height:1.6}
+main{min-height:100%;max-width:680px;margin:auto;padding:20px 20px 24px;display:flex;flex-direction:column;gap:16px}
+h1{margin:0;font-size:44px;line-height:1;font-weight:700;letter-spacing:-.04em}
+#wrap{flex:1;display:flex;min-height:240px;border-top:4px solid var(--ink);perspective:1200px}
+#t{flex:1;width:100%;resize:none;border:0;border-radius:0;background:var(--bg);color:var(--ink);padding:18px 0;font-size:28px;font-weight:700;line-height:1.55;outline:0}
+#t::placeholder{color:var(--sub);opacity:1}
+#t.m{font-size:20px;line-height:1.7}#t.l{font-size:16px;font-weight:400;line-height:1.8}
+#t.a{animation:a .2s ease-in forwards}#t.b{animation:b .2s ease-out}
+@keyframes a{to{transform:rotateY(90deg)}}@keyframes b{from{transform:rotateY(-90deg)}}
+label,#q{font-size:14px;font-weight:700}#q{float:right;font-variant-numeric:tabular-nums}
+#k{width:100%;height:48px;border:0;border-bottom:2px solid var(--ink);background:none;color:var(--ink);font-size:20px;font-weight:700;border-radius:0;padding:0}
+.row{display:flex;gap:8px}
+button{min-height:56px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);font-size:16px;font-weight:700;border-radius:0;padding:0 16px}
+#f{flex:1;background:var(--ink);color:var(--bg);font-size:20px}
+button:focus-visible,#k:focus-visible{outline:3px solid var(--sub);outline-offset:2px}
+#wrap:focus-within{border-top-width:8px}
+#m{margin:0;min-height:22px;font-size:14px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<h1>B-SIDE</h1>
+<div id="wrap"><textarea id="t" aria-label="文" placeholder="文を書く"></textarea></div>
+<div><label for="k">キー</label><span id="q"></span><input id="k" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+<div class="row"><button id="f">裏返す</button><button id="c">コピー</button><button id="x">消す</button></div>
+<p id="m" aria-live="polite"></p>
+</main>
+<script>
+{
+// 言葉の表。ここを書き換えても、前に出した文はそのまま元に戻せる。
+const W={
+ t:'今日の 明日の 昨日の 終日の 来週の 先週の 再来年の 三時の 冬の 隣町の 二階の 午前の 先月の 五次元の 三途の 帰りの 無人の 真昼の 夜明けの 八月の 火曜の 半年前の 百年後の 前任者の 向かいの 北側の 裏手の 地下の 南極の 対岸の 控えの 予備の 二枚目の 四本目の 最後の 最初の 途中の 雨上がりの 平日の 連休の 見本の 旧式の 新しい 古い 小さな 名もない 薄い 丸い 静かな 片方の 遠くの 手前の 内側の 斜めの 一昨日の 来月の 十年ぶりの 夕方の 停車中の 工事中の 貸出中の 非番の 春先の 初日の'.split(' '),
+ n:'豚 火星 膜 合歓の木 三途 階段 布団 角度 港 湿度 傘 駅 牛乳 廊下 余白 重力 定規 鈴 灯台 橋 雪 水曜日 正午 平行線 切手 冷蔵庫 網戸 影 沈黙 梯子 半島 磁石 味噌 縁側 月面 踏切 名札 鉄 窓 百年 羊 馬 鯨 鶴 亀 猫 蟹 蝉 鹿 狸 雀 金魚 海月 蝸牛 駱駝 白鳥 土星 木星 銀河 彗星 地軸 赤道 緯度 満月 日食 流氷 氷河 砂漠 干潟 入江 運河 湖 沼 滝 岬 峠 盆地 火山 洞窟 渓谷 松林 竹林 柳 桜 椿 紫陽花 向日葵 苔 羊歯 銀杏 藤棚 切株 落葉 種子 果実 桃 梨 柿 西瓜 大根 蓮根 玉葱 豆腐 蒟蒻 海苔 昆布 塩 砂糖 酢 醤油 味醂 餅 饅頭 羊羹 煎餅 麦茶 白湯 弁当 茶碗 急須 箸置き 鍋 薬缶 包丁 俎板 栓抜き 漏斗 杓文字 食器棚 炊飯器 扇風機 換気扇 洗濯機 掃除機 炬燵 火鉢 座布団 毛布 枕 襖 障子 畳 床の間 天井 屋根裏 物置 玄関 表札 郵便受け 呼び鈴 雨樋 物干し竿 植木鉢 如雨露 縄跳び 三輪車 滑り台 砂場 鉄棒 平均台 体育館 黒板 教卓 出席簿 時間割 通信簿 算盤 分度器 三角定規 消しゴム 鉛筆 画鋲 糊 鋏 封筒 便箋 葉書 判子 印鑑 領収書 回覧板 掲示板 議事録 名簿 目次 索引 付箋 栞 本棚 地球儀 百科事典 楽譜 指揮棒 木琴 太鼓 鐘 笛 風鈴 拍手 足音 耳鳴り 反響 雑音 周波数 音階 休符 句読点 括弧 濁点 数字 分数 小数点 円周率 対角線 直角 垂線 放物線 楕円 立方体 球体 円錐 台形 面積 体積 密度 温度 気圧 風速 降水量 標高 水深 比重 沸点 摩擦 慣性 浮力 遠心力 引力 電圧 静電気 蛍光灯 懐中電灯 乾電池 豆電球 導線 歯車 滑車 発条 螺子 釘 針金 蝶番 南京錠 合鍵 取っ手 引き出し 踏み台 脚立 巻尺 水準器 温度計 体重計 砂時計 腕時計 日時計 秒針 目盛り 暦 祝日 平日 週末 元日 大晦日 夕焼け 朝靄 霧 霜 露 霙 雷雨 稲妻 虹 凪 潮風 波打ち際 防波堤 桟橋 渡し船 帆柱 錨 浮き輪 救命胴衣 羅針盤 潜水艦 飛行船 気球 滑走路 管制塔 新幹線 終電 改札 時刻表 切符 吊革 網棚 車掌 停留所 回送車 待合室 売店 自動扉 昇降機 非常口 消火器 避難訓練 信号機 横断歩道 歩道橋 街灯 電柱 交番 公衆電話 自動販売機 貯水槽 給水塔 煙突 倉庫 市役所 図書館 博物館 水族館 植物園 銭湯 番台 脱衣所 暖簾 提灯 屋台 縁日 盆踊り 花火 線香 水鉄砲 風船 紙飛行機 折り紙 千代紙 万華鏡 人形 仮面 着ぐるみ 背広 袖口 襟 釦 裏地 靴下 手袋 襟巻 帽子 下駄 草履 長靴 靴紐 鞄 財布 眼鏡 鏡 櫛 石鹸 歯磨き粉 剃刀 絆創膏 体温計 聴診器 処方箋 寝言 欠伸 溜息 瞬き 寝癖 猫背 利き手 指紋 影絵 輪郭 背景 奥行き 遠近法 消失点 余韻 気配 残像 予感 前例 例外 誤差 端数 余り 空席 欠席 留守 不在 留守番 引き継ぎ 忘れ物 落とし物 順番 行列 整列 点呼 当番 担当者 代理人 前任者 同窓会 朝礼 閉会式 開会式 予行演習 避難所 境界線 県境 国境 隣人 双子 祖父 大家 町内会 組合 委員会 支店 本社 分室 別館 離れ 裏口 近道 行き止まり 曲がり角 坂道 砂利道 並木道 用水路 水門 井戸 土管 瓦 煉瓦 石垣 漆喰 粘土 硝子 真鍮 琥珀 水晶 化石 隕石 琴線 糸電話 暗証番号 合言葉 裏紙 白紙 空欄 訂正印 但し書き 注意書き 取扱説明書'.split(' '),
+ a:'五次元に 離れ離れに 終日 静かに 片側だけ 四時まで 二名で 少し 全員に 北側で 順番に 交互に 裏側から まだ 内側へ 一度だけ 三回に分けて 念のため 予定どおり 立ったまま 無言で 裏返しに 手前から 南向きに 半分だけ 先に 後から ほとんど 例年より 予想より 毎時 夜通し 朝から 昼まで 音もなく 規則正しく 二列に 斜めに 左右とも 自然に 正式に 仮に 別々に まとめて 何度か たびたび ゆっくり 薄く 深く 同時に 一斉に 無断で 許可を得て 代わりに 引き続き 途中から 最後まで 遠くで 目の前で 水中で 係員と 三階まで 正確に 約八割'.split(' '),
+ j:'爽やか 雨 満員 延期 無口 薄口 硬め 左利き 正直 良好 未定 満開 定休日 品切れ 右寄り 甘口 水平 垂直 透明 中古 非公開 留守 平熱 快晴 無風 濃いめ 休憩中 無事 半分 倍 晴れ 裏側 二人前 初耳 満月 平ら 他人 先着順 南向き 手作り'.split(' '),
+ i:'浅 温か 若 幼 遠 薄 古 丸 眠 近 青 短 重 軽 暗 新し 正し 優し 寂し 懐かし 低 深'.split(' '),
+ v:'合流 連動 測定 通過 点灯 記録 確認 点検 交換 修理 補充 返却 発送 受理 却下 承認 登録 更新 終了 再開 移動 到着 出発 解散 整列 交代 沈黙 往復 一周 報告 訂正 見学 外出 回転 発芽 乾燥 停止 帰宅 遠慮 納得'.split(' '),
+ k:'届いて 残って 閉じて 戻されて 並んで 増えて 空いて 傾いて 回って 止まって 溶けて 凍って 乾いて 湿って 沈んで 浮いて 漂って 流れて 縮んで 膨らんで 折れて 重なって 分かれて 混ざって 揃って 欠けて 余って 足りて 光って 曇って 鳴って 聞こえて 待って 眠って 起きて 働いて 黙って 笑って 続いて 遅れて 積もって 集まって'.split(' ')
+};
+// 語尾。[言い切り, 名詞につなぐ形, 次へつなぐ形] を種類ごとに持つ。
+const END={
+ j:{f:['です','でした','ではありません','のままです','でした','だそうです','とのことです','ではありませんでした'],r:['だった'],c:['なので、','でも、','のまま、','だったが、']},
+ i:{f:['いです','かったです','くありません','いままです','かったです','いそうです','くありませんでした'],r:['い','くない'],c:['いので、','くても、','いまま、','かったが、']},
+ v:{f:['しました','します','しません','したままです','しました','したそうです','する予定です','しませんでした'],r:['した','しない','する'],c:['したので、','しても、','したまま、','せず、','すると、']},
+ k:{f:['います','いました','いません','いるところです','いました','いるそうです','いたとのことです','いませんでした'],r:['いる','いた','いない'],c:['いるので、','いても、','いたが、','から、']}};
+// 文の型。s=短い m=中くらい l=長い。o:1 は長い文章の中だけで使う。
+const F=[
+ {z:'s',o:1,f:x=>x.P()},
+ {z:'s',o:1,f:x=>x.n()+'、'+x.n()+'、'+x.n()},
+ {z:'s',o:1,f:x=>x.t()+x.n()},
+ {z:'s',f:x=>x.R()+x.n()},
+ {z:'s',f:x=>x.n()+'は'+x.P()},
+ {z:'m',f:x=>x.t()+x.n()+'は'+x.P()},
+ {z:'m',f:x=>x.n()+'は'+x.a()+x.P()},
+ {z:'m',f:x=>x.t()+x.n()+'は'+x.a()+x.P()},
+ {z:'m',f:x=>x.P()+'、'+x.t()+x.n()+'は'},
+ {z:'m',f:x=>x.R()+x.n()+'が'+x.P()},
+ {z:'m',f:x=>x.n()+'の'+x.n()+'は'+x.P()},
+ {z:'l',f:x=>x.n()+'は'+x.C()+x.t()+x.n()+'は'+x.P()},
+ {z:'l',f:x=>x.t()+x.n()+'が'+x.C()+x.n()+'は'+x.a()+x.P()},
+ {z:'l',f:x=>x.n()+'は'+x.P()+'、'+x.n()+'は'+x.P()+'、'+x.n()+'は'+x.a()+x.P()},
+ {z:'l',f:x=>x.n()+'は'+x.C()+x.n()+'も'+x.C()+x.m()+x.t()+x.n()+'が'+x.P()},
+ {z:'l',f:x=>x.R()+x.n()+'と、'+x.R()+x.n()+'と、'+x.t()+x.n()}
+];
+const MAX=5000; // 変換後の文は数字ぶん長くなることがあるので、受け取りは+50まで
+const E=new TextEncoder,D=new TextDecoder,$=i=>document.getElementById(i);
+const norm=s=>s.normalize('NFC').replace(/\s+/g,''),b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+let cache={};
+async function master(key){
+ if(cache.key===key)return cache.m;
+ const p=await crypto.subtle.importKey('raw',E.encode(key.normalize('NFC')),'PBKDF2',false,['deriveBits']);
+ const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:E.encode('uragaeshi-v1'),iterations:210000},p,256);
+ const m=await crypto.subtle.importKey('raw',b,{name:'HMAC',hash:'SHA-256'},false,['sign']);cache={key,m};return m}
+const mac=(m,s)=>crypto.subtle.sign('HMAC',m,E.encode(s));
+const addr=async(m,s)=>[...new Uint8Array(await mac(m,'a|'+norm(s)))].slice(0,20).map(x=>x.toString(16).padStart(2,'0')).join('');
+const box=async(m,s,u)=>crypto.subtle.importKey('raw',await mac(m,'k|'+norm(s)),'AES-GCM',false,[u]);
+async function seal(m,side,text){const iv=crypto.getRandomValues(new Uint8Array(12));
+ return b64(iv)+'.'+b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},await box(m,side,'encrypt'),E.encode(text)))}
+async function open_(m,side,v){const[i,c]=v.split('.');return D.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(i)},await box(m,side,'decrypt'),un(c)))}
+function rng(buf){let[a,b,c,d]=new Uint32Array(buf.slice(0,16));return n=>{a|=0;b|=0;c|=0;d|=0;const t=(a+b|0)+d|0;d=d+1|0;a=b^b>>>9;b=c+(c<<3)|0;c=(c<<21|c>>>11)+t|0;return(t>>>0)%n}}
+// 平文に出てくる言葉は使わない。平文が長くて言葉が足りない種類だけは、近く（前後80字）に出てくる言葉を避ける。
+function make(buf,src){
+ const s=norm(src),R=rng(buf),L=Math.max(8,s.length),V={},near={},deck={},out=[];let n=0;for(let i=0;i<12;i++)R(2);
+ for(const g in W){V[g]=W[g].filter(w=>!s.includes(w));if(V[g].length<W[g].length*.4){V[g]=W[g];near[g]=1}}
+ const draw=g=>{let d=deck[g];if(!d||!d.length){d=deck[g]=V[g].slice();for(let i=d.length-1;i>0;i--){const j=R(i+1);[d[i],d[j]]=[d[j],d[i]]}}return d.pop()};
+ const last=[];let shape='',size='';
+ // 直前三文と同じ語尾、直前と同じ型・同じ長さの組は続けない。
+ const one=only=>{const used=[],ends=[],z=Object.keys(near).length?s.slice(Math.max(0,n-80),n+80):'';
+  const w=g=>{let w,i=0;do w=draw(g);while(i++<200&&(used.some(u=>u.includes(w)||w.includes(u))||near[g]&&z.includes(w)));used.push(w);return w};
+  const g=()=>'jjivvkkk'[R(8)];
+  const x={m:()=>['','','なお、','ただし、','結局、','例年どおり、'][R(6)],n:()=>w('n'),t:()=>w('t'),a:()=>w('a'),
+   P:()=>{const c=g();let e,i=0;do e=END[c].f[R(END[c].f.length)];while(i++<30&&(last.includes(e)||ends.includes(e)));ends.push(e);return w(c)+e},
+   R:()=>{const c='iivvkkk'[R(7)];return w(c)+END[c].r[R(END[c].r.length)]},
+   C:()=>{const c=g();let e,i=0;do e=END[c].c[R(END[c].c.length)];while(i++<30&&ends.some(u=>u.slice(-3)===e.slice(-3)));ends.push(e);return w(c)+e}};
+  const L0=only?F.filter(q=>!q.o):F.filter(q=>q!==shape&&q.z!==size),q=L0[R(L0.length)],o=q.f(x);return{o,q,e:ends[ends.length-1]||''}};
+ const fresh=only=>{let r;do r=one(only);while(s.includes(r.o));return r};
+ while(L-n>46){const r=fresh();out.push(r.o);n+=r.o.length+1;shape=r.q;size=r.q.z==='m'?'':r.q.z;last.push(r.e);if(last.length>3)last.shift()}
+ while(L-n>24){let r,i=0;do r=fresh();while(r.o.length>L-n-9&&i++<40);out.push(r.o);n+=r.o.length+1}
+ let best=null;for(let i=0;i<60;i++){const o=fresh(!out.length).o;if(!best||Math.abs(o.length-(L-n))<Math.abs(best.length-(L-n)))best=o}
+ out.push(best);if(out.length<2)return best;
+ let r='',c=0;out.forEach((o,i)=>{r+=o+(/だろうか$/.test(o)?'？':'。');c+=o.length+1;if(c>160&&i<out.length-2){r+='\n';c=0}});return r}
+async function flip(text,key,store){
+ const m=await master(key),v=await store.get(await addr(m,text));
+ if(v)return open_(m,text,v);
+ for(let i=0;i<50;i++){
+  const y=make(await mac(m,'g|'+i+'|'+norm(text)),text);if(norm(y)===norm(text))continue;
+  const id=await addr(m,y),old=await store.get(id);
+  if(old){if(norm(await open_(m,y,old))===norm(text))return y;continue}
+  await store.put(id,await seal(m,y,text));return y}
+ throw Error('full')}
+const limit=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(Error('time')),ms))]);
+const api='/api/b-side';
+const site={
+ get:async i=>{const r=await limit(fetch(api+'?id='+i,{cache:'no-store'}),10000);if(!r.ok)throw Error('get');return (await r.json()).v},
+ put:async(i,v)=>{const r=await limit(fetch(api,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:i,v})}),15000);if(!r.ok)throw Error('put')}};
+const say=s=>$('m').textContent=s;
+const size=()=>{const n=norm($('t').value).length;$('q').textContent=n>60?n+'字':'';return n>200?'l':n>60?'m':''};
+const cls=x=>$('t').className=size()+' '+x;
+let busy=false;
+$('f').onclick=async()=>{
+ if(busy)return;const text=$('t').value.trim(),key=$('k').value;
+ if(!norm(text)){say('文を書いてください。');$('t').focus();return}
+ if(norm(text).length>MAX+50){say(MAX+'字までです。いまは'+norm(text).length+'字あります。');return}
+ if(!key){say('キーを入れてください。');$('k').focus();return}
+ busy=true;$('t').readOnly=true;say('');$('t').blur();
+ try{
+  const y=await flip(text,key,site);
+  cls('a');await new Promise(r=>setTimeout(r,220));
+  document.documentElement.classList.toggle('b');$('t').value=y;$('t').scrollTop=0;cls('b');
+ }catch(e){say('置き場所に届きませんでした。文はそのままです。もう一度押してください。')}
+ $('t').readOnly=false;busy=false};
+$('c').onclick=async()=>{const s=$('t').value;if(!s)return;try{await navigator.clipboard.writeText(s);say('コピーしました。')}catch(e){$('t').focus();$('t').select();say('選択しました。長押しでコピーしてください。')}};
+$('t').oninput=()=>cls('');
+$('x').onclick=()=>{$('t').value='';cls('');say('');$('t').focus()};
+}
+</script></body></html>

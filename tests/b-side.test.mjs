@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {onRequestGet,onRequestPost} from '../functions/api/b-side.js';
+const U='https://masato-lab.com/api/b-side',id='ab'.repeat(20),v='A'.repeat(16)+'.'+'B'.repeat(40);
+const db=()=>{const m=new Map;return{prepare:q=>({bind:(i,x)=>({first:async()=>m.has(i)?{v:m.get(i)}:null,run:async()=>{const n=m.has(i)?0:1;if(n)m.set(i,x);return{meta:{changes:n}}}})})}};
+const post=(b,o='https://masato-lab.com')=>new Request(U,{method:'POST',headers:{origin:o,'content-type':'application/json'},body:JSON.stringify(b)});
+const get=i=>new Request(U+'?id='+encodeURIComponent(i));
+test('stores once and never overwrites',async()=>{const env={BSIDE_DB:db()};
+ assert.equal((await (await onRequestGet({request:get(id),env})).json()).v,null);
+ assert.equal((await onRequestPost({request:post({id,v}),env})).status,201);
+ assert.equal((await onRequestPost({request:post({id,v:v+'CCCC'}),env})).status,409);
+ assert.equal((await (await onRequestGet({request:get(id),env})).json()).v,v)});
+test('rejects foreign origins, bad ids and oversize bodies',async()=>{const env={BSIDE_DB:db()};
+ assert.equal((await onRequestPost({request:post({id,v},'https://example.com'),env})).status,403);
+ assert.equal((await onRequestPost({request:post({id:'x',v}),env})).status,400);
+ assert.equal((await onRequestPost({request:post({id,v:v+'B'.repeat(50000)}),env})).status,413);
+ assert.equal((await onRequestGet({request:get('../x'),env})).status,400)});
+test('the published text is readable without a database',async()=>{
+ const r=await onRequestGet({request:get('5496e58bb7db32f7a3176d8e4fc75e3a90fc331a'),env:{}});assert.equal(r.status,200);assert.ok((await r.json()).v.length>1000);
+ assert.equal((await onRequestGet({request:get(id),env:{}})).status,503)});
