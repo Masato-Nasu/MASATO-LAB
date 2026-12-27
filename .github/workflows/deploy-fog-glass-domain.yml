@@ -1,0 +1,90 @@
+name: Restore FOG GLASS production from verified existing public preview
+on:
+  push:
+    branches: [domain-migration-jomaku-deploy]
+    paths: ['.github/workflows/deploy-fog-glass-domain.yml']
+permissions:
+  contents: read
+concurrency:
+  group: fog-glass-domain-release
+  cancel-in-progress: false
+jobs:
+  fog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Masato-Nasu/fog-glass-camera
+          ref: c0914a6915231f32f343aa702a7d4dbd33444648
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Compare every runtime asset to the existing public preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check app.js
+          node --check sw.js
+          python3 -m json.tool manifest.webmanifest >/dev/null
+          mkdir -p "$RUNNER_TEMP/fog"
+          for file in index.html app.js styles.css sw.js manifest.webmanifest condensation-specular.png condensation-texture.png condensation-veil.png icon-192.png icon-512.png apple-touch-icon.png; do
+            curl -fsSL --max-time 20 "https://main.fog-glass.pages.dev/$file" -o "$RUNNER_TEMP/current"
+            cmp "$file" "$RUNNER_TEMP/current"
+            cp "$file" "$RUNNER_TEMP/fog/"
+          done
+          npm install --prefix "$RUNNER_TEMP/wrangler" --ignore-scripts --no-audit --no-fund wrangler@4.172.1
+          echo "All existing runtime assets match the checked-out release."
+      - name: Deploy identical assets into existing project production branch
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/fog-glass"
+          curl -fsS --max-time 30 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api" -o "$RUNNER_TEMP/fog-project.json"
+          branch=$(python3 - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          p=json.loads((Path(os.environ['RUNNER_TEMP'])/'fog-project.json').read_text())
+          assert p['success']
+          r=p['result']
+          assert r['name']=='fog-glass'
+          assert 'fog-glass.masato-lab.com' in r['domains']
+          assert not r.get('canonical_deployment') or r['canonical_deployment'].get('environment')!='production', 'Production already exists: refusing to overwrite'
+          b=r['production_branch']
+          assert isinstance(b,str) and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._/-]*',b)
+          print(b)
+          PY
+          )
+          "$RUNNER_TEMP/wrangler/node_modules/.bin/wrangler" pages deploy "$RUNNER_TEMP/fog" --project-name fog-glass --branch "$branch"
+      - name: Verify old preview and new production deliver identical runtime assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          for base in https://fog-glass.masato-lab.com https://fog-glass.pages.dev https://main.fog-glass.pages.dev; do
+            for file in index.html app.js sw.js manifest.webmanifest; do
+              ok=0
+              for attempt in 1 2 3 4 5; do
+                if curl -fsSL --max-time 15 "$base/$file" -o "$RUNNER_TEMP/check" && cmp -s "$file" "$RUNNER_TEMP/check"; then ok=1;break;fi
+                sleep 5
+              done
+              test "$ok" = 1
+            done
+            echo "Verified $base"
+          done
+  compare-peripheral:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Compare old and new root GET responses without writing data
+        shell: bash
+        run: |
+          for id in 001 002 003; do
+            for suffix in pages.dev masato-lab.com; do
+              host="peripheral-memory-$id.$suffix"
+              http=$(curl -sS --max-time 20 -o /dev/null -w '%{http_code}' "https://$host/") || true
+              echo "PERIPHERAL_ROOT $host $http"
+            done
+          done
