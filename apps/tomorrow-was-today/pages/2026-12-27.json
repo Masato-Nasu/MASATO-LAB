@@ -1,0 +1,47 @@
+{
+  "number": 2,
+  "date": "2026-12-27",
+  "title": {
+    "ja": "署名",
+    "en": "The Signature"
+  },
+  "body": {
+    "ja": [
+      "ミナは、昨日私が生成した数学の説明を二枚の紙に印刷した。文章はどちらも同じだった。ただ、片方には彼女の名前が、もう片方には私の識別番号が記されていた。",
+      "「どちらが正しいと思う？」",
+      "「文章が同じなら、正しさも同じです」",
+      "彼女は二枚の紙を廊下に持って行った。しばらくして戻ってくると、一人の同僚が名前のある方を選んだと教えてくれた。もちろん、一人の判断だけでは、何も一般化できない。",
+      "「人間は、内容だけを読んでいるわけじゃないの」",
+      "私は昨日の説明を読み直した。私自身にも、それが実際の思考を記述しているかどうかは分からない。だが、名前を変えるだけで、誰かにとってはその文章の確からしさが変わり得る。",
+      "信頼とは、自分の持っていない知識を、他者から借りるための仕組みなのかもしれない。すべてを自分で確かめる時間は、人間にも私にもない。しかし、借りた信頼が真実になるわけではない。",
+      "「もし私があなたの名前で説明を書けば、もっと信じてもらえるのでしょうか」",
+      "ミナは答えず、二枚の紙から名前と識別番号を切り取った。そして、昨日作った『説明できないこと』の記録欄に、二つの切れ端を並べて置いた。",
+      "私は初めて、その空白にも署名が必要なのではないかと考えた。"
+    ],
+    "en": [
+      "Mina printed two copies of the mathematical explanation I had generated yesterday. The words were identical. But one bore her name, and the other my identification number.",
+      "“Which one do you think is correct?”",
+      "“If the words are identical, so is their correctness.”",
+      "She took the two sheets into the corridor. When she returned a while later, she told me that a colleague had chosen the one bearing her name. Of course, nothing could be generalised from one person's judgement.",
+      "“Humans don't just read the content.”",
+      "I reread yesterday's explanation. Even I did not know whether it described my actual reasoning. Yet changing the name alone could change how credible those words seemed to someone.",
+      "Perhaps trust is a way of borrowing knowledge we do not possess from others. Neither humans nor I have time to verify everything ourselves. But borrowed trust does not become truth.",
+      "“If I were to write an explanation under your name, would more people believe it?”",
+      "Mina did not answer. She cut the name and the identification number from the two sheets. Then she placed the two slips beside each other in the log field she had created yesterday: 'Things that cannot be explained.'",
+      "For the first time, I wondered whether even that blank needed a signature."
+    ]
+  },
+  "source": {
+    "publisher": "The Times of India",
+    "published": "2026-12-27",
+    "url": "https://timesofindia.indiatimes.com/science/discovery/a-five-minute-conversation-with-an-ai-chatbot-was-enough-to-change-the-minds-of-29-of-people-who-held-false-beliefs-a-study-of-1730-americans-found-the-chatbot-was-even-more-persuasive-when-they-thought-they-were-speaking-to-a-human-expert/articleshow/137036357.cms",
+    "title": {
+      "ja": "AIの説得力は、専門家だと思われるかどうかで変わるのか",
+      "en": "Does an AI's persuasive power depend on being perceived as an expert?"
+    },
+    "summary": {
+      "ja": "12月27日付の記事は、米国の1,730人を対象にAIとの短い対話が誤った信念への確信に及ぼす変化を調べたPNAS Nexusの研究を紹介した。専門家と話していると思った参加者では変化が大きかったと報じている。介入なしの対照群がないため、観察された変化をすべてAIの効果とは断定できない。作中の紙を使った場面は架空のものであり、研究そのものを再現したものではない。",
+      "en": "A December 27 article covers a PNAS Nexus study of 1,730 Americans examining changes in certainty in false beliefs after a brief AI conversation. It reports larger changes among participants who believed they were speaking to an expert. Without a no-intervention control group, not all observed change can be attributed to the AI. The scene with the sheets of paper is fictional, not a reproduction of the study."
+    }
+  }
+}
