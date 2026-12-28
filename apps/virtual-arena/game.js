@@ -69,9 +69,63 @@ const scene=new THREE.Scene();scene.background=new THREE.Color(0x1738c9);scene.f
 const cam=new THREE.PerspectiveCamera(58,1,.1,300);
 scene.add(new THREE.HemisphereLight(0xffffff,0x7f8fc0,.5));const sun=new THREE.DirectionalLight(0xffffff,.62);sun.position.set(12,30,8);scene.add(sun);
 const mat=c=>new THREE.MeshLambertMaterial({color:c}),box=(w,h,d,c,x,y,z,p)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);p.add(m);return m};
-const LIM=42,floor=new THREE.Mesh(new THREE.PlaneGeometry(90,90),new THREE.MeshBasicMaterial({color:0xa9b3c6}));floor.rotation.x=-Math.PI/2;scene.add(floor);
-const grid=new THREE.GridHelper(90,30,0x1738c9,0xc6cddb);grid.position.y=.02;scene.add(grid);
-for(const[x,z,h]of[[-18,-14,5],[20,-22,8],[14,18,4],[-24,20,7],[0,-34,3]])box(4,h,4,0x0b1c70,x,h/2,z,scene);
+/* ---------- 舞台 ---------- */
+// 相手の機体ごとに1つ。lim:広さ g:重力 obs:[x,z,幅,奥行,高さ] 遮る物 pads:修復床
+const STAGES={
+ ailes:{name:'成層圏',tip:'跳躍が高く、長くなる',sky:0x1738c9,floor:0xa9b3c6,line:0x1738c9,sub:0xc6cddb,ring:0x1738c9,fog:[45,120],lim:42,g:.72,obs:[]},
+ crow:{name:'廃ビル街',tip:'柱は弾を防ぐ',sky:0x4b1d55,floor:0x9285a3,line:0x5a3a70,sub:0x7f7191,ring:0xffffff,fog:[32,95],lim:29,g:1,wall:0x2b2036,edge:0xff5fb4,hp:9,
+  obs:[[-9,3,2.4,2.4,9],[9,3,2.4,2.4,9],[-7,-17,2.4,2.4,9],[7,-17,2.4,2.4,9],[-19,-7,2.4,2.4,9],[19,-7,2.4,2.4,9],[-17,15,2.4,2.4,9],[17,15,2.4,2.4,9],[0,26,2.4,2.4,9],[0,-25,2.4,2.4,9]]},
+ bastion:{name:'砲台跡',tip:'防壁に隠れて砲撃をしのぐ',sky:0x7b4a26,floor:0xcfb084,line:0x94703f,sub:0xbd9c6d,ring:0x3d2a14,fog:[45,120],lim:42,g:1,wall:0x6d6a52,edge:0x2f2c1e,hp:16,
+  obs:[[-10,8,8,2,3.6],[10,8,8,2,3.6],[0,-19,9,2,3.6],[-20,-4,2,9,3.6],[20,-4,2,9,3.6],[-14,24,8,2,3.6],[14,24,8,2,3.6],[-16,-26,8,2,3.6],[16,-26,8,2,3.6]]},
+ lumina:{name:'救護区画',tip:'光る床に乗ると機体が直る。敵も直る',sky:0x0c6675,floor:0xdfe8ea,line:0x54a9b4,sub:0xb9d5d9,ring:0x0c6675,fog:[42,110],lim:35,g:1,wall:0xf3f6f7,edge:0xf08a1c,hp:12,
+  obs:[[-13,-2,3,7,3.2],[13,-2,3,7,3.2]],pads:[[-20,14],[20,14],[0,-24]]}};
+let ST=STAGES.ailes,LIM=42,stageId='',obs=[],pads=[];const world=new THREE.Group();scene.add(world);S.stage=()=>stageId;
+const chips=Array.from({length:24},()=>{const m=box(.7,.7,.7,0xffffff,0,0,0,scene);m.visible=false;return{m,t:9,x:0,y:0,z:0}});let chipI=0;
+function rnd(n){return()=>(n=(n*16807)%2147483647)/2147483647}
+function setStage(id){
+  if(id===stageId){for(const o of obs){o.hp=ST.hp;o.burn=0;o.up=true;o.m.visible=true}for(const o of pads)o.at=0;return}
+  stageId=id;ST=STAGES[id];LIM=ST.lim;world.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});world.clear();
+  scene.background.setHex(ST.sky);scene.fog.color.setHex(ST.sky);[scene.fog.near,scene.fog.far]=ST.fog;
+  const w=LIM*2+6,f=new THREE.Mesh(new THREE.PlaneGeometry(w,w),new THREE.MeshBasicMaterial({color:ST.floor}));f.rotation.x=-Math.PI/2;world.add(f);
+  const g=new THREE.GridHelper(w,Math.round(w/3),ST.line,ST.sub);g.position.y=.02;world.add(g);
+  const q=rnd(7),solid=(w,h,d,c,x,y,z,e)=>{const m=box(w,h,d,c,x,y,z,world);if(id==='lumina')m.material.emissive.setHex(0x55606a);if(e){const l=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:e}));m.add(l)}return m};
+  obs=ST.obs.map(([x,z,w,d,h])=>{const m=solid(w,h,d,ST.wall,x,h/2,z,ST.edge);m.material.transparent=true;
+    if(id==='crow')for(const y of[-2.4,.2,2.8]){const b=new THREE.Mesh(new THREE.BoxGeometry(w+.06,.22,d+.06),new THREE.MeshBasicMaterial({color:ST.edge}));b.position.y=y;m.add(b)}
+    if(id==='bastion'){const b=new THREE.Mesh(new THREE.BoxGeometry(w+.5,.7,d+.5),mat(0x8d8a6c));b.position.y=h/2-.3;m.add(b)}
+    if(id==='lumina'){const b=new THREE.Mesh(new THREE.BoxGeometry(w+.06,.7,d+.06),new THREE.MeshBasicMaterial({color:ST.edge}));b.position.y=.3;m.add(b)}
+    return{x,z,w:w/2,d:d/2,h,m,hp:ST.hp,burn:0,up:true}});
+  pads=(ST.pads||[]).map(([x,z])=>{const g=new THREE.Group(),c=()=>new THREE.MeshBasicMaterial({color:0x12b5a0,transparent:true,opacity:.9,depthWrite:false}),a=new THREE.Mesh(new THREE.RingGeometry(2.7,3.2,40),c()),b=new THREE.Mesh(new THREE.PlaneGeometry(3,.9),c()),d=new THREE.Mesh(new THREE.PlaneGeometry(.9,3),c());for(const m of[a,b,d]){m.rotation.x=-Math.PI/2;g.add(m)}b.position.y=.01;g.position.set(x,.07,z);world.add(g);return{x,z,g,at:0}});
+  // 場外の景色
+  const far=(n,f)=>{for(let j=0;j<n;j++){const a=(j+q()*.6)/n*Math.PI*2;f(a,q(),q())}};
+  if(id==='ailes'){const cg=new THREE.SphereGeometry(1,10,7);far(26,(a,u,v)=>{const R=62+u*26,m=new THREE.Mesh(cg,new THREE.MeshBasicMaterial({color:0xeaf0ff,transparent:true,opacity:.85}));m.scale.set(9+v*9,2+v*2.4,6+u*5);m.position.set(Math.cos(a)*R,-3+u*6,Math.sin(a)*R);world.add(m)})}
+  const D0=new THREE.Object3D(),win=[[],[]];
+  if(id==='crow')far(30,(a,u,v)=>{const h=10+v*24,R=48+u*12,x=Math.cos(a)*R,z=Math.sin(a)*R;solid(7+u*5,h,7+v*4,0x241531,x,h/2-2,z);for(let k=0;k<3;k++){D0.position.set(Math.cos(a)*(R-7.5)+(q()-.5)*4,3+q()*(h-6),Math.sin(a)*(R-7.5));D0.lookAt(0,D0.position.y,0);D0.updateMatrix();win[k?1:0].push(D0.matrix.clone())}});
+  win.forEach((l,k)=>{if(!l.length)return;const m=new THREE.InstancedMesh(new THREE.PlaneGeometry(.9,.6),new THREE.MeshBasicMaterial({color:k?0xffb45e:0xff5fb4}),l.length);l.forEach((x,j)=>m.setMatrixAt(j,x));m.frustumCulled=false;world.add(m)});
+  if(id==='bastion'){far(14,(a,u,v)=>{const R=66+u*22,m=new THREE.Mesh(new THREE.ConeGeometry(12+v*12,9+v*13,5),mat(0x8f6237));m.position.set(Math.cos(a)*R,2,Math.sin(a)*R);m.rotation.y=u*3;world.add(m)});for(const[x,z]of[[-51,-20],[51,-20],[0,-54]]){solid(10,7,10,0x5f5c46,x,3.5,z,ST.edge);const g=solid(1.6,1.6,13,0x48462f,x*.92,8,z*.92);g.lookAt(0,14,0)}}
+  if(id==='lumina'){far(12,(a,u,v)=>{const R=50+u*9,x=Math.cos(a)*R,z=Math.sin(a)*R;const m=solid(9,5+v*4,9,0xf3f6f7,x,2.5,z,ST.edge);m.lookAt(0,2.5,0);const c=new THREE.Mesh(new THREE.PlaneGeometry(3.4,1),new THREE.MeshBasicMaterial({color:0xf08a1c})),d=new THREE.Mesh(new THREE.PlaneGeometry(1,3.4),new THREE.MeshBasicMaterial({color:0xf08a1c}));c.position.z=d.position.z=4.56;m.add(c,d)})}
+}
+function shatter(o){if(!o.up)return;o.up=o.m.visible=false;S.broken=(S.broken||0)+1;for(let j=0;j<8;j++){const c=chips[chipI++%24];c.t=0;c.m.visible=true;c.m.material.color.setHex(ST.wall);c.m.position.set(o.x+(Math.random()-.5)*o.w*2,o.h*Math.random(),o.z+(Math.random()-.5)*o.d*2);c.x=(Math.random()-.5)*18;c.y=6+Math.random()*10;c.z=(Math.random()-.5)*18}}
+const REACHO=1.3;
+function bump(a,smash){ // 機体と遮る物。突進・大技・吹き飛びは壁を壊し、それ以外は滑って回り込む
+  let hit=false;for(const o of obs){if(!o.up||a.y>o.h-.4)continue;const nx=clamp(a.x,o.x-o.w,o.x+o.w),nz=clamp(a.z,o.z-o.d,o.z+o.d),dx=a.x-nx,dz=a.z-nz,d=Math.hypot(dx,dz);if(d>=REACHO)continue;
+    if(smash){shatter(o);continue}hit=true;
+    if(d>.001){a.x=nx+dx/d*REACHO;a.z=nz+dz/d*REACHO}else{const px=o.w-Math.abs(a.x-o.x),pz=o.d-Math.abs(a.z-o.z);if(px<pz)a.x=o.x+(a.x<o.x?-1:1)*(o.w+REACHO);else a.z=o.z+(a.z<o.z?-1:1)*(o.d+REACHO)}}
+  return hit}
+const within=(o,x,z,m)=>Math.abs(x-o.x)<o.w+m&&Math.abs(z-o.z)<o.d+m;
+function blocked(p,vx,vz,dt,n){ // 弾が壁に当たったか。壁は撃たれ続けると崩れる
+  for(const o of obs)if(o.up&&p.y<o.h&&(within(o,p.x,p.z,.1)||within(o,p.x-vx*dt/2,p.z-vz*dt/2,.1))){o.hp-=n;S.guard=(S.guard||0)+1;if(o.hp<=0)shatter(o);return true}return false}
+function lineHit(ax,az,bx,bz,m=0){for(let j=1;j<24;j++){const t=j/24,x=ax+(bx-ax)*t,z=az+(bz-az)*t;for(const o of obs)if(o.up&&within(o,x,z,m))return{o,t}}return null}
+function razeLane(ox,oz,ux,uz,w){for(const o of obs)if(o.up&&(o.x-ox)*ux+(o.z-oz)*uz>0&&Math.abs((o.x-ox)*uz-(o.z-oz)*ux)<w+Math.min(o.w,o.d))shatter(o)}
+function stageMove(dt){
+  for(const c of chips)if(c.m.visible){c.t+=dt;c.y-=40*dt;c.m.position.x+=c.x*dt;c.m.position.y+=c.y*dt;c.m.position.z+=c.z*dt;c.m.rotation.x+=9*dt;c.m.rotation.z+=7*dt;if(c.t>.8||c.m.position.y<-1)c.m.visible=false}
+  for(const o of pads){const ready=time>=o.at;o.g.children.forEach(m=>m.material.opacity=ready?.75+.2*Math.sin(time*4):.16);if(!ready||S.end||T.on)continue;
+    if(P.y<.5&&P.hp<U.hp&&Math.hypot(P.x-o.x,P.z-o.z)<3.2){P.hp=Math.min(U.hp,P.hp+2);o.at=time+14;S.mends=(S.mends||0)+1;say('修復',700)}
+    else if(!F.down&&F.hp<V.foeHp&&Math.hypot(F.x-o.x,F.z-o.z)<3.2){F.hp=Math.min(V.foeHp,F.hp+V.foeHp*.05);o.at=time+14;say('敵が修復',700)}}
+}
+function seeThrough(dt){ // カメラと機体の間に入った柱は透かす
+  const c=cam.position;for(const o of obs){if(!o.up)continue;let hide=within(o,c.x,c.z,1.2)&&c.y<o.h+1;for(const e of[P,F])for(let j=1;j<12&&!hide;j++){const t=j/12,y=c.y+(e.y+1.5-c.y)*t;if(y<o.h&&within(o,c.x+(e.x-c.x)*t,c.z+(e.z-c.z)*t,.7))hide=true}
+    const k=o.m.material;k.opacity+=((hide?.22:1)-k.opacity)*(1-Math.exp(-dt*12));const dim=k.opacity<.6;for(const m of o.m.children)if(m.isMesh)m.visible=!dim}
+}
 /* ---------- 機体 ---------- */
 // sp:移動 dash:ダッシュ jump:跳躍 hp:体力 reach:近接の届く距離 cd:攻撃の間隔 air:空中で跳べる回数 dodge/hop:敵になったとき弾を避ける・輪を跳ぶ割合
 // near:近接が得意 reach:刃が届く距離 charge:突進の速さ hit:一太刀 cd:次の一太刀まで stag:体勢を崩す回数
@@ -160,7 +214,7 @@ function setLevel(lv){
 function duel(id){ // 相手を決めて最初から
   const ids=Object.keys(UNITS).filter(k=>k!==cfg.unit&&k!==foeId);foeId=id||ids[Math.random()*ids.length|0];setLevel(T.on?1:cfg.lv);V={...UNITS[foeId]};V.foeHp=Math.round(V.foeHp*K.hp);V.dodge*=K.dodge;V.hop=Math.min(.9,V.hop*K.dodge);you=mount(foe,foeId,you);
   clear(shots);clear(foeShots);clear(rings);clear(waves);Object.assign(P,{x:0,z:16,cx:0,cz:16,y:0,vx:0,vz:0,vy:0,h:0,hp:U.hp,mend:time+6,air:0,ringAt:0,rush:0,cut:0,fang:false,flurry:0,nova:0,load:0,beam:0,burn:0,on:false,pass:false,back:false,ch:0,ultAt:0,want:-1,dive:0,diveAt:0,six:0,sixAt:0,again:0});Object.assign(F,{y:0,vy:0,big:false,hop:0,beam:0,down:0,safe:0,angry:0,x:0,z:-8,vx:0,vz:0,stun:0,rush:0,pick:0,want:18,hp:V.foeHp});
-  windup=burst=0;nextAt=time+2.5;S.end=0;S.foe=foeId;$('nameP').textContent=U.name;$('nameF').textContent=(T.on?'':`Lv.${cfg.lv} `)+V.name;F.ultAt=time+(K.ult?5+K.ult*.4:1e9);F.sprayAt=time+3;clear(marks);say('');
+  windup=burst=0;nextAt=time+2.5;S.end=0;S.foe=foeId;$('nameP').textContent=U.name;$('nameF').textContent=(T.on?'':`Lv.${cfg.lv} `)+V.name;F.ultAt=time+(K.ult?5+K.ult*.4:1e9);F.sprayAt=time+3;clear(marks);setStage(S.on&&!T.on?foeId:'ailes');say('');if(S.on&&!T.on)say(`${ST.name} — ${ST.tip}`,2400);
 }
 
 // 敵の足元の円=間合い。中に入れば斬れるが、薙ぎ払いも届く
@@ -261,10 +315,10 @@ function lasers(dt){
   const s=Math.sin(P.h),c=Math.cos(P.h),mx=P.x+c-s*2.1,mz=P.z-s-c*2.1,my=P.y+3.4;
   orb.visible=P.load>.15&&!P.beam;if(orb.visible){orb.position.set(mx,my,mz);orb.scale.setScalar(P.load*(P.load>=1?.6+.08*Math.sin(time*40):.5))}
   myBeam.visible=false;if(P.beam>0){P.beam=Math.max(0,P.beam-dt);me.act=time-.05;me.mode='gun';drawBeam(myBeam,mx,my,mz,-s,-c,Math.max(8,S.far()-2),P.beam);
-    if(inBeam(F.x,F.z,mx,mz,-s,-c,2.8)&&F.y<6){wound(V.foeHp*BEAM.power/BEAM.t*dt,true);S.lit=(S.lit||0)+dt;F.vx*=.9;F.vz*=.9;P.burn+=dt}if(P.beam<=0&&P.burn>BEAM.t*.45)topple(20,true)}
+    razeLane(mx,mz,-s,-c,1);if(inBeam(F.x,F.z,mx,mz,-s,-c,2.8)&&F.y<6){wound(V.foeHp*BEAM.power/BEAM.t*dt,true);S.lit=(S.lit||0)+dt;F.vx*=.9;F.vz*=.9;P.burn+=dt}if(P.beam<=0&&P.burn>BEAM.t*.45)topple(20,true)}
   foeBeam.visible=false;if(F.beam>0&&!S.end){F.beam-=dt;F.vx=F.vz=0;if(F.big){const a=Math.atan2(F.dx,F.dz),t=Math.atan2(P.x-F.x,P.z-F.z),e=Math.atan2(Math.sin(t-a),Math.cos(t-a)),q=a+clamp(e,-1.1*dt,1.1*dt);F.dx=Math.sin(q);F.dz=Math.cos(q)} // 大技は薙ぐように追う
-    you.act=time-.05;you.mode='gun';const ox=F.x+F.dx*2,oz=F.z+F.dz*2;drawBeam(foeBeam,ox,3.4,oz,F.dx,F.dz,30,F.beam);
-    if(inBeam(P.x,P.z,ox,oz,F.dx,F.dz,1.9)&&P.y<4&&!(P.rush>0))damage(F.big?4:3);if(F.beam<=0){F.stun=.9*K.stun;F.big=false}}
+    you.act=time-.05;you.mode='gun';const ox=F.x+F.dx*2,oz=F.z+F.dz*2;drawBeam(foeBeam,ox,3.4,oz,F.dx,F.dz,30,F.beam);let cover=null;if(F.big)razeLane(ox,oz,F.dx,F.dz,1);else{cover=lineHit(ox,oz,ox+F.dx*60,oz+F.dz*60,.4);if(cover){foeBeam.scale.z=Math.max(1,cover.t*60);cover.o.burn+=dt;if(cover.o.burn>.66)shatter(cover.o)}}
+    if(!(cover&&(P.x-ox)*F.dx+(P.z-oz)*F.dz>cover.t*60)&&inBeam(P.x,P.z,ox,oz,F.dx,F.dz,1.9)&&P.y<4&&!(P.rush>0))damage(F.big?4:3);if(F.beam<=0){F.stun=.9*K.stun;F.big=false}}
 }
 function fireBeam(){P.h=Math.atan2(P.x-F.x,P.z-F.z);P.load=0;P.ultAt=time+ULT.bastion;P.beam=BEAM.t;P.burn=0;S.beams=(S.beams||0)+1;seize(.7)}
 function rushMove(dt){
@@ -287,11 +341,11 @@ function foeMove(dt){
     }
     const k=F.hop>0?0:1-Math.exp(-dt*6);F.vx+=(tx-F.vx)*k;F.vz+=(tz-F.vz)*k;
   }
-  F.x=clamp(F.x+F.vx*dt,-37,37);F.z=clamp(F.z+F.vz*dt,-37,37);
+  F.x=clamp(F.x+F.vx*dt,5-LIM,LIM-5);F.z=clamp(F.z+F.vz*dt,5-LIM,LIM-5);if(bump(F,F.rush>0||F.down>0&&Math.hypot(F.vx,F.vz)>8)&&time>(F.turnAt||0)){F.turnAt=time+.7;F.side=-F.side}
   const e=S.far()||1;if(P.pass&&e<3.4&&P.y<3){const cx=Math.cos(P.h),cz=-Math.sin(P.h),q=(P.x-F.x)*cx+(P.z-F.z)*cz>=0?1:-1;P.x+=cx*q*dt*26;P.z+=cz*q*dt*26} // 脇をすり抜ける
   else if(e<3&&P.y<3&&!(P.dive>0)){P.x=F.x+(P.x-F.x)/e*3;P.z=F.z+(P.z-F.z)/e*3}
-  if(F.y>0){F.vy-=60*dt;F.y=Math.max(0,F.y+F.vy*dt)}foe.position.set(F.x,F.y,F.z);const mv=Math.hypot(F.vx,F.vz);if(!S.end)foe.rotation.set(F.rush>0?-.35:0,F.beam>0||windup&&kind>2?Math.atan2(-F.dx,-F.dz):Math.atan2(-ux,-uz),F.stun?Math.sin(time*30)*.05:0,'YXZ');pose(you,time,{run:clamp(mv/10,0,1),air:F.y>0,dash:F.rush>0||F.hop>0,stun:F.stun>0,aim:!!windup});if(F.down>0&&!S.end){const q=F.down>RISE?clamp((LIE+RISE-F.down)/.28,0,1):F.down/RISE;foe.rotation.x=1.5*q;foe.position.y+=.45*q}if(S.end&&S.win){const q=clamp((time-S.end)/.5,F.down>0?1:0,1);foe.rotation.x=1.5*q;foe.position.y=.45*q}
-  reach.position.x=disc.position.x=F.x;reach.position.z=disc.position.z=F.z;reach.material.color.setHex(d<REACH?0xff4b2e:0x1738c9);
+  if(F.y>0){F.vy-=60*grav()*dt;F.y=Math.max(0,F.y+F.vy*dt)}foe.position.set(F.x,F.y,F.z);const mv=Math.hypot(F.vx,F.vz);if(!S.end)foe.rotation.set(F.rush>0?-.35:0,F.beam>0||windup&&kind>2?Math.atan2(-F.dx,-F.dz):Math.atan2(-ux,-uz),F.stun?Math.sin(time*30)*.05:0,'YXZ');pose(you,time,{run:clamp(mv/10,0,1),air:F.y>0,dash:F.rush>0||F.hop>0,stun:F.stun>0,aim:!!windup});if(F.down>0&&!S.end){const q=F.down>RISE?clamp((LIE+RISE-F.down)/.28,0,1):F.down/RISE;foe.rotation.x=1.5*q;foe.position.y+=.45*q}if(S.end&&S.win){const q=clamp((time-S.end)/.5,F.down>0?1:0,1);foe.rotation.x=1.5*q;foe.position.y=.45*q}
+  reach.position.x=disc.position.x=F.x;reach.position.z=disc.position.z=F.z;reach.material.color.setHex(d<REACH?0xff4b2e:ST.ring);
   disc.material.opacity=windup&&kind===2?.15+.45*(1-(windup-time)/.6):Math.max(0,.9-(time-discAt)*4);
   lane.visible=!!windup&&kind>2&&!(kind===5&&foeId==='lumina');
   drawFx();
@@ -328,10 +382,11 @@ function attack(dt){
     if(!o.done){if(Math.abs(d-o.r)<.9&&P.y<1.3){o.done=true;damage()}else if(o.r>d+.9){o.done=true;S.dodge++}}
     if(o.r>75){scene.remove(o.m);o.m.material.dispose();rings.splice(j,1)}}
   for(let j=foeShots.length;j--;){const o=foeShots[j];o.t+=dt;o.m.position.x+=o.vx*dt;o.m.position.z+=o.vz*dt;
-    const hit=Math.hypot(o.m.position.x-P.x,o.m.position.z-P.z)<1.4&&P.y<2.6&&!(P.rush>0||P.flurry>0||U.near&&now()-dashAt<260);if(hit)damage(o.n);
-    if(hit||o.t>2.6){if(!hit)S.dodge++;scene.remove(o.m);o.m.geometry.dispose();o.m.material.dispose();foeShots.splice(j,1)}}
+    const wall=blocked(o.m.position,o.vx,o.vz,dt,o.n*1.5),hit=!wall&&Math.hypot(o.m.position.x-P.x,o.m.position.z-P.z)<1.4&&P.y<2.6&&!(P.rush>0||P.flurry>0||U.near&&now()-dashAt<260);if(hit)damage(o.n);
+    if(wall||hit||o.t>2.6){if(!hit)S.dodge++;scene.remove(o.m);o.m.geometry.dispose();o.m.material.dispose();foeShots.splice(j,1)}}
   hurt=Math.max(0,hurt-dt*1.2);$('hurt').style.opacity=hurt; // 光の点滅が続かないよう、ゆっくり消す
 }
+const grav=()=>T.on?1:ST.g;
 let wantJump=-1e9;
 function jump(){
   if(P.y>0){if(P.air>0){P.air--;P.vy=U.jump*.85;S.jumps++;S.airs=(S.airs||0)+1}else wantJump=now();return} // AILESは空中でもう一度跳べる
@@ -424,14 +479,14 @@ function step(dt){
   // 横はカメラの向き、前後は敵の向きを基準にする。横へは円を描かず、まっすぐ走る
   let gx=Math.cos(P.ch)*tx-s*ty,gz=-Math.sin(P.ch)*tx-c*ty;if(P.back){gx=P.wx*U.dash;gz=P.wz*U.dash} // 進む向きは地面に対して固定
   if(!rushing){P.vx+=(gx-P.vx)*k;P.vz+=(gz-P.vz)*k}
-  P.x=clamp(P.x+P.vx*dt,-LIM,LIM);P.z=clamp(P.z+P.vz*dt,-LIM,LIM);
+  P.x=clamp(P.x+P.vx*dt,-LIM,LIM);P.z=clamp(P.z+P.vz*dt,-LIM,LIM);bump(P,rushing);
   const ex=foe.position.x-P.x,ez=foe.position.z-P.z;
   // 前ダッシュで敵とすれ違う間は向きを保ち、通り越したら振り返ってそのまま走り続ける
   const near=Math.hypot(ex,ez),ahead=(-Math.sin(P.h)*ex-Math.cos(P.h)*ez)/(near||1),fwd=dashing&&dashY>.5;
   if(!fwd)P.pass=P.back=false;else if(!P.pass&&!P.back&&near<8&&ahead>0)P.pass=true;else if(P.pass&&ahead<0&&near>3.4){P.pass=false;P.back=true;P.wx=-Math.sin(P.h);P.wz=-Math.cos(P.h);P.bx=i.x/(lean||1);P.by=i.y/(lean||1);S.turns=(S.turns||0)+1}
   if(P.back&&(Math.abs(P.x)>=LIM||Math.abs(P.z)>=LIM))P.on=P.back=false;
   if(P.dive>0)P.y=Math.max(.9,P.y+P.vy*dt);
-  else if(air){if(!rushing)P.vy-=70*dt;P.y=Math.max(0,P.y+P.vy*dt);if(!P.y){if(n-wantJump<160)jump()}
+  else if(air){if(!rushing)P.vy-=70*grav()*dt;P.y=Math.max(0,P.y+P.vy*dt);if(!P.y){if(n-wantJump<160)jump()}
     let d=Math.atan2(-ex,-ez)-P.h;d=Math.atan2(Math.sin(d),Math.cos(d));if(!P.pass)P.h+=d*(1-Math.exp(-dt*(P.back?13:16))); // 跳ぶと敵へ向き直る
   }else{
     P.h-=i.t*3.8*dt;let d=Math.atan2(-ex,-ez)-P.h;d=Math.atan2(Math.sin(d),Math.cos(d));
@@ -443,15 +498,15 @@ function step(dt){
   bird.visible=P.dive>0&&S.on;if(bird.visible){const g=P.dive===1?clamp(1-(P.diveT-time)/DIVE.rise,0,1):1;bird.position.set(P.x,P.y+2.2,P.z);bird.rotation.set(P.dive===2?-Math.atan(P.vy<0?P.diveS:0):.25,P.h,0,'YXZ');bird.scale.set(g*(1+.05*Math.sin(time*50)),1,g*(P.dive===2?1.15:.6))}
   pose(me,time,{run:clamp(Math.hypot(P.vx,P.vz)/12,0,1),air,dash:dashing||rushing});if(S.end&&!S.win)mech.rotation.x=1.45*clamp((time-S.end)/.5,0,1);
   shadow.position.x=P.x;shadow.position.z=P.z;shadow.scale.setScalar(1/(1+P.y*.12));
-  foeMove(dt);  coach(i,dt);foeMove(dt);moveWaves(dt);autofire(dt);lasers(dt);sixMove(dt);tryUlt();moveMarks(dt);  foeSh.position.x=foe.position.x;foeSh.position.z=foe.position.z;
+  foeMove(dt);  coach(i,dt);foeMove(dt);moveWaves(dt);autofire(dt);lasers(dt);sixMove(dt);stageMove(dt);tryUlt();moveMarks(dt);  foeSh.position.x=foe.position.x;foeSh.position.z=foe.position.z;
   flash=Math.max(0,flash-dt);attack(dt);you.mat.emissive.setHex(time<F.safe?0x444444:flash>0?0xbbbbbb:windup||F.rush>0?0xb02010:F.stun?0x2a3f9a:0);foe.scale.setScalar(1.12+flash*.4);me.mat.emissive.setHex(time<hurtUntil&&!S.end?0x7a1208:0);
   for(let j=shots.length;j--;){const o=shots[j],p=o.m.position;o.t+=dt;
     if(o.turn){const dx=F.x-p.x,dy=F.y+2.2-p.y,dz=F.z-p.z,d=Math.hypot(dx,dy,dz)||1,k=Math.min(1,o.turn*dt*(1+o.t*2));o.vx+=(dx/d-o.vx)*k;o.vy+=(dy/d-o.vy)*k;o.vz+=(dz/d-o.vz)*k}
     p.x+=o.vx*o.v*dt;p.y+=o.vy*o.v*dt;p.z+=o.vz*o.v*dt;o.m.lookAt(p.x+o.vx,p.y+o.vy,p.z+o.vz);
-    const hit=Math.hypot(p.x-F.x,p.z-F.z)<(o.big?2.3:1.8)&&Math.abs(p.y-F.y-2.2)<2.9;
+    const wall=blocked(p,o.vx*o.v,o.vz*o.v,dt,o.n),hit=!wall&&Math.hypot(p.x-F.x,p.z-F.z)<(o.big?2.3:1.8)&&Math.abs(p.y-F.y-2.2)<2.9;
     if(!o.seen&&Math.hypot(p.x-F.x,p.z-F.z)<16){o.seen=1;if(o.roll<V.dodge*.35&&!F.down&&!windup&&!F.stun&&F.rush<=0&&time>F.rest){F.hop=.2;F.rest=time+.55;F.side=-F.side}} // 敵は弾を見て横へ避ける
     if(hit){const fl=Math.hypot(p.x-o.x0,p.z-o.z0);wound(o.n*(fl<12?1.3:fl<20?1:.5));if(F.rush<=0&&(o.big||o.stop)&&time>F.numb){F.numb=time+2.4;F.stun=Math.max(F.stun,o.big?.4:o.stop)}} // 弾は遠いほど弱い
-    if(hit||o.t>2.6||p.y<-1){scene.remove(o.m);o.m.material.dispose();shots.splice(j,1)}}
+    if(wall||hit||o.t>2.6||p.y<-1){scene.remove(o.m);o.m.material.dispose();shots.splice(j,1)}}
   if(!S.on){ // 開始画面: 選んだ機体を右に立たせて回す
     mech.position.set(0,0,0);mech.rotation.set(0,time*.6,0);foe.visible=foeSh.visible=reach.visible=false;shadow.position.set(0,.04,0);
     cam.fov=34;cam.position.set(view.w>560?-3.1:0,3.2,11.5);cam.lookAt(view.w>560?-3.1:0,2,0);cam.updateProjectionMatrix();return}
@@ -465,7 +520,7 @@ function step(dt){
   // 横画面では肩越しに見る。正面の敵と弾が自機に隠れない
   const off=view.w>view.h?2.6:0;
   cam.position.set(P.cx+Z*far+C*off,7.4+P.y*.95,P.cz+C*far-Z*off);cam.lookAt(P.cx-Z*8+C*off,1.4+P.y*.7,P.cz-C*8-Z*off);cam.rotateZ(S.level); // 携帯を斜めにしても、地平線は水平のまま
-  const fv=P.dive===2?82:dashing||rushing?70:58;cam.fov+=(fv-cam.fov)*(1-Math.exp(-dt*14));cam.updateProjectionMatrix();
+  seeThrough(dt);const fv=P.dive===2?82:dashing||rushing?70:58;cam.fov+=(fv-cam.fov)*(1-Math.exp(-dt*14));cam.updateProjectionMatrix();
 }
 const G=$('gauge').getContext('2d');
 function hud(){
