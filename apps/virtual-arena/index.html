@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#1738c9"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>VIRTUAL ARENA | MASATO LAB</title>
+<meta name="description" content="携帯を傾けて操縦する、3Dのロボット対戦ゲーム。4機の性格の違う機体で、コンピューターの相手と一対一で戦います。">
+<meta property="og:title" content="VIRTUAL ARENA"><meta property="og:description" content="携帯を傾けて操縦する、3Dのロボット対戦ゲーム。"><meta property="og:image" content="https://masato-lab.com/apps/virtual-arena/card.jpg">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css"></head>
+<body>
+<div id="stage">
+<canvas id="view"></canvas>
+
+<div id="hurt"></div>
+<div id="hud" hidden>
+  <div id="top"><canvas id="gauge" width="260" height="200"></canvas>
+    <div><button id="center">ここを水平に</button><button id="open">調整</button></div></div>
+  <div id="bars"><div><span id="nameP"></span><i><u id="hpP"></u></i></div><div><span id="nameF"></span><i><u id="hpF"></u></i></div></div>
+  <div id="read"></div>
+  <div id="ult"><u></u><span></span></div>
+  <div id="tut" hidden><div id="pic"><div id="phone"><b id="thumb"></b></div></div><div><strong id="tT"></strong><p id="tH"></p><div id="tB"><i><u id="tP"></u></i><button id="tN">次へ</button><button id="tQ">練習を終える</button></div></div></div>
+  <div id="cut"></div>
+  <div id="msg" role="status"></div>
+</div>
+
+<section class="panel" id="start"><div>
+  <h1>VIRTUAL ARENA</h1>
+  <div class="row"><button data-u="ailes">AILES</button><button data-u="crow">クロウ</button><button data-u="bastion">グラウンドバスティオン</button><button data-u="lumina">ルミナ</button></div>
+  <p id="about"></p>
+  <label id="lvL">敵の強さ <b id="lv0V"></b><input id="lv0" type="range" min="1" max="10" step="1"></label>
+  <div class="row" id="goes"><button id="go">この持ち方で始める</button><button id="train">練習</button></div>
+  <p id="note">横向きに、遊ぶ角度で両手で持って押してください。周りに注意して遊んでください。</p>
+  <a id="home" href="/tools-other">MASATO LAB</a>
+  <details><summary>操作</summary><dl><dt>前後に傾ける</dt><dd>前進・後退</dd><dt>左右に傾ける</dt><dd>横すべり</dd><dt>ハンドルのように回す</dt><dd>旋回</dd><dt>鋭く傾ける</dt><dd>ダッシュ</dd><dt>右側を上へドラッグ</dt><dd>跳ぶ</dd><dt>左側を上へドラッグ</dt><dd>輪を放つ</dd><dt>両方同時に上へ</dt><dd>大技</dd><dt>空中で右を下へ</dt><dd>急降下</dd><dt>左を押す</dt><dd>突進してナイフ</dd><dt>右を押し続ける</dt><dd>連射</dd><dt>円が赤くなったら</dt><dd>下がってかわす</dd></dl></details>
+</div></section>
+<section class="panel" id="tune" hidden><div>
+  <div class="row"><button data-u="ailes">AILES</button><button data-u="crow">クロウ</button><button data-u="bastion">グラウンドバスティオン</button><button data-u="lumina">ルミナ</button></div>
+  <label>敵の強さ <b id="lv1V"></b><input id="lv1" type="range" min="1" max="10" step="1"></label>
+  <label>全速になる傾き <b id="fullV"></b><input id="full" type="range" min="7" max="28" step="1"></label>
+  <label>ダッシュに必要な鋭さ <b id="dashV"></b><input id="dash" type="range" min="15" max="240" step="5"></label>
+  <label>跳ぶのに必要な指の動き <b id="swipeV"></b><input id="swipe" type="range" min="8" max="70" step="2"></label>
+  <div class="row"><button id="again">操作を練習する</button><button id="close">戻る</button></div>
+</div></section>
+
+</div>
+<noscript>このゲームにはJavaScriptが必要です。</noscript>
+<script src="./three.min.js"></script><script src="./units.js"></script><script src="./game.js"></script>
+</body></html>
