@@ -29,3 +29,9 @@ test('new release is discoverable as a 90s racing game and previous default is u
  assert.deepEqual(ensureDubRacer(result),result);
  assert.ok(!old.tools[0].tags.includes('90s'));
 });
+
+test('a stored release category becomes GAME, other editor choices stay',()=>{
+ const pick=category=>ensureDubRacer({tools:[{title:'DUB RACER',category}]}).tools[0].category;
+ assert.equal(pick('art-concept'),'game');
+ assert.equal(pick('music-sound'),'music-sound');
+});

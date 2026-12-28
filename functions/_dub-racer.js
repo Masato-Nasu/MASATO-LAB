@@ -16,6 +16,8 @@ export function ensureDubRacer(data) {
   if(t!==existing)return t;
   const merged={...fresh(),...t,slug:entry.slug};
   if(!t.description||t.description===previousDescription)merged.description=entry.description;
+  // 公開時の分類ART・CONCEPTのまま保存されているデータは、GAMEとして扱う(2026-12-28に変更)。
+  if(t.category==='art-concept')merged.category=entry.category;
   merged.tags=[...new Set([...(Array.isArray(t.tags)?t.tags:entry.tags),'90s','RACING'])];
   return merged;
  }):[...items,fresh()]};
