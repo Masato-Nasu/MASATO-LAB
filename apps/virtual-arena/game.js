@@ -34,19 +34,20 @@ function onOri(e){
   const th=screenAngle();
   if(!R0||th!==angle0){recenter();prev=lead=null}
   const v=rotvec(mul(R0,R,true,false)),c=Math.cos(th),s=Math.sin(th);
-  const p=-(v[0]*c-v[1]*s)/D, r=(v[0]*s+v[1]*c)/D, t=-v[2]/D;
+  // 横は、画面の左右を倒す動きとハンドルのように傾ける動きの合計。どちらの癖で傾けても横へ動く
+  const p=-(v[0]*c-v[1]*s)/D, t=-v[2]/D, r=(v[0]*s+v[1]*c)/D+t;
   S.pitch=p;S.roll=r;S.turn=t;
   // 傾く速さから少し先の角度を読み、手が動き切る前に機体を動かす
   if(lead){const f=1-Math.exp(-dt/.03);[p,r,t].forEach((v,j)=>{lead.v[j]+=(clamp((v-lead.a[j])/dt,-300,300)-lead.v[j])*f;lead.a[j]=v})}else lead={a:[p,r,t],v:[0,0,0]};
-  S.y=curve(p+lead.v[0]*.06);S.x=curve(r+lead.v[1]*.06);S.t=curve(t+lead.v[2]*.04);
+  S.y=curve(p+lead.v[0]*.06);S.x=curve(r+lead.v[1]*.06);
   // 静止している間だけ、方位のずれを中立へ吸収する
-  if(!S.x&&!S.y&&!S.t){
+  if(!S.x&&!S.y){
     const w=rotvec(mul(R,R0,false,true))[2]*Math.min(1,dt/4),cw=Math.cos(w),sw=Math.sin(w);
     R0=mul([cw,-sw,0,sw,cw,0,0,0,1],R0);
   }
   if(prev&&n-prev.n>=24){
     const h=(n-prev.n)/1000,vp=(p-prev.p)/h,vr=(r-prev.r)/h,m=Math.hypot(p,r);
-    if(m>3.5&&(vp*p+vr*r)/m>cfg.dash)dash(r/m,p/m);
+    if(m>3.5&&(vp*p+vr*r)/m>cfg.dash*(Math.abs(r)>Math.abs(p)?.75:1))dash(r/m,p/m);
     prev={n,p,r};
   }else if(!prev)prev={n,p,r};
 }
@@ -54,7 +55,7 @@ function dash(x,y){
   // 同じ向きの連発は少し待つ。向きを変える切り返しはすぐ出せる
   const n=now(),same=x*dashX+y*dashY>.5;if(n-dashAt<(same?380:110))return;
   dashAt=n;dashX=x;dashY=y;P.on=true;S.dashes=(S.dashes||0)+1;
-  const c=Math.cos(P.h),s=Math.sin(P.h);P.vx=(c*x-s*y)*U.dash;P.vz=(-s*x-c*y)*U.dash}
+  P.vx=(Math.cos(P.ch)*x-Math.sin(P.h)*y)*U.dash;P.vz=(-Math.sin(P.ch)*x-Math.cos(P.h)*y)*U.dash}
 
 /* ---------- 3D ---------- */
 // 3Dを使えないブラウザでは、何も出ないままにせず案内を出す
@@ -105,7 +106,7 @@ const LESSON=[
  {a:'fb',t:'前後に傾ける',h:'奥へ倒すと敵に近づき、手前へ起こすと離れます。両方やってみてください。',need:.7,got:both('y')},
  {a:'lr',t:'左右に傾ける',h:'横に滑って動きます。弾はこれでかわします。',need:.7,got:both('x')},
  {a:'flick',t:'鋭く傾けて、そのまま保つ',h:'傾けている間ダッシュが続きます。敵を通り越すと、敵へ向き直って後ろ向きに滑ります。',need:.8,got:(i,dt)=>T.p=(T.p||0)+(P.on?dt:0)},
- {a:'wheel',t:'ハンドルのように回す',h:'向きを変えます。回さない間は、自動で敵を向きます。',need:.4,got:(i,dt)=>T.p=(T.p||0)+(Math.abs(i.t)>.45?dt:0)},
+ {a:'lr',t:'横へ鋭く傾ける',h:'横ダッシュです。画面の向きは変わらず、真横へ走ります。',need:.4,got:(i,dt)=>T.p=(T.p||0)+(P.on&&Math.abs(dashX)>.6?dt:0)},
  {a:'Rh',t:'右側を押し続ける',h:'押している間、撃ち続けます。',need:8,n:'shots'},
  {a:'Lp',t:'左側を押して離す',h:'敵へ突進して斬り、倒します。突進中は弾が当たりません。',need:1,n:'slash'},
  {a:'Lu',t:'左側を上へドラッグ',h:'輪を放ちます。当たると敵が一瞬止まります。',need:1,n:'casts'},
@@ -406,7 +407,7 @@ addEventListener('keydown',e=>{if(e.repeat)return;keys[e.code]=1;if(!S.on)return
 addEventListener('keyup',e=>{keys[e.code]=0});
 const input=()=>{const k=(a,b)=>(keys[a]?1:0)-(keys[b]?1:0);return{x:clamp(S.x+k('KeyD','KeyA'),-1,1),y:clamp(S.y+k('KeyW','KeyS'),-1,1),t:clamp(S.t+k('KeyE','KeyQ'),-1,1)}};
 
-let time=0,flash=0;
+let time=0,flash=0;const HOLD=.5;
 function step(dt){
   time+=dt;const n=now(),i=input(),c=Math.cos(P.h),s=Math.sin(P.h),air=P.y>0,lean=Math.hypot(i.x,i.y);
   if(P.on&&(n-dashAt>260&&lean<.42||S.end||P.beam>0||P.dive>0||P.six>0))P.on=P.pass=P.back=false; // 傾きを戻すまでダッシュは続く
@@ -417,8 +418,9 @@ function step(dt){
   const rushing=P.rush>0||P.flurry>0||P.dive>0;
   if(cfg.unit==='lumina'&&S.on&&!S.end&&time>P.mend){P.mend=time+6;if(P.hp<U.hp){P.hp++;S.mended=(S.mended||0)+1}}
   const k=1-Math.exp(-dt*(dashing?30:air?9:Math.hypot(i.x,i.y)<.05?26:20));
-  if(P.back){tx=c*P.wx-s*P.wz;ty=-s*P.wx-c*P.wz;tx*=U.dash;ty*=U.dash} // 進む向きは地面に対して固定
-  if(!rushing){P.vx+=((c*tx-s*ty)-P.vx)*k;P.vz+=((-s*tx-c*ty)-P.vz)*k}
+  // 横はカメラの向き、前後は敵の向きを基準にする。横へは円を描かず、まっすぐ走る
+  let gx=Math.cos(P.ch)*tx-s*ty,gz=-Math.sin(P.ch)*tx-c*ty;if(P.back){gx=P.wx*U.dash;gz=P.wz*U.dash} // 進む向きは地面に対して固定
+  if(!rushing){P.vx+=(gx-P.vx)*k;P.vz+=(gz-P.vz)*k}
   P.x=clamp(P.x+P.vx*dt,-LIM,LIM);P.z=clamp(P.z+P.vz*dt,-LIM,LIM);
   const ex=foe.position.x-P.x,ez=foe.position.z-P.z;
   // 前ダッシュで敵とすれ違う間は向きを保ち、通り越したら振り返ってそのまま走り続ける
@@ -451,7 +453,9 @@ function step(dt){
     mech.position.set(0,0,0);mech.rotation.set(0,time*.6,0);foe.visible=foeSh.visible=reach.visible=false;shadow.position.set(0,.04,0);
     cam.fov=34;cam.position.set(view.w>560?-3.1:0,3.2,11.5);cam.lookAt(view.w>560?-3.1:0,2,0);cam.updateProjectionMatrix();return}
   foe.visible=foeSh.visible=reach.visible=true;
-  {let q=P.h-P.ch;q=Math.atan2(Math.sin(q),Math.cos(q));P.ch+=q*(1-Math.exp(-dt*(P.back?9:14)))} // 振り返りはカメラが少し遅れて回る
+  { // 横に動いている間はカメラの向きを保ち、敵が画面の端へ寄ったときだけ追う。止まると、ゆっくり正面へ戻す
+    let q=P.h-P.ch;q=Math.atan2(Math.sin(q),Math.cos(q));const side=!P.back&&!rushing&&(dashing?Math.abs(dashX)>.5:Math.abs(i.x)>.15&&Math.abs(i.x)>Math.abs(i.y)*.6);
+    P.hold=side?HOLD:Math.max(0,(P.hold||0)-dt*1.6);const e=Math.sign(q)*Math.max(0,Math.abs(q)-P.hold);P.ch+=e*(1-Math.exp(-dt*(P.back?9:side?7:10)))}
   const C=Math.cos(P.ch),Z=Math.sin(P.ch),far=view.w>view.h?9.5:13;
   // カメラは少し遅れて追う。機体が画面の中で飛び出して見える
   const q=1-Math.exp(-dt*(view.w>view.h?12:22));P.cx+=(P.x-P.cx)*q;P.cz+=(P.z-P.cz)*q;
@@ -464,7 +468,6 @@ const G=$('gauge').getContext('2d');
 function hud(){
   const i=input();G.clearRect(0,0,260,200);G.lineWidth=3;G.strokeStyle='#ffffff99';G.beginPath();G.arc(80,80,72,0,7);G.moveTo(80,8);G.lineTo(80,152);G.moveTo(8,80);G.lineTo(152,80);G.stroke();
   const m=Math.max(1,Math.hypot(i.x,i.y));G.fillStyle=P.on?'#ff4b2e':'#fff';G.beginPath();G.arc(80+i.x/m*72,80-i.y/m*72,15,0,7);G.fill();
-  G.fillStyle='#0b1c70';G.fillRect(8,172,144,16);G.fillStyle='#fff';G.fillRect(80,172,i.t*72,16);
   {const w=ULT[cfg.unit],ok=time>=P.ultAt,q=ok?1:clamp(1-(P.ultAt-time)/w,0,1),e=$('ult');e.dataset.ok=ok;e.firstChild.style.width=q*100+'%';e.lastChild.textContent=ok?`${U.ult}  両親指を上へ`:U.ult}$('hpP').style.width=P.hp/U.hp*100+'%';$('hpF').style.width=F.hp/V.foeHp*100+'%';$('read').textContent=(time<P.ringAt?'輪 充填中':'輪 使える')+(cfg.unit==='bastion'&&P.load>0?P.load>=1?' / 離すとレーザー':` / レーザー ${Math.round(P.load*100)}%`:'')+`  回避 ${S.dodge}  被弾 ${S.hurtN}`;
 }
 function fit(){
