@@ -15,7 +15,7 @@ const entry = {
   image: '/apps/virtual-arena/card.jpg', imageRatio: '16:10', imageFit: 'cover',
   appUrl: '/apps/virtual-arena/',
   repoUrl: 'https://github.com/Masato-Nasu/MASATO-LAB/tree/main/apps/virtual-arena',
-  category: 'art-concept', platform: 'web', platforms: ['web'], toolsPlacement: 'other', toolsPlacementEdited: true,
+  category: 'game', platform: 'web', platforms: ['web'], toolsPlacement: 'other', toolsPlacementEdited: true,
   date: '2026-12-28', tags: ['GAME', '3D', 'ROBOT', 'TILT', 'PWA']
 };
 // 編集画面で保存された内容(掲載先・画像など)を優先し、未登録のときだけ追加する。

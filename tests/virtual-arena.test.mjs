@@ -10,7 +10,7 @@ const ctx = (stored, path) => ({env: {SITE_DATA: {get: async () => JSON.stringif
 test('VIRTUAL ARENA is listed once, opens its own page and keeps editor changes', async () => {
   const stored = {site: {}, tools: [{title: 'Existing', slug: 'existing'}]};
   const list = await (await catalogue(ctx(stored, '/api/data'))).json(), mine = list.tools.filter(t => t.slug === 'virtual-arena');
-  assert.equal(mine.length, 1); assert.equal(mine[0].appUrl, '/apps/virtual-arena/'); assert.equal(mine[0].toolsPlacement, 'other');
+  assert.equal(mine.length, 1); assert.equal(mine[0].appUrl, '/apps/virtual-arena/'); assert.equal(mine[0].toolsPlacement, 'other'); assert.equal(mine[0].category, 'game');
   const page = await detail(ctx(stored, '/tools/virtual-arena')); assert.equal(page.status, 200); assert.match(await page.text(), /VIRTUAL ARENA/);
   const edited = ensureVirtualArena({tools: [{title: 'VIRTUAL ARENA', description: 'edited', toolsPlacement: 'main'}]});
   assert.equal(edited.tools.length, 1); assert.equal(edited.tools[0].description, 'edited'); assert.equal(edited.tools[0].toolsPlacement, 'main');
