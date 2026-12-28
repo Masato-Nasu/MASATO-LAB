@@ -1,0 +1,29 @@
+@font-face{font-family:DotGothic16;src:url("./dotgothic16.woff2") format("woff2");font-display:swap}
+:root{color-scheme:dark;--wood:#2a100d;--wood2:#4a1f18;--ink:#fff3dc;--y:#f7c321;--r:#e0142c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--wood);color:var(--ink);font:16px/1.4 DotGothic16,"Hiragino Kaku Gothic ProN",sans-serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+header{display:flex;align-items:center;gap:6px;padding:calc(6px + env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left))}
+h1{font-size:17px;font-weight:400;margin:0;flex:1;white-space:nowrap}
+#st{display:flex}
+#st button{width:34px;height:44px;background:none;padding:0;color:#d9b9a6}
+#st button[aria-current=true]{color:#2a100d;background:linear-gradient(var(--y),var(--y)) center/28px 28px no-repeat}
+.s{height:44px;padding:0 8px;background:none;color:#f0cdb8;white-space:nowrap}
+main{flex:1;position:relative;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#msg{position:absolute;left:12px;right:12px;top:10px;text-align:center;font-size:17px;pointer-events:none;text-shadow:0 2px 0 #1a1230,0 0 8px #1a1230}
+#next{position:absolute;left:50%;top:84px;transform:translateX(-50%);background:var(--y);color:#2a100d;padding:0 26px;height:52px;font-size:19px;box-shadow:0 5px 0 #a87a08}
+#next[hidden]{display:none}
+footer{display:grid;grid-template-columns:1fr 1fr 1.25fr 1.25fr;gap:10px;padding:16px 12px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:620px;margin:auto}
+footer button{position:relative;height:64px;font-size:19px;background:var(--c);color:var(--t,#fff);box-shadow:0 5px 0 rgba(0,0,0,.45),inset 0 3px 0 rgba(255,255,255,.25)}
+footer button::before{content:"";position:absolute;top:-7px;left:14%;right:14%;height:7px;background:linear-gradient(90deg,transparent 18%,var(--c) 0 82%,transparent 0) 0 0/26px 100% round}
+footer button.on{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
+@media(max-width:560px){h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}header{justify-content:space-between}}
+@media(max-height:480px){footer{padding:10px 12px 10px}footer button{height:48px}}
+#L,#R{--c:#1734b8}#A{--c:#e0142c}#J{--c:#f7c321;--t:#2a100d}
+#home{width:32px;height:44px;line-height:44px;text-align:center;color:#f0cdb8;text-decoration:none}
+noscript{padding:20px}
+#L::after,#R::after{content:"";display:inline-block;width:20px;height:22px;background:#fff;clip-path:polygon(0 50%,100% 0,100% 100%)}#R::after{transform:scaleX(-1)}
+#credit{position:absolute;left:0;right:0;bottom:8px;margin:0;text-align:center;font-size:13px;color:#f0cdb8;pointer-events:none;text-shadow:0 1px 0 #1a0806,0 0 5px #1a0806}

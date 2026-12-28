@@ -1,6 +1,7 @@
 import {ensureBSide} from './_b-side.js';
 import {ensureDubRacer} from './_dub-racer.js';
 import {ensureVirtualArena} from './_virtual-arena.js';
+import {ensureOnTheDesk} from './_on-the-desk.js';
 import {ensureTomorrowWasToday} from './_tomorrow-was-today.js';
 import {ensureZic} from './_zic.js';
 import {ensureSanaTime} from './_sana-time.js';
@@ -51,7 +52,7 @@ export function ensureCatalogueExtras(data) {
 
 export function applyFixedClassifications(data) {
   data = ensureBSide(ensureTomorrowWasToday(ensureOmikuji(data)));
-  data = ensureVirtualArena(ensureDubRacer(data));
+  data = ensureOnTheDesk(ensureVirtualArena(ensureDubRacer(data)));
   data = ensureSequenceMicroscope(data);
   data = ensureSanaVision(ensureSanaTime(ensureSanaSearch(ensureElevator(data))));
   data = ensurePhiCode(ensureAdmiralIndustries(ensureFeaturedMemory(ensureSanaRadio(ensureUnnecessaryBeing(ensureTotoNippo(data))))));
