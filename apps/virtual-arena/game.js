@@ -6,7 +6,7 @@ const save=()=>{try{localStorage.setItem('virtual-arena:settings',JSON.stringify
 
 /* ---------- 傾き ---------- */
 // pitch:前が+ / roll:右が+ / turn:右回しが+ (すべて度)
-const S={on:false,sensor:false,pitch:0,roll:0,turn:0,x:0,y:0,t:0,jumps:0,shots:0,hits:0};
+const S={level:0,on:false,sensor:false,pitch:0,roll:0,turn:0,x:0,y:0,t:0,jumps:0,shots:0,hits:0};
 let R=null,R0=null,angle0=0,lastOri=0;
 // 縦のままの携帯では、ページ側を回して横画面にする。turn: 1=携帯の上端が左 / -1=上端が右 / 0=回さない
 const view={w:1,h:1,turn:0,side:1};S.view=view;
@@ -37,6 +37,9 @@ function onOri(e){
   // 横は、画面の左右を倒す動きとハンドルのように傾ける動きの合計。どちらの癖で傾けても横へ動く
   const p=-(v[0]*c-v[1]*s)/D, t=-v[2]/D, r=(v[0]*s+v[1]*c)/D+t;
   S.pitch=p;S.roll=r;S.turn=t;
+  { // 重力の向きから、画面が水平からどれだけ傾いているかを見る。平らに寝かせた持ち方では向きが定まらないので補正を弱める
+    const ux=R[6]*c-R[7]*s,uy=R[6]*s+R[7]*c,w=clamp((Math.hypot(ux,uy)-.08)/.12,0,1),q=clamp(Math.atan2(ux,uy),-1.05,1.05)*w;
+    S.level+=(q-S.level)*(1-Math.exp(-dt/.025))}
   // 傾く速さから少し先の角度を読み、手が動き切る前に機体を動かす
   if(lead){const f=1-Math.exp(-dt/.03);[p,r,t].forEach((v,j)=>{lead.v[j]+=(clamp((v-lead.a[j])/dt,-300,300)-lead.v[j])*f;lead.a[j]=v})}else lead={a:[p,r,t],v:[0,0,0]};
   S.y=curve(p+lead.v[0]*.06);S.x=curve(r+lead.v[1]*.06);
@@ -461,7 +464,7 @@ function step(dt){
   const q=1-Math.exp(-dt*(view.w>view.h?12:22));P.cx+=(P.x-P.cx)*q;P.cz+=(P.z-P.cz)*q;
   // 横画面では肩越しに見る。正面の敵と弾が自機に隠れない
   const off=view.w>view.h?2.6:0;
-  cam.position.set(P.cx+Z*far+C*off,7.4+P.y*.95,P.cz+C*far-Z*off);cam.lookAt(P.cx-Z*8+C*off,1.4+P.y*.7,P.cz-C*8-Z*off);
+  cam.position.set(P.cx+Z*far+C*off,7.4+P.y*.95,P.cz+C*far-Z*off);cam.lookAt(P.cx-Z*8+C*off,1.4+P.y*.7,P.cz-C*8-Z*off);cam.rotateZ(S.level); // 携帯を斜めにしても、地平線は水平のまま
   const fv=P.dive===2?82:dashing||rushing?70:58;cam.fov+=(fv-cam.fov)*(1-Math.exp(-dt*14));cam.updateProjectionMatrix();
 }
 const G=$('gauge').getContext('2d');
