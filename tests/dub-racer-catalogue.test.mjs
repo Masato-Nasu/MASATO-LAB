@@ -8,6 +8,7 @@ test('DUB RACER is appended without mutating the stored catalogue',()=>{
  assert.equal(result.tools[1].slug,'dub-racer');
  assert.equal(result.tools[1].appUrl,'/apps/dub-racer/');
  assert.equal(result.tools[1].toolsPlacement,'other');
+ assert.equal(result.tools[1].category,'game');
  assert.equal(ensureDubRacer(result).tools.length,2);
 });
 test('existing editor fields are preserved',()=>{

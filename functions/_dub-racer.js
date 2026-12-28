@@ -3,7 +3,7 @@ const entry = {
  title:'DUB RACER', slug:'dub-racer',
  description:'90年代のアーケードレースの疾走感を現代のブラウザで楽しむ、オリジナル3Dレーシングゲーム。自作デザインのMAZZ MIDSHIPで、海岸都市・東京の高架道路・ジャングルの3コースを駆け抜ける。スマートフォンの傾き操舵と水平補正、アクセルを一瞬離して踏み直すドリフト、オリジナルのダブ・ラガジャングルBGMを実装。スマートフォンは横画面専用、PCではキーボード操作に対応。',
  appUrl:'/apps/dub-racer/', repoUrl:'https://github.com/Masato-Nasu/MASATO-LAB/tree/main/apps/dub-racer',
- category:'art-concept', platform:'web', platforms:['web'], toolsPlacement:'other', toolsPlacementEdited:true,
+ category:'game', platform:'web', platforms:['web'], toolsPlacement:'other', toolsPlacementEdited:true,
  date:'2026-12-26', tags:['GAME','90s','RACING','3D','DUB','JUNGLE']
 };
 export function ensureDubRacer(data) {
