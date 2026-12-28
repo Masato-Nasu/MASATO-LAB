@@ -1,6 +1,7 @@
 // 通信できるときは常に最新を使い、できないときだけ保存した分で遊べるようにする。
 const prefix = 'virtual-arena:' + self.registration.scope + ':'
-const cacheName = prefix + 'v2'
+const version = '3'
+const cacheName = prefix + 'v' + version
 const shell = self.registration.scope
 const assets = ['./style.css', './three.min.js', './units.js', './game.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'].map(path => new URL(path, shell).href)
 const policy = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
@@ -16,7 +17,11 @@ self.addEventListener('install', event => {
     await cache.put(shell, new Response(await response.text(), {headers: {
       'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': policy, 'Referrer-Policy': 'no-referrer', 'X-Content-Type-Options': 'nosniff'
     }}))
-    await cache.addAll(assets.map(url => new Request(url, {cache: 'reload'})))
+    await Promise.all(assets.map(async url => {
+      const file = await fetch(url + '?v=' + version, {cache: 'reload'})
+      if (!file.ok) throw new Error('Missing ' + url)
+      await cache.put(url, file)
+    }))
     await self.skipWaiting()
   })())
 })
