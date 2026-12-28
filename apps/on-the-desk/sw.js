@@ -1,6 +1,6 @@
 // 通信できるときは常に最新を使い、できないときだけ保存した分で遊べるようにする。
 const prefix = 'on-the-desk:' + self.registration.scope + ':'
-const version = '1'
+const version = '2'
 const cacheName = prefix + 'v' + version
 const shell = self.registration.scope
 const assets = ['./style.css', './game.js', './dotgothic16.woff2', './manifest.webmanifest', './icon-192.png', './icon-512.png'].map(path => new URL(path, shell).href)

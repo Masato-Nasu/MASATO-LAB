@@ -7,9 +7,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:none;-web
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 header{display:flex;align-items:center;gap:6px;padding:calc(6px + env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left))}
 h1{font-size:17px;font-weight:400;margin:0;flex:1;white-space:nowrap}
-#st{display:flex}
-#st button{width:34px;height:44px;background:none;padding:0;color:#d9b9a6}
-#st button[aria-current=true]{color:#2a100d;background:linear-gradient(var(--y),var(--y)) center/28px 28px no-repeat}
+#pick{height:44px;padding:0 16px;background:linear-gradient(var(--y),var(--y)) center/100% 32px no-repeat;color:#2a100d;white-space:nowrap}
 .s{height:44px;padding:0 8px;background:none;color:#f0cdb8;white-space:nowrap}
 main{flex:1;position:relative;min-height:0}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -27,3 +25,12 @@ footer button.on{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
 noscript{padding:20px}
 #L::after,#R::after{content:"";display:inline-block;width:20px;height:22px;background:#fff;clip-path:polygon(0 50%,100% 0,100% 100%)}#R::after{transform:scaleX(-1)}
 #credit{position:absolute;left:0;right:0;bottom:8px;margin:0;text-align:center;font-size:13px;color:#f0cdb8;pointer-events:none;text-shadow:0 1px 0 #1a0806,0 0 5px #1a0806}
+#menu{position:absolute;inset:0;background:#2a100df2;overflow:auto;padding:18px 16px;display:grid;justify-items:center;align-content:center;gap:16px;touch-action:auto}
+#menu[hidden]{display:none}
+#menu h2{font-size:19px;font-weight:400;margin:0}
+#grid{display:grid;grid-template-columns:repeat(5,minmax(0,64px));gap:12px;width:100%;justify-content:center}
+#grid button{height:52px;font-size:18px;background:#5b2a20;color:#ffe3cf;box-shadow:0 4px 0 rgba(0,0,0,.4)}
+#grid .ok{background:var(--y);color:#2a100d}
+#grid [aria-current]{outline:3px solid #fff;outline-offset:2px}
+#close{height:48px;padding:0 28px;background:#1734b8;box-shadow:0 4px 0 rgba(0,0,0,.4)}
+@media(max-height:480px){#menu{gap:8px;padding:8px}#grid{grid-template-columns:repeat(10,minmax(0,52px));gap:8px}#grid button{height:44px}}

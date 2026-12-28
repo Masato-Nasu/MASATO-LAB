@@ -17,10 +17,25 @@ const CH={};
 for(const k in ART){const a=ART[k],w=a[0].length,h=a.length;CH[k]={a,w,h,p:[...Array(w)].map((_,x)=>{const i=a.findIndex(r=>r[x]!=='.');return i<0?0:h-i})}}
 // ---- 面: g=[幅,高さ]の並び(-99は穴) s=上の板 f=[だれ,x,y] ----
 const LV=[
-{g:[[34,0],[16,12]],p:6,f:[['green',17,0]],m:'ランプまで行きたい。仲間の前で「もつ」、行きたい所で「おく」'},
+{g:[[42,0],[16,12]],p:6,f:[['green',17,0]],m:'ランプまで行きたい。仲間の前で「もつ」、行きたい所で「おく」'},
 {g:[[28,0],[12,-99],[26,0]],s:[[28,12,18,4]],p:5,f:[['orange',10,0]],m:'頭がつかえて、とび越せない'},
+{g:[[16,6],[36,0],[16,12]],p:24,f:[['green',2,6]],m:'仲間は、うしろの棚の上にいる'},
+{g:[[30,0],[18,-99],[26,0]],p:6,f:[['orange',11,0]],m:'橋が、向こうまで届かない'},
 {g:[[54,0],[16,17]],p:14,f:[['tee',1,0],['horn',21,0],['green',33,0]],m:'高い。だれを、どの順に置く?'},
+{g:[[50,0],[16,15]],p:8,f:[['red',17,0],['brown',28,0]],m:'耳の上にも、乗れる'},
 {g:[[16,12],[36,0],[18,28]],p:25,f:[['tall',5,12],['green',34,0]],m:'長いやつは、ジャンプを押し続けると登れる'},
+{g:[[50,0],[16,16]],p:8,f:[['brown',17,0],['orange',30,0]],m:'仲間の上にも、仲間を置ける'},
+{g:[[18,6],[30,0],[9,-99],[18,28]],p:26,f:[['tall',6,6]],m:'てっぺんから、とぶ'},
+{g:[[36,0],[30,-20],[24,2]],p:6,f:[['tall',18,0]],m:'深い。長いやつの出番'},
+{g:[[34,0],[12,-99],[14,0],[16,12]],s:[[34,12,18,4]],p:5,f:[['green',10,0],['orange',19,0]],m:'渡ったら、戻ってもいい'},
+{g:[[28,0],[12,-99],[24,0],[12,-99],[22,0]],s:[[28,12,18,4],[64,12,18,4]],p:5,f:[['orange',11,0]],m:'穴はふたつ、橋はひとつ'},
+{g:[[16,12],[56,0],[20,20]],s:[[50,14,12,2]],p:32,f:[['horn',3,12],['brown',38,0]],m:'空中の棚を使う'},
+{g:[[50,0],[14,12],[30,0],[16,12]],p:6,f:[['green',12,0],['brown',22,0]],m:'壁の向こうに、また壁'},
+{g:[[42,0],[34,-14],[24,5]],p:6,f:[['brown',14,0],['horn',27,0]],m:'仲間を落として、自分も降りる'},
+{g:[[46,0],[14,-99],[20,16]],p:6,f:[['green',13,0],['orange',24,0]],m:'橋の先に、段を足す'},
+{g:[[70,0],[18,20]],p:26,f:[['tee',4,0],['horn',33,0],['green',46,0]],m:'並べるか、重ねるか'},
+{g:[[38,0],[12,-99],[26,0],[12,-99],[14,0],[16,12]],s:[[38,12,18,4],[76,12,18,4]],p:5,f:[['green',11,0],['orange',21,0]],m:'橋はひとつ。段も向こうでいる'},
+{g:[[16,12],[76,0],[18,26]],p:24,f:[['white',4,12],['robot',34,0],['green',42,0],['horn',52,0],['orange',74,0]],m:'重ねて、もっと高く'},
 {g:[[104,0],[24,22]],p:39,f:[['tee',1,0],['robot',10,0],['white',17,0],['brown',25,0],['horn',46,0],['green',59,0],['red',69,0],['orange',77,0],['tall',109,22]],m:'全員いる。いちばん上へ'}];
 const HW=3.5,H=13.6,G=164,JV=49.4,SP=11.5;
 let lv=0,W=0,gr=[],sl=[],fs=[],p,held=null,won=0,lit=0,time=0,note='',noteT=0,sound=true,done={};
@@ -29,7 +44,8 @@ let jp=0,ap=0;
 function load(i){lv=i;const l=LV[i];gr=[];l.g.forEach(([w,h])=>{for(let k=0;k<w;k++)gr.push(h)});W=gr.length;sl=l.s||[];
  fs=l.f.map(([k,x,y])=>({k,...CH[k],x,y,vy:0,hx:x,hy:y,dx:x,dy:y}));p={x:l.p,y:0,vy:0,dir:1,g:1,dy:0,climb:0,walk:0};held=null;won=0;note='';noteT=0;
  $('next').hidden=true;$('msg').textContent=l.m;tabs()}
-function tabs(){$('st').replaceChildren(...LV.map((_,i)=>{const b=document.createElement('button');b.textContent=i+1;b.setAttribute('aria-label',i+1+'面');b.setAttribute('aria-current',i===lv);b.onclick=()=>load(i);return b}))}
+function tabs(){$('pick').textContent=`${lv+1} / ${LV.length}`}
+function menu(open){$('menu').hidden=!open;if(!open)return;$('grid').replaceChildren(...LV.map((_,i)=>{const b=document.createElement('button');b.textContent=i+1;b.setAttribute('aria-label',`${i+1}面${done[i]?' 済み':''}`);if(done[i])b.className='ok';if(i===lv)b.setAttribute('aria-current','true');b.onclick=()=>{load(i);menu(false);$('pick').focus()};return b}));$('grid').children[lv].focus()}
 // 縦に見た「中身のある区間」 [下,上,通り抜け]
 function iv(x0,x1,skip){const o=[];for(let c=Math.floor(x0+1e-6);c<x1-1e-6;c++){if(c<0||c>=W)continue;o.push([-999,gr[c],0,c]);
  for(const[x,w,y,h]of sl)if(c>=x&&c<x+w)o.push([y,y+h,0,c]);
@@ -73,7 +89,7 @@ function tick(dt){time+=dt;if(noteT>0&&(noteT-=dt)<=0&&!won)$('msg').textContent
  p.dy+=(p.y-p.dy)*Math.min(1,dt*(p.g?22:60));
  for(const f of fs){const X=f===held?p.x-f.w/2:f.x,Y=f===held?p.dy+14:f.y,k=Math.min(1,dt*(f===held?26:40));f.dx+=(X-f.dx)*k;f.dy+=(Y-f.dy)*k;if(f===held&&Math.abs(X-f.dx)<1.5)f.dx=X}
  if(!won&&p.g&&p.x>W-13&&p.y>=gr[W-1]){won=1;done[lv]=1;$('msg').textContent=lv===LV.length-1?'全員のおかげで、ついた。':'ついた。';$('next').textContent=lv===LV.length-1?'さいしょから':'つぎへ';$('next').hidden=false;[392,494,587,784].forEach((f,i)=>setTimeout(()=>beep(f,.16),i*110));
-  try{localStorage.setItem('on-the-desk:level',Math.min(LV.length-1,lv+1))}catch(e){}}
+  try{localStorage.setItem('on-the-desk:level',Math.min(LV.length-1,lv+1));localStorage.setItem('on-the-desk:done',Object.keys(done).join())}catch(e){}}
  lit+=((won?1:0)-lit)*Math.min(1,dt*5);if(won)won+=dt}
 // ---- 音 ----
 let ac;function beep(f,d){if(!sound||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
@@ -93,7 +109,7 @@ function put(k,X,Y,o={}){const c=CH[k],s=spr[k],w=c.w*u,h=s.height/dpr;x.save();
 function lamp(X,Y){const a=PX(X),b=PY(Y),on=lit;x.fillStyle='#24120f';x.fillRect(a-u*2.6,b-q*.7,u*5.2,q*.7);x.fillRect(a-u*.3,b-q*8,u*.6,q*8);
  for(let i=0;i<8;i++){const w=u*(2.4+i*.42),y=b-q*13.6+i*q*.75;x.fillStyle=mix(i%3===1?'#8e3b4e':i%2?'#57505c':'#756a72',i%3===1?'#ff8f7a':'#ffe2a0',on*.85);x.fillRect(a-w,y,w*2,q*.8);x.fillStyle='rgba(20,8,14,.28)';for(let k=-w+(i%2)*u*.4;k<w;k+=u*.8)x.fillRect(a+k,y,u*.16,q*.8)}}
 function draw(){if(!vw||!u)return;x.setTransform(dpr,0,0,dpr,0,0);
- const base=q*7,tx=W*u<vw?(W*u-vw)/2:Math.max(0,Math.min(W*u-vw,p.x*u-vw*(p.dir>0?.42:.58))),ty=Math.max(-base,(p.dy+(held?Math.min(held.h,8):0)+22)*q-vh);
+ const base=q*(7-Math.min(0,...gr.filter(h=>h>-50))),tx=W*u<vw?(W*u-vw)/2:Math.max(0,Math.min(W*u-vw,p.x*u-vw*(p.dir>0?.42:.58))),ty=Math.max(-base,(p.dy+(held?Math.min(held.h,8):0)+22)*q-vh);
  if(cx===null){cx=tx;cy=ty}else{cx+=(tx-cx)*.09;cy+=(ty-cy)*.12}
  x.fillStyle=mix('#463f6b','#d8cfee',lit);x.fillRect(0,0,vw,vh);x.save();x.translate(-(cx*.5%64)-64,0);x.fillStyle=x.createPattern(wall,'repeat');x.fillRect(0,0,vw+192,vh);x.restore();
  const lx=W-5,ly=gr[W-1],gx=PX(lx),gy=PY(ly+10),R=u*(16+lit*50),gd=x.createRadialGradient(gx,gy,0,gx,gy,R);gd.addColorStop(0,`rgba(255,214,130,${.22+lit*.7})`);gd.addColorStop(1,'rgba(255,214,130,0)');x.fillStyle=gd;x.fillRect(0,0,vw,vh);
@@ -117,13 +133,16 @@ const press=(k,d)=>{if(!ac&&d)try{ac=new(window.AudioContext||webkitAudioContext
  if(k==='A'){if(d)ap=1}else{if(k==='J'&&d&&!key.J)jp=1;key[k]=d}$(k).classList.toggle('on',!!d)};
 for(const k of['L','R','J','A']){const b=$(k);b.onpointerdown=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}press(k,1)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>press(k,0);b.oncontextmenu=e=>e.preventDefault()}
 const KM={ArrowLeft:'L',a:'L',ArrowRight:'R',d:'R',ArrowUp:'J',w:'J',' ':'J',ArrowDown:'A',s:'A',x:'A',Enter:'A'};
-addEventListener('keydown',e=>{const k=KM[e.key];if(!k||(/ |Enter/.test(e.key)&&e.target.tagName==='BUTTON'))return;e.preventDefault();if(!e.repeat)press(k,1)});
+addEventListener('keydown',e=>{if(!$('menu').hidden){if(e.key==='Escape')menu(false);return}const k=KM[e.key];if(!k||(/ |Enter/.test(e.key)&&e.target.tagName==='BUTTON'))return;e.preventDefault();if(!e.repeat)press(k,1)});
 addEventListener('keyup',e=>{const k=KM[e.key];if(k)press(k,0)});
 addEventListener('blur',()=>['L','R','J','A'].forEach(k=>press(k,0)));
+$('pick').onclick=()=>menu($('menu').hidden);$('close').onclick=()=>{menu(false);$('pick').focus()};
 $('re').onclick=()=>load(lv);$('next').onclick=()=>load((lv+1)%LV.length);
 $('snd').onclick=()=>{sound=!sound;$('snd').textContent=sound?'音あり':'音なし';$('snd').setAttribute('aria-pressed',sound)};
 let last=0,acc=0,paused=false;function loop(t){if(!paused){acc+=Math.min(.1,(t-last)/1000||0);last=t;while(acc>=1/120){tick(1/120);acc-=1/120}draw()}requestAnimationFrame(loop)}
-const start=()=>{let i=0;try{i=+localStorage.getItem('on-the-desk:level')||0}catch(e){i=0}load(LV[i]?i:0);size();new ResizeObserver(size).observe(cv);requestAnimationFrame(loop)};
+const start=()=>{let i=0;try{i=+localStorage.getItem('on-the-desk:level')||0}catch(e){i=0}
+ try{(localStorage.getItem('on-the-desk:done')||'').split(',').forEach(k=>{if(k!==''&&LV[k])done[k]=1})}catch(e){}
+ load(LV[i]?i:0);size();new ResizeObserver(size).observe(cv);requestAnimationFrame(loop)};
 start();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
