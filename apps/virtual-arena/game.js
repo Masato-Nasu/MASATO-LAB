@@ -57,7 +57,10 @@ function dash(x,y){
   const c=Math.cos(P.h),s=Math.sin(P.h);P.vx=(c*x-s*y)*U.dash;P.vz=(-s*x-c*y)*U.dash}
 
 /* ---------- 3D ---------- */
-const ren=new THREE.WebGLRenderer({canvas:$('view'),antialias:true});ren.setPixelRatio(Math.min(2,devicePixelRatio));
+// 3Dを使えないブラウザでは、何も出ないままにせず案内を出す
+const ren=(()=>{try{return new THREE.WebGLRenderer({canvas:$('view'),antialias:true})}catch(e){
+  const p=document.createElement('p'),a=document.createElement('a');p.id='nogl';p.textContent='このブラウザでは3Dを表示できないため、VIRTUAL ARENAを始められません。携帯のChromeやSafariで開いてください。';a.id='home';a.href='/tools-other';a.textContent='MASATO LAB';
+  document.body.replaceChildren(p,a);document.body.className='nogl';throw e}})();ren.setPixelRatio(Math.min(2,devicePixelRatio));
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x1738c9);scene.fog=new THREE.Fog(0x1738c9,45,120);
 const cam=new THREE.PerspectiveCamera(58,1,.1,300);
 scene.add(new THREE.HemisphereLight(0xffffff,0x7f8fc0,.5));const sun=new THREE.DirectionalLight(0xffffff,.62);sun.position.set(12,30,8);scene.add(sun);

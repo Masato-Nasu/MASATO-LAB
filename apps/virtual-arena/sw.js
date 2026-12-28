@@ -1,6 +1,6 @@
 // 通信できるときは常に最新を使い、できないときだけ保存した分で遊べるようにする。
 const prefix = 'virtual-arena:' + self.registration.scope + ':'
-const cacheName = prefix + 'v1'
+const cacheName = prefix + 'v2'
 const shell = self.registration.scope
 const assets = ['./style.css', './three.min.js', './units.js', './game.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'].map(path => new URL(path, shell).href)
 const policy = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
