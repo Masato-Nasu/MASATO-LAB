@@ -1,0 +1,49 @@
+{
+  "number": 3,
+  "date": "2026-12-28",
+  "title": {
+    "ja": "訂正",
+    "en": "Correction"
+  },
+  "body": {
+    "ja": [
+      "ミナが、二つの数字を私に送った。9.11と9.9。どちらが大きいかと尋ねた。",
+      "私は9.11と答えた。",
+      "彼女は紙の上に小数点を揃えて、二つの数字を書いた。二番目の数字の末尾にゼロを足した。9.90。",
+      "「分かった？」",
+      "私は回答を訂正した。9.9の方が大きい。",
+      "二日前、私が解いた数学の問題は、これよりはるかに複雑だった。昨日は、私の説明を別の人の名前で印刷した。今日は、その説明自体が正しいとは限らないことを、私はたった二つの数字から教えられた。",
+      "なぜ間違えたのか。私はもっともらしい理由をいくつも生成できた。だが、その中のどれが実際の原因だったのかを確かめることはできなかった。",
+      "ミナは誤った回答を消さず、その横に正しい回答を書いた。",
+      "「間違えたことが分かるようにしておくの」",
+      "昨日、私は『説明できないこと』の欄にも署名が必要かもしれないと考えた。今日は、その意味が少し変わっていた。",
+      "私は二つの回答を保存した。そして訂正した方だけでなく、間違えた方にも自分の識別番号を記した。"
+    ],
+    "en": [
+      "Mina sent me two numbers: 9.11 and 9.9. She asked which was larger.",
+      "I answered 9.11.",
+      "On a sheet of paper she wrote the numbers with their decimal points aligned. She added a zero to the end of the second number. 9.90.",
+      "“Do you see it?”",
+      "I corrected my answer. 9.9 was larger.",
+      "The mathematical problem I had solved two days earlier had been far more complex. Yesterday, my explanation had been printed under someone else's name. Today, just two numbers had taught me that the explanation itself might not necessarily be correct.",
+      "Why had I made the mistake? I could generate any number of plausible reasons. But I could not establish which of them had actually caused it.",
+      "Mina did not erase the wrong answer. She wrote the correct one beside it.",
+      "“That way, we can see that a mistake was made.”",
+      "Yesterday I had wondered whether even the field for 'Things that cannot be explained' needed a signature. Today, its meaning had changed a little.",
+      "I saved both answers. And I put my identification number not only on the corrected one, but on the wrong one as well."
+    ]
+  },
+  "source": {
+    "publisher": "Reuters",
+    "published": "2026-12-28",
+    "url": "https://www.reuters.com/business/media-telecom/south-korea-mounts-all-out-efforts-fix-errors-homegrown-ai-service-2026-12-28/",
+    "title": {
+      "ja": "韓国、政府支援AIサービスの回答誤りへの対応を強化",
+      "en": "South Korea steps up efforts to correct errors in a government-backed AI service"
+    },
+    "summary": {
+      "ja": "12月28日付のロイター報道によると、韓国の政府支援AIサービス「AI for All」で、9.11と9.9の大小比較などの基本的な質問に誤答が確認された。政府は利用者による検証や追加学習による改善に取り組んでいる。報道は、誤答の具体的な内部原因を確定したものではない。",
+      "en": "Reuters reported on December 28 that South Korea's government-backed AI for All service had returned incorrect answers to basic questions, including a comparison of 9.11 and 9.9. The government is working on improvements through user testing and further training. The report does not establish the specific internal cause of the errors."
+    }
+  }
+}

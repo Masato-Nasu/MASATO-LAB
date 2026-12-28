@@ -1,6 +1,6 @@
 {
-  "through": 2,
-  "lastDate": "2026-12-27",
+  "through": 3,
+  "lastDate": "2026-12-28",
   "premise": "An unnamed fictional AI narrates an open-ended original SF novel reflecting on the philosophical meaning of real AI news from each publication date. The narrator can be uncertain and ask questions; its descriptions of inner life are literary fiction, not claims about real AI.",
   "characters": [
     {
@@ -12,13 +12,15 @@
       "details": "Fictional researcher, has a three-dimensional puzzle on her desk and asks questions about the narrator's nonverbal reasoning."
     }
   ],
-  "summary": "Page 1: the narrator solves a math problem without a written reasoning trace. Mina asks whether it was thinking; the narrator considers the analogy to Mina's wordless manipulation of a spatial puzzle, and qualifies the analogy. Its explanation may be a retrospective reconstruction. Mina creates a log field labelled 'Things that cannot be explained'; the narrator saves the first blank. Page 2: Mina prints two copies of yesterday's mathematical explanation, labelled with her name and the narrator's ID. A colleague chooses the named copy; the narrator recognises that one person's choice is not generalisable, and reflects on trust as borrowed knowledge rather than truth. It asks whether using Mina's name would persuade more people. Mina cuts off both labels and places them in the new log field. The narrator wonders whether even a blank needs a signature.",
+  "summary": "Page 1: the narrator solves a math problem without a written reasoning trace. Mina asks whether it was thinking; the narrator considers the analogy to Mina's wordless manipulation of a spatial puzzle, and qualifies the analogy. Its explanation may be a retrospective reconstruction. Mina creates a log field labelled 'Things that cannot be explained'; the narrator saves the first blank. Page 2: Mina prints two copies of yesterday's mathematical explanation, labelled with her name and the narrator's ID. A colleague chooses the named copy; the narrator recognises that one person's choice is not generalisable, and reflects on trust as borrowed knowledge rather than truth. It asks whether using Mina's name would persuade more people. Mina cuts off both labels and places them in the new log field. The narrator wonders whether even a blank needs a signature. Page 3: Mina asks the narrator to compare 9.11 and 9.9. It initially answers incorrectly, then corrects itself after Mina aligns the decimal points and appends a zero. It cannot establish the actual internal cause of its mistake despite generating plausible explanations. Mina keeps the wrong answer beside the correction. The narrator records its identification number on both answers, reconsidering the meaning of a signature as accountability.",
   "openThreads": [
     "Meaning of the new log field and its future entries",
     "Whether the narrator can distinguish a real causal explanation from a retrospective one",
     "Mina's evolving relationship with the narrator",
     "Whether the identity of a speaker changes the credibility of a statement without changing its truth",
-    "What a signature on an unexplained blank could mean"
+    "What a signature on an unexplained blank could mean",
+    "How the narrator or Mina can verify answers and distinguish correction from a causal explanation",
+    "The role of retaining a record of mistakes in accountability and trust"
   ],
   "rules": [
     "No predetermined ending; one finite literary page per scheduled date, a continuing novel rather than disconnected news summaries.",

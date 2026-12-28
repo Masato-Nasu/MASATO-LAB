@@ -1,13 +1,13 @@
 {
   "version": 1,
-  "latest": 2,
+  "latest": 3,
   "firstDate": "2026-12-26",
-  "latestDate": "2026-12-27",
+  "latestDate": "2026-12-28",
   "years": [
     {
       "year": 2026,
       "first": 1,
-      "last": 2
+      "last": 3
     }
   ]
 }

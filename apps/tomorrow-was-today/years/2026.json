@@ -14,5 +14,13 @@
       "ja": "署名",
       "en": "The Signature"
     }
+  },
+  {
+    "number": 3,
+    "date": "2026-12-28",
+    "title": {
+      "ja": "訂正",
+      "en": "Correction"
+    }
   }
 ]
