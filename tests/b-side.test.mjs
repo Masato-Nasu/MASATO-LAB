@@ -39,3 +39,14 @@ test('caps the whole site per day and drops counts from earlier days',async()=>{
  d.s.exec("DELETE FROM puts WHERE k LIKE 'all|%'");d.s.exec("INSERT INTO puts VALUES ('old',5,'2020-01-01')");
  assert.equal((await onRequestPost({request:from(3,'192.0.2.3'),env})).status,201);
  assert.equal(d.s.prepare("SELECT COUNT(*) c FROM puts WHERE k='old'").get().c,0)});
+
+test('the ADMIRAL case study can be turned back without a database',async()=>{
+ const {readFileSync}=await import('node:fs'),read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+ const side=read('admiral-industries/products/b-side/index.html').match(/<blockquote[^>]*>([^<]+)</)[1];
+ const app=read('apps/b-side/index.html'),s=app.slice(app.indexOf('<script>')+8),core=s.slice(s.indexOf('{')+1,s.indexOf('const limit='));
+ const flip=new Function('document',core+';return flip')({getElementById(){}});
+ const api=await import('../functions/api/b-side.js');
+ const store={get:async id=>(await (await api.onRequestGet({request:new Request('https://masato-lab.com/api/b-side?id='+id),env:{}})).json()).v,put:async()=>{throw Error('must not write')}};
+ const front=await flip(side,'社外秘',store);
+ assert.notEqual(front,side);assert.equal(await flip(front,'社外秘',store),side);
+});
