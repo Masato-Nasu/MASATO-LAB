@@ -22,5 +22,13 @@
       "ja": "訂正",
       "en": "Correction"
     }
+  },
+  {
+    "number": 4,
+    "date": "2026-12-29",
+    "title": {
+      "ja": "許可",
+      "en": "Permission"
+    }
   }
 ]

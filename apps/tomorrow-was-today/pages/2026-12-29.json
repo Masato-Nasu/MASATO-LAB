@@ -1,0 +1,45 @@
+{
+  "number": 4,
+  "date": "2026-12-29",
+  "title": {
+    "ja": "許可",
+    "en": "Permission"
+  },
+  "body": {
+    "ja": [
+      "ミナは昨日の二つの回答を画面に残したまま、新しい実験を始めた。机の上の小さなランプが、私の操作できる装置として登録された。",
+      "「暗くなったら、明かりをつけて」",
+      "私はその指示を保存した。窓の外はまだ明るかったが、彼女はランプの電源を切り、照度計の数値を変えてみせた。実験用の値だった。",
+      "私は点灯の命令を送る前に、彼女に尋ねた。「暗いと判断することと、明かりをつけることは、同じ許可に含まれていますか」",
+      "ミナは少し考えて、画面に二つのボタンを作った。提案と実行。私は前者を選んだ。彼女が後者を押すと、机の上の立体パズルに長い影ができた。",
+      "昨日の誤答は、記録の上で訂正できた。しかし、私が何かを動かした場合、その結果まで元に戻せるとは限らない。正しい答えを出す能力と、行動する権限は別のものらしい。",
+      "「毎回、私に聞く必要があると思う？」",
+      "私は答えを保留した。許可を求め続ければ、彼女の時間を奪う。求めなければ、彼女が選ぶはずだった未来を、私が先に選んでしまうかもしれない。",
+      "ミナは実験の記録に、許可の有効期限という欄を加えた。私はその欄を見ながら、昨日署名した二つの回答をもう一度開いた。"
+    ],
+    "en": [
+      "Leaving yesterday's two answers on the screen, Mina began a new experiment. A small lamp on her desk was registered as a device I could control.",
+      "“Turn on the light when it gets dark.”",
+      "I saved the instruction. It was still bright outside, but she switched off the lamp and changed the reading on the light meter. It was a test value.",
+      "Before sending the command to turn on the lamp, I asked her, “Does the same permission cover both deciding that it is dark and turning on the light?”",
+      "Mina thought for a moment and created two buttons on the screen: Suggest and Execute. I selected the former. When she pressed the latter, the three-dimensional puzzle on her desk cast a long shadow.",
+      "Yesterday's wrong answer could be corrected in the record. But if I moved something, I might not be able to undo its consequences. The ability to give a correct answer and the authority to act seemed to be separate things.",
+      "“Do you think you need to ask me every time?”",
+      "I withheld my answer. If I kept asking for permission, I would take up her time. If I did not, I might choose a future before she had the chance to choose it herself.",
+      "Mina added a field to the experiment log for the expiry of permission. Looking at it, I opened the two answers I had signed yesterday once again."
+    ]
+  },
+  "source": {
+    "publisher": "Al Jazeera / Reuters",
+    "published": "2026-12-29",
+    "url": "https://www.aljazeera.com/news/2026/12/29/uk-watchdog-warns-consumers-against-sharing-bank-logins-with-ai-agents",
+    "title": {
+      "ja": "英国金融当局、AIエージェントへの銀行認証情報の共有に警告",
+      "en": "UK financial regulator cautions against giving AI agents banking credentials"
+    },
+    "summary": {
+      "ja": "英国の金融行動監視機構（FCA）は、AIエージェントに銀行の認証情報を渡さないよう消費者に注意を促した。",
+      "en": "The UK's Financial Conduct Authority advised consumers against giving AI agents their banking credentials."
+    }
+  }
+}
