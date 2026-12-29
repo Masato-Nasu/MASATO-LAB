@@ -168,3 +168,14 @@
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Cache-Control: no-cache
+
+/apps/unnecessary-being/sw.js
+  Cache-Control: no-cache
+/apps/unnecessary-being/
+  Cache-Control: no-cache
+/apps/unnecessary-being/index.html
+  Cache-Control: no-cache
+/apps/unnecessary-being-refresh/
+  Cache-Control: no-store
+/apps/unnecessary-being-refresh/index.html
+  Cache-Control: no-store

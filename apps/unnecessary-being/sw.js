@@ -1,5 +1,5 @@
 const prefix = 'masato-unnecessary-being-';
-const cacheName = prefix + '9';
+const cacheName = prefix + '10';
 const root = new URL('./', self.location.href);
 const files = [
   "./",
@@ -507,27 +507,97 @@ const files = [
   "./art/000499.webp",
   "./art/000500.webp"
 ];
+// Keep immutable artwork separate from the versioned gallery document.
+// A large collection must never delay activation of a new catalogue.
+const artCacheName = prefix + 'artworks';
+const coreFiles = files.filter(path => !path.startsWith('./art/'));
+const artFiles = files.filter(path => path.startsWith('./art/'));
+const artPaths = new Set(artFiles.map(path => new URL(path, root).pathname));
+const legacyNames = async () => (await caches.keys()).filter(name =>
+  name.startsWith(prefix) && name !== cacheName && name !== artCacheName);
+
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(files)).then(() => self.skipWaiting()));
+  event.waitUntil((async () => {
+    const cache = await caches.open(cacheName);
+    await cache.addAll(coreFiles.map(path => new Request(new URL(path, root), {cache: 'reload'})));
+    await self.skipWaiting();
+  })());
 });
 self.addEventListener('activate', event => {
-  event.waitUntil((async () => {
-    for (const name of await caches.keys()) {
-      if (name.startsWith(prefix) && name !== cacheName) await caches.delete(name);
+  // Do not delete older artwork when an updated gallery becomes active.
+  // They can still be used offline while the new collection is filled.
+  event.waitUntil(self.clients.claim());
+});
+
+async function readPage(request) {
+  try {
+    // Always prefer the current online catalogue, including numbered links
+    // on the old origin that must reach its canonical redirect.
+    const response = await fetch(request, {cache: 'no-store'});
+    if (response.ok && !response.redirected) {
+      try { await (await caches.open(cacheName)).put(root.href, response.clone()); } catch {}
     }
-    await self.clients.claim();
-  })());
+    return response;
+  } catch {
+    const cached = await (await caches.open(cacheName)).match(root.href);
+    if (cached) return cached;
+    for (const name of await legacyNames()) {
+      const fallback = await (await caches.open(name)).match(root.href);
+      if (fallback) return fallback;
+    }
+    return Response.error();
+  }
+}
+
+async function readArtwork(request, older) {
+  const cache = await caches.open(artCacheName);
+  const own = await cache.match(request);
+  if (own) return own;
+  for (const name of older || await legacyNames()) {
+    const previous = await (await caches.open(name)).match(request);
+    if (previous) {
+      try { await cache.put(request, previous.clone()); } catch {}
+      return previous;
+    }
+  }
+  const response = await fetch(request);
+  if (response.ok && !response.redirected) {
+    try { await cache.put(request, response.clone()); } catch {}
+  }
+  return response;
+}
+
+let warming;
+async function warmArt() {
+  const older = await legacyNames();
+  const cache = await caches.open(artCacheName);
+  const saved = new Set((await cache.keys()).map(request => request.url));
+  const missing = artFiles.map(path => new URL(path, root).href).filter(url => !saved.has(url));
+  // Keep parallel requests bounded; failed images are retried on next visit.
+  for (let i = 0; i < missing.length; i += 8) {
+    await Promise.allSettled(missing.slice(i, i + 8).map(url => readArtwork(new Request(url), older)));
+  }
+  const completed = new Set((await cache.keys()).map(request => request.url));
+  if (artFiles.every(path => completed.has(new URL(path, root).href))) {
+    for (const name of older) await caches.delete(name);
+  }
+}
+self.addEventListener('message', event => {
+  if (event.data?.type !== 'UB_CACHE_ARTWORKS') return;
+  if (!warming) warming = warmArt().finally(() => { warming = undefined; });
+  event.waitUntil(warming);
 });
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== root.origin || !url.pathname.startsWith(root.pathname)) return;
   const isPage = event.request.mode === 'navigate' && (url.pathname === root.pathname || url.pathname === root.pathname + 'index.html');
-  const key = isPage ? root.href : event.request;
-  // A historical numbered artwork link must reach the server's canonical
-  // redirect even when the legacy PWA has an offline copy of the gallery.
-  if (isPage && root.origin === 'https://masato-lab.pages.dev' && url.searchParams.has('work')) {
-    event.respondWith(fetch(event.request).catch(async () => (await (await caches.open(cacheName)).match(key)) || Response.error()));
+  if (isPage) {
+    event.respondWith(readPage(event.request));
     return;
   }
-  event.respondWith(caches.open(cacheName).then(async cache => (await cache.match(key)) || fetch(event.request)));
+  if (artPaths.has(url.pathname)) {
+    event.respondWith(readArtwork(event.request));
+    return;
+  }
+  event.respondWith(caches.open(cacheName).then(async cache => (await cache.match(event.request)) || fetch(event.request)));
 });

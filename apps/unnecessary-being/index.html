@@ -7525,7 +7525,7 @@ function render(){
  $('.front').ariaHidden=String(flipped);$('.back').ariaHidden=String(!flipped);
  $('#hint').textContent=flipped?(en?'Tap to view artwork':'タップして作品に戻る'):(en?'Tap to turn over':'タップして裏返す');
  $('#lang').textContent=en?'EN / 日本語':'JP / EN';$('#lang').ariaLabel=en?'日本語に切り替え':'Switch to English';
- $('#browse').textContent=en?'Archive':'一覧';$('#dismiss').textContent=en?'Close':'閉じる';$('#archive-title').textContent=en?'Archive':'作品一覧';$('#save').textContent=en?'Save image':'画像を保存';$('#prev').ariaLabel=en?'Previous':'前の作品';$('#next').ariaLabel=en?'Next':'次の作品';$('#close').textContent=en?'Close':'閉じる';
+ $('#browse').textContent=en?'Archive':'一覧';$('#dismiss').textContent=en?'Close':'閉じる';$('#archive-title').textContent=(en?'Archive':'作品一覧')+' · '+works.length;$('#save').textContent=en?'Save image':'画像を保存';$('#prev').ariaLabel=en?'Previous':'前の作品';$('#next').ariaLabel=en?'Next':'次の作品';$('#close').textContent=en?'Close':'閉じる';
  $('dialog p').textContent=en?'One fictional work at a time. Turn the card over, read the record, then look again.':'毎日一つ、無用なものが世界に増えていく。カードを返し、記録を読み、もう一度作品を見る。';
 }
 function move(d){pos=(pos+d+deck.length)%deck.length;flipped=false;render()}
@@ -7541,5 +7541,15 @@ $('#lang').onclick=()=>{en=!en;try{localStorage.ubLanguage=en?'en':'ja'}catch{}r
  button.onclick=()=>{pos=deck.indexOf(i);flipped=false;$('#archive').close();render()};grid.append(button);
  });$('#archive').showModal()
 };$('#save').onclick=()=>{const link=document.createElement('a');link.href=works[deck[pos]].image;link.download='UNNECESSARY-BEING-'+String(deck[pos]+1).padStart(6,'0')+'.webp';link.click()};$('#about').onclick=()=>$('dialog').showModal();$('#close').onclick=()=>$('dialog').close();render();
-if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(console.error);
+if('serviceWorker' in navigator) {
+ const warm=()=>navigator.serviceWorker.ready.then(reg=>reg.active?.postMessage({type:'UB_CACHE_ARTWORKS'})).catch(console.error);
+ let previousController=navigator.serviceWorker.controller;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  if(previousController && previousController!==navigator.serviceWorker.controller){location.reload();return}
+  previousController=navigator.serviceWorker.controller;
+  warm();
+ });
+ navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{reg.update().catch(()=>{});warm()}).catch(console.error);
+ window.addEventListener('online',warm);
+}
 </script></html>

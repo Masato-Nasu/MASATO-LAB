@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UNNECESSARY BEING · 最新版への更新</title>
+<style>body{font:16px system-ui,sans-serif;background:#f6f6f3;color:#292929;max-width:520px;padding:32px;margin:12vh auto}a{color:inherit}</style>
+<h1>UNNECESSARY BEING</h1>
+<p id="status" role="status">最新版への更新中です。</p>
+<p><a id="open" href="/apps/unnecessary-being/?work=000500">500番目の作品を開く</a></p>
+<script>
+(async()=>{
+ const target=new URL('/apps/unnecessary-being/?work=000500&refresh=10',location.origin);
+ document.getElementById('open').href=target.href;
+ try{
+  if('serviceWorker' in navigator){
+   const scope=new URL('/apps/unnecessary-being/',location.origin).href;
+   // Unregister only this application; its existing cache and settings are retained.
+   const registrations=await navigator.serviceWorker.getRegistrations();
+   await Promise.all(registrations.filter(reg=>reg.scope===scope).map(reg=>reg.unregister()));
+  }
+  location.replace(target.href);
+ }catch{
+  document.getElementById('status').textContent='更新できなかった場合は、下のリンクから開いてください。';
+ }
+})();
+</script></html>
