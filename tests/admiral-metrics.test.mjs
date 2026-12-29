@@ -86,3 +86,13 @@ test('SANA LENS is a listed product, tracks launches and reports the same id',as
  assert.match(read('admiral-industries/assets/news.js'),/products\/sana-lens\//);
  assert.match(read('admiral-industries/assets/site.js'),/'sana-lens':50/);
 });
+
+test('the management page states the same product count as the product list',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const read=path=>readFileSync(new URL('../admiral-industries/'+path,import.meta.url),'utf8');
+ const count=(read('index.html').match(/class="product-card"[^>]*data-product="/g)||[]).length;
+ const page=read('leadership/index.html');
+ assert.equal(Number(page.match(/<strong>(\d+)<\/strong><span><span class="ja">公開製品/)[1]),count);
+ const stated=[...page.matchAll(/(\d+)製品/g)].map(m=>Number(m[1]));
+ assert.ok(stated.length>=3);assert.ok(stated.every(n=>n===count));
+});
