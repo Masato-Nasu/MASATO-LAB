@@ -72,3 +72,17 @@ test('B-SIDE is a listed product, tracks launches and reports the same id',async
  assert.match(read('admiral-industries/assets/news.js'),/products\/b-side\//);
  assert.match(read('admiral-industries/assets/site.js'),/'b-side':50/);
 });
+
+test('SANA LENS is a listed product, tracks launches and reports the same id',async()=>{
+ const {call,data}=fixture();
+ assert.equal((await (await call('{"id":"sana-lens"}')).json()).counted,true);
+ const {onRequestGet}=await import('../functions/api/admiral/stats.js');
+ const result=await (await onRequestGet({env:{ADMIRAL_METRICS:{get:async key=>data.get(key)}}})).json();
+ assert.equal(result.counts['sana-lens'],1);
+ const {readFileSync}=await import('node:fs');
+ const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+ assert.match(read('admiral-industries/index.html'),/href="products\/sana-lens\/" data-product="sana-lens"/);
+ assert.match(read('admiral-industries/products/sana-lens/index.html'),/data-launch="sana-lens" href="\/apps\/sana-language\/lens\/"/);
+ assert.match(read('admiral-industries/assets/news.js'),/products\/sana-lens\//);
+ assert.match(read('admiral-industries/assets/site.js'),/'sana-lens':50/);
+});
