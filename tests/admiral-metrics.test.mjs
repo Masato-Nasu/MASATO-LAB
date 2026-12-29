@@ -58,3 +58,17 @@ test('SANA VISION is a listed product, tracks launches and reports the same id',
  assert.ok(existsSync(new URL('../apps/sana-vision/card.svg',import.meta.url)));
  assert.match(read('admiral-industries/assets/site.js'),/'sana-vision':50/);
 });
+
+test('B-SIDE is a listed product, tracks launches and reports the same id',async()=>{
+ const {call,data}=fixture();
+ assert.equal((await (await call('{"id":"b-side"}')).json()).counted,true);
+ const {onRequestGet}=await import('../functions/api/admiral/stats.js');
+ const result=await (await onRequestGet({env:{ADMIRAL_METRICS:{get:async key=>data.get(key)}}})).json();
+ assert.equal(result.counts['b-side'],1);
+ const {readFileSync}=await import('node:fs');
+ const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+ assert.match(read('admiral-industries/index.html'),/href="products\/b-side\/" data-product="b-side"/);
+ assert.match(read('admiral-industries/products/b-side/index.html'),/data-launch="b-side" href="\/apps\/b-side\/"/);
+ assert.match(read('admiral-industries/assets/news.js'),/products\/b-side\//);
+ assert.match(read('admiral-industries/assets/site.js'),/'b-side':50/);
+});
