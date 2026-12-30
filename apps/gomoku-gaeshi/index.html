@@ -2,16 +2,18 @@
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#e4572e"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>五目返し | MASATO LAB</title>
-<meta name="description" content="五目並べに、挟むと裏返るルールを加えた二人用のゲーム。盤は上下左右がつながり、指でずらすと同じ盤面がどこまでも続く。">
-<meta property="og:title" content="五目返し"><meta property="og:description" content="五目並べに、挟むと裏返るルールを加えた二人用のゲーム。盤は上下左右がつながり、指でずらすと同じ盤面がどこまでも続く。"><meta property="og:type" content="website"><meta property="og:url" content="https://masato-lab.com/apps/gomoku-gaeshi/"><meta property="og:image" content="https://masato-lab.com/apps/gomoku-gaeshi/card.jpg"><meta name="twitter:card" content="summary_large_image">
-<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css?v=1"></head>
+<meta name="description" content="五目並べに、挟むと裏返るルールを加えたゲーム。二人でも、コンピュータとでも遊べる。盤は上下左右がつながり、指でずらすと同じ盤面がどこまでも続く。">
+<meta property="og:title" content="五目返し"><meta property="og:description" content="五目並べに、挟むと裏返るルールを加えたゲーム。二人でも、コンピュータとでも遊べる。盤は上下左右がつながり、指でずらすと同じ盤面がどこまでも続く。"><meta property="og:type" content="website"><meta property="og:url" content="https://masato-lab.com/apps/gomoku-gaeshi/"><meta property="og:image" content="https://masato-lab.com/apps/gomoku-gaeshi/card.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css?v=2"></head>
 <body>
 <main>
 <div class="br"><h1>五目返し</h1><a href="/tools-other">MASATO LAB</a></div>
 <header><span id="tn" class="k"></span><p id="st" aria-live="polite">黒の番</p><p id="ln"><span id="l1">黒 0本</span><span id="l2">白 0本</span></p></header>
 <div id="vw"><div id="bd"></div></div>
-<p class="hn">盤は指でずらせる。上下左右がつながっていて、端はない。</p>
 <div class="act"><button id="un">一手戻す</button><button id="nw">最初から</button></div>
+<div class="op"><div class="sg" role="group" aria-label="相手"><button id="o0">ふたり</button><button id="o1">よわい</button><button id="o2">ふつう</button><button id="o3">つよい</button></div>
+<div id="co" class="sg" role="group" aria-label="あなたの色" hidden><button id="c1">黒（先手）で打つ</button><button id="c2">白（後手）で打つ</button></div></div>
+<p class="hn">盤は指でずらせる。上下左右がつながっていて、端はない。</p>
 <section><h2>ルール</h2>
 <p>黒から交互に、空いている交点へ置く。</p>
 <p>縦・横・斜めに挟んだ石は、自分の色になる。</p>
@@ -19,9 +21,10 @@
 <div class="ex" role="img" aria-label="黒、白、白、白、空き"><b class="k"></b><b class="w"></b><b class="w"></b><b class="w"></b><b class="e"></b></div>
 <p>この形で黒が点線に置くと、白三つが裏返って黒の列が一本できる。盤が埋まったら、本数の多い側の勝ち。</p>
 </section>
-<section><h2>この端末での記録</h2>
-<div class="sc"><div><strong id="s1">0</strong>黒（先手）の勝ち</div><div><strong id="s2">0</strong>白（後手）の勝ち</div><div><strong id="s0">0</strong>引き分け</div></div>
+<section><h2>この端末での記録（<span id="rn">ふたり</span>）</h2>
+<div class="sc"><div><strong id="s1">0</strong><span id="n1">黒（先手）の勝ち</span></div><div><strong id="s2">0</strong><span id="n2">白（後手）の勝ち</span></div><div><strong id="s0">0</strong>引き分け</div></div>
 <button id="rs">記録を消す</button></section>
 </main>
-<script src="./game.js?v=1"></script>
+<script src="./ai.js?v=2"></script>
+<script src="./game.js?v=2"></script>
 </body></html>

@@ -46,3 +46,8 @@ section p{margin:0 0 8px}
 .sc{display:grid;grid-template-columns:repeat(3,1fr);margin-top:6px}
 .sc strong{display:block;font-size:36px;line-height:1.1}
 #rs{border:0;background:none;padding:12px 0;min-height:44px;text-decoration:underline;cursor:pointer}
+.op{margin-top:14px;display:grid;gap:10px}
+.sg{display:flex;border:2px solid var(--ink);border-radius:24px;overflow:hidden}
+.sg[hidden]{display:none}
+.sg button{flex:1;border:0;background:none;min-height:44px;padding:0 4px;font-size:15px;font-weight:700;white-space:nowrap;cursor:pointer}
+.sg button[aria-pressed=true]{background:var(--ink);color:#fff}
