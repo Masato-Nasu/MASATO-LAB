@@ -28,14 +28,14 @@ export function carMaterials(color,night=false){
   // 側面の吸気口: 彫り込みの突き当たりの壁が口。縁の丸みは白く残し、手前の床は奥へ向かって陰る
   float zw=.930+(y-.54)*.21,ri=min(.966+(y-.54)*.13,.989),inside=step(.55,ax)*lt(ax,ri+.004)*step(y,.815)*step(.46,y),iny=smoothstep(.50,.54,y)*(1.-smoothstep(.765,.80,y)),intake=inside*smoothstep(zw-.03,zw+.012,z)*lt(z,1.12)*max(iny,smoothstep(zw,zw+.02,z)),ao=inside*iny*lt(z,1.12)*(.38*smoothstep(zw-.40,zw,z)+.55*pow(smoothstep(zw-.12,zw,z),1.5));
   // 扉の合わせ目
-  float seam=max(ln(z+.80-.06*(y-.6)-1.4*pow(max(y-.8,0.),2.),.0035)*bx(y,.24,.99),max(ln(z-.93-.12*(y-.95),.0035)*bx(y,.8,1.12),ln(z-.84,.0035)*bx(y,.22,.5)))*step(.6,ax);
+  float seam=max(ln(z+.80-.06*(y-.6)-1.4*pow(max(y-.8,0.),2.),.0035)*bx(y,.24,.99),max(ln(z-.862-.02*(y-.95),.0035)*bx(y,.8,1.17),ln(z-.84,.0035)*bx(y,.22,.5)))*step(.6,ax);
   float groove=smoothstep(.572,.594,y)*lt(y,.702)*lt(z,-1.97)*lt(ax,.921)*(1.-f);
   diffuseColor.rgb*=(1.-.42*groove)*(1.-min(.93,ao))*(1.-.72*seam);
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.012),max(plate,intake));
   vec3 fc=mix(vec3(1.),vec3(1.,.42,.005),fa),rcol=mix(vec3(1.,.006,.004),vec3(1.,.42,.005),ra);
   diffuseColor.rgb=mix(diffuseColor.rgb,fc,f);diffuseColor.rgb=mix(diffuseColor.rgb,rcol*.8,r);gloss=max(f,r)*.6;
   glow=f*fc*mix(mix(.55,.22,fa),mix(3.4,.8,fa),uNight)+r*rcol*(mix(.3,.75,uNight)+uBrake*4.2*(1.-ra));
- `,'',`if(f>.5)normal=normalize(normalMatrix*vec3(vL.x*.12,.35,-.93));if(r>.5)normal=normalize(normalMatrix*vec3(sign(vL.x)*smoothstep(.8,1.1,ax),.12,1.15-smoothstep(.8,1.1,ax)*.7));`,'body-v8');
+ `,'',`if(f>.5)normal=normalize(normalMatrix*vec3(vL.x*.12,.35,-.93));if(r>.5)normal=normalize(normalMatrix*vec3(sign(vL.x)*smoothstep(.8,1.1,ax),.12,1.15-smoothstep(.8,1.1,ax)*.7));`,'body-v9');
  const canopy=mask(new T.MeshPhysicalMaterial(paint(color)),u,`
   float hw=.80-.44*(y-1.);
   // 前窓: 両わきはAピラー。根元が太く、屋根へ向かって細くなる
@@ -43,12 +43,12 @@ export function carMaterials(color,night=false){
   // 後窓: 屋根の折れ目からエンジンフードの際まで、左右も面の端近くまで。上の辺は屋根の丸みに沿わせず、後ろから見て真っすぐにする
   float rb=1.197-.055*ax*ax,rt=1.405-.066*ax*ax,rx=.645+.53*(1.37-y)-.03;vec3 rq=vec3((rt-y)*1.6,y-rb-.012,rx-ax);float rr=.022,ra=min(rq.x,rq.y*1.6),rd=min(max(ra,rr),max(rq.z,rr))-length(max(vec2(rr-ra,rr-rq.z),0.));rd=min(min(ra,rq.z),rd);
   float rw=step(.78,z)*(1.-lt(rd,0.));
-  // 横窓: 屋根から折れた内側の面だけ。前の角は扉の合わせ目に揃える
-  float sg=smoothstep(-1.,1.,(abs(vN0.x)-.80)/(fwidth(vN0.x)+.012))*lt(z,.80+.22*(1.34-y))*(1.-lt(z,-.722+.86*(y-.985)))*lt(y,1.408-.22*(z-.17)*(z-.17))*step(.4,ax);
+  // 横窓: 屋根から折れた内側の面だけ。前後の角は扉の合わせ目に、上端は後窓の上端に揃える
+  float sg=smoothstep(-1.,1.,(abs(vN0.x)-.80)/(fwidth(vN0.x)+.012))*lt(z,.818+.22*(1.34-y))*(1.-lt(z,-.722+.86*(y-.985)))*lt(y,1.396-.072*(z-.22)*(z-.22))*step(.4,ax);
   float g=clamp(max(max(ws,rw),sg),0.,1.);
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.013,.014,.016),g);gloss=g;
  `,'',`{vec3 gn=vec3(0.);gn+=ws*normalize(vec3(vL.x*.6,.80,-.60));gn+=rw*normalize(vec3(vL.x*.5,.84,.54));gn+=sg*normalize(vec3(sign(vL.x)*.93,.34,(z-.1)*.16));if(g>.5)normal=normalize(normalMatrix*gn);} // ガラスは滑らかな面として映す
-`,'canopy-v11');
+`,'canopy-v12');
  const tyre=mask(new T.MeshStandardMaterial({color:0x343435,roughness:.82,envMapIntensity:.6,side:T.DoubleSide}),u,`
   vec2 wc=vec2(y-.405,z-(z>0.?1.5:-1.36));float wr=length(wc),disc=step(.80,ax)*lt(wr,.318);
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.105,.106,.11),disc);diffuseColor.rgb*=1.-.6*disc*max(ln(wr-.312,.006),max(ln(wr-.205,.004),ln(wr-.062,.004)));
