@@ -12,7 +12,7 @@ const LOADED=0;        // 拾った時に薬室へ弾が入っている確率。
 const BORE=9.5; // 銃身の中心の高さ
 const PEEK={yaw:0,pitch:107*rad,tilt:-33*rad,zoom:.27}; // のぞく時の角度
 
-let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true})}catch{$('hint').textContent=L('この端末では3Dを表示できません','3D is not available in this browser');return}
+let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true})}catch{$('hint').textContent=L('この端末では3Dを表示できません','3D is not available in this browser');$('hint').classList.add('on');return}
 R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
 const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,1,40,4000);
