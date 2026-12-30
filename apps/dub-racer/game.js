@@ -1,10 +1,10 @@
 import * as T from './three.module.min.js';
 import {DubAudio} from './audio.js?v=6';
 import {COURSES,selectedCourse} from './courses.js?v=6';
-import {newTilt,screenRoll,pushTilt,centerTilt,readTilt} from './tilt-sensor.js?v=13';
+import {newTilt,screenRoll,pushTilt,centerTilt,readTilt} from './tilt-sensor.js?v=17';
 import {buildScenery} from './course-scenery.js?v=16';
 import {newDrift,advanceDrift,gridPosition,advanceRival,finishMotion,footprint,resolveTraffic,advanceHandling,countdownAt,newSteering,shapeSteering,advanceSteering,newPedal,recordPedal,consumePedal} from './race-physics.js?v=14';
-import {carMaterials} from './car-materials.js?v=16';
+import {carMaterials} from './car-materials.js?v=17';
 import {createFx,leafMaterial,canopyGeometry,frondGeometry,fernGeometry,rockGeometry,rockMaterial,facadeMaterial,signGlow} from './fx.js?v=16';
 import {surfaceTexture,shadowTexture,smokeTexture,facadeTexture,makeMountain,useTextureAtlas} from './visuals.js?v=16';
 const $=id=>document.getElementById(id), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t, wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)), PI=Math.PI;
@@ -81,7 +81,15 @@ function updateSmoke(dt){smokeClock+=dt;if(player&&drift>.17&&speed>12&&smokeClo
 async function getCarGeometry(file){const r=await fetch(file);if(!r.ok)throw Error('車体データ取得失敗');const b=await r.arrayBuffer(),v=new DataView(b),nv=v.getUint32(0,true),nf=v.getUint32(4,true);if(nv<1||nf<1||b.byteLength!==8+nv*6+nf*6)throw Error('車体データが不正');let xyz=new Float32Array(nv*3),ix=new Uint16Array(nf*3);for(let i=0;i<xyz.length;i++)xyz[i]=v.getInt16(8+i*2,true)/1000;for(let i=0;i<ix.length;i++)ix[i]=v.getUint16(8+nv*6+i*2,true);// Classify connected parts of this CAD export: body, canopy, wheels and metallic detail.
 const parents=Array.from({length:nv},(_,i)=>i);function root(i){while(i!==parents[i]){parents[i]=parents[parents[i]];i=parents[i]}return i}for(let i=0;i<ix.length;i+=3){let a=root(ix[i]);parents[root(ix[i+1])]=a;parents[root(ix[i+2])]=a}const comp=new Map();for(let i=0;i<nv;i++){let key=root(i),o=comp.get(key)||{min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity]};for(let j=0;j<3;j++){o.min[j]=Math.min(o.min[j],xyz[i*3+j]);o.max[j]=Math.max(o.max[j],xyz[i*3+j])}comp.set(key,o)}
 let bins=[[],[],[],[],[]];for(let i=0;i<ix.length;i+=3){let o=comp.get(root(ix[i])),mi=o.min,ma=o.max,kind=0;if(mi[1]>.8&&ma[1]>1.45&&ma[0]-mi[0]>1.1)kind=1;else if(mi[1]>1.06&&ma[1]<1.3&&ma[0]-mi[0]<.42)kind=4;else if(mi[1]<.05&&ma[1]<.9&&ma[2]-mi[2]<1.1){kind=2;const p=[0,0,0];for(let k=0;k<3;k++)for(let j=0;j<3;j++)p[j]+=xyz[ix[i+k]*3+j]/3;const rad=Math.hypot(p[1]-(mi[1]+ma[1])/2,p[2]-(mi[2]+ma[2])/2);if(rad<.22&&Math.abs(p[0])>Math.max(Math.abs(mi[0]),Math.abs(ma[0]))-.08)kind=3}else if(ma[2]<-1.5&&ma[0]-mi[0]<.2)kind=3;bins[kind].push(ix[i],ix[i+1],ix[i+2])}
-const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.BufferAttribute(xyz,3));geometry.setIndex(new T.BufferAttribute(new Uint16Array(bins.flat()),1));let offset=0;for(let [i,b] of bins.entries()){geometry.addGroup(offset,b.length,i);offset+=b.length}geometry.rotateY(Math.PI);geometry.computeVertexNormals();return geometry}
+const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.BufferAttribute(xyz,3));geometry.setIndex(new T.BufferAttribute(new Uint16Array(bins.flat()),1));let offset=0;for(let [i,b] of bins.entries()){geometry.addGroup(offset,b.length,i);offset+=b.length}geometry.rotateY(Math.PI);return creased(geometry)}
+// 折れ目では面を分けて法線を作る。全部をならすと、窓や吸気口のふちがギザギザに光る
+function creased(g,limit=Math.cos(32*PI/180)){const p=g.attributes.position.array,ix=g.index.array,nf=ix.length/3,nv=p.length/3,fn=new Float32Array(nf*3),w=new Float32Array(nf*3),head=new Int32Array(nv).fill(-1),next=new Int32Array(nf*3);
+ for(let f=0;f<nf;f++){const v=[0,1,2].map(k=>{const i=ix[f*3+k]*3;return new T.Vector3(p[i],p[i+1],p[i+2])}),n=v[1].clone().sub(v[0]).cross(v[2].clone().sub(v[0]));n.normalize();fn.set([n.x,n.y,n.z],f*3);
+  for(let k=0;k<3;k++){const c=f*3+k,a=v[(k+1)%3].clone().sub(v[k]),b=v[(k+2)%3].clone().sub(v[k]);w[c]=a.lengthSq()&&b.lengthSq()?a.angleTo(b):0;next[c]=head[ix[c]];head[ix[c]]=c}}
+ const P=[],Nn=[],out=new Uint32Array(ix.length),made=new Map();
+ for(let c=0;c<ix.length;c++){const f=c/3|0,i=ix[c];let x=0,y=0,z=0;for(let q=head[i];q>=0;q=next[q]){const h=(q/3|0)*3;if(fn[f*3]*fn[h]+fn[f*3+1]*fn[h+1]+fn[f*3+2]*fn[h+2]<limit)continue;x+=fn[h]*w[q];y+=fn[h+1]*w[q];z+=fn[h+2]*w[q]}
+  const l=Math.hypot(x,y,z)||1;x/=l;y/=l;z/=l;const key=i+'|'+Math.round(x*200)+'|'+Math.round(y*200)+'|'+Math.round(z*200);let o=made.get(key);if(o===undefined){o=P.length/3;made.set(key,o);P.push(p[i*3],p[i*3+1],p[i*3+2]);Nn.push(x,y,z)}out[c]=o}
+ g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(Nn,3));g.setIndex(new T.BufferAttribute(out,1));return g}
 async function loadCar(){const [low,high]=await Promise.all([getCarGeometry('./mazz.bin'),getCarGeometry('./mazz-hd.bin').catch(()=>null)]);carGeo=low;player=makeCar(paint[0],high||low);for(let i=0;i<5;i++)rivals.push({mesh:makeCar(paint[i+1]),...gridPosition(i),index:i,baseLane:gridPosition(i).lane});place(player,0,0,0);for(let r of rivals)place(r.mesh,r.s,r.lane,0);await photos;await new Promise(r=>setTimeout(r,60));probe();$('start').disabled=false;$('start').textContent='START RACE'}
 // 車体に周りの景色を映す
 function probe(){try{const env=fx.probe(pos(courseKey==='tokyo'?length*.06:length*.03,0,3.2));for(const g of [player,...rivals.map(r=>r.mesh)])for(const m of g.userData.body.material){m.envMap=env;m.envMapIntensity*=courseKey==='tokyo'?1.35:1;m.needsUpdate=true}}catch{}}
@@ -213,13 +221,15 @@ function physics(dt,i){const previousS=s;elapsed+=dt;const a=frame(s),ahead=fram
  const lapIndex=Math.min(3,Math.floor(s/length));if(lapIndex>lastLapIndex){const line=lapIndex*length,fraction=clamp((line-previousS)/Math.max(.001,s-previousS),0,1),crossing=elapsed-dt+dt*fraction;lapTimes.push(crossing-lastLapTime);lastLapTime=crossing;lastLapIndex=lapIndex;if(lapIndex===3){elapsed=crossing;finishRace()}}
 }
 const format=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+(t%60).toFixed(1).padStart(4,'0');const rank=()=>1+rivals.filter(r=>r.s>s).length;
-const look=new T.Vector3();let wasReady=true;
+const look=new T.Vector3();let wasReady=true,camLane=0,camSlack=0,camS=0,camEase=0;
+// 車との距離を、コマの間隔に左右されない式で決める。接触で車の位置が飛んだ分だけ、ゆっくり吸収する
 function camera(dt){
- const target=pos(s+9,lateral*.67,1.1),p=camMode?pos(s,lateral,1.25):pos(s-9.5,lateral*.88,3.8+speed*.009);
+ const jump=s-camS-speed*dt;camS=s;camSlack=Math.abs(jump)<4&&state==='running'?clamp(camSlack-(Math.abs(jump)>.12?jump:0),-3,3)*Math.exp(-dt*4):0;camLane=lerp(camLane,lateral,1-Math.exp(-dt*7));camEase=state==='running'||state==='finishing'?Math.min(1,camEase+dt/1.2):0;
+ const target=pos(s+9,camLane*.67,1.1),p=camMode?pos(s,lateral,1.25):pos(s-9.5-speed*.1+camSlack,camLane*.88,3.8+speed*.009);
  if(state==='ready'){ // タイトル: MAZZのまわりをゆっくり回る。車は画面の右寄りに置く
   const t=clock/1000*.13+.5,a=PI+Math.sin(t)*1.15-.55,q=frame(0),c=pos(0,0,.72),wide=innerWidth>innerHeight*1.25,o=wide?2.05:0;p.copy(c).addScaledVector(q.f,-Math.cos(a)*6.3).addScaledVector(q.r,Math.sin(a)*6.3);p.y+=.55+.35*Math.sin(t*.7);const v=c.clone().sub(p).setY(0).normalize();target.copy(c).addScaledVector(v,.6);target.x+=v.z*o;target.z-=v.x*o;look.copy(target);cam.position.copy(p)}
  else if(wasReady){cam.position.copy(pos(s-15,-1.5,6));look.copy(target)} // 後ろ上から、いつもの位置へ寄る
- else cam.position.lerp(p,1-Math.exp(-dt*(state==='countdown'?2.6:10)));look.lerp(target,1-Math.exp(-dt*(state==='countdown'?3.2:60)));for(const r of rivals)r.mesh.visible=state!=='ready'; // タイトルはMAZZだけを見せる
+ else if(camEase<1)cam.position.lerp(p,Math.max(camEase*camEase,1-Math.exp(-dt*(state==='countdown'?2.6:10))));else cam.position.copy(p);if(state==='countdown')look.lerp(target,1-Math.exp(-dt*3.2));else if(state!=='ready')look.copy(target);for(const r of rivals)r.mesh.visible=state!=='ready'; // タイトルはMAZZだけを見せる
  cam.up.set(0,1,0);cam.lookAt(look);wasReady=state==='ready';if(player)player.visible=!camMode||state==='ready'
 }
 const mapMinX=Math.min(...P.map(p=>p.x)),mapMaxX=Math.max(...P.map(p=>p.x)),mapMinZ=Math.min(...P.map(p=>p.z)),mapMaxZ=Math.max(...P.map(p=>p.z)),mapScale=Math.min(136/(mapMaxX-mapMinX),96/(mapMaxZ-mapMinZ));
@@ -227,8 +237,8 @@ function map(){const c=$('map'),g=c.getContext('2d');g.clearRect(0,0,160,120);co
 let bodyRoll=0,bodyPitch=0,lastSpeed=0;
 function paintFrame(dt){ // 見た目だけ: 車体の傾き、タイヤ跡、火花。走りの計算には戻さない
  const q=frame(s),p=pos(s,lateral,0),run=state==='running'||state==='finishing',acc=dt>0&&run?(speed-lastSpeed)/dt:0;lastSpeed=speed;
- bodyRoll=lerp(bodyRoll,run?clamp(yawRate*speed*.0016+velocity*.006,-.075,.075):0,1-Math.exp(-dt*7));bodyPitch=lerp(bodyPitch,run?clamp(acc*.0011,-.035,.022):0,1-Math.exp(-dt*6));
- if(player){const b=player.userData.body;b.rotation.set(bodyPitch,0,bodyRoll);b.position.y=run?Math.sin(clock*.06)*.004*speed/84:0;
+ bodyRoll=lerp(bodyRoll,run?clamp(velocity*.005,-.026,.026):0,1-Math.exp(-dt*4));bodyPitch=lerp(bodyPitch,run?clamp(acc*.0005,-.012,.009):0,1-Math.exp(-dt*3));
+ if(player){const b=player.userData.body;b.rotation.set(bodyPitch,0,bodyRoll);b.position.y=0;
   if(run&&drift>.17&&speed>12){player.updateMatrixWorld(true);fx.skid([-1,1].map(k=>player.localToWorld(new T.Vector3(k*.82,.012,1.35))),q.r,.32+drift*.3)}else fx.skid(null);
   if(run&&wallContact&&speed>8){const k=lateral>0?1:-1;fx.sparks(p.clone().addScaledVector(q.r,k*1.05).add(new T.Vector3(0,.5,0)),q.f.clone().multiplyScalar(speed*.75),4)}}
  if(night)for(const g of [player,...rivals.map(r=>r.mesh)])if(g){const v=new T.Vector3(0,0,-1).applyQuaternion(g.quaternion),k=v.dot(cam.position.clone().sub(g.position).normalize());for(const q of g.userData.front||[]){q.visible=k>.12;q.material.opacity=clamp((k-.12)*2.5,0,1)}} // 前照灯は、前から見たときだけまぶしい
