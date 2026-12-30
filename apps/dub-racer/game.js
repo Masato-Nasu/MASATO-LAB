@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js';
-import {DubAudio} from './audio.js?v=23';
-import {COURSES,selectedCourse} from './courses.js?v=23';
+import {DubAudio} from './audio.js?v=24';
+import {COURSES,selectedCourse} from './courses.js?v=24';
 import {newTilt,screenRoll,pushTilt,centerTilt,readTilt} from './tilt-sensor.js?v=17';
 import {buildScenery} from './course-scenery.js?v=16';
 import {newDrift,advanceDrift,gridPosition,advanceRival,finishMotion,footprint,resolveTraffic,advanceHandling,countdownAt,newSteering,shapeSteering,advanceSteering,newPedal,recordPedal,consumePedal} from './race-physics.js?v=14';

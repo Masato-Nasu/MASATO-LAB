@@ -1,6 +1,6 @@
 // Original dub-jungle soundtracks; seamless-buffer loop and a controlled race-end fade.
 export class DubAudio {
- constructor(track='coastal-massive.mp3'){this.enabled=true;this.running=false;this.songData=fetch(new URL('./'+track,import.meta.url)).then(r=>{if(!r.ok)throw Error('Soundtrack unavailable');return r.arrayBuffer()}).catch(()=>fetch(new URL('./coastal-massive.mp3?v=23',import.meta.url)).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null))}
+ constructor(track='coastal-massive.mp3'){this.enabled=true;this.running=false;this.songData=fetch(new URL('./'+track,import.meta.url)).then(r=>{if(!r.ok)throw Error('Soundtrack unavailable');return r.arrayBuffer()}).catch(()=>fetch(new URL('./coastal-massive.mp3?v=24',import.meta.url)).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null))}
  seamless(c,b){
   if(!b)return null;
   // The track is cut close to 32 bars. A short equal-power overlap avoids a hard click without dropping a beat.
