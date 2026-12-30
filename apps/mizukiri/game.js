@@ -179,7 +179,7 @@ async function initGL(){
  l=gl.getAttribLocation(Q,'a');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,4,gl.FLOAT,false,20,0);
  l=gl.getAttribLocation(Q,'k');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,1,gl.FLOAT,false,20,16);
  const an=gl.getExtension('EXT_texture_filter_anisotropic');
- await Promise.all(['bank','peb','pebn','wn'].map(async(n,i)=>{const im=new Image;im.src=`./${n}.jpg?v=4`;await im.decode();
+ await Promise.all(['bank','peb','pebn','wn'].map(async(n,i)=>{const im=new Image;im.src=`./${n}.jpg?v=5`;await im.decode();
   gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
   if(i==0)gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
@@ -306,7 +306,7 @@ function showCount(n){$('n').replaceChildren(...(n===''?[]:[String(n),el('small'
 function best(){$('best').textContent=store.best2?`最高 ${store.best2}回`:''}
 // Xへの投稿。公開サイトで開いている時だけ、そのURLを添える
 const TAG='バーチャ水切り';
-let card=null,txt='';
+let card=null,txt='',shared=0;
 function share(n,z){$('post').hidden=true;card=null;if(n<1)return;const me=S;
  const site=/(^|\.)masato-lab\.(com|pages\.dev)$/.test(location.hostname)?location.origin+location.pathname:'';
  txt=`${n}回、${z.toFixed(1)}m。\nスマホを石にして投げた。\n#${TAG}`+(site?'\n'+site:'');
@@ -321,9 +321,12 @@ function share(n,z){$('post').hidden=true;card=null;if(n<1)return;const me=S;
  // 画像ができてからボタンを出す。先に次の一投が始まっていたら捨てる
  pic.toBlob(b=>{if(!b||mode==='fly'&&S!==me)return;card=new File([b],`virtua-mizukiri-${n}.jpg`,{type:'image/jpeg'});$('post').hidden=false},'image/jpeg',.92)}
 $('post').onclick=async()=>{
- mode='view';const d=card&&{files:[card],text:txt};
- if(d&&navigator.canShare?.(d)){try{await navigator.share(d);ready();return}catch(e){if(e.name==='AbortError'){ready();return}}}
+ mode='view';shared=performance.now();const d=card&&{files:[card],text:txt};
+ if(d&&navigator.canShare?.(d)){try{await navigator.share(d);if(mode==='view')ready();return}catch(e){if(e.name==='AbortError'){if(mode==='view')ready();return}}}
  if(card){URL.revokeObjectURL($('shot').src);$('shot').src=URL.createObjectURL(card)}$('x').href='https://x.com/intent/post?'+new URLSearchParams({text:txt});$('view').hidden=false};
+// 共有が終わったと知らせてこない端末でも、画面に戻れば次を投げられるようにする
+const back=()=>{if(mode==='view'&&$('view').hidden&&!document.hidden&&performance.now()-shared>700)ready()};
+addEventListener('focus',back);document.addEventListener('visibilitychange',back);cv.addEventListener('pointerdown',back);
 $('close').onclick=()=>{$('view').hidden=true;ready()};
 // 警告は危ない強さの時だけ。その時も、次に直す所は必ず添える
 function advice(m){return(m.w>38||m.v>7.5?'振りが強すぎます。半分の力で同じだけ跳ねます。':'')+next(m)}
@@ -349,35 +352,40 @@ const setHand=h=>{hand=store.hand=h;save();hands()};
 $('hr').onclick=()=>setHand(1);$('hl').onclick=()=>setHand(-1);$('swap').onclick=()=>setHand(-hand);
 
 /* ───────── 5. センサー: 遠心力が最大の瞬間を捉える ───────── */
-let sensor=false,sw=null,hist=[],per=16.7,clock=0,prevG=null,err=[0,0],axis=0,prevT=0;
+let sensor=false,sw=null,hist=[],per=16.7,clock=0,G2=null,lastW=null,err=[0,0],axis=0,prevT=0;
 const iOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],len=a=>Math.hypot(...a);
+// vを軸wのまわりに正確に回す（1コマで大きく回っても誤差が出ない）
+function turnBy(v,w,dt){const n=len(w),t=n*dt;if(n<1e-6)return v;const k=w.map(x=>x/n),c=Math.cos(t),s=Math.sin(t),q=cross(k,v),d=dot(k,v)*(1-c);return v.map((x,i)=>x*c+q[i]*s+k[i]*d)}
 function motion(e){
  const r=e.rotationRate,g0=e.accelerationIncludingGravity;if(!r||r.alpha==null||!g0||g0.x==null)return;
  sensor=true;const sg=iOS?-1:1,k=Math.PI/180;
- const tot=[g0.x*sg,g0.y*sg,g0.z*sg],l=e.acceleration&&e.acceleration.x!=null?[e.acceleration.x*sg,e.acceleration.y*sg,e.acceleration.z*sg]:null;
- const now=e.timeStamp||performance.now(),dt=clamp((now-prevT)/1000,.004,.05);{const d=now-prevT;if(prevT&&d<120)per+=(d-per)*.03}clock+=per;prevT=now; // 届く時刻はゆらぐので、平均の間隔で数えた時計を使う
- let g=l?[0,1,2].map(i=>tot[i]-l[i]):tot;
- // ブラウザにより回転軸の並びが違うので、重力の動きと合う方を選ぶ
- const c=[[r.alpha*k,r.beta*k,r.gamma*k],[r.beta*k,r.gamma*k,r.alpha*k]];
- if(prevG&&l){const dg=[0,1,2].map(i=>(g[i]-prevG[i])/dt);c.forEach((w,i)=>{const p=cross(w,g);err[i]=err[i]*.98+(dg[0]+p[0])**2+(dg[1]+p[1])**2+(dg[2]+p[2])**2});
-  if(err[1-axis]<err[axis]*.6&&err[axis]>40)axis=1-axis}
- const w=c[axis];
- if(!l&&prevG){const p=cross(w,prevG);g=[0,1,2].map(i=>(prevG[i]-p[i]*dt)*.97+tot[i]*.03)}
- prevG=g;const a=l||[0,1,2].map(i=>tot[i]-g[i]),gl_=len(g)||1,u=g.map(v=>v/gl_);
+ const tot=[g0.x*sg,g0.y*sg,g0.z*sg];
+ const now=e.timeStamp||performance.now(),dt=clamp((now-prevT)/1000,.001,.1);{const d=now-prevT;if(prevT&&d<120)per+=(d-per)*.03}clock+=per;prevT=now; // 届く時刻はゆらぐので、平均の間隔で数えた時計を使う
+ // 重力の向き: 静かな時は加速度計に合わせ、振っている間はジャイロの回転だけで追う。
+ // 端末まかせの重力は、鋭く振ると遠心力が混ざって「石が立っている」と誤ることがある。
+ // ブラウザにより回転軸の並びが違うので、2通りを同時に追い、静かな時に合う方を選ぶ
+ const c=[[r.alpha*k,r.beta*k,r.gamma*k],[r.beta*k,r.gamma*k,r.alpha*k]],off=Math.abs(len(tot)-9.81),turn=len(c[0]),calm=off<1.2&&turn<3;
+ if(!G2){G2=[tot,tot];lastW=c}
+ G2=G2.map((v,i)=>{let n=turnBy(v,c[i].map((x,j)=>(x+lastW[i][j])/2),-dt);const f=calm?.14:off<2&&turn<5?.02:0;
+  if(calm)err[i]=err[i]*.985+n.reduce((e,x,j)=>e+(x-tot[j])**2,0);
+  n=n.map((x,j)=>mix(x,tot[j],f));const m=9.81/(len(n)||1);return n.map(x=>x*m)});
+ lastW=c;if(err[1-axis]<err[axis]*.5&&err[axis]>8)axis=1-axis;
+ const w=c[axis],g=G2[axis],a=[0,1,2].map(i=>tot[i]-g[i]),u=g.map(v=>v/9.81);
  upL=[u[0],u[2],u[1]];
- const W=len(w),wv=dot(w,u)*hand;wind(mode==='ready'?W:0);
+ const W=len(w),wu=dot(w,u)*hand,wv=Math.max(wu,w[2]*hand*Math.sign(u[2]||1)); // 水平の回転か、石の面に沿う回転の大きい方
+ wind(mode==='ready'?W:0);
  hist.push([clock,wv]);while(hist.length>2&&clock-hist[0][0]>260)hist.shift();
  if(mode!=='ready')return;
  // 順方向（右手なら上から見て反時計回り）の回転だけを見る。振りかぶりは逆向きなので無視される
- const s={wv,W,a:len(a),wz:w[2],u,t:now,c:clock};
+ const s={wv,wu,W,a:len(a),wz:w[2],u,t:now,c:clock};
  if(!sw){if(wv>5&&W>6)sw={pk:s,buf:[s]};return}
  sw.buf.push(s);if(wv>sw.pk.wv){sw.pk=s;sw.i=sw.buf.length-1}
  if(wv<sw.pk.wv*.86||now-sw.buf[0].t>900){const p=sw.pk,i=sw.i||0,nb=sw.buf.slice(Math.max(0,i-1),i+2),A=nb.reduce((q,b)=>q+b.a,0)/nb.length;sw=null;
   if(p.wv<6.5)return;
   const wind_=p.W;
   // ぶれ: 回転軸が「鉛直」と「石の面の垂線」の間にあれば0度。腕ごとの横振りも、手首の自然な返しも満点になる
-  const deg=x=>Math.acos(clamp(x,-1,1))*57.2958,tilt=deg(Math.abs(p.u[2])),up=deg(p.wv/p.W),nor=deg(p.wz*hand*Math.sign(p.u[2]||1)/p.W),blur=Math.max(0,(up+nor-tilt)/2);
+  const deg=x=>Math.acos(clamp(x,-1,1))*57.2958,tilt=deg(Math.abs(p.u[2])),up=deg(p.wu/p.W),nor=deg(p.wz*hand*Math.sign(p.u[2]||1)/p.W),blur=Math.max(0,(up+nor-tilt)/2);
   // スナップ: 頂点の80ミリ秒前から、回転がどれだけ立ち上がったかの割合
   const t0=p.c-80;let b0=hist[0][1];for(let j=1;j<hist.length;j++)if(hist[j][0]>=t0){const[a,c]=[hist[j-1],hist[j]];b0=mix(a[1],c[1],clamp((t0-a[0])/((c[0]-a[0])||1),0,1));break}
   const snap=clamp(1-Math.max(0,b0)/p.wv,0,1);if(snap>.5)flick(snap);
