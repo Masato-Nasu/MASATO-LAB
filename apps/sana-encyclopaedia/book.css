@@ -30,3 +30,6 @@ footer{margin-top:12px;margin-bottom:0;color:#b6a88f;border-color:#514637}
  .book-note{margin-top:10px;font-size:10px}.references{margin:8px auto}footer{margin-top:8px;padding:10px 8px}
 }
 @media print{html,body{background:white!important}}
+
+
+.volume-controls select{font-size:12px;letter-spacing:.04em}.pdf-panel{max-width:1200px;margin:0 auto 12px;padding:10px 12px;display:flex;align-items:center;flex-wrap:wrap;gap:8px;border:1px solid var(--rule);font-size:13px}.pdf-panel[hidden]{display:none}.pdf-panel select,.pdf-panel button{border-color:#776951;color:#e9dfc8;background:#302820}.pdf-panel #pdf-progress{font-variant-numeric:tabular-nums}

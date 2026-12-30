@@ -1,12 +1,17 @@
 'use strict';
 const $=id=>document.getElementById(id);
 let pages=[],toc=['contents'],keys=['cover','contents'],current='cover',single=matchMedia('(max-width:800px), (pointer:coarse) and (orientation:portrait)').matches;
-let catalogReady=false,catalogLoading=false;
+let catalogReady=false,catalogLoading=false,volume=1;
+const volumeStart=()=>volume===1?1:201;
+const volumeEnd=()=>volume===1?200:400;
+const coverKey=()=>volume===1?'cover':'cover-2';
+const titleKey=()=>volume===1?'title':'title-2';
+const volumeOf=k=>typeof k==='number'?(k>200?2:1):k==='cover-2'||k==='title-2'||(/^contents-\d+$/.test(k)&&Number(k.slice(9))>20)?2:1;
 const src=k=>'pages/'+(typeof k==='number'?String(k).padStart(3,'0'):k)+'.svg'+(k==='cover'?'?v=20261206g':k==='contents-06'?'?v=20261217a':k==='contents-05'?'?v=20261214a':k==='contents-04'?'?v=20261212a':k==='contents-03'?'?v=20261207a':k==='title'?'?v=20261206d':typeof k==='number'&&k>=1&&k<=10?'?v=20261206h':typeof k==='number'&&k>=11&&k<=15?'?v=20261211a':typeof k==='number'&&k>=66&&k<=75?'?v=20261217b':typeof k==='number'&&k>=16&&k<=25?'?v=20261206f':'');
-const pageLabel=k=>typeof k==='number'?String(k).padStart(3,'0'):k==='cover'?'◆':k==='contents'?'≡ 1':k==='title'?'◇':'≡ '+Number(k.slice(9));
+const pageLabel=k=>typeof k==='number'?String(k).padStart(3,'0'):k==='cover'||k==='cover-2'?'◆':k==='contents'?'≡ 1':k==='title'||k==='title-2'?'◇':'≡ '+Number(k.slice(9));
 function uiSymbol(k,w){return '<svg class="ui-glyph" viewBox="0 0 '+w+' 10" aria-hidden="true"><use href="ui.svg#'+k+'"/></svg>';}
-function leaf(k){if(k===null){let d=document.createElement('div');d.className='blank';d.setAttribute('aria-hidden','true');return d;}let img=document.createElement('img');img.className='leaf'+(k==='cover'?' cover':'');img.src=src(k);img.alt=k==='cover'?'shiuhyoro':k==='title'?'ntejikahyaro':toc.includes(k)?'jikumoro '+pageLabel(k):'jipero '+pageLabel(k);img.draggable=false;img.width=190;img.height=260;return img;}
-function pair(){if(current==='cover')return ['cover'];if(single)return [current];if(toc.length>1&&toc.includes(current))return [current];if(toc.length>1&&current===1)return [null,1];if(current==='contents'||current===1)return ['contents',pages.length?1:null];let n=Number(current);if(n%2)n--;return [n,pages.some(p=>p.number===n+1)?n+1:null];}
+function leaf(k){if(k===null){let d=document.createElement('div');d.className='blank';d.setAttribute('aria-hidden','true');return d;}let img=document.createElement('img');img.className='leaf'+(k===coverKey()?' cover':'');img.src=src(k);img.alt=k===coverKey()?'shiuhyoro':k===titleKey()?'ntejikahyaro':toc.includes(k)?'jikumoro '+pageLabel(k):'jipero '+pageLabel(k);img.draggable=false;img.width=190;img.height=260;return img;}
+function pair(){if(current===coverKey())return [coverKey()];if(single||toc.includes(current))return [current];if(current===volumeStart())return [null,current];let n=Number(current);if(n%2)n--;return [n,n+1<=volumeEnd()&&pages.some(p=>p.number===n+1)?n+1:null];}
 let indexedPages=null,referenceIndex=null;
 function buildReferenceIndex(entries){
  const byNumber=new Map(),byId=new Map(),incoming=new Map();
@@ -30,17 +35,28 @@ function referencesForSpread(spread){
  }
  return [...ids].map(id=>byId.get(id)).filter(page=>page&&!spread.includes(page.number));
 }
-function render(){const pp=pair(),d=document.createElement('div');d.className='spread'+(pp.length===1?' single':'')+(current==='cover'?' closed':'');pp.forEach(k=>d.append(leaf(k)));$('reader').replaceChildren(d);$('jump').value=String(current);$('mode').innerHTML=uiSymbol(single?'spread':'single',single?155:130);$('mode').setAttribute('aria-label',single?'kurahimise-vami':'chiiiro jipero');$('mode').setAttribute('aria-pressed',String(single));
+function render(){const pp=pair(),d=document.createElement('div');d.className='spread'+(pp.length===1?' single':'')+(current===coverKey()?' closed':'');pp.forEach(k=>d.append(leaf(k)));$('reader').replaceChildren(d);$('jump').value=String(current);$('mode').innerHTML=uiSymbol(single?'spread':'single',single?155:130);$('mode').setAttribute('aria-label',single?'kurahimise-vami':'chiiiro jipero');$('mode').setAttribute('aria-pressed',String(single));
 const a=navKeys(),index=a.indexOf(activeKey());$('previous').disabled=index<=0;$('next').disabled=index>=a.length-1;$('status').textContent=pp.filter(x=>x!==null).map(pageLabel).join(' — ');const ref=$('references');ref.replaceChildren();const rr=referencesForSpread(pp);if(rr.length){const label=document.createElement('span');label.innerHTML=uiSymbol('references',95);label.setAttribute('aria-label','ushosanro');ref.append(label);for(const target of rr){const a=document.createElement('a');a.href='#'+target.number;a.textContent=pageLabel(target.number);a.addEventListener('click',e=>{e.preventDefault();go(target.number);});ref.append(a);}}}
-function activeKey(){if(single||current==='cover'||(toc.length>1&&(toc.includes(current)||current===1)))return current;if(current==='contents'||current===1)return 'contents';return current-current%2;}
-function navKeys(){return single?keys:keys.filter(k=>typeof k!=='number'||k%2===0||(toc.length>1&&k===1));}
-function go(k){if(!catalogReady||!keys.includes(k))return;current=k;history.replaceState(null,'','#'+k);render();}
+function activeKey(){if(single||current===coverKey()||toc.includes(current)||current===volumeStart())return current;return current-current%2;}
+function navKeys(){return single?keys:keys.filter(k=>typeof k!=='number'||k%2===0||k===volumeStart());}
+function configureVolume(v){
+ volume=v;
+ const from=volumeStart(),to=volumeEnd();
+ toc=Array.from({length:Math.ceil((to-from+1)/10)},(_,i)=>{let n=(from-1)/10+i+1;return n===1?'contents':'contents-'+String(n).padStart(2,'0');});
+ keys=[coverKey(),...toc,...pages.filter(p=>p.number>=from&&p.number<=to).map(p=>p.number)];
+ $('volume').value=String(volume);$('volumeGlyph').setAttribute('href','ui.svg#'+(volume===1?'volume':'volume2'));
+ $('jump').replaceChildren();
+ for(const k of keys){const o=document.createElement('option');o.value=String(k);o.textContent=pageLabel(k);$('jump').append(o);}
+ $('pdf-range').replaceChildren();
+ for(const [a,b] of [[from,to],[from,from+99],[from+100,to],...Array.from({length:10},(_,i)=>[from+i*20,from+i*20+19])]){const o=document.createElement('option');o.value=a+'-'+b;o.textContent=String(a).padStart(3,'0')+'–'+String(b).padStart(3,'0');$('pdf-range').append(o);}
+}
+function go(k){if(!catalogReady)return;const v=volumeOf(k);if(v!==volume)configureVolume(v);if(!keys.includes(k))return;current=k;history.replaceState(null,'','#'+k);render();}
 function step(d){const a=navKeys(),n=a.indexOf(activeKey())+d;if(n>=0&&n<a.length)go(a[n]);}
-$('previous').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('cover').onclick=()=>go('cover');$('contents').onclick=()=>go('contents');$('jump').onchange=()=>go(/^\d+$/.test($('jump').value)?Number($('jump').value):$('jump').value);$('mode').onclick=()=>{if(!catalogReady)return;single=!single;render();};
+$('previous').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('cover').onclick=()=>go(coverKey());$('contents').onclick=()=>go(toc[0]);$('volume').onchange=()=>go(Number($('volume').value)===1?'cover':'cover-2');$('jump').onchange=()=>go(/^\d+$/.test($('jump').value)?Number($('jump').value):$('jump').value);$('mode').onclick=()=>{if(!catalogReady)return;single=!single;render();};
 document.addEventListener('keydown',e=>{if(['SELECT','INPUT','BUTTON'].includes(e.target.tagName))return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);go(/^\d+$/.test(h)?Number(h):h);});
-function setupPrint(){const nodes=[];for(const k of keys){const d=document.createElement('div');d.className='print-leaf';d.append(leaf(k));nodes.push(d);if(k===toc.at(-1)){if(toc.length%2===0){const blank=document.createElement('div');blank.className='print-leaf';nodes.push(blank);}}if(k==='cover'){const blank=document.createElement('div');blank.className='print-leaf';nodes.push(blank);const title=document.createElement('div');title.className='print-leaf';title.append(leaf('title'));nodes.push(title);}}if(pages.length%2){const blank=document.createElement('div');blank.className='print-leaf';nodes.push(blank);}$('print-volume').replaceChildren(...nodes);}
-$('print').disabled=true;$('print').onclick=async()=>{await Promise.all([...$('print-volume').querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));window.print();};
+function setupPrint(){const nodes=[];for(const k of keys){const d=document.createElement('div');d.className='print-leaf';d.append(leaf(k));nodes.push(d);if(k===toc.at(-1)){if(toc.length%2===0){const blank=document.createElement('div');blank.className='print-leaf';nodes.push(blank);}}if(k===coverKey()){const blank=document.createElement('div');blank.className='print-leaf';nodes.push(blank);const title=document.createElement('div');title.className='print-leaf';title.append(leaf(titleKey()));nodes.push(title);}}if((volumeEnd()-volumeStart()+1)%2){const blank=document.createElement('div');blank.className='print-leaf';nodes.push(blank);}$('print-volume').replaceChildren(...nodes);}
+$('print').disabled=true;$('print').onclick=async()=>{setupPrint();$('print').disabled=true;try{await Promise.all([...$('print-volume').querySelectorAll('img')].map(i=>i.decode()));window.print();}catch{$('status').textContent='PDF / PRINT ERROR';}finally{$('print').disabled=false;$('print-volume').replaceChildren();}};
 function validateCatalog(d){
  if(!d||!Array.isArray(d.pages))throw Error('Invalid catalog');
  const ids=new Set();
@@ -52,7 +68,7 @@ function validateCatalog(d){
  return d.pages;
 }
 function setCatalogControls(disabled){
- for(const id of ['cover','contents','previous','next','jump','mode','print'])$(id).disabled=disabled;
+ for(const id of ['cover','contents','previous','next','jump','mode','print','volume','pdf'])$(id).disabled=disabled;
 }
 async function loadCatalog(){
  if(catalogLoading)return;
@@ -62,15 +78,10 @@ async function loadCatalog(){
   const r=await fetch('catalog.json',{cache:'no-cache',redirect:'error',credentials:'omit',referrerPolicy:'no-referrer'});
   if(!r.ok)throw Error('Catalog unavailable');
   pages=validateCatalog(await r.json());
-  toc=Array.from({length:Math.max(1,Math.ceil(pages.length/10))},(_,i)=>i===0?'contents':'contents-'+String(i+1).padStart(2,'0'));
-  keys=['cover',...toc,...pages.map(p=>p.number)];
-  $('jump').options.length=2;
-  for(const k of toc.slice(1)){const o=document.createElement('option');o.value=k;o.textContent=pageLabel(k);$('jump').append(o);}
-  for(const p of pages){const o=document.createElement('option');o.value=p.number;o.textContent=pageLabel(p.number);$('jump').append(o);}
-  setupPrint();
-  $('total').textContent=String(pages.length);
   const h=location.hash.slice(1),k=/^\d+$/.test(h)?Number(h):h;
-  current=keys.includes(k)?k:'cover';
+  configureVolume(volumeOf(k));
+  $('total').textContent=String(pages.length);
+  current=keys.includes(k)?k:coverKey();
   catalogReady=true;setCatalogControls(false);render();
  }catch{
   catalogReady=false;setCatalogControls(true);
@@ -103,3 +114,16 @@ reader.addEventListener('touchmove',e=>{if(e.touches.length!==1){clearTurn();ret
 reader.addEventListener('touchend',e=>{const t=e.changedTouches[0];if(!t)return;const moving=gesture?.active;if(moving&&e.cancelable)e.preventDefault();endGesture(touchAsPointer(t));},{passive:false});
 reader.addEventListener('touchcancel',clearTurn,{passive:true});
 window.addEventListener('blur',clearTurn);
+
+
+$('pdf').onclick=()=>{$('pdf-panel').hidden=!$('pdf-panel').hidden;};
+let pdfJob=null;
+$('pdf-start').onclick=async()=>{
+ if(pdfJob)return;
+ const [first,last]=$('pdf-range').value.split('-').map(Number);
+ const status=$('pdf-progress');pdfJob=new AbortController();$('pdf-start').disabled=true;$('volume').disabled=true;
+ try{await downloadSanaPdf(first,last,pdfJob.signal,(done,total)=>{status.textContent=done+' / '+total;});status.textContent='✓';}
+ catch(e){status.textContent=e.name==='AbortError'?'—':'PDF ERROR';}
+ finally{pdfJob=null;$('pdf-start').disabled=false;$('volume').disabled=false;}
+};
+$('pdf-cancel').onclick=()=>{if(pdfJob)pdfJob.abort();else $('pdf-panel').hidden=true;};
