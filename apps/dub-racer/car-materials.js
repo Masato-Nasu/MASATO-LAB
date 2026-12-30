@@ -44,11 +44,11 @@ export function carMaterials(color,night=false){
   float rb=1.197-.055*ax*ax,rt=1.405-.066*ax*ax,rx=.645+.53*(1.37-y)-.03;vec3 rq=vec3((rt-y)*1.6,y-rb-.012,rx-ax);float rr=.022,ra=min(rq.x,rq.y*1.6),rd=min(max(ra,rr),max(rq.z,rr))-length(max(vec2(rr-ra,rr-rq.z),0.));rd=min(min(ra,rq.z),rd);
   float rw=step(.78,z)*(1.-lt(rd,0.));
   // 横窓: 屋根から折れた内側の面だけ。前後の角は扉の合わせ目に、上端は後窓の上端に揃える
-  float sg=smoothstep(-1.,1.,(abs(vN0.x)-.80)/(fwidth(vN0.x)+.012))*lt(z,.863+.55*(1.135-y))*(1.-lt(z,-.722+.86*(y-.985)))*lt(y,1.396-.072*(z-.22)*(z-.22))*step(.4,ax);
+  float sg=smoothstep(-1.,1.,(abs(vN0.x)-.80)/(fwidth(vN0.x)+.012))*lt(z,.863+.55*(1.135-y))*(1.-lt(z,-.722+.86*(y-.985)))*lt(y,1.406-.13*(z-.24)*(z-.24))*step(.4,ax);
   float g=clamp(max(max(ws,rw),sg),0.,1.);
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.013,.014,.016),g);gloss=g;
  `,'',`{vec3 gn=vec3(0.);gn+=ws*normalize(vec3(vL.x*.6,.80,-.60));gn+=rw*normalize(vec3(vL.x*.5,.84,.54));gn+=sg*normalize(vec3(sign(vL.x)*.93,.34,(z-.1)*.16));if(g>.5)normal=normalize(normalMatrix*gn);} // ガラスは滑らかな面として映す
-`,'canopy-v13');
+`,'canopy-v14');
  const tyre=mask(new T.MeshStandardMaterial({color:0x343435,roughness:.82,envMapIntensity:.6,side:T.DoubleSide}),u,`
   vec2 wc=vec2(y-.405,z-(z>0.?1.5:-1.36));float wr=length(wc),disc=step(.80,ax)*lt(wr,.318);
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.105,.106,.11),disc);diffuseColor.rgb*=1.-.6*disc*max(ln(wr-.312,.006),max(ln(wr-.205,.004),ln(wr-.062,.004)));
