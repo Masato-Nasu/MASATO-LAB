@@ -26,8 +26,8 @@ export function makeMountain(cx,cz,seed,width,height){let g=new T.PlaneGeometry(
 export async function useTextureAtlas(textures){
  const img=new Image();img.src=new URL('./coastal-textures.jpg',import.meta.url).href;await img.decode();
  const w=img.naturalWidth/2,h=img.naturalHeight/2;
- function tile(t,x,y){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.drawImage(img,x*w+2,y*h+2,w-4,h-4,0,0,512,512);t.image=c;t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;t.needsUpdate=true;}
- tile(textures.facades[0],0,0);tile(textures.facades[1],1,0);tile(textures.facades[2],0,0);
+ function tile(t,x,y){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.drawImage(img,x*w+2,y*h+2,w-4,h-4,0,0,512,512);t.image=c;t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;t.dispose();t.needsUpdate=true;} // 大きさの違う画像に差し替えるときは、先に古い分を捨てる。捨てないと写真が表示されない
+ if(textures.facades){tile(textures.facades[0],0,0);tile(textures.facades[1],1,0);tile(textures.facades[2],0,0)}
  tile(textures.asphalt,0,1);tile(textures.grass,1,1);textures.asphalt.repeat.set(.65,.65);
- if(textures.land){textures.land.image=textures.grass.image;textures.land.needsUpdate=true}
+ if(textures.land){textures.land.image=textures.grass.image;textures.land.dispose();textures.land.needsUpdate=true}
 }

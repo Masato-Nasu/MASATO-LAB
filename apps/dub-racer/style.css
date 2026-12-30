@@ -56,3 +56,10 @@
  #rotate:not([hidden]){display:grid}
  #game:not(.portrait-blocked) #overlay{visibility:hidden;pointer-events:none}
 }
+
+/* タイトル: 左に操作、右にMAZZを見せる */
+@media(orientation:landscape){#overlay{display:flex;align-items:center;justify-content:flex-start;background:linear-gradient(90deg,#04121bf5 22%,#04121bb0 42%,#04121b00 60%)}
+#overlay .panel{flex:none;margin:auto 0;width:min(46%,480px);max-width:none;padding-left:max(26px,env(safe-area-inset-left));padding-right:0;text-align:left}
+#overlay .settings{margin:8px 0;max-width:none}#overlay .settings label{white-space:nowrap;justify-content:flex-start}#overlay .settings label:not(:last-child){display:grid;grid-template-columns:3.2em minmax(0,1fr) auto}#overlay .settings select{width:100%;max-width:none}#overlay p{margin:3px 0}
+#overlay .start{width:100%;margin:4px 0 6px}#overlay .subtitle{white-space:nowrap}}
+@media(orientation:landscape) and (max-height:440px){#overlay .kicker,#overlay #intro{display:none}#overlay h1{font-size:46px}#overlay .instructions{font-size:10px}#overlay a{display:inline-block;padding:2px 0}}

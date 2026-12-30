@@ -1,4 +1,4 @@
-# DUB RACER — V15
+# DUB RACER — V16
 Original 90s-inspired 3D arcade racing game for MASATO LAB, starring the designer’s MAZZ MIDSHIP. Built with Three.js r160 (MIT), no backend or API key.
 
 **[PLAY DUB RACER](https://masato-lab.pages.dev/apps/dub-racer/)** · [MASATO LAB project page](https://masato-lab.pages.dev/tools/dub-racer)
@@ -16,8 +16,11 @@ Original 90s-inspired 3D arcade racing game for MASATO LAB, starring the designe
 - Three active original instrumental dub-jungle soundtracks, one for each course. Crossfade at loop boundaries and finish fade; synthesized engine sound.
 - Original generated photographic texture atlases, themed directional signs, architecture and landmark-inspired geometry. All assets are local.
 
+## Rendering (V16)
+`fx.js` holds all lighting and image work: per-course sky and sun, shadows, road surface, sea, foliage, wet-road reflections for Tokyo, tyre marks, sparks and the final HDR grade. It never writes back to the race state. The photographic atlases failed to appear before V16, because a larger image was assigned to an already allocated texture; `dispose()` is now called before replacement. Resolution is lowered automatically on slow devices, and the wet reflection is dropped first.
+
 ## MAZZ MIDSHIP
-Designer-supplied car2.STL (505,538 triangles), not redistributed. Player geometry is decimated to 51,332 triangles (24,403 vertices); opponents use the previous 21,998-triangle mesh. The STL contains no colors. Materials use coordinate-based masks following the portfolio CG reference, including one continuous red rear band, amber ends, dark glass, white roof and brake response. These masks approximate the reference rather than reproduce its exact surface boundaries.
+Designer-supplied car2.STL (505,538 triangles), not redistributed. Player geometry is decimated to 51,332 triangles (24,403 vertices); opponents use the previous 21,998-triangle mesh. The STL contains no colors. Materials use coordinate-based masks measured on the mesh and matched to the portfolio CG (https://masato-lab.com/portfolio/mazz-midship): satin white body, roof and pillars, black glass, one light bar inside the front recess, one continuous red rear band with amber ends, black side intakes and dark disc wheels. Fine facets lost in decimation are approximated.
 
 ## Checks
 Run `node apps/dub-racer/race-physics-test.mjs` from the repository root for drift gesture, collision separation, rival pace and finish motion. Run `node apps/dub-racer/race-lap-test.mjs` to compare a simulated grip-only lap against a drift-capable controller on each actual track. Browser tests use simulated inputs and WebGL. Physical phone testing remains necessary for sensor direction, frame rate and comfort.

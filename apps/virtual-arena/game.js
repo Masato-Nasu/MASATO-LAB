@@ -65,10 +65,11 @@ function dash(x,y){
 const ren=(()=>{try{return new THREE.WebGLRenderer({canvas:$('view'),antialias:true})}catch(e){
   const p=document.createElement('p'),a=document.createElement('a');p.id='nogl';p.textContent='このブラウザでは3Dを表示できないため、VIRTUAL ARENAを始められません。携帯のChromeやSafariで開いてください。';a.id='home';a.href='/tools-other';a.textContent='MASATO LAB';
   document.body.replaceChildren(p,a);document.body.className='nogl';throw e}})();ren.setPixelRatio(Math.min(2,devicePixelRatio));
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x1738c9);scene.fog=new THREE.Fog(0x1738c9,45,120);
-const cam=new THREE.PerspectiveCamera(58,1,.1,300);
-scene.add(new THREE.HemisphereLight(0xffffff,0x7f8fc0,.5));const sun=new THREE.DirectionalLight(0xffffff,.62);sun.position.set(12,30,8);scene.add(sun);
-const mat=c=>new THREE.MeshLambertMaterial({color:c}),box=(w,h,d,c,x,y,z,p)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);p.add(m);return m};
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x1738c9,45,120);
+const cam=new THREE.PerspectiveCamera(58,1,.4,320);
+const hemi=new THREE.HemisphereLight(0xffffff,0x7f8fc0,.5),sun=new THREE.DirectionalLight(0xffffff,1);scene.add(hemi,sun);
+const gfx=GFX(ren,scene,cam,sun,hemi),glowM=(c,k=2.5,o)=>new THREE.MeshBasicMaterial({color:gfx.H(c,k),...o}),ADD={transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}; // 絵づくりは gfx.js
+const mat=c=>gfx.panel({color:c,s:1.1,world:true,rough:.55,metal:.25}),box=(w,h,d,c,x,y,z,p)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;p.add(m);return m};
 /* ---------- 舞台 ---------- */
 // 相手の機体ごとに1つ。lim:広さ g:重力 obs:[x,z,幅,奥行,高さ] 遮る物 pads:修復床
 const STAGES={
@@ -80,31 +81,51 @@ const STAGES={
  lumina:{name:'救護区画',tip:'光る床に乗ると機体が直る。敵も直る',sky:0x0c6675,floor:0xdfe8ea,line:0x54a9b4,sub:0xb9d5d9,ring:0x0c6675,fog:[42,110],lim:35,g:1,wall:0xf3f6f7,edge:0xf08a1c,hp:12,
   obs:[[-13,-2,3,7,3.2],[13,-2,3,7,3.2]],pads:[[-20,14],[20,14],[0,-24]]}};
 let ST=STAGES.ailes,LIM=42,stageId='',obs=[],pads=[];const world=new THREE.Group();scene.add(world);S.stage=()=>stageId;
-const chips=Array.from({length:24},()=>{const m=box(.7,.7,.7,0xffffff,0,0,0,scene);m.visible=false;return{m,t:9,x:0,y:0,z:0}});let chipI=0;
+const chips=Array.from({length:24},()=>{const m=box(.7,.7,.7,0xffffff,0,0,0,scene);m.scale.set(.5+Math.random(),.4+Math.random()*.7,.5+Math.random());m.visible=false;return{m,t:9,x:0,y:0,z:0}});let chipI=0;
 function rnd(n){return()=>(n=(n*16807)%2147483647)/2147483647}
 function setStage(id){
   if(id===stageId){for(const o of obs){o.hp=ST.hp;o.burn=0;o.up=true;o.m.visible=true}for(const o of pads)o.at=0;return}
-  stageId=id;ST=STAGES[id];LIM=ST.lim;world.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});world.clear();
-  scene.background.setHex(ST.sky);scene.fog.color.setHex(ST.sky);[scene.fog.near,scene.fog.far]=ST.fog;
-  const w=LIM*2+6,f=new THREE.Mesh(new THREE.PlaneGeometry(w,w),new THREE.MeshBasicMaterial({color:ST.floor}));f.rotation.x=-Math.PI/2;world.add(f);
-  const g=new THREE.GridHelper(w,Math.round(w/3),ST.line,ST.sub);g.position.y=.02;world.add(g);
-  const q=rnd(7),solid=(w,h,d,c,x,y,z,e)=>{const m=box(w,h,d,c,x,y,z,world);if(id==='lumina')m.material.emissive.setHex(0x55606a);if(e){const l=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:e}));m.add(l)}return m};
-  obs=ST.obs.map(([x,z,w,d,h])=>{const m=solid(w,h,d,ST.wall,x,h/2,z,ST.edge);m.material.transparent=true;
-    if(id==='crow')for(const y of[-2.4,.2,2.8]){const b=new THREE.Mesh(new THREE.BoxGeometry(w+.06,.22,d+.06),new THREE.MeshBasicMaterial({color:ST.edge}));b.position.y=y;m.add(b)}
-    if(id==='bastion'){const b=new THREE.Mesh(new THREE.BoxGeometry(w+.5,.7,d+.5),mat(0x8d8a6c));b.position.y=h/2-.3;m.add(b)}
-    if(id==='lumina'){const b=new THREE.Mesh(new THREE.BoxGeometry(w+.06,.7,d+.06),new THREE.MeshBasicMaterial({color:ST.edge}));b.position.y=.3;m.add(b)}
+  stageId=id;ST=STAGES[id];LIM=ST.lim;world.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});world.clear();gfx.stage(id,world,LIM);
+  const q=rnd(7),pan=o=>gfx.panel({world:true,...o}),add=(g,m,x,y,z,p=world,cast=true)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;p.add(o);return o},B=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
+  // 遮る物: 当たりの大きさは obs の値のまま、見た目だけを作り込む
+  const look={crow:{color:0x5a4a72,s:1.2,rough:.5,metal:.3,dirt:.55},bastion:{color:0xa39f90,s:2.6,rough:.9,metal:.02,dirt:.5,line:.35},lumina:{color:0xe8eef0,s:1.05,rough:.3,metal:.1,dirt:.08}}[id];
+  obs=ST.obs.map(([x,z,w,d,h])=>{const m=add(B(w,h,d),pan(look),x,h/2,z);m.material.transparent=true;const k=(W,H,D,mt,X,Y,Z)=>add(B(W,H,D),mt,X,Y,Z,m,!mt.isMeshBasicMaterial);
+    if(id==='crow'){for(const y of[-2.4,.2,2.8])k(w+.1,.12,d+.1,glowM(ST.edge,3.4),0,y,0);const e=pan({color:0x2a2238,s:.6});k(w+.5,.7,d+.5,e,0,-h/2+.35,0);k(w+.4,.45,d+.4,e,0,h/2-.2,0);for(const a of[-1,1])for(const b of[-1,1])k(.34,h,.34,e,a*w/2,0,b*d/2)}
+    if(id==='bastion'){const e=pan({color:0x7f7c6c,s:3,rough:.9,metal:.02,dirt:.5,line:.25}),n=Math.round(Math.max(w,d)/2),L=w>d;k(w+.5,.55,d+.5,e,0,h/2-.28,0);k(w+.8,.6,d+.8,e,0,-h/2+.3,0);for(let j=0;j<=n;j++){const t=(j/n-.5)*((L?w:d)-.4);k(L?.42:w+.36,h-.6,L?d+.36:.42,e,L?t:0,-.1,L?0:t)}for(const a of[-1,1])k(L?.5:w+.1,.5,L?d+.1:.5,glowM(0xff8a2a,2.2),L?a*(w/2-1.1):0,.35,L?0:a*(d/2-1.1))}
+    if(id==='lumina'){k(w+.1,.16,d+.1,glowM(0x2ff0e8,2.6),0,h/2-.5,0);k(w+.14,.5,d+.14,pan({color:ST.edge,s:.8,rough:.4}),0,-h/2+.55,0);const c=glowM(ST.edge,1.5);for(const a of[-1,1]){k(.06,1.5,.46,c,a*(w/2+.02),.1,0);k(.06,.46,1.5,c,a*(w/2+.02),.1,0)}}
     return{x,z,w:w/2,d:d/2,h,m,hp:ST.hp,burn:0,up:true}});
-  pads=(ST.pads||[]).map(([x,z])=>{const g=new THREE.Group(),c=()=>new THREE.MeshBasicMaterial({color:0x12b5a0,transparent:true,opacity:.9,depthWrite:false}),a=new THREE.Mesh(new THREE.RingGeometry(2.7,3.2,40),c()),b=new THREE.Mesh(new THREE.PlaneGeometry(3,.9),c()),d=new THREE.Mesh(new THREE.PlaneGeometry(.9,3),c());for(const m of[a,b,d]){m.rotation.x=-Math.PI/2;g.add(m)}b.position.y=.01;g.position.set(x,.07,z);world.add(g);return{x,z,g,at:0}});
+  pads=(ST.pads||[]).map(([x,z])=>{const g=new THREE.Group(),c=()=>new THREE.MeshBasicMaterial({color:gfx.H(0x18e0c4,2.4),...ADD,opacity:.9}),a=new THREE.Mesh(new THREE.RingGeometry(2.7,3.2,40),c()),b=new THREE.Mesh(new THREE.PlaneGeometry(3,.9),c()),d=new THREE.Mesh(new THREE.PlaneGeometry(.9,3),c());for(const m of[a,b,d]){m.rotation.x=-Math.PI/2;g.add(m)}b.position.y=.01;g.position.set(x,.07,z);world.add(g);return{x,z,g,at:0}});
   // 場外の景色
   const far=(n,f)=>{for(let j=0;j<n;j++){const a=(j+q()*.6)/n*Math.PI*2;f(a,q(),q())}};
-  if(id==='ailes'){const cg=new THREE.SphereGeometry(1,10,7);far(26,(a,u,v)=>{const R=62+u*26,m=new THREE.Mesh(cg,new THREE.MeshBasicMaterial({color:0xeaf0ff,transparent:true,opacity:.85}));m.scale.set(9+v*9,2+v*2.4,6+u*5);m.position.set(Math.cos(a)*R,-3+u*6,Math.sin(a)*R);world.add(m)})}
-  const D0=new THREE.Object3D(),win=[[],[]];
-  if(id==='crow')far(30,(a,u,v)=>{const h=10+v*24,R=48+u*12,x=Math.cos(a)*R,z=Math.sin(a)*R;solid(7+u*5,h,7+v*4,0x241531,x,h/2-2,z);for(let k=0;k<3;k++){D0.position.set(Math.cos(a)*(R-7.5)+(q()-.5)*4,3+q()*(h-6),Math.sin(a)*(R-7.5));D0.lookAt(0,D0.position.y,0);D0.updateMatrix();win[k?1:0].push(D0.matrix.clone())}});
-  win.forEach((l,k)=>{if(!l.length)return;const m=new THREE.InstancedMesh(new THREE.PlaneGeometry(.9,.6),new THREE.MeshBasicMaterial({color:k?0xffb45e:0xff5fb4}),l.length);l.forEach((x,j)=>m.setMatrixAt(j,x));m.frustumCulled=false;world.add(m)});
-  if(id==='bastion'){far(14,(a,u,v)=>{const R=66+u*22,m=new THREE.Mesh(new THREE.ConeGeometry(12+v*12,9+v*13,5),mat(0x8f6237));m.position.set(Math.cos(a)*R,2,Math.sin(a)*R);m.rotation.y=u*3;world.add(m)});for(const[x,z]of[[-51,-20],[51,-20],[0,-54]]){solid(10,7,10,0x5f5c46,x,3.5,z,ST.edge);const g=solid(1.6,1.6,13,0x48462f,x*.92,8,z*.92);g.lookAt(0,14,0)}}
-  if(id==='lumina'){far(12,(a,u,v)=>{const R=50+u*9,x=Math.cos(a)*R,z=Math.sin(a)*R;const m=solid(9,5+v*4,9,0xf3f6f7,x,2.5,z,ST.edge);m.lookAt(0,2.5,0);const c=new THREE.Mesh(new THREE.PlaneGeometry(3.4,1),new THREE.MeshBasicMaterial({color:0xf08a1c})),d=new THREE.Mesh(new THREE.PlaneGeometry(1,3.4),new THREE.MeshBasicMaterial({color:0xf08a1c}));c.position.z=d.position.z=4.56;m.add(c,d)})}
+  const OUT=LIM*1.42+11,DEC=world.children.length; // カメラが下がれる一番遠い所
+  if(id==='ailes'){ // 雲海に浮かぶ足場。縁に灯り、下は一面の雲
+    const cg=new THREE.SphereGeometry(1,14,10),cm=new THREE.MeshStandardMaterial({color:0xf4f8ff,roughness:1,envMapIntensity:.6,emissive:0x5a78b8,emissiveIntensity:.35});far(60,(a,u,v)=>{const R=66+u*90,o=add(cg,cm,Math.cos(a*7)*R,-15+v*5,Math.sin(a*7)*R,world,false);o.scale.set(15+v*18,4+u*5,13+u*14);o.receiveShadow=false});add(new THREE.CircleGeometry(240,40),new THREE.MeshBasicMaterial({color:0xc4dcfb}),0,-16,0,world,false).rotation.x=-Math.PI/2;
+    const e=pan({color:0xd7deea,s:1.4,metal:.4}),d=pan({color:0x44506a,s:1,metal:.5});for(const[sx,sz]of[[1,0],[-1,0],[0,1],[0,-1]])for(let j=-3;j<=3;j++){const x=sx?sx*(LIM+3.4):j*13,z=sz?sz*(LIM+3.4):j*13;add(B(sx?1.2:3,1.4,sx?3:1.2),e,x,.4,z);add(B(.3,.24,.3),glowM(j%2?0xff5a3c:0x6fd0ff,5),x,1.25,z,world,false)}
+    for(const[x,z]of[[1,1],[1,-1],[-1,1],[-1,-1]]){const X=x*(LIM+14),Z=z*(LIM+14);add(new THREE.CylinderGeometry(1.4,2.4,15,8),e,X,4,Z);add(new THREE.CylinderGeometry(2.3,1.5,1.4,8),d,X,12,Z);add(new THREE.CylinderGeometry(1.52,1.52,.5,8),glowM(0x59c8ff,3.5),X,9.4,Z,world,false);add(new THREE.CylinderGeometry(.07,.12,7,6),d,X,16,Z)}}
+  if(id==='crow'){ // 窓明かりの残るビルの谷間
+    const bm=[0x2a2140,0x1f1a33,0x33244a].map((c,j)=>pan({color:c,s:3,rough:.6,win:[.3,.2,.42][j],winC:[0xffb45e,0xff7ab8,0x9fb8ff][j],dirt:.5})),nm=[0xff3fa6,0x38d8ff,0xffa03c].map(c=>glowM(c,3.2));
+    far(26,(a,u,v)=>{const w=8+u*5,h=16+v*30,R=OUT+7+u*9,o=add(B(w,h,8+v*5),bm[v*3|0],Math.cos(a)*R,h/2-3,Math.sin(a)*R,world,false);o.lookAt(0,o.position.y,0);if(u>.35)add(B(v>.5?.7:w*.6,v>.5?h*.42:1.1,.3),nm[(u*17|0)%3],(q()-.5)*w*.6,h*(v>.5?.05:.18)-2,(8+v*5)/2+.2,o,false);if(v>.6)add(new THREE.CylinderGeometry(.08,.14,9,5),bm[1],0,h/2+4,0,o,false)});
+    far(22,(a,u,v)=>{const h=40+v*46,o=add(B(14+u*10,h,12),bm[u*3|0],Math.cos(a)*(94+u*18),h/2-6,Math.sin(a)*(94+u*18),world,false);o.lookAt(0,o.position.y,0)});
+    add(new THREE.CircleGeometry(240,40),pan({color:0x1b1428,s:7,rough:.6,dirt:.5}),0,-9,0,world,false).rotation.x=-Math.PI/2;
+    const e=pan({color:0x3a3048,s:1});for(const[sx,sz]of[[1,0],[-1,0],[0,1],[0,-1]]){const L=LIM+2.2;add(B(sx?.6:L*2,1.3,sx?L*2:.6),e,sx*L,.65,sz*L);add(B(sx?.16:L*2,.1,sx?L*2:.16),glowM(0xff4fae,3),sx*L,1.36,sz*L,world,false)}}
+  if(id==='bastion'){ // 夕日の砂漠に残る砲台
+    const rk=pan({color:0x9a6a42,s:4,rough:1,metal:0,dirt:.5,line:.12}),con=pan({color:0x8a8468,s:2,rough:.9,metal:.05,dirt:.6}),gm=pan({color:0x4d4a3a,s:1.1,rough:.5,metal:.6,dirt:.5});
+    far(26,(a,u,v)=>{const R=78+u*46,h=12+v*24,o=add(new THREE.CylinderGeometry(7+u*7,15+v*14,h,7,3),rk,Math.cos(a)*R,h/2-5,Math.sin(a)*R,world,false),p=o.geometry.attributes.position;for(let j=0;j<p.count;j++){const k=1+(Math.sin(j*12.9+a*9)*.5)*.22;p.setXYZ(j,p.getX(j)*k,p.getY(j)+Math.sin(j*7.1+a)*1.3,p.getZ(j)*k)}o.geometry.computeVertexNormals();o.rotation.y=u*3});
+    add(new THREE.CircleGeometry(240,40),pan({color:0xb58a5a,s:9,rough:1,metal:0,line:0,dirt:.35}),0,-3.5,0,world,false).rotation.x=-Math.PI/2;
+    for(const[x,z]of[[-66,-22],[66,-22],[0,-68],[-40,63],[40,63]]){const g=new THREE.Group();g.position.set(x,0,z);world.add(g);g.lookAt(0,0,0);add(new THREE.CylinderGeometry(6,7.6,6,10),con,0,2,0,g);add(new THREE.CylinderGeometry(6.4,6.4,.8,10),con,0,5.3,0,g);add(new THREE.SphereGeometry(4.3,12,8,0,6.3,0,1.6),gm,0,5.6,0,g);for(const s of[-1.2,1.2]){const b=add(new THREE.CylinderGeometry(.55,.75,14,12),gm,s,9.4,7,g);b.rotation.x=1.25;const k=add(new THREE.CylinderGeometry(.95,.95,1.7,12),gm,s,11.5,13.2,g);k.rotation.x=1.25}add(B(3.4,.5,.2),glowM(0xff8a2a,3),0,4.2,6.9,g,false)}
+    const w=pan({color:0x7d785e,s:1.8,rough:.9,dirt:.6});for(const[sx,sz]of[[1,0],[-1,0],[0,1],[0,-1]])for(let j=-4;j<=4;j++){if(q()<.22)continue;const L=LIM+3,h=1.4+q()*2.2,o=add(B(sx?1.6:8.4,h,sx?8.4:1.6),w,sx?sx*L:j*9.6,h/2-.2,sz?sz*L:j*9.6);o.rotation.y=(q()-.5)*.1}}
+  if(id==='lumina'){ // 光の入る救護施設
+    const wm=pan({color:0xe6eef0,s:1.6,rough:.32,metal:.12,dirt:.06}),dk=pan({color:0x2b5a66,s:1.2,rough:.35,metal:.4}),gl=new THREE.MeshStandardMaterial({color:0x8fe6ee,roughness:.06,metalness:.4,transparent:true,opacity:.34,envMapIntensity:1.6,depthWrite:false}),or=glowM(0xff8a1c,2.2),tq=glowM(0x2ff0e8,2.8);
+    far(14,(a,u,v)=>{const R=OUT+6+u*3,h=10+v*6,g=new THREE.Group();g.position.set(Math.cos(a)*R,0,Math.sin(a)*R);world.add(g);g.lookAt(0,0,0);add(B(11,h,8),wm,0,h/2-1,0,g);add(B(11.4,.7,8.4),dk,0,h-1,0,g);add(B(11.1,.2,8.1),tq,0,h-2.1,0,g,false);add(B(9,2.6,.3),dk,0,h*.36,4,g);add(B(8.6,.14,.36),tq,0,h*.36+1.1,4.02,g,false);add(B(2.4,.7,.2),or,3.3,h-3.6,4.1,g,false);add(B(.7,2.4,.2),or,3.3,h-3.6,4.1,g,false)});
+    far(16,(a,u,v)=>{const x=Math.cos(a)*(LIM+8),z=Math.sin(a)*(LIM+8);const o=add(new THREE.TorusGeometry(LIM+8,.32,6,40,1.25),wm,0,0,0,world,false);o.rotation.y=-a;});
+    for(const[sx,sz]of[[1,0],[-1,0],[0,1],[0,-1]]){const L=LIM+2.4;add(B(sx?.24:L*2,2,sx?L*2:.24),gl,sx*L,1,sz*L,world,false);add(B(sx?.4:L*2,.16,sx?L*2:.4),tq,sx*L,2.05,sz*L,world,false);add(B(sx?.7:L*2,.4,sx?L*2:.7),wm,sx*L,.2,sz*L)}}
+  screens=world.children.slice(DEC).filter(o=>!o.geometry?.type?.startsWith('Torus')&&!o.material?.isMeshBasicMaterial).map(o=>({o,b:new THREE.Box3().setFromObject(o).expandByScalar(1)})).filter(q=>q.b.max.y>2.6&&q.b.max.x-q.b.min.x<60);
 }
-function shatter(o){if(!o.up)return;o.up=o.m.visible=false;S.broken=(S.broken||0)+1;for(let j=0;j<8;j++){const c=chips[chipI++%24];c.t=0;c.m.visible=true;c.m.material.color.setHex(ST.wall);c.m.position.set(o.x+(Math.random()-.5)*o.w*2,o.h*Math.random(),o.z+(Math.random()-.5)*o.d*2);c.x=(Math.random()-.5)*18;c.y=6+Math.random()*10;c.z=(Math.random()-.5)*18}}
+// 場外の物も、カメラと機体の間に入ったら消す
+let screens=[];const ray=new THREE.Ray(),rv=new THREE.Vector3(),rh=new THREE.Vector3();
+function clearView(){const c=cam.position;for(const q of screens){let hide=q.b.containsPoint(c);for(const e of[P,F]){if(hide)break;rv.set(e.x,e.y+2,e.z).sub(c);const d=rv.length();ray.set(c,rv.divideScalar(d));hide=!!ray.intersectBox(q.b,rh)&&rh.distanceTo(c)<d}q.o.visible=!hide}}
+const look0={crow:0x5a4a72,bastion:0x8f8b72,lumina:0xe8eef0};
+function shatter(o){if(!o.up)return;o.up=o.m.visible=false;gfx.smoke(o.x,1.2,o.z,16,8,3.4,look0[stageId],.5);gfx.spark(o.x,o.h*.5,o.z,ST.edge||0xffffff,14,16);S.broken=(S.broken||0)+1;for(let j=0;j<8;j++){const c=chips[chipI++%24];c.t=0;c.m.visible=true;c.m.material.color.setHex(look0[stageId]||ST.wall);c.m.position.set(o.x+(Math.random()-.5)*o.w*2,o.h*Math.random(),o.z+(Math.random()-.5)*o.d*2);c.x=(Math.random()-.5)*18;c.y=6+Math.random()*10;c.z=(Math.random()-.5)*18}}
 const REACHO=1.3;
 function bump(a,smash){ // 機体と遮る物。突進・大技・吹き飛びは壁を壊し、それ以外は滑って回り込む
   let hit=false;for(const o of obs){if(!o.up||a.y>o.h-.4)continue;const nx=clamp(a.x,o.x-o.w,o.x+o.w),nz=clamp(a.z,o.z-o.d,o.z+o.d),dx=a.x-nx,dz=a.z-nz,d=Math.hypot(dx,dz);if(d>=REACHO)continue;
@@ -123,8 +144,8 @@ function stageMove(dt){
     else if(!F.down&&F.hp<V.foeHp&&Math.hypot(F.x-o.x,F.z-o.z)<3.2){F.hp=Math.min(V.foeHp,F.hp+V.foeHp*.05);o.at=time+14;say('敵が修復',700)}}
 }
 function seeThrough(dt){ // カメラと機体の間に入った柱は透かす
-  const c=cam.position;for(const o of obs){if(!o.up)continue;let hide=within(o,c.x,c.z,1.2)&&c.y<o.h+1;for(const e of[P,F])for(let j=1;j<12&&!hide;j++){const t=j/12,y=c.y+(e.y+1.5-c.y)*t;if(y<o.h&&within(o,c.x+(e.x-c.x)*t,c.z+(e.z-c.z)*t,.7))hide=true}
-    const k=o.m.material;k.opacity+=((hide?.22:1)-k.opacity)*(1-Math.exp(-dt*12));const dim=k.opacity<.6;for(const m of o.m.children)if(m.isMesh)m.visible=!dim}
+  const c=cam.position;for(const o of obs){if(!o.up)continue;let hide=within(o,c.x,c.z,3)&&c.y<o.h+2;for(const e of[P,F])for(let j=1;j<12&&!hide;j++){const t=j/12,y=c.y+(e.y+1.5-c.y)*t;if(y<o.h&&within(o,c.x+(e.x-c.x)*t,c.z+(e.z-c.z)*t,1.5))hide=true}
+    const k=o.m.material;k.opacity+=((hide?.1:1)-k.opacity)*(1-Math.exp(-dt*12));const dim=k.opacity<.6;for(const m of o.m.children)if(m.isMesh)m.visible=!dim}
 }
 /* ---------- 機体 ---------- */
 // sp:移動 dash:ダッシュ jump:跳躍 hp:体力 reach:近接の届く距離 cd:攻撃の間隔 air:空中で跳べる回数 dodge/hop:敵になったとき弾を避ける・輪を跳ぶ割合
@@ -137,8 +158,8 @@ const UNITS={
 if(!UNITS[cfg.unit])cfg.unit='ailes';
 const mech=new THREE.Group();scene.add(mech);let me=null,you=null,U=UNITS[cfg.unit],V=null,foeId='';
 const free=o=>o.traverse(m=>{m.geometry?.dispose()});
-function drones(J){J.dr=[1,-1].map(()=>{const g=new THREE.Group();const a=new THREE.Mesh(new THREE.OctahedronGeometry(.3,1),J.mat.clone());a.material.vertexColors=false;a.material.color.set(0xf7bf14);const e=new THREE.Mesh(new THREE.SphereGeometry(.14,8,6),new THREE.MeshBasicMaterial({color:0x2bdde8}));e.position.z=-.24;g.add(a,e);J.root.add(g);return g})}
-function mount(parent,id,old){if(old){parent.remove(old.root);free(old.root)}const J=makeUnit(id);J.id=id;if(id==='lumina')drones(J);parent.add(J.root);J.act=-9;J.side=1;return J}
+function drones(J){J.dr=[1,-1].map(()=>{const g=new THREE.Group();const a=new THREE.Mesh(new THREE.OctahedronGeometry(.3,1),new THREE.MeshStandardMaterial({color:0xf7bf14,roughness:.3,metalness:.4,flatShading:true}));a.castShadow=true;const e=new THREE.Mesh(new THREE.SphereGeometry(.14,8,6),glowM(0x2bdde8,4));e.position.z=-.24;g.add(a,e);J.root.add(g);return g})}
+function mount(parent,id,old){if(old){parent.remove(old.root);free(old.root)}const J=makeUnit(id);J.id=id;if(id==='lumina')drones(J);parent.add(J.root);gfx.arm(J);J.act=-9;J.side=1;return J}
 function setUnit(id){cfg.unit=id;U=UNITS[id];me=mount(mech,id,me);for(const b of document.querySelectorAll('[data-u]'))b.setAttribute('aria-pressed',b.dataset.u===id);$('about').textContent=U.text}
 // 関節の動き。v:前後左右の速さ(0-1)  a:攻撃からの時間
 function pose(J,t,{run=0,air=false,dash=false,stun=false,aim=false}){
@@ -151,7 +172,7 @@ function pose(J,t,{run=0,air=false,dash=false,stun=false,aim=false}){
   if(heavy){const g=J.mode==='gun'?k:0;J.gun.position.z=J.gun.userData.pz+.6*g;b.rotation.x=.08*g;J.armR.position.z=cutting?-1.5*k:0;b.rotation.y=cutting?.5*k:0}
   if(J.id==='lumina'){J.armL.position.z=cutting?-1.4*k:0;J.armL.rotation.x=cutting?.9*k:J.mode==='rush'?.5:0;if(cutting)b.rotation.y=-.5*k;J.dr.forEach((g,i)=>{const q=t*1.5+i*Math.PI;g.position.set(Math.cos(q)*2,3.9+Math.sin(t*2.3+i)*.2,Math.sin(q)*1.3+.4)})}
 }
-const blob=()=>{const m=new THREE.Mesh(new THREE.CircleGeometry(1.5,24),new THREE.MeshBasicMaterial({color:0x101a4a,transparent:true,opacity:.35}));m.rotation.x=-Math.PI/2;m.position.y=.04;scene.add(m);return m};
+const blob=()=>{const m=new THREE.Mesh(new THREE.CircleGeometry(1.5,24),new THREE.MeshBasicMaterial({color:0x04060f,transparent:true,opacity:.1,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.04;gfx.noMirror.push(m);scene.add(m);return m};
 const shadow=blob(),foe=new THREE.Group(),foeSh=blob();scene.add(foe);
 
 const P={six:0,sixAt:0,sx:0,sz:0,struck:false,again:0,lag:0,dx:0,dz:0,fang:false,flurry:0,nova:0,next:0,load:0,beam:0,burn:0,on:false,pass:false,back:false,wx:0,wz:0,bx:0,by:0,ch:0,ultAt:0,want:-1,dive:0,diveAt:0,ringAt:0,rush:0,cut:0,hp:10,air:0,mend:0,lx:0,lz:0,cx:0,cz:16,x:0,z:16,y:0,vx:0,vz:0,vy:0,h:0},shots=[];S.P=P;
@@ -187,13 +208,13 @@ function coach(i,dt){
 const foeShots=[],rings=[];let nextAt=3,windup=0,kind=0,burst=0,burstAt=0,safeUntil=0,hurtUntil=0,hurt=0;
 S.hurtN=0;S.dodge=0;S.slash=0;S.casts=0;S.dashes=0;S.foeShots=foeShots;S.rings=rings;
 const ringGeo=new THREE.CylinderGeometry(1,1,1.5,64,1,true);
-function addRing(){const m=new THREE.Mesh(ringGeo,new THREE.MeshBasicMaterial({color:0xff4b2e,side:THREE.DoubleSide,transparent:true,opacity:.9}));m.position.set(foe.position.x,.75,foe.position.z);scene.add(m);rings.push({m,r:1.5,done:false})}
+function addRing(){const m=new THREE.Mesh(ringGeo,gfx.ringMat(0xff4b2e));m.position.set(foe.position.x,.75,foe.position.z);scene.add(m);rings.push({m,r:1.5,done:false})}
 function addShot(n=1){
-  const m=new THREE.Mesh(new THREE.SphereGeometry(n<1?.42:.7,14,10),new THREE.MeshBasicMaterial({color:0xff4b2e}));
+  const m=new THREE.Mesh(new THREE.SphereGeometry(n<1?.42:.7,14,10),glowM(0xff4b2e,4.5));gfx.aura(m,0xff4b2e,n<1?2.6:4);gfx.flash(foe.position.x,2.4,foe.position.z,0xff4b2e,2);
   const e=S.far()/46*(.35+Math.random()*.6),dx=P.x+P.vx*e-foe.position.x,dz=P.z+P.vz*e-foe.position.z,d=Math.hypot(dx,dz)||1;m.position.set(foe.position.x,2.4,foe.position.z);scene.add(m);you.act=time;you.mode='gun';foeShots.push({m,n,vx:dx/d*46,vz:dz/d*46,t:0});
 }
 function damage(n=1){
-  if(time<safeUntil||S.end)return;const light=n<1;if(T.on){safeUntil=time+.8;hurt=.6;return}S.hurtN++;P.hp=Math.max(0,P.hp-n*K.dmg);safeUntil=time+(light?.15:.7);hurtUntil=time+(light?.15:.7);hurt=Math.max(hurt,light?.25:.6);
+  if(time<safeUntil||S.end)return;const light=n<1;if(T.on){safeUntil=time+.8;hurt=.6;return}S.hurtN++;P.hp=Math.max(0,P.hp-n*K.dmg);safeUntil=time+(light?.15:.7);hurtUntil=time+(light?.15:.7);hurt=Math.max(hurt,light?.25:.6);gfx.spark(P.x,P.y+2.3,P.z,0xffa050,light?6:20,14);if(!light)gfx.flash(P.x,P.y+2.4,P.z,0xff5030,4);
   if(!P.hp)finish(false);
 }
 function wound(n,big){ // big:大技。倒れていても起き上がり中でも当たる
@@ -201,9 +222,9 @@ function wound(n,big){ // big:大技。倒れていても起き上がり中で�
 }
 const LIE=1.25,RISE=.45; // 倒れている時間と起き上がる時間(秒)。その間と直後は攻撃が当たらない
 function topple(v=26,big){
-  if(S.end||!big&&(F.down>0||time<F.safe))return;const d=S.far()||1;F.down=LIE+RISE;F.big=false;F.stun=F.rush=F.beam=F.hop=0;windup=burst=0;F.vx=(F.x-P.x)/d*v;F.vz=(F.z-P.z)/d*v;F.vy=9;F.y=Math.max(F.y,.01);S.downs=(S.downs||0)+1;
+  if(S.end||!big&&(F.down>0||time<F.safe))return;const d=S.far()||1;F.down=LIE+RISE;F.big=false;F.stun=F.rush=F.beam=F.hop=0;windup=burst=0;F.vx=(F.x-P.x)/d*v;F.vz=(F.z-P.z)/d*v;F.vy=9;F.y=Math.max(F.y,.01);gfx.boom(F.x,F.y+2.2,F.z,0xffb060,big?1.3:.6);S.downs=(S.downs||0)+1;
 }
-function finish(win){P.six=P.dive=0;P.beam=P.load=F.beam=0;P.flurry=0;S.end=time;S.win=win;windup=burst=0;F.rush=0;if(win){S.lost=0;S.nextFoe='';if(cfg.lv<10)cfg.lv++}else{S.lost=(S.lost||0)+1;S.nextFoe=foeId;if(S.lost>1&&cfg.lv>1){cfg.lv--;S.lost=0}}save();
+function finish(win){{const L=win?F:P;gfx.boom(L.x,L.y+2.2,L.z,0xff8a3a,1.8);setTimeout(()=>{if(S.end)gfx.boom(L.x+1,1.6,L.z,0xffc070,1.1)},260)}P.six=P.dive=0;P.beam=P.load=F.beam=0;P.flurry=0;S.end=time;S.win=win;windup=burst=0;F.rush=0;if(win){S.lost=0;S.nextFoe='';if(cfg.lv<10)cfg.lv++}else{S.lost=(S.lost||0)+1;S.nextFoe=foeId;if(S.lost>1&&cfg.lv>1){cfg.lv--;S.lost=0}}save();
   const tail=win?`次は Lv.${cfg.lv}`:`Lv.${cfg.lv} でもう一度`;say(win?'勝利':'敗北');setTimeout(()=>{if(S.end)say((S.win?'勝利':'敗北')+' — 触れると'+tail)},1300)}
 const clear=(l)=>{for(const o of l)if(o.m){scene.remove(o.m);o.m.material.dispose()}l.length=0};
 // 敵の強さ。上がるほど、間を置かず攻め、よく避け、移動しながら撃ち、大技も使う
@@ -219,15 +240,15 @@ function duel(id){ // 相手を決めて最初から
 
 // 敵の足元の円=間合い。中に入れば斬れるが、薙ぎ払いも届く
 const REACH=9,F={x:0,z:-8,vx:0,vz:0,want:18,side:1,pick:0,stun:0,rush:0,dx:0,dz:0,hp:50,hop:0,rest:0,combo:0,comboAt:-9,firm:0,big:false,ultAt:0,sprayAt:0,sprayN:0,beam:0,angry:0,down:0,safe:0,y:0,vy:0,numb:0};S.F=F;S.far=()=>Math.hypot(P.x-F.x,P.z-F.z);
-const flat=(g,c,o)=>{const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;m.position.y=.06;scene.add(m);return m};
-const reach=flat(new THREE.RingGeometry(REACH-.22,REACH,72),0x1738c9,.9),disc=flat(new THREE.CircleGeometry(REACH,56),0xff4b2e,0);
-const lane=new THREE.Group(),laneM=new THREE.Mesh(new THREE.PlaneGeometry(4,30),new THREE.MeshBasicMaterial({color:0xff4b2e,transparent:true,opacity:.45,depthWrite:false}));
-laneM.rotation.x=-Math.PI/2;laneM.position.set(0,.07,15);lane.add(laneM);lane.visible=false;scene.add(lane);
+const RINGC={ailes:0x3fb4ff,crow:0xd9b8ff,bastion:0xffd08a,lumina:0x19d8d0},flat=(g,c,o)=>{const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;m.position.y=.06;gfx.noMirror.push(m);scene.add(m);return m};
+const reach=flat(new THREE.RingGeometry(REACH-.16,REACH,96),0x1738c9,.9),disc=flat(new THREE.CircleGeometry(REACH,56),0xff4b2e,0);disc.material.color.multiplyScalar(1.7);
+const lane=new THREE.Group(),laneM=new THREE.Mesh(new THREE.PlaneGeometry(4,30),glowM(0xff4b2e,1.8,{transparent:true,opacity:.45,depthWrite:false}));
+laneM.rotation.x=-Math.PI/2;laneM.position.set(0,.07,15);lane.add(laneM);lane.visible=false;gfx.noMirror.push(lane);scene.add(lane);
 let subAt=-9,salvo=0,swing=1,arcAt=-9,actAt=-9,gunAt=-9,discAt=-9;
 function shove(v){const d=S.far()||1;P.vx=(P.x-F.x)/d*v;P.vz=(P.z-F.z)/d*v}
 const front=()=>{const dx=F.x-P.x,dz=F.z-P.z,d=Math.hypot(dx,dz)||1;return(-Math.sin(P.h)*dx-Math.cos(P.h)*dz)/d};
 /* 斬撃の光: 三日月の軌跡、槍の閃光、当たった所の火花 */
-const fxMat=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,side:THREE.DoubleSide,depthWrite:false,depthTest:false});
+const fxMat=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,side:THREE.DoubleSide,depthWrite:false,depthTest:false,fog:false,blending:THREE.AdditiveBlending});
 const strip=(n,f)=>{const v=[];for(let j=0;j<n;j++){const[a,b]=f(j/n),[c,d]=f((j+1)/n);v.push(...a,...b,...c,...b,...d,...c)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));return g};
 const moon=w=>strip(26,t=>{const a=(t-.5)*2.7,e=w*Math.sin(Math.PI*Math.pow(t,1.5)),c=Math.cos(a),s=Math.sin(a);return[[s*3.9,c*3.9,0],[s*(3.9-e),c*(3.9-e),0]]}); // 後ろが細く前が太い三日月
 const spark=strip(16,t=>{const f=q=>{const a=q*Math.PI*2,k=Math.round(q*16)%4===0?1:Math.round(q*16)%2===0?.45:.14;return[Math.sin(a)*k,Math.cos(a)*k,0]};return[f(t),[0,0,0]]});
@@ -236,7 +257,7 @@ const M1=moon(1.9),M2=moon(.8),fxPool=Array.from({length:8},()=>{const g=new THR
 const FXC={ailes:0x35e6ff,crow:0xff3fa6,bastion:0xffa02e,lumina:0x35e6ff};
 function slashFx(roll,big=1){
   const o=fxPool[fxI++%8],lance=cfg.unit==='ailes',s=Math.sin(P.h),c=Math.cos(P.h),d=Math.min(S.far(),7);o.t=time;o.roll=roll;o.big=big;o.dir=swing;
-  o.spin.visible=!lance;o.l.visible=o.l2.visible=lance;for(const m of[o.a,o.l])m.material.color.set(FXC[cfg.unit]);o.k.material.color.set(0xffffff);o.g.visible=o.k.visible=true;
+  o.spin.visible=!lance;o.l.visible=o.l2.visible=lance;for(const m of[o.a,o.l])m.material.color.set(FXC[cfg.unit]).multiplyScalar(4);for(const m of[o.b,o.l2,o.k])m.material.color.setRGB(3.4,3.4,3.4);gfx.spark(F.x+s,F.y+2.4,F.z+c,FXC[cfg.unit],16,20,.5);gfx.flash(F.x+s*2,F.y+2.6,F.z+c*2,FXC[cfg.unit],4.5);o.g.visible=o.k.visible=true;
   o.g.position.set(P.x-s*(lance?1:d*.45),P.y+2.3,P.z-c*(lance?1:d*.45));o.g.rotation.set(lance?0:-.35,P.h,0);o.k.position.set(F.x+s*1.2,F.y+2.4,F.z+c*1.2);o.kr=Math.random()*1.5;S.fx=(S.fx||0)+1;
 }
 function drawFx(){
@@ -254,15 +275,15 @@ function stab(m){ // 一太刀。mは突進の勢い
 }
 const DIVE={rise:.5,fly:.75,v:92,power:.36}; // 溜め・飛ぶ時間(秒)、速さ、奪う割合
 const bird=new THREE.Group();{ // 光の鳥
-  const add=(pts,c,o)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pts.flat(),3));bird.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending})))};
+  const add=(pts,c,o)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pts.flat(),3));bird.add(new THREE.Mesh(g,glowM(c,2.6,{...ADD,opacity:o,side:THREE.DoubleSide})))};
   for(const m of[1,-1]){add([[0,0,-5.5],[m*7.5,1.2,3.5],[0,.3,1.5]],0x2bdde8,.55);add([[0,0,-4],[m*5,.4,5.5],[0,.2,2]],0x4f7dff,.5);add([[0,.1,-6.5],[m*2.2,.5,1],[0,.9,1]],0xffffff,.75)}
   add([[0,.2,1],[1.3,.2,9],[-1.3,.2,9]],0x2bdde8,.4);bird.visible=false;scene.add(bird)}
 const beamGeo=new THREE.CylinderGeometry(1,1,1,16,1,true).rotateX(Math.PI/2).translate(0,0,.5);
-function makeBeam(c){const g=new THREE.Group(),add=(r,col,o)=>{const m=new THREE.Mesh(beamGeo,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:o,depthWrite:false,side:THREE.DoubleSide}));m.scale.set(r,r,1);g.add(m)};add(.55,0xffffff,1);add(1,c,.55);add(1.5,c,.22);g.visible=false;scene.add(g);return g}
+function makeBeam(c){const g=new THREE.Group(),add=(r,col,o)=>{const m=new THREE.Mesh(beamGeo,glowM(col,col===0xffffff?3.4:2,{...ADD,opacity:o,side:THREE.DoubleSide}));m.scale.set(r,r,1);g.add(m)};add(.55,0xffffff,1);add(1,c,.55);add(1.5,c,.22);g.visible=false;scene.add(g);return g}
 /* ルミナの大技: 6機のドローンが敵を囲んで一斉に撃つ。本人は盾の中で少し修復する */
-const SIX={open:.55,fire:1,power:.25},swarm=[],swBeam=[],shield=new THREE.Mesh(new THREE.IcosahedronGeometry(3.3,2),new THREE.MeshBasicMaterial({color:0x2bdde8,transparent:true,opacity:.22,depthWrite:false}));
-shield.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(3.32,1)),new THREE.LineBasicMaterial({color:0xaaf6ff,transparent:true,opacity:.7})));shield.visible=false;scene.add(shield);
-for(let j=0;j<6;j++){const g=new THREE.Group(),a=new THREE.Mesh(new THREE.OctahedronGeometry(.5,1),new THREE.MeshLambertMaterial({color:0xf7bf14,flatShading:true})),e=new THREE.Mesh(new THREE.SphereGeometry(.24,8,6),new THREE.MeshBasicMaterial({color:0x2bdde8}));e.position.z=.4;g.add(a,e);g.visible=false;scene.add(g);swarm.push(g);swBeam.push(makeBeam(0x2bdde8))}
+const SIX={open:.55,fire:1,power:.25},swarm=[],swBeam=[],shield=new THREE.Mesh(new THREE.IcosahedronGeometry(3.3,2),glowM(0x2bdde8,1.3,{...ADD,opacity:.2}));
+shield.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(3.32,1)),new THREE.LineBasicMaterial({color:gfx.H(0xaaf6ff,2),transparent:true,opacity:.7})));shield.visible=false;scene.add(shield);
+for(let j=0;j<6;j++){const g=new THREE.Group(),a=new THREE.Mesh(new THREE.OctahedronGeometry(.5,1),new THREE.MeshStandardMaterial({color:0xf7bf14,roughness:.3,metalness:.4,flatShading:true})),e=new THREE.Mesh(new THREE.SphereGeometry(.24,8,6),glowM(0x2bdde8,4));e.position.z=.4;g.add(a,e);g.visible=false;scene.add(g);swarm.push(g);swBeam.push(makeBeam(0x2bdde8))}
 function startSix(){P.six=SIX.open+SIX.fire;P.ultAt=time+ULT.lumina;P.on=false;P.burn=0;P.sx=F.x;P.sz=F.z;P.hp=Math.min(U.hp,P.hp+1);me.act=time;me.mode='gun';S.sixes=(S.sixes||0)+1;seize(1.2)}
 function sixMove(dt){
   if(!(P.six>0)){shield.visible=false;for(let j=0;j<6;j++)swarm[j].visible=swBeam[j].visible=false;return}
@@ -308,14 +329,14 @@ function flurry(){ // 必殺突進が当たったあとの6連撃
   if(!P.flurry){const d=S.far()||1;F.vx=(F.x-P.x)/d*30;F.vz=(F.z-P.z)/d*30;shove(20);topple(32,true)}
 }
 /* レーザー */
-const myBeam=makeBeam(0xffa62b),foeBeam=makeBeam(0xff3b1f),orb=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),new THREE.MeshBasicMaterial({color:0xffd9a0}));orb.visible=false;scene.add(orb);
+const myBeam=makeBeam(0xffa62b),foeBeam=makeBeam(0xff3b1f),orb=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),glowM(0xffd9a0,5));orb.visible=false;scene.add(orb);
 const inBeam=(x,z,ox,oz,ux,uz,w)=>{const dx=x-ox,dz=z-oz;return dx*ux+dz*uz>0&&Math.abs(dx*uz-dz*ux)<w};
-function drawBeam(g,x,y,z,ux,uz,d,left){g.visible=true;g.position.set(x,y,z);g.lookAt(x+ux*d,2.2,z+uz*d);const w=Math.min(1,left*6)*(1+.12*Math.sin(time*90));g.scale.set(w,w,90)}
+function drawBeam(g,x,y,z,ux,uz,d,left){g.visible=true;g.position.set(x,y,z);g.lookAt(x+ux*d,2.2,z+uz*d);const w=Math.min(1,left*6)*(1+.12*Math.sin(time*90));g.scale.set(w,w,90);gfx.flash(x+ux*3,y,z+uz*3,g===myBeam?0xffa62b:0xff3b1f,5)}
 function lasers(dt){
   const s=Math.sin(P.h),c=Math.cos(P.h),mx=P.x+c-s*2.1,mz=P.z-s-c*2.1,my=P.y+3.4;
   orb.visible=P.load>.15&&!P.beam;if(orb.visible){orb.position.set(mx,my,mz);orb.scale.setScalar(P.load*(P.load>=1?.6+.08*Math.sin(time*40):.5))}
   myBeam.visible=false;if(P.beam>0){P.beam=Math.max(0,P.beam-dt);me.act=time-.05;me.mode='gun';drawBeam(myBeam,mx,my,mz,-s,-c,Math.max(8,S.far()-2),P.beam);
-    razeLane(mx,mz,-s,-c,1);if(inBeam(F.x,F.z,mx,mz,-s,-c,2.8)&&F.y<6){wound(V.foeHp*BEAM.power/BEAM.t*dt,true);S.lit=(S.lit||0)+dt;F.vx*=.9;F.vz*=.9;P.burn+=dt}if(P.beam<=0&&P.burn>BEAM.t*.45)topple(20,true)}
+    razeLane(mx,mz,-s,-c,1);if(inBeam(F.x,F.z,mx,mz,-s,-c,2.8)&&F.y<6){wound(V.foeHp*BEAM.power/BEAM.t*dt,true);gfx.spark(F.x,F.y+2.4,F.z,0xffb347,4,20,.6);S.lit=(S.lit||0)+dt;F.vx*=.9;F.vz*=.9;P.burn+=dt}if(P.beam<=0&&P.burn>BEAM.t*.45)topple(20,true)}
   foeBeam.visible=false;if(F.beam>0&&!S.end){F.beam-=dt;F.vx=F.vz=0;if(F.big){const a=Math.atan2(F.dx,F.dz),t=Math.atan2(P.x-F.x,P.z-F.z),e=Math.atan2(Math.sin(t-a),Math.cos(t-a)),q=a+clamp(e,-1.1*dt,1.1*dt);F.dx=Math.sin(q);F.dz=Math.cos(q)} // 大技は薙ぐように追う
     you.act=time-.05;you.mode='gun';const ox=F.x+F.dx*2,oz=F.z+F.dz*2;drawBeam(foeBeam,ox,3.4,oz,F.dx,F.dz,30,F.beam);let cover=null;if(F.big)razeLane(ox,oz,F.dx,F.dz,1);else{cover=lineHit(ox,oz,ox+F.dx*60,oz+F.dz*60,.4);if(cover){foeBeam.scale.z=Math.max(1,cover.t*60);cover.o.burn+=dt;if(cover.o.burn>.66)shatter(cover.o)}}
     if(!(cover&&(P.x-ox)*F.dx+(P.z-oz)*F.dz>cover.t*60)&&inBeam(P.x,P.z,ox,oz,F.dx,F.dz,1.9)&&P.y<4&&!(P.rush>0))damage(F.big?4:3);if(F.beam<=0){F.stun=.9*K.stun;F.big=false}}
@@ -329,7 +350,8 @@ function rushMove(dt){
 function choose(d){const q=Math.random();if(q<.45&&d>9)return V.foe[Math.random()*4|0];return d<11?(q<.75?2:0):d<24?(q<.45?3:q<.75?0:1):(q<.4?3:q<.75?1:0)}
 function foeMove(dt){
   const dx=P.x-F.x,dz=P.z-F.z,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d;
-  if(F.down>0){F.down-=dt;const k=Math.exp(-dt*3.5);F.vx*=k;F.vz*=k;if(F.down<=0){F.down=0;F.safe=time+.5;F.pick=0;nextAt=time+.05;F.angry=time+3}}
+  if(S.end&&S.win){const k=Math.exp(-dt*5);F.vx*=k;F.vz*=k;F.rush=F.hop=F.beam=F.stun=0} // 負けた敵は、倒れたらもう動かない
+  else if(F.down>0){F.down-=dt;const k=Math.exp(-dt*3.5);F.vx*=k;F.vz*=k;if(F.down<=0){F.down=0;F.safe=time+.5;F.pick=0;nextAt=time+.05;F.angry=time+3}}
   else if(F.rush>0){F.rush-=dt;const v=F.big?66:foeId==='crow'?60:42;if(F.big&&d>5){const k=1-Math.exp(-dt*2.4);F.dx+=(ux-F.dx)*k;F.dz+=(uz-F.dz)*k}F.vx=F.dx*v;F.vz=F.dz*v;if(d<(F.big?4.2:3.6)&&P.y<3)damage(F.big?4.5:foeId==='crow'?3:2);if(F.rush<=0){F.stun=(F.big?1.1:.9)*K.stun;F.big=false}}
   else{
     let tx=0,tz=0;F.stun=Math.max(0,F.stun-dt);
@@ -344,8 +366,8 @@ function foeMove(dt){
   F.x=clamp(F.x+F.vx*dt,5-LIM,LIM-5);F.z=clamp(F.z+F.vz*dt,5-LIM,LIM-5);if(bump(F,F.rush>0||F.down>0&&Math.hypot(F.vx,F.vz)>8)&&time>(F.turnAt||0)){F.turnAt=time+.7;F.side=-F.side}
   const e=S.far()||1;if(P.pass&&e<3.4&&P.y<3){const cx=Math.cos(P.h),cz=-Math.sin(P.h),q=(P.x-F.x)*cx+(P.z-F.z)*cz>=0?1:-1;P.x+=cx*q*dt*26;P.z+=cz*q*dt*26} // 脇をすり抜ける
   else if(e<3&&P.y<3&&!(P.dive>0)){P.x=F.x+(P.x-F.x)/e*3;P.z=F.z+(P.z-F.z)/e*3}
-  if(F.y>0){F.vy-=60*grav()*dt;F.y=Math.max(0,F.y+F.vy*dt)}foe.position.set(F.x,F.y,F.z);const mv=Math.hypot(F.vx,F.vz);if(!S.end)foe.rotation.set(F.rush>0?-.35:0,F.beam>0||windup&&kind>2?Math.atan2(-F.dx,-F.dz):Math.atan2(-ux,-uz),F.stun?Math.sin(time*30)*.05:0,'YXZ');pose(you,time,{run:clamp(mv/10,0,1),air:F.y>0,dash:F.rush>0||F.hop>0,stun:F.stun>0,aim:!!windup});if(F.down>0&&!S.end){const q=F.down>RISE?clamp((LIE+RISE-F.down)/.28,0,1):F.down/RISE;foe.rotation.x=1.5*q;foe.position.y+=.45*q}if(S.end&&S.win){const q=clamp((time-S.end)/.5,F.down>0?1:0,1);foe.rotation.x=1.5*q;foe.position.y=.45*q}
-  reach.position.x=disc.position.x=F.x;reach.position.z=disc.position.z=F.z;reach.material.color.setHex(d<REACH?0xff4b2e:ST.ring);
+  if(F.y>0){F.vy-=60*grav()*dt;F.y=Math.max(0,F.y+F.vy*dt)}foe.position.set(F.x,F.y,F.z);const mv=Math.hypot(F.vx,F.vz);if(!S.end)foe.rotation.set(F.rush>0?-.35:0,F.beam>0||windup&&kind>2?Math.atan2(-F.dx,-F.dz):Math.atan2(-ux,-uz),F.stun?Math.sin(time*30)*.05:0,'YXZ');if(!(S.end&&S.win&&time-S.end>.5))pose(you,time,{run:S.end&&S.win?0:clamp(mv/10,0,1),air:F.y>0,dash:F.rush>0||F.hop>0,stun:F.stun>0,aim:!!windup});if(F.down>0&&!S.end){const q=F.down>RISE?clamp((LIE+RISE-F.down)/.28,0,1):F.down/RISE;foe.rotation.x=1.5*q;foe.position.y+=.45*q}if(S.end&&S.win){const q=clamp((time-S.end)/.5,F.down>0?1:0,1);foe.rotation.x=1.5*q;foe.position.y=.45*q}
+  reach.position.x=disc.position.x=F.x;reach.position.z=disc.position.z=F.z;reach.material.color.setHex(d<REACH?0xff4b2e:RINGC[foeId]).multiplyScalar(d<REACH?3:1.7);
   disc.material.opacity=windup&&kind===2?.15+.45*(1-(windup-time)/.6):Math.max(0,.9-(time-discAt)*4);
   lane.visible=!!windup&&kind>2&&!(kind===5&&foeId==='lumina');
   drawFx();
@@ -357,8 +379,8 @@ function foeUlt(){
 }
 function moveMarks(dt){
   for(let j=marks.length;j--;){const o=marks[j];
-    if(!o.m){if(time<o.lock-.4)continue;o.m=new THREE.Mesh(new THREE.CircleGeometry(o.r,40),new THREE.MeshBasicMaterial({color:0xff4b2e,transparent:true,opacity:.4,depthWrite:false,side:THREE.DoubleSide}));o.m.rotation.x=-Math.PI/2;o.m.position.set(P.x,.09,P.z);scene.add(o.m)}
-    if(time<o.lock){o.m.position.x=P.x;o.m.position.z=P.z}else if(!o.b&&time>=o.t){o.b=true;o.m.geometry=columnGeo;o.m.rotation.x=0;o.m.position.y=20;o.m.scale.set(o.r,1,o.r);o.m.material.opacity=.75;if(Math.hypot(P.x-o.m.position.x,P.z-o.m.position.z)<o.r&&P.y<9)damage(3)}
+    if(!o.m){if(time<o.lock-.4)continue;o.m=new THREE.Mesh(new THREE.CircleGeometry(o.r,40),glowM(0xff4b2e,2,{transparent:true,opacity:.4,depthWrite:false,side:THREE.DoubleSide}));o.m.rotation.x=-Math.PI/2;o.m.position.set(P.x,.09,P.z);scene.add(o.m)}
+    if(time<o.lock){o.m.position.x=P.x;o.m.position.z=P.z}else if(!o.b&&time>=o.t){o.b=true;o.m.geometry=columnGeo;o.m.rotation.x=0;o.m.position.y=20;o.m.scale.set(o.r,1,o.r);o.m.material.opacity=.75;gfx.boom(o.m.position.x,1,o.m.position.z,0xff5a30,1.1);if(Math.hypot(P.x-o.m.position.x,P.z-o.m.position.z)<o.r&&P.y<9)damage(3)}
     if(o.b)o.m.material.opacity=Math.max(0,.75-(time-o.t)*3);if(time>o.t+.25){scene.remove(o.m);o.m.material.dispose();marks.splice(j,1)}}
 }
 function attack(dt){
@@ -382,22 +404,23 @@ function attack(dt){
     if(!o.done){if(Math.abs(d-o.r)<.9&&P.y<1.3){o.done=true;damage()}else if(o.r>d+.9){o.done=true;S.dodge++}}
     if(o.r>75){scene.remove(o.m);o.m.material.dispose();rings.splice(j,1)}}
   for(let j=foeShots.length;j--;){const o=foeShots[j];o.t+=dt;o.m.position.x+=o.vx*dt;o.m.position.z+=o.vz*dt;
-    const wall=blocked(o.m.position,o.vx,o.vz,dt,o.n*1.5),hit=!wall&&Math.hypot(o.m.position.x-P.x,o.m.position.z-P.z)<1.4&&P.y<2.6&&!(P.rush>0||P.flurry>0||U.near&&now()-dashAt<260);if(hit)damage(o.n);
+    const wall=blocked(o.m.position,o.vx,o.vz,dt,o.n*1.5),hit=!wall&&Math.hypot(o.m.position.x-P.x,o.m.position.z-P.z)<1.4&&P.y<2.6&&!(P.rush>0||P.flurry>0||U.near&&now()-dashAt<260);if(hit)damage(o.n);if(wall||hit)gfx.spark(o.m.position.x,2.3,o.m.position.z,0xff4b2e,9,13);
     if(wall||hit||o.t>2.6){if(!hit)S.dodge++;scene.remove(o.m);o.m.geometry.dispose();o.m.material.dispose();foeShots.splice(j,1)}}
   hurt=Math.max(0,hurt-dt*1.2);$('hurt').style.opacity=hurt; // 光の点滅が続かないよう、ゆっくり消す
 }
 const grav=()=>T.on?1:ST.g;
 let wantJump=-1e9;
+const kick=()=>{gfx.smoke(P.x,Math.max(.2,P.y),P.z,8,7,1.7);gfx.wave(P.x,Math.max(.12,P.y),P.z,FXC[cfg.unit],3.2,true,.3)};
 function jump(){
-  if(P.y>0){if(P.air>0){P.air--;P.vy=U.jump*.85;S.jumps++;S.airs=(S.airs||0)+1}else wantJump=now();return} // AILESは空中でもう一度跳べる
-  wantJump=-1e9;P.air=U.air;P.vy=U.jump;P.y=.01;S.jumps++} // 着地直前の入力は覚えておく
+  if(P.y>0){if(P.air>0){P.air--;P.vy=U.jump*.85;kick();S.jumps++;S.airs=(S.airs||0)+1}else wantJump=now();return} // AILESは空中でもう一度跳べる
+  wantJump=-1e9;P.air=U.air;P.vy=U.jump;kick();P.y=.01;S.jumps++} // 着地直前の入力は覚えておく
 function drop(){if(P.y>0){P.vy=-75;S.drops=(S.drops||0)+1}}
 const RING=1.8; // 輪の間隔(秒)
 const waves=[];S.waves=waves;
 function castRing(){
   if(!S.on||S.end||time<P.ringAt)return;P.ringAt=time+RING;if(P.rush>0){P.rush=0;me.mode=''} // 突進しかけていたら取り消す
   S.casts++;
-  const m=new THREE.Mesh(ringGeo,new THREE.MeshBasicMaterial({color:0x35f0f5,side:THREE.DoubleSide,transparent:true,opacity:.9}));m.position.set(P.x,.75,P.z);scene.add(m);waves.push({m,r:1.5,done:false});
+  const m=new THREE.Mesh(ringGeo,gfx.ringMat(0x35f0f5));gfx.flash(P.x,1.5,P.z,0x35f0f5,3);gfx.wave(P.x,.12,P.z,0x35f0f5,5);m.position.set(P.x,.75,P.z);scene.add(m);waves.push({m,r:1.5,done:false});
 }
 function autofire(dt){ // 押している間は撃ち続ける
   if(!S.on||S.end)return;for(const o of touches.values())if(o.hold)fire(o.side);if(keys.KeyJ)fire(-1);if(keys.KeyK)fire(1);
@@ -412,11 +435,11 @@ function moveWaves(dt){
 }
 const shotGeo=new THREE.SphereGeometry(1,10,8),boltGeo=new THREE.CylinderGeometry(.16,.16,2.2,8).rotateX(Math.PI/2);
 function shoot(o){ // turn>0 なら追尾する
-  const c=Math.cos(P.h),s=Math.sin(P.h),m=new THREE.Mesh(o.bolt?boltGeo:shotGeo,new THREE.MeshBasicMaterial({color:o.color}));if(!o.bolt)m.scale.setScalar(o.r);
+  const c=Math.cos(P.h),s=Math.sin(P.h),m=new THREE.Mesh(o.bolt?boltGeo:shotGeo,glowM(o.color,5));if(!o.bolt)m.scale.setScalar(o.r);gfx.aura(m,o.color,o.bolt?1.7:o.r*5.5);
   m.position.set(P.x+c*o.x-s*1.6,P.y+o.y,P.z-s*o.x-c*1.6);const a=(o.a||0)+P.h;
   const dx=F.x-m.position.x,dz=F.z-m.position.z,dy=F.y+2.2-m.position.y,d=Math.hypot(dx,dz)||1;let vx=-Math.sin(a),vz=-Math.cos(a),vy=o.up||0;
   if(!o.turn&&(dx*vx+dz*vz)/d>.9){vx=dx/d;vz=dz/d;vy=dy/d} // 正面に近ければ敵へ寄せる
-  scene.add(m);shots.push({m,vx,vy,vz,t:0,v:o.v,n:o.n,turn:o.turn||0,big:o.r>.5,stop:o.stop||0,roll:Math.random(),x0:m.position.x,z0:m.position.z});S.shots++;
+  gfx.spark(m.position.x,m.position.y,m.position.z,o.color,o.r>.5?8:2,o.r>.5?12:7,.35);gfx.flash(m.position.x,m.position.y,m.position.z,o.color,o.r>.5?3.5:1.3);scene.add(m);shots.push({m,c:o.color,vx,vy,vz,t:0,v:o.v,n:o.n,turn:o.turn||0,big:o.r>.5,stop:o.stop||0,roll:Math.random(),x0:m.position.x,z0:m.position.z});S.shots++;
 }
 function fire(side){
   if(S.end){if(time-S.end>1.3)duel(S.nextFoe);return}
@@ -499,17 +522,18 @@ function step(dt){
   pose(me,time,{run:clamp(Math.hypot(P.vx,P.vz)/12,0,1),air,dash:dashing||rushing});if(S.end&&!S.win)mech.rotation.x=1.45*clamp((time-S.end)/.5,0,1);
   shadow.position.x=P.x;shadow.position.z=P.z;shadow.scale.setScalar(1/(1+P.y*.12));
   foeMove(dt);  coach(i,dt);foeMove(dt);moveWaves(dt);autofire(dt);lasers(dt);sixMove(dt);stageMove(dt);tryUlt();moveMarks(dt);  foeSh.position.x=foe.position.x;foeSh.position.z=foe.position.z;
-  flash=Math.max(0,flash-dt);attack(dt);you.mat.emissive.setHex(time<F.safe?0x444444:flash>0?0xbbbbbb:windup||F.rush>0?0xb02010:F.stun?0x2a3f9a:0);foe.scale.setScalar(1.12+flash*.4);me.mat.emissive.setHex(time<hurtUntil&&!S.end?0x7a1208:0);
+  flash=Math.max(0,flash-dt);attack(dt);you.mat.emissive.setHex(time<F.safe?0x303030:flash>0?0xa0a0a0:windup||F.rush>0?0xa81c0c:F.stun?0x2a3f9a:0);foe.scale.setScalar(1.12+flash*.4);me.mat.emissive.setHex(time<hurtUntil&&!S.end?0x7a1208:0);
   for(let j=shots.length;j--;){const o=shots[j],p=o.m.position;o.t+=dt;
     if(o.turn){const dx=F.x-p.x,dy=F.y+2.2-p.y,dz=F.z-p.z,d=Math.hypot(dx,dy,dz)||1,k=Math.min(1,o.turn*dt*(1+o.t*2));o.vx+=(dx/d-o.vx)*k;o.vy+=(dy/d-o.vy)*k;o.vz+=(dz/d-o.vz)*k}
     p.x+=o.vx*o.v*dt;p.y+=o.vy*o.v*dt;p.z+=o.vz*o.v*dt;o.m.lookAt(p.x+o.vx,p.y+o.vy,p.z+o.vz);
     const wall=blocked(p,o.vx*o.v,o.vz*o.v,dt,o.n),hit=!wall&&Math.hypot(p.x-F.x,p.z-F.z)<(o.big?2.3:1.8)&&Math.abs(p.y-F.y-2.2)<2.9;
     if(!o.seen&&Math.hypot(p.x-F.x,p.z-F.z)<16){o.seen=1;if(o.roll<V.dodge*.35&&!F.down&&!windup&&!F.stun&&F.rush<=0&&time>F.rest){F.hop=.2;F.rest=time+.55;F.side=-F.side}} // 敵は弾を見て横へ避ける
     if(hit){const fl=Math.hypot(p.x-o.x0,p.z-o.z0);wound(o.n*(fl<12?1.3:fl<20?1:.5));if(F.rush<=0&&(o.big||o.stop)&&time>F.numb){F.numb=time+2.4;F.stun=Math.max(F.stun,o.big?.4:o.stop)}} // 弾は遠いほど弱い
+    if(wall||hit){gfx.spark(p.x,p.y,p.z,o.c,o.big?18:6,o.big?18:12,.42);gfx.flash(p.x,p.y,p.z,o.c,o.big?4:1.5);if(o.big){gfx.wave(p.x,p.y,p.z,o.c,3.4,false,.3);gfx.smoke(p.x,p.y,p.z,4,5,1.8,0x6a6460,.35)}}
     if(wall||hit||o.t>2.6||p.y<-1){scene.remove(o.m);o.m.material.dispose();shots.splice(j,1)}}
   if(!S.on){ // 開始画面: 選んだ機体を右に立たせて回す
     mech.position.set(0,0,0);mech.rotation.set(0,time*.6,0);foe.visible=foeSh.visible=reach.visible=false;shadow.position.set(0,.04,0);
-    cam.fov=34;cam.position.set(view.w>560?-3.1:0,3.2,11.5);cam.lookAt(view.w>560?-3.1:0,2,0);cam.updateProjectionMatrix();return}
+    cam.fov=34;cam.position.set(view.w>560?-2.9:0,1.5,10.6);cam.lookAt(view.w>560?-2.9:0,2.25,0);cam.updateProjectionMatrix();return}
   foe.visible=foeSh.visible=reach.visible=true;
   { // 横に動いている間はカメラの向きを保ち、敵が画面の端へ寄ったときだけ追う。止まると、ゆっくり正面へ戻す
     let q=P.h-P.ch;q=Math.atan2(Math.sin(q),Math.cos(q));const side=!P.back&&!rushing&&(dashing?Math.abs(dashX)>.5:Math.abs(i.x)>.15&&Math.abs(i.x)>Math.abs(i.y)*.6);
@@ -520,23 +544,24 @@ function step(dt){
   // 横画面では肩越しに見る。正面の敵と弾が自機に隠れない
   const off=view.w>view.h?2.6:0;
   cam.position.set(P.cx+Z*far+C*off,7.4+P.y*.95,P.cz+C*far-Z*off);cam.lookAt(P.cx-Z*8+C*off,1.4+P.y*.7,P.cz-C*8-Z*off);cam.rotateZ(S.level); // 携帯を斜めにしても、地平線は水平のまま
-  seeThrough(dt);const fv=P.dive===2?82:dashing||rushing?70:58;cam.fov+=(fv-cam.fov)*(1-Math.exp(-dt*14));cam.updateProjectionMatrix();
+  seeThrough(dt);clearView();const fv=P.dive===2?82:dashing||rushing?70:58;cam.fov+=(fv-cam.fov)*(1-Math.exp(-dt*14));cam.updateProjectionMatrix();
 }
 const G=$('gauge').getContext('2d');
 function hud(){
-  const i=input();G.clearRect(0,0,260,200);G.lineWidth=3;G.strokeStyle='#ffffff99';G.beginPath();G.arc(80,80,72,0,7);G.moveTo(80,8);G.lineTo(80,152);G.moveTo(8,80);G.lineTo(152,80);G.stroke();
-  const m=Math.max(1,Math.hypot(i.x,i.y));G.fillStyle=P.on?'#ff4b2e':'#fff';G.beginPath();G.arc(80+i.x/m*72,80-i.y/m*72,15,0,7);G.fill();
-  {const w=ULT[cfg.unit],ok=time>=P.ultAt,q=ok?1:clamp(1-(P.ultAt-time)/w,0,1),e=$('ult');e.dataset.ok=ok;e.firstChild.style.width=q*100+'%';e.lastChild.textContent=ok?`${U.ult}  両親指を上へ`:U.ult}$('hpP').style.width=P.hp/U.hp*100+'%';$('hpF').style.width=F.hp/V.foeHp*100+'%';$('read').textContent=(time<P.ringAt?'輪 充填中':'輪 使える')+(cfg.unit==='bastion'&&P.load>0?P.load>=1?' / 離すとレーザー':` / レーザー ${Math.round(P.load*100)}%`:'')+`  回避 ${S.dodge}  被弾 ${S.hurtN}`;
+  const i=input();G.clearRect(0,0,260,200);G.lineWidth=2;G.fillStyle='#050b2a66';G.beginPath();G.arc(80,80,73,0,7);G.fill();G.strokeStyle='#9fd4ff55';for(const q of[24,48]){G.beginPath();G.arc(80,80,q,0,7);G.stroke()}
+  G.strokeStyle='#cfe9ff';G.lineWidth=3;for(let j=0;j<4;j++){G.beginPath();G.arc(80,80,72,j*Math.PI/2+.18,(j+1)*Math.PI/2-.18);G.stroke()}
+  const m=Math.max(1,Math.hypot(i.x,i.y)),gx=80+i.x/m*66,gy=80-i.y/m*66,gc=P.on?'#ff5a3c':'#8fe9ff';G.strokeStyle=gc;G.lineWidth=5;G.beginPath();G.moveTo(80,80);G.lineTo(gx,gy);G.stroke();G.shadowColor=gc;G.shadowBlur=16;G.fillStyle='#fff';G.beginPath();G.arc(gx,gy,10,0,7);G.fill();G.shadowBlur=0;
+  {const w=ULT[cfg.unit],ok=time>=P.ultAt,q=ok?1:clamp(1-(P.ultAt-time)/w,0,1),e=$('ult');e.dataset.ok=ok;e.firstChild.style.width=q*100+'%';e.lastChild.textContent=ok?`${U.ult}  両親指を上へ`:U.ult}$('hpP').style.width=P.hp/U.hp*100+'%';$('hpF').style.width=F.hp/V.foeHp*100+'%';if($('gP')){$('gP').style.width=P.hp/U.hp*100+'%';$('gF').style.width=F.hp/V.foeHp*100+'%';}$('read').textContent=(time<P.ringAt?'輪 充填中':'輪 使える')+(cfg.unit==='bastion'&&P.load>0?P.load>=1?' / 離すとレーザー':` / レーザー ${Math.round(P.load*100)}%`:'')+`  回避 ${S.dodge}  被弾 ${S.hurtN}`;
 }
 function fit(){
   const tall=innerHeight>innerWidth&&matchMedia('(pointer:coarse)').matches,w=tall?innerHeight:innerWidth,h=tall?innerWidth:innerHeight,g=$('stage');
   view.w=w;view.h=h;view.turn=tall?view.side:0;g.dataset.turn=view.turn;g.dataset.narrow=w<=560;
   g.style.cssText=`width:${w}px;height:${h}px;transform:translate(-50%,-50%) rotate(${view.turn*90}deg)`;
-  ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+  gfx.resize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
 addEventListener('resize',fit);fit();
 setUnit(cfg.unit);duel();
 let last=now();
-function loop(){const n=now(),dt=Math.min(.05,(n-last)/1000);last=n;if($('tune').hidden)step(S.on?(n<S.slow?dt*.12:dt):dt*.4);if(S.on)hud();ren.render(scene,cam);requestAnimationFrame(loop)}
+function loop(){const n=now(),raw=(n-last)/1000,dt=Math.min(.05,raw);last=n;let d=0;if($('tune').hidden){d=S.on?(n<S.slow?dt*.12:dt):dt*.4;step(d)}if(S.on)hud();gfx.pace(raw);gfx.frame(d,{time,P,F,on:S.on,me,you,dash:S.on&&(P.on||P.rush>0||P.dive>0),fdash:F.rush>0||F.hop>0});gfx.render();requestAnimationFrame(loop)}
 loop();
 
 /* ---------- 開始と調整 ---------- */

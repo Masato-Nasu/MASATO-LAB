@@ -38,12 +38,13 @@ const LV=[
 {g:[[16,12],[76,0],[18,26]],p:24,f:[['white',4,12],['robot',34,0],['green',42,0],['horn',52,0],['orange',74,0]],m:'重ねて、もっと高く'},
 {g:[[104,0],[24,22]],p:39,f:[['tee',1,0],['robot',10,0],['white',17,0],['brown',25,0],['horn',46,0],['green',59,0],['red',69,0],['orange',77,0],['tall',109,22]],m:'全員いる。いちばん上へ'}];
 const HW=3.5,H=13.6,G=164,JV=49.4,SP=11.5;
+const v3=window.deskView?.(document.getElementById('c'),CH,PAL)||null; // 3Dの絵。使えない端末では下の2Dの絵
 let lv=0,W=0,gr=[],sl=[],fs=[],p,held=null,won=0,lit=0,time=0,note='',noteT=0,sound=true,done={};
 const $=i=>document.getElementById(i),key={L:0,R:0,J:0};
 let jp=0,ap=0;
 function load(i){lv=i;const l=LV[i];gr=[];l.g.forEach(([w,h])=>{for(let k=0;k<w;k++)gr.push(h)});W=gr.length;sl=l.s||[];
  fs=l.f.map(([k,x,y])=>({k,...CH[k],x,y,vy:0,hx:x,hy:y,dx:x,dy:y}));p={x:l.p,y:0,vy:0,dir:1,g:1,dy:0,climb:0,walk:0};held=null;won=0;note='';noteT=0;
- $('next').hidden=true;$('msg').textContent=l.m;tabs()}
+ $('next').hidden=true;$('msg').textContent=l.m;tabs();v3?.load(l,gr,sl,fs);cx=null}
 function tabs(){$('pick').textContent=`${lv+1} / ${LV.length}`}
 function menu(open){$('menu').hidden=!open;if(!open)return;$('grid').replaceChildren(...LV.map((_,i)=>{const b=document.createElement('button');b.textContent=i+1;b.setAttribute('aria-label',`${i+1}面${done[i]?' 済み':''}`);if(done[i])b.className='ok';if(i===lv)b.setAttribute('aria-current','true');b.onclick=()=>{load(i);menu(false);$('pick').focus()};return b}));$('grid').children[lv].focus()}
 // 縦に見た「中身のある区間」 [下,上,通り抜け]
@@ -94,10 +95,11 @@ function tick(dt){time+=dt;if(noteT>0&&(noteT-=dt)<=0&&!won)$('msg').textContent
 // ---- 音 ----
 let ac;function beep(f,d){if(!sound||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
 // ---- 絵 ----
-const cv=$('c'),x=cv.getContext('2d');let vw=0,vh=0,u=8,q=10,cx=null,cy=0,spr={},wall,dpr=1;
+const cv=$('c');let vw=0,vh=0,u=8,q=10,cx=null,cy=0,spr={},wall,dpr=1;
 const mix=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-t)+parseInt(b.substr(i,2),16)*t).toString(16).padStart(2,'0')).join('');
-function size(){dpr=Math.min(3,devicePixelRatio||1);vw=cv.clientWidth;vh=cv.clientHeight;if(!vw||!vh)return;cv.width=vw*dpr;cv.height=vh*dpr;
- u=Math.max(5,Math.min(vw/44,vh/42/1.2,17));u=Math.round(u*dpr)/dpr;q=Math.round(u*1.2*dpr)/dpr;cx=null;
+const x=v3?null:cv.getContext('2d');let foot=0,head=0,drawn=0;
+function size(){foot=document.querySelector('footer').offsetHeight;head=document.querySelector('header').offsetHeight;dpr=Math.min(3,devicePixelRatio||1);vw=cv.clientWidth;vh=cv.clientHeight;if(!vw||!vh)return;if(v3)v3.size(vw,vh);else{cv.width=vw*dpr;cv.height=vh*dpr}
+ u=Math.max(5,Math.min(vw/42,(vh-foot-head)/42/1.2,17));u=Math.round(u*dpr)/dpr;q=Math.round(u*1.2*dpr)/dpr;cx=null;if(v3)return;
  for(const k in CH){const c=CH[k],e=document.createElement('canvas'),m=q*.3;e.width=Math.ceil(c.w*u*dpr);e.height=Math.ceil((c.h*q+m)*dpr);const g=e.getContext('2d');g.scale(dpr,dpr);
   c.a.forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch==='.')return;const X=i*u,Y=j*q+m,col=PAL[ch];
    if(!j||c.a[j-1][i]==='.'){g.fillStyle=mix(col,'#ffffff',.22);g.fillRect(X+u*.2,Y-m*.85,u*.6,m)}
@@ -108,9 +110,11 @@ const PX=X=>X*u-cx,PY=Y=>vh-(Y*q-cy);
 function put(k,X,Y,o={}){const c=CH[k],s=spr[k],w=c.w*u,h=s.height/dpr;x.save();x.translate(PX(X)+w/2,PY(Y));if(o.flip)x.scale(1,-1);if(o.rot)x.rotate(o.rot);if(o.a)x.globalAlpha=o.a;x.drawImage(s,-w/2,-h,w,h);x.restore()}
 function lamp(X,Y){const a=PX(X),b=PY(Y),on=lit;x.fillStyle='#24120f';x.fillRect(a-u*2.6,b-q*.7,u*5.2,q*.7);x.fillRect(a-u*.3,b-q*8,u*.6,q*8);
  for(let i=0;i<8;i++){const w=u*(2.4+i*.42),y=b-q*13.6+i*q*.75;x.fillStyle=mix(i%3===1?'#8e3b4e':i%2?'#57505c':'#756a72',i%3===1?'#ff8f7a':'#ffe2a0',on*.85);x.fillRect(a-w,y,w*2,q*.8);x.fillStyle='rgba(20,8,14,.28)';for(let k=-w+(i%2)*u*.4;k<w;k+=u*.8)x.fillRect(a+k,y,u*.16,q*.8)}}
-function draw(){if(!vw||!u)return;x.setTransform(dpr,0,0,dpr,0,0);
- const base=q*(7-Math.min(0,...gr.filter(h=>h>-50))),tx=W*u<vw?(W*u-vw)/2:Math.max(0,Math.min(W*u-vw,p.x*u-vw*(p.dir>0?.42:.58))),ty=Math.max(-base,(p.dy+(held?Math.min(held.h,8):0)+22)*q-vh);
+function draw(){if(!vw||!u)return;
+ const base=foot+q*(5.5-Math.min(0,...gr.filter(h=>h>-50))),tx=W*u<vw?(W*u-vw)/2:Math.max(0,Math.min(W*u-vw,p.x*u-vw*(p.dir>0?.42:.58))),ty=Math.max(-base,(p.dy+(held?Math.min(held.h,8):0)+22)*q-vh+head);
  if(cx===null){cx=tx;cy=ty}else{cx+=(tx-cx)*.09;cy+=(ty-cy)*.12}
+ if(v3){const n=performance.now(),d=Math.min(.1,(n-drawn)/1000);drawn=n;const g=held&&!won&&p.g?ghost():null;v3.draw({p,held,won,lit,time,ghost:g&&g.y>-20?g:null,target:!held&&!won&&p.g?target():null},{u,cx,cy},d);$('A').textContent=held?'おく':'もつ';return}
+ x.setTransform(dpr,0,0,dpr,0,0);
  x.fillStyle=mix('#463f6b','#d8cfee',lit);x.fillRect(0,0,vw,vh);x.save();x.translate(-(cx*.5%64)-64,0);x.fillStyle=x.createPattern(wall,'repeat');x.fillRect(0,0,vw+192,vh);x.restore();
  const lx=W-5,ly=gr[W-1],gx=PX(lx),gy=PY(ly+10),R=u*(16+lit*50),gd=x.createRadialGradient(gx,gy,0,gx,gy,R);gd.addColorStop(0,`rgba(255,214,130,${.22+lit*.7})`);gd.addColorStop(1,'rgba(255,214,130,0)');x.fillStyle=gd;x.fillRect(0,0,vw,vh);
  // 机
@@ -142,7 +146,7 @@ $('snd').onclick=()=>{sound=!sound;$('snd').textContent=sound?'音あり':'音�
 let last=0,acc=0,paused=false;function loop(t){if(!paused){acc+=Math.min(.1,(t-last)/1000||0);last=t;while(acc>=1/120){tick(1/120);acc-=1/120}draw()}requestAnimationFrame(loop)}
 const start=()=>{let i=0;try{i=+localStorage.getItem('on-the-desk:level')||0}catch(e){i=0}
  try{(localStorage.getItem('on-the-desk:done')||'').split(',').forEach(k=>{if(k!==''&&LV[k])done[k]=1})}catch(e){}
- load(LV[i]?i:0);size();new ResizeObserver(size).observe(cv);requestAnimationFrame(loop)};
+ size();load(LV[i]?i:0);new ResizeObserver(size).observe(cv);requestAnimationFrame(loop)};
 start();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }

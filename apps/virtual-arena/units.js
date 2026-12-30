@@ -1,16 +1,16 @@
 // VIRTUAL ARENA 機体モデル。設定図をもとに、面の少ない立体を部品ごとに組む。前は -z、右は +x、足元が y=0
+if(!window.GFX)document.write('<script src="./gfx.js"><\/script>'); // 更新の途中で、古い入口のページから読まれたときも動くようにする
 window.makeUnit=(()=>{
 const T3=THREE,V=a=>new T3.Vector3(...a);
-const ramp=new T3.DataTexture(new Uint8Array([120,195,255]),3,1,T3.LuminanceFormat);ramp.minFilter=ramp.magFilter=T3.NearestFilter;ramp.needsUpdate=true;
 // 部品を1つの形にまとめる入れ物(描画回数を減らす)
-function bag(){return{p:[],c:[],o:[],gp:[],gc:[]}}
-function solid(B,color,rings,glow,line=.028){ // rings: 断面の並び。隣どうしを面でつなぐ
+function bag(){return{p:[],c:[],gp:[],gc:[]}}
+function solid(B,color,rings,glow){ // rings: 断面の並び。隣どうしを面でつなぐ
   const ctr=new T3.Vector3();let n=0;for(const r of rings)for(const v of r){ctr.add(v);n++}ctr.divideScalar(n);
   const col=new T3.Color(color),P=glow?B.gp:B.p,C=glow?B.gc:B.c,a=new T3.Vector3(),b=new T3.Vector3();
   const tri=(x,y,z)=>{
     a.subVectors(y,x).cross(b.subVectors(z,x));if(a.lengthSq()<1e-12)return;
     if(a.dot(b.copy(x).add(y).add(z).divideScalar(3).sub(ctr))<0)[y,z]=[z,y];
-    for(const v of[x,y,z]){P.push(v.x,v.y,v.z);C.push(col.r,col.g,col.b);if(!glow){b.subVectors(v,ctr).normalize().multiplyScalar(line).add(v);B.o.push(b.x,b.y,b.z)}}
+    for(const v of[x,y,z]){P.push(v.x,v.y,v.z);C.push(col.r,col.g,col.b)}
   };
   for(let i=0;i<rings.length-1;i++){const r=rings[i],q=rings[i+1];for(let j=0;j<r.length;j++){const k=(j+1)%r.length;tri(r[j],r[k],q[k]);tri(r[j],q[k],q[j])}}
   for(const r of[rings[0],rings[rings.length-1]])for(let j=1;j<r.length-1;j++)tri(r[0],r[j],r[j+1]);
@@ -30,17 +30,17 @@ function cyl(B,color,at,r,len,ax='x',{r2=r,seg=12,glow,m=1}={}){
 function blade(B,color,a,b,w,th,{k=.3,s=.5,up=[0,0,1],glow,m=1}={}){
   const A=V(a),E=V(b);A.x*=m;E.x*=m;const dir=E.clone().sub(A).normalize(),n=V(up);n.x*=m;const side=dir.clone().cross(n).normalize(),nn=side.clone().cross(dir).normalize();
   const ring=(f,g)=>{const c=A.clone().lerp(E,f);return[c.clone().addScaledVector(side,w/2*g),c.clone().addScaledVector(nn,th/2*g),c.clone().addScaledVector(side,-w/2*g),c.clone().addScaledVector(nn,-th/2*g)]};
-  solid(B,color,[ring(0,s),ring(k,1),ring(1,.03)],glow,.022);
+  solid(B,color,[ring(0,s),ring(k,1),ring(1,.03)],glow);
 }
-const lineMat=new T3.MeshBasicMaterial({color:0x12151c,side:T3.BackSide}),glowMat=new T3.MeshBasicMaterial({vertexColors:true});
+const glowMat=new T3.MeshBasicMaterial({vertexColors:true});glowMat.color.setRGB(3.2,3.2,3.2); // 光る部品は、画面の仕上げでにじむ明るさにする
 function mesh(p,c,mat){const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(p,3));if(c)g.setAttribute('color',new T3.Float32BufferAttribute(c,3));if(c&&mat!==glowMat)g.computeVertexNormals();return new T3.Mesh(g,mat)}
 // 関節ごとのグループを作る。座標は全身の位置で書き、pivotを引く
 function rig(def){
-  const root=new T3.Group(),mat=new T3.MeshToonMaterial({vertexColors:true,gradientMap:ramp}),J={root,mat};
+  const root=new T3.Group(),mat=GFX.panel({vertex:true,s:.85,rough:.42,metal:.1,dirt:.1,line:.42}),J={root,mat};
   const part=(name,pivot,fn,parent=root)=>{
     const B=bag();fn({box:(...a)=>box(B,...a),cyl:(...a)=>cyl(B,...a),blade:(...a)=>blade(B,...a)});
     const g=new T3.Group(),base=parent.userData.pivot||[0,0,0];g.userData.pivot=pivot;g.position.set(...pivot.map((v,i)=>v-base[i]));
-    const add=m=>{m.position.set(...pivot.map(v=>-v));g.add(m)};if(B.p.length){add(mesh(B.p,B.c,mat));add(mesh(B.o,null,lineMat))}if(B.gp.length)add(mesh(B.gp,B.gc,glowMat));
+    const add=m=>{m.position.set(...pivot.map(v=>-v));g.add(m)};if(B.p.length){add(mesh(B.p,B.c,mat))}if(B.gp.length)add(mesh(B.gp,B.gc,glowMat));
     g.userData.pz=g.position.z;parent.add(g);J[name]=g;return g};
   const two=fn=>{for(const m of[1,-1])fn(m)};
   def(part,two);return J;
