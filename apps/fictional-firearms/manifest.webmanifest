@@ -1,0 +1,29 @@
+{
+  "id": "./",
+  "name": "FICTIONAL FIREARMS",
+  "short_name": "FIREARMS",
+  "description": "自分で設計した架空の拳銃3丁を、拾って、引いて、撃つ。",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone"
+  ],
+  "background_color": "#3b3b3b",
+  "theme_color": "#3b3b3b",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
