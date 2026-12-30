@@ -4,7 +4,7 @@
 <title>VIRTUAL ARENA | MASATO LAB</title>
 <meta name="description" content="携帯を傾けて操縦する、3Dのロボット対戦ゲーム。4機の性格の違う機体で、コンピューターの相手と一対一で戦います。">
 <meta property="og:title" content="VIRTUAL ARENA"><meta property="og:description" content="携帯を傾けて操縦する、3Dのロボット対戦ゲーム。"><meta property="og:image" content="https://masato-lab.com/apps/virtual-arena/card.jpg">
-<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css?v=6"></head>
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css?v=7"></head>
 <body>
 <div id="stage">
 <canvas id="view"></canvas>
@@ -13,7 +13,7 @@
 <div id="hud" hidden>
   <div id="top"><canvas id="gauge" width="260" height="200"></canvas>
     <div><button id="center">ここを中立に</button><button id="open">調整</button></div></div>
-  <div id="bars"><div><span id="nameP"></span><i><u id="hpP"></u></i></div><div><span id="nameF"></span><i><u id="hpF"></u></i></div></div>
+  <div id="bars"><div><span id="nameP"></span><i><b id="gP"></b><u id="hpP"></u></i></div><div><span id="nameF"></span><i><b id="gF"></b><u id="hpF"></u></i></div></div>
   <div id="read"></div>
   <div id="ult"><u></u><span></span></div>
   <div id="tut" hidden><div id="pic"><div id="phone"><b id="thumb"></b></div></div><div><strong id="tT"></strong><p id="tH"></p><div id="tB"><i><u id="tP"></u></i><button id="tN">次へ</button><button id="tQ">練習を終える</button></div></div></div>
@@ -42,5 +42,5 @@
 
 </div>
 <noscript>このゲームにはJavaScriptが必要です。</noscript>
-<script src="./three.min.js?v=6"></script><script src="./units.js?v=6"></script><script src="./game.js?v=6"></script>
+<script src="./three.min.js?v=7"></script><script src="./gfx.js?v=7"></script><script src="./units.js?v=7"></script><script src="./game.js?v=7"></script>
 </body></html>

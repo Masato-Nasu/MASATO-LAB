@@ -22,7 +22,7 @@ test('机の上のやつら loads only its own files, without inline code', () =
   for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) { assert.match(m[1], /src="\.\/[a-z.]+\.js\?v=\d+"/); assert.equal(m[2].trim(), ''); }
   assert.doesNotMatch(html, /<style|\sstyle=|\son[a-z]+=/i);
   for (const m of html.matchAll(/(?:src|href)="\.\/([^"]+)"/g)) assert(existsSync(new URL('../apps/on-the-desk/' + m[1].replace(/\?.*/, ''), import.meta.url)), m[1]);
-  assert.doesNotMatch(read('apps/on-the-desk/game.js'), /https?:\/\/|fetch\(|XMLHttpRequest|WebSocket|innerHTML|eval\(/);
+  assert.doesNotMatch(read('apps/on-the-desk/game.js') + read('apps/on-the-desk/view.js'), /https?:\/\/|fetch\(|XMLHttpRequest|WebSocket|innerHTML|eval\(/);
 });
 test('机の上のやつら offline copy requires the same policy and deletes only its own caches', async () => {
   const shell = 'https://test.local/apps/on-the-desk/', run = header => {
@@ -37,7 +37,7 @@ test('机の上のやつら offline copy requires the same policy and deletes on
   const good = run(policy); await good.go('install'); await good.go('activate');
   assert.equal(good.kept.get(shell).headers.get('Content-Security-Policy'), policy);
   const version = read('apps/on-the-desk/sw.js').match(/version = '(\d+)'/)[1];
-  assert.equal(good.added.length, 6);
+  assert.equal(good.added.length, 8);
   for (const url of good.added) assert(existsSync(new URL('../apps/on-the-desk/' + url.slice(shell.length).replace('?v=' + version, ''), import.meta.url)), url);
   for (const m of read('apps/on-the-desk/index.html').matchAll(/\?v=(\d+)/g)) assert.equal(m[1], version);
   assert.deepEqual(good.gone, ['on-the-desk:' + shell + ':old']);

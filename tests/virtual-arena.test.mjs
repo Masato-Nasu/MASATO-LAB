@@ -22,7 +22,7 @@ test('VIRTUAL ARENA loads only its own files, without inline code', () => {
   for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) { assert.match(m[1], /src="\.\/[a-z.]+\.js\?v=\d+"/); assert.equal(m[2].trim(), ''); }
   assert.doesNotMatch(html, /<style|\sstyle=|\son[a-z]+=/i);
   for (const m of html.matchAll(/(?:src|href)="\.\/([^"]+)"/g)) assert(existsSync(new URL('../apps/virtual-arena/' + m[1].replace(/\?.*/, ''), import.meta.url)), m[1]);
-  assert.doesNotMatch(read('apps/virtual-arena/game.js') + read('apps/virtual-arena/units.js'), /https?:\/\/|fetch\(|XMLHttpRequest|WebSocket|innerHTML|eval\(/);
+  assert.doesNotMatch(read('apps/virtual-arena/game.js') + read('apps/virtual-arena/units.js') + read('apps/virtual-arena/gfx.js'), /https?:\/\/|fetch\(|XMLHttpRequest|WebSocket|innerHTML|eval\(/);
 });
 test('VIRTUAL ARENA offline copy requires the same policy and deletes only its own caches', async () => {
   const shell = 'https://test.local/apps/virtual-arena/', run = header => {
@@ -37,7 +37,7 @@ test('VIRTUAL ARENA offline copy requires the same policy and deletes only its o
   const good = run(policy); await good.go('install'); await good.go('activate');
   assert.equal(good.kept.get(shell).headers.get('Content-Security-Policy'), policy);
   const version = read('apps/virtual-arena/sw.js').match(/version = '(\d+)'/)[1];
-  assert.equal(good.added.length, 7);
+  assert.equal(good.added.length, 8);
   for (const url of good.added) assert(existsSync(new URL('../apps/virtual-arena/' + url.slice(shell.length).replace('?v=' + version, ''), import.meta.url)), url);
   for (const m of read('apps/virtual-arena/index.html').matchAll(/\?v=(\d+)/g)) assert.equal(m[1], version);
   assert.deepEqual(good.gone, ['virtual-arena:' + shell + ':old']);
