@@ -179,7 +179,7 @@ async function initGL(){
  l=gl.getAttribLocation(Q,'a');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,4,gl.FLOAT,false,20,0);
  l=gl.getAttribLocation(Q,'k');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,1,gl.FLOAT,false,20,16);
  const an=gl.getExtension('EXT_texture_filter_anisotropic');
- await Promise.all(['bank','peb','pebn','wn'].map(async(n,i)=>{const im=new Image;im.src=`./${n}.jpg?v=2`;await im.decode();
+ await Promise.all(['bank','peb','pebn','wn'].map(async(n,i)=>{const im=new Image;im.src=`./${n}.jpg?v=3`;await im.decode();
   gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
   if(i==0)gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
@@ -209,6 +209,7 @@ function burst(t,f,q,g,len,out,type='bandpass'){const s=ac.createBufferSource();
  v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.002);v.gain.exponentialRampToValueAtTime(.0004,t+len);s.connect(b).connect(v).connect(out);s.start(t,Math.random()*3);s.stop(t+len+.02)}
 function bub(t,f0,f1,g,len,out){const o=ac.createOscillator(),v=ac.createGain();o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+len);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.004);v.gain.exponentialRampToValueAtTime(.0004,t+len);o.connect(v).connect(out);o.start(t);o.stop(t+len+.02)}
 function bus(z){const l=ac.createBiquadFilter();l.type='lowpass';l.frequency.value=clamp(9500-z*120,1800,9500);const g=ac.createGain();g.gain.value=1/(1+z*.035);l.connect(g);g.connect(master);g.connect(wet);setTimeout(()=>g.disconnect(),2600);return l}
+function flick(k){if(ac)burst(ac.currentTime,3200,2.2,.5*k,.05,master)} // 鋭く返した時の、指先の音
 let plipAt=0;
 function plip(v,z,i){const now=performance.now();if(now-plipAt<24)return;plipAt=now; // 終盤の細かい連続は音を間引く
  navigator.vibrate?.(clamp(6+v,8,20));if(!ac)return;const o=bus(z),t=ac.currentTime,k=clamp(v/14,.18,1);
@@ -220,15 +221,17 @@ function plop(z,big){navigator.vibrate?.(30);if(!ac)return;const o=bus(z*.7),t=a
 /* ───────── 3. 石の運動 ───────── */
 const G=9.8;let mode='title',S=null,rip=[],drops=[],last=0,T=0,cam={x:0,y:1.12,z:-.55,p:-.16},upL=[.05,.42,.9],upS=[.05,.42,.9],backAt=0,fit={};
 // 計測値 → 石の初期条件。乱数なし: 同じ振りなら必ず同じ結果。
-// 速さと回転は「ほどよい振り」で頭打ち。そこから先は傾きと横振りの正確さだけで伸びる（満点で約200回）
+// 速さと回転は「ほどよい振り」で頭打ち。そこから先は傾きと横振りの正確さだけで伸びる（満点で約270回）
 const BEST_TILT=17;
 function launch(m){
  const pv=clamp(m.v/2.5,0,1),spin=clamp(m.w/12,0,1),V=5+9.5*pv,
  q=clamp(Math.exp(-Math.pow((m.tilt-BEST_TILT)/14,2))*smooth(.35,1,m.flat),0,1),
  E0=2.3/((.06+.94*Math.pow(q,3.7))*(.35+.65*spin)),N0=Math.max(1,(V*V-3.6)/E0),
  // 理想の傾きの1度以内だけに効く伸びしろ。80回台までの採点には影響しない
- fine=1+1.25*Math.exp(-Math.pow(m.tilt-BEST_TILT,2))*smooth(.95,.998,m.flat),N=N0*fine,E=E0/fine;
- S={m,V,E,N,spin,q,x:0,y:.42,z:.6,vy:-.9-.9*(1-q),vx:hand*.12,yaw:0,n:0,wob:.04,ph:0,tilt:m.tilt*Math.PI/180,sunk:0,t:0,rest:0};
+ fine=1+1.25*Math.exp(-Math.pow(m.tilt-BEST_TILT,2))*smooth(.95,.998,m.flat),
+ // スナップ: 力ではなく鋭さ。返しが鋭いほど最大35%増える
+ kick=smooth(.2,.65,m.snap),bonus=fine*(1+.35*kick),N=N0*bonus,E=E0/bonus;
+ S={m,V,E,N,spin,kick,q,x:0,y:.42,z:.6,vy:-.9-.9*(1-q),vx:hand*.12,yaw:0,n:0,wob:.04,ph:0,tilt:m.tilt*Math.PI/180,sunk:0,t:0,rest:0};
  mode='fly';rip=[];drops=[];showCount('');$('detail').textContent='';$('say').textContent='';$('hint').textContent='';$('post').hidden=true;
 }
 const smooth=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
@@ -238,7 +241,7 @@ function hit(){
  splash(S.x,S.z,S.V,false);
  if(dead||ne<3.6){sink();return}
  S.n++;S.V=Math.sqrt(ne);S.wob=.04+.55*Math.pow(S.n/S.N,3)+.12*(1-S.spin);
- S.y=0;S.vy=S.V*.078*(S.N>89?(49.8+.027*(S.N-89))/S.N:clamp(45/S.N,.56,1));S.vx-=hand*.10/S.N;
+ S.y=0;S.vy=S.V*.078*(S.N>89?(49.8+.015*(S.N-89))/S.N:clamp(45/S.N,.56,1));S.vx-=hand*.10/S.N;
  if(S.n===1||S.n===Math.max(2,Math.round(S.N*.12)))S.shotAt=S.t+.045;
  plip(S.V,S.z,S.n);showCount(S.n);
 }
@@ -254,7 +257,7 @@ function step(dt){
  drops=drops.filter(d=>d.k>0?d.y>0&&d.a<2:d.a<d.life);
  let tc={x:0,y:1.12,z:-.55,p:-.16};
  if((mode==='fly'||mode==='done')&&S){
-  S.rest+=dt;S.t+=dt;S.yaw+=hand*(18+50*S.spin)*dt;S.ph+=dt*17;
+  S.rest+=dt;S.t+=dt;S.yaw+=hand*(14+36*S.spin+34*S.kick)*dt;S.ph+=dt*17;
   while(S.rest>=.002&&!S.sunk){const h=.002;S.vy-=G*h;S.y+=S.vy*h;S.z+=S.V*h;S.x+=S.vx*h;S.rest-=h;if(S.y<=0){S.y=0;hit()}}
   if(S.sunk){S.z+=S.sv*dt;S.sv*=Math.exp(-3*dt);S.y+=S.vy*dt}
   tc={x:S.x*.9,y:.5,z:clamp(S.z-1.75,-.55,66),p:-.15};
@@ -312,7 +315,7 @@ function share(n,z){$('post').hidden=true;card=null;if(n<1)return;const me=S;
  g.font='400 54px '+F;g.fillText('回',52+w+26,330);g.font='400 50px '+F;g.fillText(z.toFixed(1)+' m',66,412);
  g.fillStyle='#fff';g.shadowColor='#000a';g.shadowBlur=18;g.font='500 46px '+F;g.fillText('バーチャ水切り',60,1290);
  const m=S.m,D=new Date(),p2=x=>String(x).padStart(2,'0'),when=`${D.getFullYear()}.${p2(D.getMonth()+1)}.${p2(D.getDate())} ${p2(D.getHours())}:${p2(D.getMinutes())}:${p2(D.getSeconds())}`;
- g.font='400 32px '+F;[['回転',(m.w/6.283).toFixed(1)+' 回/秒'],['手の速さ',m.v.toFixed(1)+' m/秒'],['傾き',m.tilt.toFixed(1)+'°']].forEach(([a,b],i)=>{g.font='400 28px '+F;g.fillText(a,62+i*250,1130);g.font='500 42px '+F;g.fillText(b,62+i*250,1182)});
+ g.font='400 32px '+F;[['回転',(m.w/6.283).toFixed(1)+' 回/秒'],['手の速さ',m.v.toFixed(1)+' m/秒'],['スナップ',Math.round(m.snap*100)+'%'],['傾き',m.tilt.toFixed(1)+'°'],['ぶれ',m.blur.toFixed(1)+'°']].forEach(([a,b],i)=>{g.font='400 28px '+F;g.fillText(a,62+i*200,1130);g.font='500 38px '+F;g.fillText(b,62+i*200,1182)});
  g.textAlign='right';g.font='400 30px '+F;g.fillText(when,1020,site?1240:1288);
  if(site){g.textAlign='right';g.font='400 32px '+F;g.fillText('masato-lab.com',1020,1288)}g.shadowBlur=0;
  // 画像ができてからボタンを出す。先に次の一投が始まっていたら捨てる
@@ -325,17 +328,19 @@ $('close').onclick=()=>{$('view').hidden=true;ready()};
 function advice(m){
  if(m.w>24)return'振りが強すぎます。もっと小さくても十分に跳ねます。';
  if(m.tilt>42)return'石が立っています。画面をもっと上に向けて。';
- if(m.flat<.5)return'縦に振れています。水面と平行に、横へ。';
+ if(m.blur>45)return'縦に振れています。水面と平行に、横へ。';
  if(m.w<9)return'回転が足りません。手首を最後に返して。';
- if(m.v<1.6)return'もう少しだけ速く。';
- if(m.flat<.86)return'横振りが少しぶれています。';
+ if(m.v<2.2)return'もう少しだけ速く。';
+ if(m.blur>15)return'横振りが少しぶれています。';
  if(m.tilt<BEST_TILT-3)return'あと少し傾けて。';
  if(m.tilt>BEST_TILT+3)return'あと少し平らに。';
+ if(m.snap<.4)return'あとはスナップ。最後に手首を鋭く返して。';
  if(m.tilt<BEST_TILT-.7)return'ほぼ完璧。あとほんの少しだけ傾けて。';
  if(m.tilt>BEST_TILT+.7)return'ほぼ完璧。あとほんの少しだけ平らに。';
+ if(m.blur>6)return'傾きは完璧。残りは横振りのぶれだけです。';
  return'完璧です。'}
 function result(){const m=S.m;const say=advice(m),rec=S.n>(store.best2||0);if(S.n>(store.best2||0)){store.best2=S.n;save()}best();showCount(S.n);
- const o=[['回転',(m.w/6.283).toFixed(1)+' 回/秒'],['手の速さ',m.v.toFixed(1)+' m/秒'],['傾き',m.tilt.toFixed(1)+'°'],['距離',S.z.toFixed(1)+' m']];
+ const o=[['回転',(m.w/6.283).toFixed(1)+' 回/秒'],['手の速さ',m.v.toFixed(1)+' m/秒'],['スナップ',Math.round(m.snap*100)+'%'],['傾き',m.tilt.toFixed(1)+'°'],['ぶれ',m.blur.toFixed(1)+'°'],['距離',S.z.toFixed(1)+' m']];
  $('detail').replaceChildren(...o.map(([a,b])=>el('div',a,el('b',b))));$('say').textContent=(rec?'自己最高。':'')+say;share(S.n,S.z);$('hint').textContent='';mode='done';backAt=performance.now()+3800}
 function ready(){mode='ready';S=null;rip=[];sw=null;$('hint').textContent=sensor?'平たく握って、横に小さく振る':'石を上へ払う（センサーなしの代用）'}
 function hands(){$('hr').setAttribute('aria-pressed',hand>0);$('hl').setAttribute('aria-pressed',hand<0);$('swap').textContent=hand>0?'右手':'左手'}
@@ -343,14 +348,14 @@ const setHand=h=>{hand=store.hand=h;save();hands()};
 $('hr').onclick=()=>setHand(1);$('hl').onclick=()=>setHand(-1);$('swap').onclick=()=>setHand(-hand);
 
 /* ───────── 5. センサー: 遠心力が最大の瞬間を捉える ───────── */
-let sensor=false,sw=null,prevG=null,err=[0,0],axis=0,prevT=0;
+let sensor=false,sw=null,hist=[],per=16.7,clock=0,prevG=null,err=[0,0],axis=0,prevT=0;
 const iOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],len=a=>Math.hypot(...a);
 function motion(e){
  const r=e.rotationRate,g0=e.accelerationIncludingGravity;if(!r||r.alpha==null||!g0||g0.x==null)return;
  sensor=true;const sg=iOS?-1:1,k=Math.PI/180;
  const tot=[g0.x*sg,g0.y*sg,g0.z*sg],l=e.acceleration&&e.acceleration.x!=null?[e.acceleration.x*sg,e.acceleration.y*sg,e.acceleration.z*sg]:null;
- const now=e.timeStamp||performance.now(),dt=clamp((now-prevT)/1000,.004,.05);prevT=now;
+ const now=e.timeStamp||performance.now(),dt=clamp((now-prevT)/1000,.004,.05);{const d=now-prevT;if(prevT&&d<120)per+=(d-per)*.03}clock+=per;prevT=now; // 届く時刻はゆらぐので、平均の間隔で数えた時計を使う
  let g=l?[0,1,2].map(i=>tot[i]-l[i]):tot;
  // ブラウザにより回転軸の並びが違うので、重力の動きと合う方を選ぶ
  const c=[[r.alpha*k,r.beta*k,r.gamma*k],[r.beta*k,r.gamma*k,r.alpha*k]];
@@ -361,15 +366,21 @@ function motion(e){
  prevG=g;const a=l||[0,1,2].map(i=>tot[i]-g[i]),gl_=len(g)||1,u=g.map(v=>v/gl_);
  upL=[u[0],u[2],u[1]];
  const W=len(w),wv=dot(w,u)*hand;wind(mode==='ready'?W:0);
+ hist.push([clock,wv]);while(hist.length>2&&clock-hist[0][0]>260)hist.shift();
  if(mode!=='ready')return;
  // 順方向（右手なら上から見て反時計回り）の回転だけを見る。振りかぶりは逆向きなので無視される
- const s={wv,W,a:len(a),n:Math.abs(w[2]),u,t:now};
+ const s={wv,W,a:len(a),wz:w[2],u,t:now,c:clock};
  if(!sw){if(wv>5&&W>6)sw={pk:s,buf:[s]};return}
  sw.buf.push(s);if(wv>sw.pk.wv){sw.pk=s;sw.i=sw.buf.length-1}
  if(wv<sw.pk.wv*.86||now-sw.buf[0].t>900){const p=sw.pk,i=sw.i||0,nb=sw.buf.slice(Math.max(0,i-1),i+2),A=nb.reduce((q,b)=>q+b.a,0)/nb.length;sw=null;
   if(p.wv<6.5)return;
   const wind_=p.W;
-  launch({w:wind_,v:clamp(A/wind_,.2,9),tilt:Math.acos(clamp(Math.abs(p.u[2]),0,1))*57.3,flat:clamp(p.wv/p.W,0,1)});wind(0)}
+  // ぶれ: 回転軸が「鉛直」と「石の面の垂線」の間にあれば0度。腕ごとの横振りも、手首の自然な返しも満点になる
+  const deg=x=>Math.acos(clamp(x,-1,1))*57.2958,tilt=deg(Math.abs(p.u[2])),up=deg(p.wv/p.W),nor=deg(p.wz*hand*Math.sign(p.u[2]||1)/p.W),blur=Math.max(0,(up+nor-tilt)/2);
+  // スナップ: 頂点の80ミリ秒前から、回転がどれだけ立ち上がったかの割合
+  const t0=p.c-80;let b0=hist[0][1];for(let j=1;j<hist.length;j++)if(hist[j][0]>=t0){const[a,c]=[hist[j-1],hist[j]];b0=mix(a[1],c[1],clamp((t0-a[0])/((c[0]-a[0])||1),0,1));break}
+  const snap=clamp(1-Math.max(0,b0)/p.wv,0,1);if(snap>.5)flick(snap);
+  launch({snap,w:wind_,v:clamp(A/wind_,.2,9),tilt,blur,flat:clamp(Math.cos(blur/57.2958),0,1)});wind(0)}
 }
 /* センサーのない環境だけの代用操作 */
 let tp=null;
@@ -377,7 +388,7 @@ cv.addEventListener('pointerdown',e=>{tp=[{x:e.clientX,y:e.clientY,t:e.timeStamp
 cv.addEventListener('pointermove',e=>{if(tp)tp.push({x:e.clientX,y:e.clientY,t:e.timeStamp})});
 addEventListener('pointercancel',()=>tp=null);
 addEventListener('pointerup',e=>{if(!tp||sensor||mode!=='ready'){tp=null;return}const b=tp.at(-1),a=tp.find(p=>b.t-p.t<140)||tp[0],dt=Math.max(b.t-a.t,16)/1000,vy=(a.y-b.y)/innerHeight/dt,vx=(b.x-a.x)/innerWidth/dt;tp=null;
- if(vy>.5)launch({w:clamp(4+vy*4.5,5,20),v:clamp(vy*1.3,.5,6),tilt:clamp(17+Math.abs(vx)*9-(.0),3,50),flat:.95})});
+ if(vy>.5)launch({w:clamp(4+vy*4.5,5,20),v:clamp(vy*1.3,.5,6),tilt:clamp(17+Math.abs(vx)*9,3,50),blur:18,flat:.95,snap:.3})});
 
 async function begin(){
  $('go').disabled=true;$('msg').textContent='';initAudio();
