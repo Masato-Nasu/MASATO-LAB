@@ -4,7 +4,7 @@ import {COURSES,selectedCourse} from './courses.js?v=6';
 import {newTilt,screenRoll,pushTilt,centerTilt,readTilt} from './tilt-sensor.js?v=17';
 import {buildScenery} from './course-scenery.js?v=16';
 import {newDrift,advanceDrift,gridPosition,advanceRival,finishMotion,footprint,resolveTraffic,advanceHandling,countdownAt,newSteering,shapeSteering,advanceSteering,newPedal,recordPedal,consumePedal} from './race-physics.js?v=14';
-import {carMaterials} from './car-materials.js?v=18';
+import {carMaterials} from './car-materials.js?v=19';
 import {createFx,leafMaterial,canopyGeometry,frondGeometry,fernGeometry,rockGeometry,rockMaterial,facadeMaterial,signGlow} from './fx.js?v=16';
 import {surfaceTexture,shadowTexture,smokeTexture,facadeTexture,makeMountain,useTextureAtlas} from './visuals.js?v=16';
 const $=id=>document.getElementById(id), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t, wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)), PI=Math.PI;
