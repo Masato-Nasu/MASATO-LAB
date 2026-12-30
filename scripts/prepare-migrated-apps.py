@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 
 SOURCES = (
-    ("fighter-jet", "PERSONAL-JET", "e1cdc86455ea39c104fb5b828a3420972c0b5c72", "dist"),
+    ("fighter-jet", "PERSONAL-JET", "2edf5c1cede0b049b9bc93bb54f5d669d512feaf", "dist"),
     ("dub-riddim", "DUB-RIDDIM", "ee4088c08173fa2b80c9fcc1e1fda03180d8a522", "."),
     ("double-qr", "DOUBLE-QR", "51b92e8b890f9bd99bf2c6b411098cc54ba63ba9", "dist"),
 )
@@ -30,7 +30,7 @@ def prepare(root):
                             ignore=shutil.ignore_patterns(".git", "README.md") if directory == "." else None)
     flight_worker = root / "apps/fighter-jet/sw.js"
     flight_worker.write_text(flight_worker.read_text()
-                             .replace("prefix+'14'", "prefix+'14-pages1'")
+                             .replace("prefix+'15'", "prefix+'15-pages1'")
                              .replace("'./index.html','./style.css", "'./','./style.css")
                              .replace("cache.match(inScope('./index.html'))", "cache.match(inScope('./'))"))
     index = root / "apps/dub-riddim/index.html"
