@@ -21,6 +21,7 @@ function setup(fetch) {
       setAttribute(name, value) { this.attrs.set(name, value); },
       removeAttribute(name) { this.attrs.delete(name); },
       append(option) { this.options.push(option); },
+      replaceChildren(...options) { this.options = options; },
     });
     return elements.get(id);
   };
@@ -41,7 +42,7 @@ const valid = {pages: [
   {number:1,id:'one',references:[]},
   {number:2,id:'two',references:['one']},
 ]};
-const ids = ['cover','contents','previous','next','jump','mode','print'];
+const ids = ['cover','contents','previous','next','jump','mode','print','volume','pdf'];
 
 test('catalogue: offline, blocked navigation, retry and restore original page', async () => {
   let offline = true;
@@ -84,4 +85,26 @@ test('catalogue: invalid response and overlapping requests do not enable navigat
   assert.ok(ids.every(id => ui.get(id).disabled));
   assert.equal(ui.get('retryCatalog').hidden, false);
   assert.equal(ui.renders(), 0);
+});
+
+
+test('catalogue: restores volume II hash and switches volumes without changing the catalogue', async () => {
+  const full = {pages: Array.from({length:400}, (_,i)=>({number:i+1,id:'SE-'+(i+1),references:[]}))};
+  const ui = setup(async()=>({ok:true,json:async()=>full}));
+  ui.context.location.hash='#400';
+  await ui.context.loadCatalog();
+  assert.equal(ui.context.catalogReady,true);
+  assert.equal(ui.context.current,400);
+  assert.equal(ui.get('volume').value,'2');
+  assert.equal(ui.get('jump').options.length,221);
+  assert.equal(ui.get('pdf-range').options[0].value,'201-400');
+  assert.equal(ui.get('pdf-range').options.length,13);
+  ui.context.go(200);
+  assert.equal(ui.context.current,200);
+  assert.equal(ui.get('volume').value,'1');
+  assert.equal(ui.get('pdf-range').options[0].value,'1-200');
+  ui.context.go(201);
+  assert.equal(ui.context.current,201);
+  assert.equal(ui.get('volume').value,'2');
+  assert.equal(ui.get('total').textContent,'400');
 });
