@@ -179,7 +179,7 @@ async function initGL(){
  l=gl.getAttribLocation(Q,'a');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,4,gl.FLOAT,false,20,0);
  l=gl.getAttribLocation(Q,'k');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,1,gl.FLOAT,false,20,16);
  const an=gl.getExtension('EXT_texture_filter_anisotropic');
- await Promise.all(['bank','peb','pebn','wn'].map(async(n,i)=>{const im=new Image;im.src=`./${n}.jpg?v=3`;await im.decode();
+ await Promise.all(['bank','peb','pebn','wn'].map(async(n,i)=>{const im=new Image;im.src=`./${n}.jpg?v=4`;await im.decode();
   gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
   if(i==0)gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
@@ -325,8 +325,9 @@ $('post').onclick=async()=>{
  if(d&&navigator.canShare?.(d)){try{await navigator.share(d);ready();return}catch(e){if(e.name==='AbortError'){ready();return}}}
  if(card){URL.revokeObjectURL($('shot').src);$('shot').src=URL.createObjectURL(card)}$('x').href='https://x.com/intent/post?'+new URLSearchParams({text:txt});$('view').hidden=false};
 $('close').onclick=()=>{$('view').hidden=true;ready()};
-function advice(m){
- if(m.w>24)return'振りが強すぎます。もっと小さくても十分に跳ねます。';
+// 警告は危ない強さの時だけ。その時も、次に直す所は必ず添える
+function advice(m){return(m.w>38||m.v>7.5?'振りが強すぎます。半分の力で同じだけ跳ねます。':'')+next(m)}
+function next(m){
  if(m.tilt>42)return'石が立っています。画面をもっと上に向けて。';
  if(m.blur>45)return'縦に振れています。水面と平行に、横へ。';
  if(m.w<9)return'回転が足りません。手首を最後に返して。';
