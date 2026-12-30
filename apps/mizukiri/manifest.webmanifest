@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "バーチャ水切り",
+  "short_name": "水切り",
+  "description": "スマホを石のように握って、手首を小さく返す。遠心力が一番かかった瞬間に石が飛び、霧の川を跳ねていく水切りゲーム。",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone"],
+  "background_color": "#cfd3d2",
+  "theme_color": "#cfd3d2",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

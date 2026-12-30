@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#cfd3d2"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>バーチャ水切り | MASATO LAB</title>
+<meta name="description" content="スマホを石のように握って、手首を小さく返す。遠心力が一番かかった瞬間に石が飛び、霧の川を跳ねていく水切りゲーム。">
+<meta property="og:title" content="バーチャ水切り"><meta property="og:description" content="スマホを石のように握って、手首を小さく返す。遠心力が一番かかった瞬間に石が飛び、霧の川を跳ねていく水切りゲーム。"><meta property="og:type" content="website"><meta property="og:url" content="https://masato-lab.com/apps/mizukiri/"><meta property="og:image" content="https://masato-lab.com/apps/mizukiri/card.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css?v=1"></head>
+<body>
+<canvas id="c" aria-label="霧の川と平たい石"></canvas>
+<div id="hud" hidden>
+ <div id="top"><div id="n"></div><div id="best"></div></div>
+ <div id="detail"></div><p id="say" role="status"></p>
+ <button id="post" hidden>証拠の画像つきで投稿</button>
+ <div id="foot"><span id="hint"></span><button id="swap"></button></div>
+</div>
+<section id="view" hidden>
+ <img id="shot" alt="この一投の画像">
+ <p>証拠の画像です。長押しで保存し、投稿に添えてください。</p>
+ <div><a id="x" target="_blank" rel="noopener">Xを開く</a><button id="close">川に戻る</button></div>
+</section>
+<section id="start">
+ <a id="home" href="/tools-other">MASATO LAB</a>
+ <h1>バーチャ<br>水切り</h1><p>スマホが石になります。</p>
+ <div id="panel">
+  <ol><li>画面を上に向け、石のように平たく握る</li><li>横から、手首を小さく返して振る</li><li>遠心力が一番かかった瞬間に、石が飛ぶ</li></ol>
+  <p class="warn">スマホは最後まで離さず、周りに人や物がない所で。小さな振りで十分に跳ねます。</p>
+  <div class="hands"><button id="hr">右手</button><button id="hl">左手</button></div>
+  <button id="go">川に立つ</button><p id="msg"></p>
+ </div>
+</section>
+<script src="./game.js?v=1"></script>
+</body></html>
