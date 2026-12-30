@@ -1,6 +1,6 @@
 // 通信できるときは常に最新を使い、できないときだけ保存した分で遊べるようにする。
 const prefix = 'mizukiri:' + self.registration.scope + ':'
-const version = '1'
+const version = '2'
 const cacheName = prefix + 'v' + version
 const shell = self.registration.scope
 const assets = ['./style.css', './game.js', './bank.jpg', './peb.jpg', './pebn.jpg', './wn.jpg', './manifest.webmanifest', './icon-192.png', './icon-512.png'].map(path => new URL(path, shell).href)

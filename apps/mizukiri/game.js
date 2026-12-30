@@ -179,7 +179,7 @@ async function initGL(){
  l=gl.getAttribLocation(Q,'a');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,4,gl.FLOAT,false,20,0);
  l=gl.getAttribLocation(Q,'k');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,1,gl.FLOAT,false,20,16);
  const an=gl.getExtension('EXT_texture_filter_anisotropic');
- await Promise.all(['bank','peb','pebn','wn'].map(async(n,i)=>{const im=new Image;im.src=`./${n}.jpg?v=1`;await im.decode();
+ await Promise.all(['bank','peb','pebn','wn'].map(async(n,i)=>{const im=new Image;im.src=`./${n}.jpg?v=2`;await im.decode();
   gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
   if(i==0)gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
@@ -209,7 +209,9 @@ function burst(t,f,q,g,len,out,type='bandpass'){const s=ac.createBufferSource();
  v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.002);v.gain.exponentialRampToValueAtTime(.0004,t+len);s.connect(b).connect(v).connect(out);s.start(t,Math.random()*3);s.stop(t+len+.02)}
 function bub(t,f0,f1,g,len,out){const o=ac.createOscillator(),v=ac.createGain();o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+len);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.004);v.gain.exponentialRampToValueAtTime(.0004,t+len);o.connect(v).connect(out);o.start(t);o.stop(t+len+.02)}
 function bus(z){const l=ac.createBiquadFilter();l.type='lowpass';l.frequency.value=clamp(9500-z*120,1800,9500);const g=ac.createGain();g.gain.value=1/(1+z*.035);l.connect(g);g.connect(master);g.connect(wet);setTimeout(()=>g.disconnect(),2600);return l}
-function plip(v,z,i){navigator.vibrate?.(clamp(6+v,8,20));if(!ac)return;const o=bus(z),t=ac.currentTime,k=clamp(v/14,.18,1);
+let plipAt=0;
+function plip(v,z,i){const now=performance.now();if(now-plipAt<24)return;plipAt=now; // 終盤の細かい連続は音を間引く
+ navigator.vibrate?.(clamp(6+v,8,20));if(!ac)return;const o=bus(z),t=ac.currentTime,k=clamp(v/14,.18,1);
  burst(t,2300+v*190,.9,.75*k+.12,.05+.05*k,o);burst(t,520+v*30,1.1,.8*k,.09,o);
  bub(t,240+v*26+i*5,420+v*40+i*9,.26*k+.08,.055,o);
  for(let j=0;j<3;j++)bub(t+.03+Math.random()*.12*k,700+Math.random()*900,1100+Math.random()*1400,.05*k,.03,o)}
@@ -218,12 +220,14 @@ function plop(z,big){navigator.vibrate?.(30);if(!ac)return;const o=bus(z*.7),t=a
 /* ───────── 3. 石の運動 ───────── */
 const G=9.8;let mode='title',S=null,rip=[],drops=[],last=0,T=0,cam={x:0,y:1.12,z:-.55,p:-.16},upL=[.05,.42,.9],upS=[.05,.42,.9],backAt=0,fit={};
 // 計測値 → 石の初期条件。乱数なし: 同じ振りなら必ず同じ結果。
-// 速さと回転は「ほどよい振り」で頭打ち。そこから先は傾きと横振りの正確さだけで伸びる（満点で約90回）
+// 速さと回転は「ほどよい振り」で頭打ち。そこから先は傾きと横振りの正確さだけで伸びる（満点で約200回）
 const BEST_TILT=17;
 function launch(m){
  const pv=clamp(m.v/2.5,0,1),spin=clamp(m.w/12,0,1),V=5+9.5*pv,
  q=clamp(Math.exp(-Math.pow((m.tilt-BEST_TILT)/14,2))*smooth(.35,1,m.flat),0,1),
- E=2.3/((.06+.94*Math.pow(q,3.7))*(.35+.65*spin)),N=Math.max(1,(V*V-3.6)/E);
+ E0=2.3/((.06+.94*Math.pow(q,3.7))*(.35+.65*spin)),N0=Math.max(1,(V*V-3.6)/E0),
+ // 理想の傾きの1度以内だけに効く伸びしろ。80回台までの採点には影響しない
+ fine=1+1.25*Math.exp(-Math.pow(m.tilt-BEST_TILT,2))*smooth(.95,.998,m.flat),N=N0*fine,E=E0/fine;
  S={m,V,E,N,spin,q,x:0,y:.42,z:.6,vy:-.9-.9*(1-q),vx:hand*.12,yaw:0,n:0,wob:.04,ph:0,tilt:m.tilt*Math.PI/180,sunk:0,t:0,rest:0};
  mode='fly';rip=[];drops=[];showCount('');$('detail').textContent='';$('say').textContent='';$('hint').textContent='';$('post').hidden=true;
 }
@@ -234,13 +238,14 @@ function hit(){
  splash(S.x,S.z,S.V,false);
  if(dead||ne<3.6){sink();return}
  S.n++;S.V=Math.sqrt(ne);S.wob=.04+.55*Math.pow(S.n/S.N,3)+.12*(1-S.spin);
- S.y=0;S.vy=S.V*.078*clamp(45/S.N,.56,1);S.vx-=hand*.10/S.N;
+ S.y=0;S.vy=S.V*.078*(S.N>89?(49.8+.027*(S.N-89))/S.N:clamp(45/S.N,.56,1));S.vx-=hand*.10/S.N;
  if(S.n===1||S.n===Math.max(2,Math.round(S.N*.12)))S.shotAt=S.t+.045;
  plip(S.V,S.z,S.n);showCount(S.n);
 }
 function sink(){S.sunk=1;S.sv=S.V*.35;S.vy=-.25;splash(S.x,S.z,S.n?4:9,true);rip.push({x:S.x,z:S.z,a:0,s:1.3});if(rip.length>14)rip.shift();plop(S.z,S.n<2);
  setTimeout(result,1100)}
-function splash(x,z,v,big){const n=big?70:Math.round(18+v*3.2);for(let i=0;i<n;i++){const a=(Math.random()-.5)*(big?6.28:2.4),u=(big?.3+Math.random()*1.1:(.25+Math.random()*.75)*v*.26);
+let spAt=0;
+function splash(x,z,v,big){if(!big&&T-spAt<.03)return;spAt=T;const n=big?70:Math.round(18+v*3.2);for(let i=0;i<n;i++){const a=(Math.random()-.5)*(big?6.28:2.4),u=(big?.3+Math.random()*1.1:(.25+Math.random()*.75)*v*.26);
  drops.push({x:x+Math.sin(a)*.03,y:.005,z:z+Math.cos(a)*.03,vx:Math.sin(a)*u,vz:Math.cos(a)*u,vy:(.35+Math.random()*1.25)*(big?1.5:.45+v*.062),r:.0025+Math.random()*Math.random()*.011,a:0,k:.85})}
  for(let i=0;i<5;i++)drops.push({x:x+(Math.random()-.5)*.1,y:.05,z:z+Math.random()*.2,vx:(Math.random()-.5)*.3,vz:v*.05,vy:.3+Math.random()*.4,r:.05+Math.random()*.08,a:0,k:-.16,life:.5})}
 function step(dt){
@@ -326,7 +331,9 @@ function advice(m){
  if(m.flat<.86)return'横振りが少しぶれています。';
  if(m.tilt<BEST_TILT-3)return'あと少し傾けて。';
  if(m.tilt>BEST_TILT+3)return'あと少し平らに。';
- return'ほぼ完璧です。'}
+ if(m.tilt<BEST_TILT-.7)return'ほぼ完璧。あとほんの少しだけ傾けて。';
+ if(m.tilt>BEST_TILT+.7)return'ほぼ完璧。あとほんの少しだけ平らに。';
+ return'完璧です。'}
 function result(){const m=S.m;const say=advice(m),rec=S.n>(store.best2||0);if(S.n>(store.best2||0)){store.best2=S.n;save()}best();showCount(S.n);
  const o=[['回転',(m.w/6.283).toFixed(1)+' 回/秒'],['手の速さ',m.v.toFixed(1)+' m/秒'],['傾き',m.tilt.toFixed(1)+'°'],['距離',S.z.toFixed(1)+' m']];
  $('detail').replaceChildren(...o.map(([a,b])=>el('div',a,el('b',b))));$('say').textContent=(rec?'自己最高。':'')+say;share(S.n,S.z);$('hint').textContent='';mode='done';backAt=performance.now()+3800}
