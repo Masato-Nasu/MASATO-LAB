@@ -1,0 +1,48 @@
+:root{color-scheme:light;--bg:#e4572e;--ink:#1c0d07;--k:#17110f;--w:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+main{max-width:560px;margin:auto;padding:max(12px,env(safe-area-inset-top)) 0 40px}
+.br{display:flex;align-items:baseline;gap:12px;min-height:44px}
+.br h1{font-size:20px;margin:0}
+.br a{margin-left:auto;color:inherit;font-size:14px;padding:12px 0}
+main>:not(#vw){margin-inline:16px}
+button{font:inherit;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--w);outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{display:flex;align-items:center;gap:10px;min-height:48px;margin-bottom:10px}
+#st{font-size:26px;font-weight:700;line-height:1.2;margin:0;white-space:nowrap}
+#tn{width:32px;height:32px;border-radius:50%;flex:none}
+#ln{margin:0 0 0 auto;font-weight:700;display:flex;gap:16px;white-space:nowrap}
+.k{background:var(--k)}.w{background:var(--w)}
+/* 見えるのは10マス分（9マス＋両側に半マス）。中身は11マス描いて半マスずらす */
+#vw{overflow:hidden;aspect-ratio:1;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#bd{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));width:110%;margin:-5% 0 0 -5%}
+#bd.sn{transition:transform .14s ease-out}
+#bd button{position:relative;aspect-ratio:1;border:0;padding:0;background:none;cursor:inherit;touch-action:none}
+#bd button::before,#bd button::after{content:"";position:absolute;background:var(--ink)}
+#bd button::before{height:1.5px;top:calc(50% - .75px);left:0;right:-1px}
+#bd button::after{width:1.5px;left:calc(50% - .75px);top:0;bottom:-1px}
+#bd i{position:absolute;inset:6%;border-radius:50%;z-index:1;display:none}
+#bd i.k,#bd i.w{display:block}
+#bd i.last::after{content:"";position:absolute;inset:37%;border-radius:50%;background:var(--bg)}
+#bd i.win{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+#bd.end i:not(.win){opacity:.35}
+#bd i.new{animation:put .16s ease-out}
+#bd i.k.flip{animation:tk .42s both}#bd i.w.flip{animation:tw .42s both}
+@keyframes put{from{transform:scale(1.35)}}
+@keyframes tk{0%{transform:scaleX(1);background:#fff}50%{transform:scaleX(0);background:#fff}51%{background:#17110f}100%{transform:scaleX(1);background:#17110f}}
+@keyframes tw{0%{transform:scaleX(1);background:#17110f}50%{transform:scaleX(0);background:#17110f}51%{background:#fff}100%{transform:scaleX(1);background:#fff}}
+.hn{margin-block:10px 0;font-size:15px}
+.act{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.act button{min-height:50px;border:2px solid var(--ink);border-radius:25px;background:none;font-weight:700;cursor:pointer}
+.act #nw{background:var(--ink);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+section{margin-top:28px}
+h2{font-size:20px;margin:0 0 6px}
+section p{margin:0 0 8px}
+.ex{display:flex;gap:4px;align-items:center;margin:10px 0 2px}
+.ex b{width:26px;height:26px;border-radius:50%}
+.ex b.e{border:2px dashed var(--ink)}
+.sc{display:grid;grid-template-columns:repeat(3,1fr);margin-top:6px}
+.sc strong{display:block;font-size:36px;line-height:1.1}
+#rs{border:0;background:none;padding:12px 0;min-height:44px;text-decoration:underline;cursor:pointer}

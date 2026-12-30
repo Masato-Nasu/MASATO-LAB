@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "五目返し",
+  "short_name": "五目返し",
+  "description": "五目並べに、挟むと裏返るルールを加えた二人用のゲーム。盤は上下左右がつながり、指でずらすと同じ盤面がどこまでも続く。",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone"],
+  "background_color": "#e4572e",
+  "theme_color": "#e4572e",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
