@@ -179,7 +179,7 @@ async function initGL(){
  l=gl.getAttribLocation(Q,'a');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,4,gl.FLOAT,false,20,0);
  l=gl.getAttribLocation(Q,'k');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,1,gl.FLOAT,false,20,16);
  const an=gl.getExtension('EXT_texture_filter_anisotropic');
- await Promise.all(['bank','peb','pebn','wn'].map(async(n,i)=>{const im=new Image;im.src=`./${n}.jpg?v=5`;await im.decode();
+ await Promise.all(['bank','peb','pebn','wn'].map(async(n,i)=>{const im=new Image;im.src=`./${n}.jpg?v=6`;await im.decode();
   gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
   if(i==0)gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
@@ -345,7 +345,7 @@ function next(m){
  return'完璧です。'}
 function result(){const m=S.m;const say=advice(m),rec=S.n>(store.best2||0);if(S.n>(store.best2||0)){store.best2=S.n;save()}best();showCount(S.n);
  const o=[['回転',(m.w/6.283).toFixed(1)+' 回/秒'],['手の速さ',m.v.toFixed(1)+' m/秒'],['スナップ',Math.round(m.snap*100)+'%'],['傾き',m.tilt.toFixed(1)+'°'],['ぶれ',m.blur.toFixed(1)+'°'],['距離',S.z.toFixed(1)+' m']];
- $('detail').replaceChildren(...o.map(([a,b])=>el('div',a,el('b',b))));$('say').textContent=(rec?'自己最高。':'')+say;share(S.n,S.z);$('hint').textContent='';mode='done';backAt=performance.now()+3800}
+ $('detail').replaceChildren(...o.map(([a,b])=>el('div',a,el('b',b))));$('say').textContent=(rec?'自己最高。\n':'')+say;share(S.n,S.z);$('hint').textContent='';mode='done';backAt=performance.now()+3800}
 function ready(){mode='ready';S=null;rip=[];sw=null;$('hint').textContent=sensor?'平たく握って、横に小さく振る':'石を上へ払う（センサーなしの代用）'}
 function hands(){$('hr').setAttribute('aria-pressed',hand>0);$('hl').setAttribute('aria-pressed',hand<0);$('swap').textContent=hand>0?'右手':'左手'}
 const setHand=h=>{hand=store.hand=h;save();hands()};
