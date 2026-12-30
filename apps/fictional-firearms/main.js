@@ -12,7 +12,7 @@ const LOADED=0;        // 拾った時に薬室へ弾が入っている確率。
 const BORE=9.5; // 銃身の中心の高さ
 const PEEK={yaw:0,pitch:107*rad,tilt:-33*rad,zoom:.27}; // のぞく時の角度
 
-const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true})}catch{$('hint').textContent=L('この端末では3Dを表示できません','3D is not available in this browser');return}
 R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
 const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,1,40,4000);
@@ -226,10 +226,10 @@ const face=(()=>{const c=document.createElement('canvas');c.width=c.height=512;c
  x.strokeStyle='#262626';x.lineWidth=16;for(const q of[92,172]){x.beginPath();x.arc(256,256,q,0,7);x.stroke()}x.fillStyle='#262626';x.beginPath();x.arc(256,256,38,0,7);x.fill();
  for(let i=0;i<260;i++){x.fillStyle=`rgba(70,60,52,${Math.random()*.3})`;const a=Math.random()*7,q=Math.sqrt(Math.random())*256;x.beginPath();x.arc(256+q*Math.cos(a),256+q*Math.sin(a),Math.random()*5,0,7);x.fill()}
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t})();
-/* 的は1つ。構えるたびに、正面から外れた場所へ立て直す */
+/* 的は1つ。いつも目の高さの正面。構えるたびに距離だけ変わる */
 const plates=[];let stand=null;
 const place=()=>{if(stand){S2.remove(stand);stand.traverse(o=>{o.geometry?.dispose()})}
- stand=new THREE.Group();S2.add(stand);const z=-mix(7500,10000,Math.random()),x=-z*(Math.random()<.5?-1:1)*mix(.075,.15,Math.random()),y=mix(1050,1980,Math.random()),rr=190,g=new THREE.Group(),top=y+620;g.position.set(x,top,z);stand.add(g);
+ stand=new THREE.Group();S2.add(stand);const z=-mix(7500,10000,Math.random()),x=0,y=EYE,rr=190,g=new THREE.Group(),top=y+620;g.position.set(x,top,z);stand.add(g);
  const e=new THREE.MeshStandardMaterial({color:0x77736c,roughness:.5,metalness:.7}),m=new THREE.Mesh(new THREE.CylinderGeometry(rr,rr,12,56),[e,new THREE.MeshStandardMaterial({map:face,roughness:.65}),e]);m.geometry.rotateY(Math.PI/2);m.geometry.rotateX(Math.PI/2);m.position.y=-620;m.castShadow=m.receiveShadow=true;g.add(m);
  for(const k of[-1,1]){bar(k*rr*.55,-620+rr*.8,0,k*rr*.55,0,0,5,g);bar(x+k*(rr+150),0,z,x+k*(rr+150),top,z,24,stand)}bar(x-rr-170,top,z,x+rr+170,top,z,24,stand);
  plates[0]={g,m,z,r:rr,a:0,v:0,marks:[]}};place();
@@ -267,13 +267,14 @@ $('pick').onclick=e=>{const k=e.target.dataset.k;if(k){audio();go(k)}};
 const load=k=>load[k]||=new Promise((ok,no)=>{const e=document.createElement('script');e.src='./mesh-'+k+'.js'+VER;e.onload=ok;e.onerror=no;document.body.append(e)});
 
 const tilt={y:0,p:0},aim={y:0,p:0},look={y:0,p:0},kick={p:0,v:0,y:0,z:0,zv:0},lag={y:0,p:0};
-let dip=1,dipTo=0,clock=0,sensor=false,q0=null,busy=false;
+let dip=1,dipTo=0,clock=0,sensor=false,q0=null,settle=0,since=0,frames=0,qr=null,busy=false;
 const E1=new THREE.Euler(),qa=new THREE.Quaternion(),fwd=new V();
-/* スマホの向き: 構えた瞬間を正面として、そこからの動きだけを使う */
+/* スマホの向き: 構えて持ち方が止まった所を正面として、そこからの動きだけを使う */
 const onTilt=e=>{if(e.beta==null||mode!=='aim')return;if(!sensor){sensor=true;say('');label()}E1.set(e.beta*rad,e.gamma*rad,e.alpha*rad,'ZXY');
  /* W3C: R=Z(alpha)X(beta)Y(gamma) */
  qa.setFromEuler(E1);const an=(screen.orientation?.angle??window.orientation??0)*rad;qa.multiply(new THREE.Quaternion().setFromAxisAngle(new V(0,0,1),-an));
- if(!q0)q0=qa.clone().invert();fwd.set(0,0,-1).applyQuaternion(qa).applyQuaternion(q0);
+ const now=performance.now();if(settle){if(!qr||frames<10||qr.angleTo(qa)>1.5*rad){qr=qa.clone();since=now}if(now-since>450||frames>10&&now>settle)settle=0}
+ if(!q0||settle)q0=qa.clone().invert();fwd.set(0,0,-1).applyQuaternion(qa).applyQuaternion(q0);
  tilt.y=dir*clamp(Math.atan2(-fwd.x,-fwd.z),-.6,.6);tilt.p=dir*clamp(Math.asin(clamp(fwd.y,-1,1)),-.5,.5)};
 /* 1: 携帯の背中が向いた方を狙う / -1: 携帯を傾けた側へ照準が動く */
 let dir=-1;try{dir=localStorage.getItem('aimDir')==='1'?1:-1}catch{}
@@ -281,13 +282,13 @@ const startTilt=async()=>{try{await window.DeviceOrientationEvent?.requestPermis
  if(mode!=='aim'&&!busy)return;
  addEventListener('deviceorientation',onTilt);
  setTimeout(()=>{if(!sensor&&mode==='aim'){say(matchMedia('(pointer:coarse)').matches?L('携帯の動きを読めないため、狙えません','Cannot read this phone\'s motion, so aiming is off'):L('スマートフォンで開くと、狙って撃てます','Open this on a phone to aim and fire'));label()}},1300)};
-const recenter=()=>{q0=null;tilt.y=tilt.p=0};
+const recenter=wait=>{q0=qr=null;frames=0;settle=wait?performance.now()+3500:0;tilt.y=tilt.p=0};
 const show=a=>{$('range').classList.toggle('on',a);$('hold').classList.toggle('on',!a);document.body.classList.toggle('aim',a);size()};
 const raise=()=>{if(busy||mode==='aim'||!held)return;if(grab)letGo();busy=true;$('fade').classList.add('on');startTilt();say('');
- setTimeout(()=>{mode='aim';sensor=false;place();recenter();aim.y=aim.p=look.y=look.p=0;dip=1;dipTo=0;wrist.add(gun);gun.quaternion.copy(G0);gun.position.copy(eyeL).applyQuaternion(G0).negate().sub(GRIP);lamp.intensity=0;edgeM.opacity=.06;show(true);label();$('fade').classList.remove('on');busy=false;hit('tick',.12)},190)};
+ setTimeout(()=>{mode='aim';sensor=false;place();recenter(true);aim.y=aim.p=look.y=look.p=0;dip=1;dipTo=0;wrist.add(gun);gun.quaternion.copy(G0);gun.position.copy(eyeL).applyQuaternion(G0).negate().sub(GRIP);lamp.intensity=0;edgeM.opacity=.06;show(true);label();$('fade').classList.remove('on');busy=false;hit('tick',.12)},190)};
 const lower=()=>{if(busy||mode!=='aim')return;busy=true;$('fade').classList.add('on');removeEventListener('deviceorientation',onTilt);
  setTimeout(()=>{mode='hold';S.add(gun);flash.visible=false;boom.intensity=0;show(false);Object.assign(goal,HOLD);Object.assign(view,HOLD);still=0;seen=true;say('');$('fade').classList.remove('on');busy=false},190)};
-$('raise').onclick=()=>{audio();raise()};$('lower').onclick=()=>lower();$('center').onclick=recenter;$('flip').onclick=()=>{dir=-dir;recenter();try{localStorage.setItem('aimDir',dir)}catch{}};
+$('raise').onclick=()=>{audio();raise()};$('lower').onclick=()=>lower();$('center').onclick=()=>recenter();$('flip').onclick=()=>{dir=-dir;recenter();try{localStorage.setItem('aimDir',dir)}catch{}};
 const empty=()=>!round.visible&&mag===0,label=()=>{$('fire').textContent=empty()?L('弾倉を替える','Change mag'):locked?L('閉じる','Close'):L('撃つ','Fire');$('fire').classList.toggle('long',empty());$('fire').disabled=!sensor};
 /* 弾倉を抜いて、満タンの物を入れる。薬室に1発入っていれば +1 になる */
 const change=done=>{if(busy)return;busy=true;magTo=1;hit('mid',.7);buzz(8);setTimeout(()=>{setMag(cfg.mag);magTo=0},620);setTimeout(()=>{hit('mid',.8);hit('stop',.8,.03);buzz(14)},830);setTimeout(()=>{busy=false;done?.()},1000)};
@@ -316,7 +317,7 @@ const fire=()=>{if(busy||mode!=='aim'||!sensor)return;if(empty())return swap();i
   const h=A1.clone().addScaledVector(D1,t);if(h.y<3900){mark(S2,wallMarks,h.clone().addScaledVector(n,8),n,cal.hole*2.6);for(let i=0;i<3;i++)puff(h.clone().addScaledVector(n,40),n.clone().multiplyScalar(300).add(new V((Math.random()-.5)*300,200*Math.random(),0)),120,650,.9,0xb5aea4,.75);setTimeout(()=>hit('ground',.12),t/343+20)}}};
 let flashT0=0;
 $('fire').addEventListener('pointerdown',e=>{e.preventDefault();audio();fire()});$('fire').addEventListener('click',e=>{if(e.detail===0){audio();fire()}});
-const aimStep=dt=>{clock+=dt;
+const aimStep=dt=>{clock+=dt;frames++;
  const ty=tilt.y,tp=tilt.p,k=1-Math.exp(-dt*16),py=aim.y,pp=aim.p;aim.y+=(ty-aim.y)*k;aim.p+=(tp-aim.p)*k;
  const f=1-Math.exp(-dt*9);look.y+=(aim.y-look.y)*f;look.p+=(aim.p-look.p)*f;
  /* 速く振ると照星が遅れ、止めると揃う */
