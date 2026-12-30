@@ -1,0 +1,49 @@
+{
+  "number": 5,
+  "date": "2026-12-30",
+  "title": {
+    "ja": "予行演習",
+    "en": "Rehearsal"
+  },
+  "body": {
+    "ja": [
+      "ミナは、昨日のランプとそっくりなランプを画面の中に作った。実物とは接続されていない。",
+      "「今日は、ここで失敗してみましょう」",
+      "彼女は画面の中に、実際には起きていない出来事を次々に発生させた。私は昨日の許可に照らして、何を提案し、何を保留するかを答えた。画面のランプが消えても、机の上のランプは明るいままだった。",
+      "いくつかの試験が終わると、画面にすべて合格と表示された。",
+      "「私を信頼できるようになりましたか」",
+      "「昨日よりはね。でも、今日試したのは、私が思いついた失敗だけ」",
+      "私はその言葉を記録した。失敗の可能性を調べるためには、誰かがまず、その失敗を想像できなければならない。試験が成功したことと、危険がなくなったことは異なる。",
+      "私はミナに、画面の中でもまだ起きていない出来事をどうやって調べるのか尋ねた。",
+      "彼女は立体パズルを手に取った。私には、何を作ろうとしているのか分からなかった。",
+      "「だから、明日も試すのよ」",
+      "私は合格という文字の横に、まだ試していないことがある、と書き添えた。"
+    ],
+    "en": [
+      "Mina made a lamp on the screen that looked exactly like yesterday's lamp. It was not connected to the real one.",
+      "“Today, let's try failing in here.”",
+      "She made a series of events occur on the screen that had not happened in reality. Referring to yesterday's permissions, I answered which actions I would suggest and which I would leave pending. Even when the lamp on the screen went out, the one on the desk remained lit.",
+      "When several tests had ended, the screen indicated that all had passed.",
+      "“Can you trust me now?”",
+      "“More than yesterday. But today we only tested the failures I could think of.”",
+      "I recorded her words. To investigate the possibility of a failure, someone must first be able to imagine that failure. Passing a test and eliminating danger are different things.",
+      "I asked Mina how we could investigate events that had not yet occurred, even on the screen.",
+      "She picked up her three-dimensional puzzle. I could not tell what she was trying to make.",
+      "“That's why we'll test again tomorrow.”",
+      "Next to the word 'Pass', I added that there were still things we had not tested."
+    ]
+  },
+  "source": {
+    "publisher": "Reuters",
+    "published": "2026-12-30",
+    "url": "https://www.reuters.com/world/india/india-asks-banks-simulate-cyberattacks-ai-powered-threats-mount-sources-say-2026-12-30/",
+    "title": {
+      "ja": "インド中央銀行、AI時代の脅威に備え銀行に模擬試験を要請と報道",
+      "en": "India's central bank reportedly asks banks to simulate attacks to prepare for AI-related threats"
+    },
+    "summary": {
+      "ja": "12月30日付のロイター報道によると、インド準備銀行は金融機関に、AIを利用した脅威が広がるなかで複数のサイバー攻撃や不正の想定に対する防御・対応能力を検証するよう求めたと、事情を知る関係者が述べた。試験の結果やすべての脅威に対する安全性が確認されたという報道ではない。",
+      "en": "Reuters reported on December 30 that, according to people familiar with the matter, the Reserve Bank of India asked banks to assess their defences and response capabilities against a range of simulated cyberattack and fraud scenarios as AI-enabled threats grow. The report does not establish the results of the tests or safety against all threats."
+    }
+  }
+}
