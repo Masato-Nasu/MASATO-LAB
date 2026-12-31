@@ -56,7 +56,7 @@ const steel=mat(0x68696d,.44,.8,worn,.011,.7),dark=mat(0x55565a,.42,.75,worn,.02
 const GUNS={
  '0114':{name:'TYPE 0114',btn:'0114',paint:'0114',mid:[-34,-49],rest:19.5,rear:[31,-105],front:[30,54],mag:17,mw:[-91,-98,33],eye:290,tilt:0,back:3.5,pivot:0,grip:[-45,-85],tip:62,box:[-27,-14,-172,27,32,-102],dot:[27.6,42.2],own:1,
   slide:[0x68696d,.44,.8],body:[0x68696d,.44,.8],grips:0x47494b,mark:{x:-10.69,y:13.45,z:-59,w:18,arc:1}},
- hypenyx:{name:'HYPENYX .45',btn:'HYPENYX',paint:'HYPENYX',mid:[-50,-20],rest:19,rear:[27.5,-93],front:[27.5,39],mag:13,mw:[-119,-94,35.5],eye:180,rod:[-5.9,-22,80,4],lug:47,tilt:1.7,back:4,pivot:51,grip:[-62,-82],tip:88,box:[-24,-8,-128,24,32,-52],fat:1.18,
+ hypenyx:{name:'HYPENYX .45',btn:'HYPENYX',paint:'HYPENYX',mid:[-50,-20],rest:19,rear:[27.5,-93],front:[27.5,39],mag:13,mw:[-119,-94,35.5],eye:180,rod:[-5.9,-22,80,4],lug:47,tilt:1.7,back:4,pivot:51,grip:[-62,-82],tip:88,box:[-24,-8,-128,24,32,-52],fat:1.18,ham:[-8.502,-95.871],
   slide:[0x4d4e51,.5,.62],body:[0x4d4e51,.5,.62],grips:0x3f4143,mark:{x:15.53,y:-22.3,z:-81.6,w:21,down:1},screw:[-17.7,-68.6]},
  g2026:{name:'G2026',btn:'G2026',paint:'G2026',mid:[-36,-30],rest:15.5,rear:[22.55,-94.8],front:[22.55,-41.7],mag:10,mw:[-82,-91,33],eye:170,rod:[-4.1,-16,45,3.7],lug:43.5,tilt:2.1,back:3.6,pivot:44,grip:[-46,-68],tip:52,box:[-22,-4,-126,22,30,-58],insert:1,
   satin:1,slide:[0xc2c4c6,.34,.9],body:[0xc2c4c6,.34,.9],grips:0x3c3d3f,mark:{x:-8.48,y:15.65,z:-21.5,w:22}}};
@@ -100,17 +100,17 @@ const engrave=(m,to)=>{for(const side of m.down?[1,-1]:[1]){const g=new THREE.Pl
 /* 角の擦れ。離れると消え、近づくとうっすら見える */
 const edgeM=new THREE.LineBasicMaterial({color:0xb5aa9c,transparent:true,opacity:.03,depthWrite:false});
 const built={};
-const build=k=>{if(built[k])return built[k];const g=built[k]={},M=MESHES[k];cfg=GUNS[k];G=g.gun=new THREE.Group();g.bolt=new THREE.Group();g.barrel=new THREE.Group();g.mag=new THREE.Group();G.add(g.bolt,g.barrel,g.mag);
+const build=k=>{if(built[k])return built[k];const g=built[k]={},M=MESHES[k];cfg=GUNS[k];G=g.gun=new THREE.Group();g.bolt=new THREE.Group();g.barrel=new THREE.Group();g.mag=new THREE.Group();g.ham=new THREE.Group();if(cfg.ham)g.ham.position.set(0,...cfg.ham);G.add(g.bolt,g.barrel,g.mag,g.ham);
  /* 刻印の底は、地の色を少し暗くしただけの同じ金属 */
  const ik=new THREE.MeshStandardMaterial({color:new THREE.Color(cfg.slide[0]).multiplyScalar(cfg.satin?.36:.3),roughness:.62,metalness:cfg.slide[2]*.8,envMapIntensity:.8});
  const gr=grain(cfg.grips,pebble,.155,.17);
- const mt=(a,w)=>cfg.satin?mat(...a,brushed,.022,.45):mat(...a,worn,.011,w),look={slide:mt(cfg.slide,.7),body:mt(cfg.body,.7),bcomp:mt(cfg.body,.7),grip:gr,mag:gr,dark,sdark:dark,barrel:inner,ink:ik,sink:ik,stip:stipM,logo:logoM,metal:metalM,black:mat(0x424345,.52,.45,worn,.03,.3),red:redM,silver:silverM,syellow:glow(0xe6e000),sgreen:glow(0x3fd45a),sred:glow(0xe2402a)};
+ const mt=(a,w)=>cfg.satin?mat(...a,brushed,.022,.45):mat(...a,worn,.011,w),look={slide:mt(cfg.slide,.7),body:mt(cfg.body,.7),bcomp:mt(cfg.body,.7),grip:gr,mag:gr,dark,sdark:dark,hammer:dark,barrel:inner,ink:ik,sink:ik,stip:stipM,logo:logoM,metal:metalM,black:mat(0x424345,.52,.45,worn,.03,.3),red:redM,silver:silverM,syellow:glow(0xe6e000),sgreen:glow(0x3fd45a),sred:glow(0xe2402a)};
  const u=Uint8Array.from(atob(M.data),c=>c.charCodeAt(0)).buffer;
  for(const m of M.parts){const q=new THREE.BufferGeometry(),p=Float32Array.from(new Int16Array(u,m.p,m.v*3),x=>x*M.s);
   q.setAttribute('position',new THREE.BufferAttribute(p,3));q.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(u,m.m,m.v*4),4,true));
   q.setIndex(new THREE.BufferAttribute(m.b?new Uint32Array(u,m.i,m.f):new Uint16Array(u,m.i,m.f),1));
   if(m.n==='stip'){const w=new Float32Array(m.v*2);for(let i=0;i<m.v;i++){w[2*i]=p[3*i+2]/19;w[2*i+1]=p[3*i+1]/19}q.setAttribute('uv',new THREE.BufferAttribute(w,2))}
-  const to=m.n[0]==='s'&&m.n!=='silver'&&m.n!=='stip'?g.bolt:m.n==='barrel'||m.n==='bcomp'?g.barrel:m.n==='mag'?g.mag:G;add(new THREE.Mesh(q,look[m.n]),to);
+  const to=m.n[0]==='s'&&m.n!=='silver'&&m.n!=='stip'?g.bolt:m.n==='barrel'||m.n==='bcomp'?g.barrel:m.n==='mag'?g.mag:m.n==='hammer'?g.ham:G;if(to===g.ham)q.translate(0,-cfg.ham[0],-cfg.ham[1]);add(new THREE.Mesh(q,look[m.n]),to);
   if(m.n==='slide'||m.n==='body'||m.n==='bcomp')to.add(new THREE.LineSegments(new THREE.EdgesGeometry(q,28),edgeM))}
  M.data=null;
  const L=p=>{const o=lathe(p,inner);o.position.y=BORE;add(o,g.barrel)};
@@ -159,9 +159,14 @@ const lamp=new THREE.PointLight(0xfff1dc,0,130,1.2);S.add(lamp);
 const B=new THREE.Matrix4().makeBasis(new V(0,0,1),new V(0,1,0),new V(-1,0,0)),QB=new THREE.Quaternion().setFromRotationMatrix(B);
 let held=false,lift=0,pull=0,want=0,vel=0,grab=null,manual=false,saved=null,still=0,seen=false,ready=false,key=false,heard='';
 const view={yaw:0,pitch:0,tilt:0,zoom:1},goal={yaw:0,pitch:0,tilt:0,zoom:1};
-let mag=0,locked=false,mode='hold';
+let mag=0,locked=false,cocked=false,hamA=0,mode='hold';
 const setMag=n=>{mag=n;stack.forEach((c,i)=>c.visible=i<n)};
-let roll=()=>{round.visible=Math.random()<LOADED;seen=false;locked=false;setMag(cfg.mag)};
+let roll=()=>{round.visible=Math.random()<LOADED;seen=false;locked=cocked=false;setMag(cfg.mag)};
+/* ハンマー。下がるスライドに押されて起き、COCK で止まる。撃つと落ちる
+   PUSH: [スライドの下がり(mm), 押される角度(度)] は、部品の断面どうしが当たらない角度を計算したもの */
+const COCK=52,PUSH=[[0,0],[2,7],[4,16],[8,31],[13,46],[20,59],[28,66],[33,66]];
+const hammer=dt=>{let i=1;while(i<PUSH.length-1&&pull>PUSH[i][0])i++;const[a,b]=PUSH[i-1],[c,d]=PUSH[i],push=mix(b,d,clamp((pull-a)/(c-a),0,1));
+ if(push>=COCK)cocked=true;hamA=Math.max(push,cocked?COCK:0,hamA-4200*dt);cur.ham.rotation.x=-hamA*rad};
 /* 弾倉の一番上の弾を薬室へ送る */
 const feed=()=>{if(!round.visible&&mag>0){setMag(mag-1);round.visible=true}};
 const HOLD={yaw:-24*rad,pitch:26*rad,tilt:0,zoom:1.06};
@@ -306,12 +311,12 @@ const eject=()=>{const g=new THREE.Group();g.add(lathe([[0,.1],[4.6,0],[4.95,.3]
  g.position.copy(gun.localToWorld(port.clone()));g.quaternion.copy(gun.getWorldQuaternion(new THREE.Quaternion()));S2.add(g);
  cases.push({g,v:new V(1500+Math.random()*500,1500+Math.random()*500,350+Math.random()*350),w:new V(Math.random()*30-15,Math.random()*30-15,25),n:0,t:0});if(cases.length>16)S2.remove(cases.shift().g)};
 const fire=()=>{if(busy||mode!=='aim')return;if(empty())return swap();if(locked){locked=false;feed();pull=MAX-.01;vel=0;closing(MAX,1);buzz(14);label();return}if(pull>1)return;
- if(!round.visible){hit('play',.9,0,.86);buzz(6);warnEmpty();clearTimeout(warnT);warnT=setTimeout(()=>say(''),3500);return}
+ if(!round.visible){cocked=false;hit('play',.9,0,.86);buzz(6);warnEmpty();clearTimeout(warnT);warnT=setTimeout(()=>say(''),3500);return}
  if(!sensor)return noMotion();
  clearTimeout(warnT);say('');S2.updateMatrixWorld(true);
  /* 照門の上端から照星の先へ向かう線の先に当たる */
  A1.copy(gun.localToWorld(rearP.clone()));D1.copy(gun.localToWorld(frontP.clone())).sub(A1).normalize();
- round.visible=false;spent=true;pull=.01;vel=cal.slide;kick.v+=cal.up;kick.y+=(Math.random()-.5)*.012;kick.zv+=cal.back;
+ round.visible=false;spent=true;cocked=false;hamA=0;pull=.01;vel=cal.slide;kick.v+=cal.up;kick.y+=(Math.random()-.5)*.012;kick.zv+=cal.back;
  hit('shot',cal.vol,0,cal.snd);buzz([28,12,14]);
  const m=gun.localToWorld(muzzle.clone());flash.position.copy(m);flash.material.rotation=Math.random()*6;flash.scale.setScalar(cal.flash+Math.random()*45);flash.visible=true;flashT0=.045;boom.position.copy(m);boom.intensity=900;
  for(let i=0;i<3;i++)puff(m,new V((Math.random()-.5)*200,180+Math.random()*160,-500*Math.random()),50,200,.8,0xcfc9c0,.22);
@@ -378,7 +383,7 @@ const step=dt=>{
  else if(pull>0){vel+=(-15000-pull*520)*dt;pull+=vel*dt;
   if(pull>=MAX&&vel>0){pull=MAX;vel*=-.25;cycled()}
   if(pull<=0){pull=0;const h=Math.min(1,-vel/900);if(-vel>120){buzz([Math.round(8+22*h)]);jolt=h}vel=0}}
- bolt.position.z=-pull;
+ bolt.position.z=-pull;if(cfg.ham)hammer(dt);
  magT+=(magTo-magT)*(1-Math.exp(-dt*(magTo?9:15)));if(cur)cur.mag.position.copy(cur.magD).multiplyScalar(magT*170);
  /* ショートリコイル: 最初の数mmは銃身も一緒に下がり、そこで後ろが沈んで止まる */
  {const b=Math.min(pull,cfg.back),t=-cfg.tilt*rad*ease(clamp((pull-1.2)/(cfg.back+1.2),0,1)),z=cfg.pivot,sn=Math.sin(t),cs=Math.cos(t);

@@ -1,6 +1,6 @@
 // 通信できるときは常に最新を使い、できないときだけ保存した分で遊べるようにする。
 const prefix = 'fictional-firearms:' + self.registration.scope + ':'
-const version = '4'
+const version = '5'
 const cacheName = prefix + 'v' + version
 const shell = self.registration.scope
 const assets = ['./style.css', './three.min.js', './main.js', './mesh-0114.js', './mesh-hypenyx.js', './mesh-g2026.js', './ground.jpg', './ground-soft.jpg', './rack.wav', './helvetica-like.woff2', './manifest.webmanifest', './icon-192.png', './icon-512.png'].map(path => new URL(path, shell).href)
