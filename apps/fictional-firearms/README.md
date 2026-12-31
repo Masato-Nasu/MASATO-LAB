@@ -4,7 +4,7 @@
 **[PLAY](https://masato-lab.com/apps/fictional-firearms/)**
 
 ## 作り
-- `main.js` の先頭 `GUNS` に銃ごとの値がある（装弾数 `mag`、照準 `rear` `front`、目の距離 `eye`、傾き `tilt` など）。口径の性格は `CAL`。
+- `main.js` の先頭 `GUNS` に銃ごとの値がある（装弾数 `mag`、照準 `rear` `front`、目の距離 `eye`、傾き `tilt` など）。口径の性格は `CAL`。撃った時のスライドの往復と反動もここで決まる。
 - `mesh-*.js` は表示用に書き出した形。3丁とも、+z が銃口、+y が上、薬室の入口が z=-37、銃身の中心が y=9.5 に揃えてある。
 - `s` で始まる部品名はスライドと一緒に下がる。`barrel` `bcomp` は銃身と一緒に動く。`mag` は弾倉。
 - HYPENYX の `hammer` は、下がるスライドに押されて起き、撃つと落ちる。回転軸は `GUNS` の `ham`、止まる角度は `COCK`。

@@ -28,7 +28,7 @@ const solve=f=>{const c=Math.cos(f),s=Math.sin(f);S.f=f;S.y=CR[0]*c-CR[1]*s;S.z=
  basis(S.ey,0);let a=-1.2,b=1.2;for(let i=0;i<26;i++){const m=(a+b)/2;clear(m,S.h)<0?a=m:b=m}S.twist=b;S.flap=Math.atan2(u.y,u.x);return S};
 
 /* ---- 画面 ---- */
-let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true})}catch{$('hint').textContent=ja?'この端末では3Dを表示できません':'3D is not available in this browser';return}
+let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true})}catch{$('hint').textContent=ja?'この端末では3Dを表示できません':'3D is not available in this browser';document.body.classList.add('no3d');return}
 R.setPixelRatio(Math.min(devicePixelRatio,2));R.autoClear=false;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
 const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(24,1,20,4000),side=new THREE.OrthographicCamera(-1,1,1,-1,1,1200);
 {const E=new THREE.Scene();E.background=new THREE.Color(0x9c9c9a);const b=(i,x,y,z,W,H)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshBasicMaterial({color:new THREE.Color(1,1,1).multiplyScalar(i),side:2}));m.position.set(x,y,z);m.lookAt(0,0,0);E.add(m)};

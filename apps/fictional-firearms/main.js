@@ -61,9 +61,11 @@ const GUNS={
  g2026:{name:'G2026',btn:'G2026',paint:'G2026',mid:[-36,-30],rest:15.5,rear:[22.55,-94.8],front:[22.55,-41.7],mag:10,mw:[-82,-91,33],eye:170,rod:[-4.1,-16,45,3.7],lug:43.5,tilt:2.1,back:3.6,pivot:44,grip:[-46,-68],tip:52,box:[-22,-4,-126,22,30,-58],insert:1,
   satin:1,slide:[0xc2c4c6,.34,.9],body:[0xc2c4c6,.34,.9],grips:0x3c3d3f,mark:{x:-8.48,y:15.65,z:-21.5,w:22}}};
 const ORDER=['0114','hypenyx','g2026'];
-/* 口径ごとの性格。up 跳ね上がり, back 押される強さ, k/d 戻る速さと粘り, slide スライドの速さ, snd 音の高さ, hole 跡の大きさ, swing 的の揺れ */
-const CAL={9:{up:1.6,back:400,k:270,d:23,slide:1950,snd:1.12,vol:.88,flash:85,hole:30,swing:1.25,ring:1.06,cs:1.08},
- 45:{up:1.95,back:760,k:120,d:14.5,slide:1480,snd:.76,vol:1,flash:125,hole:44,swing:2.5,ring:.84,cs:.8}};
+/* 口径ごとの性格。up 跳ね上がり, back 押される強さ, k/d 戻る速さと粘り, slide スライドの速さ, snd 音の高さ, hole 跡の大きさ, swing 的の揺れ
+   撃った時のスライド: slide 下がる速さ, dwell 一番後ろで止まって見える時間(秒), ret 戻る勢い。実銃は約0.05秒で画面では見えないので、2倍ほどに延ばしてある
+   up2 スライドが後ろに当たった衝撃, dn 閉じた時に銃口が下がる強さ */
+const CAL={9:{up:2.7,up2:1.1,dn:.9,back:780,k:270,d:23,slide:1500,dwell:.02,ret:12500,snd:1.12,vol:.88,flash:85,hole:30,swing:1.25,ring:1.06,cs:1.08},
+ 45:{up:2.9,up2:1.4,dn:1.1,back:1080,k:120,d:14.5,slide:1150,dwell:.035,ret:8500,snd:.76,vol:1,flash:125,hole:44,swing:2.5,ring:.84,cs:.8}};
 let cal=CAL[9];
 let gun=new THREE.Group(),barrel,cur,bolt,round,stack,cfg=GUNS['0114'],id='0114',G;
 const add=(o,to=G)=>{o.castShadow=o.receiveShadow=true;to.add(o);return o};
@@ -295,7 +297,7 @@ const recenter=wait=>{q0=qr=null;frames=0;settle=wait?performance.now()+3500:0;t
 const show=a=>{$('range').classList.toggle('on',a);$('hold').classList.toggle('on',!a);document.body.classList.toggle('aim',a);size()};
 const raise=()=>{if(busy||mode==='aim'||!held)return;if(grab)letGo();busy=true;$('fade').classList.add('on');startTilt();say('');
  setTimeout(()=>{mode='aim';sensor=works;say('');place();clearScore();recenter(true);aim.y=aim.p=look.y=look.p=0;dip=1;dipTo=0;wrist.add(gun);gun.quaternion.copy(G0);gun.position.copy(eyeL).applyQuaternion(G0).negate().sub(GRIP);lamp.intensity=0;edgeM.opacity=.06;show(true);label();$('fade').classList.remove('on');busy=false;hit('tick',.12)},190)};
-const lower=()=>{if(busy||mode!=='aim')return;busy=true;clearTimeout(aimT);clearTimeout(warnT);$('fade').classList.add('on');removeEventListener('deviceorientation',onTilt);
+const lower=()=>{if(busy||mode!=='aim'||blow)return;busy=true;clearTimeout(aimT);clearTimeout(warnT);$('fade').classList.add('on');removeEventListener('deviceorientation',onTilt);
  setTimeout(()=>{mode='hold';S.add(gun);flash.visible=false;boom.intensity=0;show(false);Object.assign(goal,HOLD);Object.assign(view,HOLD);still=0;seen=true;say('');$('fade').classList.remove('on');busy=false},190)};
 $('raise').onclick=()=>{audio();raise()};$('lower').onclick=()=>lower();$('center').onclick=()=>recenter();$('flip').onclick=()=>{dir=-dir;recenter();try{localStorage.setItem('aimDir',dir)}catch{}};
 const empty=()=>!round.visible&&mag===0,label=()=>{$('fire').textContent=empty()?L('弾倉を替える','Change mag'):locked?L('閉じる','Close'):L('撃つ','Fire');$('fire').classList.toggle('long',empty());$('fire').disabled=!sensor&&round.visible};
@@ -311,8 +313,8 @@ const RING=[[38,10],[92,8],[172,6],[256,4]];let total=0,shots=0;
 const points=(d,r)=>RING.find(([q])=>d-(cfg.fat?5.7:4.5)<=q/256*r)?.[1]??4;
 const clearScore=()=>{total=shots=0;for(const m of plates[0].marks.splice(0)){m.removeFromParent();m.geometry.dispose();m.material.dispose()}$('score').classList.remove('on')};
 const score=n=>{total+=n;shots++;$('last').textContent=n;$('total').textContent=L('合計 '+total,'Total '+total);$('shots').textContent=L(shots+'発',shots+(shots>1?' shots':' shot'));$('score').classList.add('on')};
-const cycled=()=>{if(mode!=='aim'||!spent)return;spent=false;eject();if(mag>0){feed();closing(MAX,.45)}else{locked=true;hit('stop',.6);label()}};
-let spent=false;
+const cycled=()=>{if(mode!=='aim'||!spent)return;spent=false;eject();if(mag>0){feed();hit('close',.5,Math.max(0,cal.dwell+Math.sqrt(2*MAX/cal.ret)-.047))}else{locked=true;hit('stop',.6);label()}};
+let spent=false,blow=false,rest=0;
 const eject=()=>{const g=new THREE.Group();g.add(lathe([[0,.1],[4.6,0],[4.95,.3],[4.95,1.2],[4.1,1.6],[4.1,2.5],[4.9,3.3],[4.8,19],[4.3,19],[4.3,4]],brass));g.children[0].position.y=0;g.scale.setScalar(cfg.fat||1);
  g.position.copy(gun.localToWorld(port.clone()));g.quaternion.copy(gun.getWorldQuaternion(new THREE.Quaternion()));S2.add(g);
  cases.push({g,v:new V(1500+Math.random()*500,1500+Math.random()*500,350+Math.random()*350),w:new V(Math.random()*30-15,Math.random()*30-15,25),n:0,t:0});if(cases.length>16)S2.remove(cases.shift().g)};
@@ -322,7 +324,7 @@ const fire=()=>{if(busy||mode!=='aim')return;if(empty())return swap();if(locked)
  clearTimeout(warnT);say('');S2.updateMatrixWorld(true);
  /* 照門の上端から照星の先へ向かう線の先に当たる */
  A1.copy(gun.localToWorld(rearP.clone()));D1.copy(gun.localToWorld(frontP.clone())).sub(A1).normalize();
- round.visible=false;spent=true;cocked=false;hamA=0;pull=.01;vel=cal.slide;kick.v+=cal.up;kick.y+=(Math.random()-.5)*.012;kick.zv+=cal.back;
+ round.visible=false;spent=true;cocked=false;hamA=0;pull=.01;vel=cal.slide;blow=true;rest=0;kick.v+=cal.up;kick.y+=(Math.random()-.5)*.012;kick.zv+=cal.back;
  hit('shot',cal.vol,0,cal.snd);buzz([28,12,14]);
  const m=gun.localToWorld(muzzle.clone());flash.position.copy(m);flash.material.rotation=Math.random()*6;flash.scale.setScalar(cal.flash+Math.random()*45);flash.visible=true;flashT0=.045;boom.position.copy(m);boom.intensity=900;
  for(let i=0;i<3;i++)puff(m,new V((Math.random()-.5)*200,180+Math.random()*160,-500*Math.random()),50,200,.8,0xcfc9c0,.22);
@@ -341,7 +343,7 @@ const aimStep=dt=>{clock+=dt;frames++;
  kick.v+=(-kick.p*cal.k-kick.v*cal.d)*dt;kick.p+=kick.v*dt;kick.y*=Math.exp(-dt*9);kick.zv+=(-kick.z*cal.k*1.5-kick.zv*cal.d*1.35)*dt;kick.z+=kick.zv*dt;dip+=(dipTo-dip)*(1-Math.exp(-dt*9));
  const sy=Math.sin(clock*1.13)*.0021+Math.sin(clock*2.7+1)*.0009,sp=Math.sin(clock*.93+2)*.0024+Math.sin(clock*2.1)*.0009;
  rig.rotation.set(aim.p+sp,aim.y+sy,0,'YXZ');wrist.rotation.set(lag.p+kick.p-dip*.55,lag.y+kick.y,kick.y*2+dip*.25,'YXZ');wrist.position.copy(GRIP);wrist.position.z+=kick.z;wrist.position.y-=dip*170;
- cam2.rotation.set(look.p+kick.p*.1,look.y,0,'YXZ');
+ cam2.rotation.set(look.p+kick.p*.2,look.y,0,'YXZ');
  if(flashT0>0){flashT0-=dt;if(flashT0<=0)flash.visible=false}boom.intensity*=Math.exp(-dt*45);
  for(const p of plates){p.v+=(-p.a*14-p.v*.9)*dt;p.a+=p.v*dt;p.g.rotation.x=p.a}
  for(let i=puffs.length;i--;){const p=puffs[i];p.t+=dt;const q=p.t/p.life;if(q>=1){S2.remove(p.m);p.m.material.dispose();puffs.splice(i,1);continue}p.v.multiplyScalar(Math.exp(-dt*2.5));p.m.position.addScaledVector(p.v,dt);p.m.scale.setScalar(p.size+p.grow*Math.sqrt(q));p.m.material.opacity=p.o*(1-q)}
@@ -383,9 +385,14 @@ let last=performance.now(),peek=0;
 const step=dt=>{
  lift+=((held?1:0)-lift)*(1-Math.exp(-dt*(held?6:9)));
  const before=pull;
+ if(grab||locked)blow=false;
  if(grab){vel=0;pull+=(want-pull)*(1-Math.exp(-dt*17));
   for(const[k,at,v]of[['play',1.5,.6],['mid',15,.75],['stop',MAX-.9,1]]){if(before<at&&pull>=at&&!(heard===k)){heard=k;hit(k,v);if(k==='stop')buzz(10)}}if(pull<1)heard=''}
  else if(locked){pull=MAX;vel=0}
+ else if(pull>0&&blow){/* 撃った後の往復 */
+  if(rest>0){rest-=dt;if(rest<=0)vel=0}else{vel-=(vel>0?4000:cal.ret)*dt;pull+=vel*dt}
+  if(pull>=MAX&&vel>0){pull=MAX;vel=0;rest=cal.dwell;kick.v+=cal.up2;kick.zv+=cal.back*.35;cycled()}
+  if(pull<=0){pull=0;vel=0;blow=false;kick.v-=cal.dn;kick.zv-=cal.back*.3;buzz(10)}}
  else if(pull>0){vel+=(-15000-pull*520)*dt;pull+=vel*dt;
   if(pull>=MAX&&vel>0){pull=MAX;vel*=-.25;cycled()}
   if(pull<=0){pull=0;const h=Math.min(1,-vel/900);if(-vel>120){buzz([Math.round(8+22*h)]);jolt=h}vel=0}}
