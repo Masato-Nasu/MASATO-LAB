@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "リングー",
+  "short_name": "リングー",
+  "description": "AからKまでを輪につないだトランプゲーム。手札から2枚ずつ同時に出し、自分の2枚の間に入った相手の札をもらう。",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone"],
+  "background_color": "#ffd32a",
+  "theme_color": "#ffd32a",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
