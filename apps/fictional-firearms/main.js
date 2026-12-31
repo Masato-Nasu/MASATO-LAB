@@ -267,10 +267,10 @@ $('pick').onclick=e=>{const k=e.target.dataset.k;if(k){audio();go(k)}};
 const load=k=>load[k]||=new Promise((ok,no)=>{const e=document.createElement('script');e.src='./mesh-'+k+'.js'+VER;e.onload=ok;e.onerror=no;document.body.append(e)});
 
 const tilt={y:0,p:0},aim={y:0,p:0},look={y:0,p:0},kick={p:0,v:0,y:0,z:0,zv:0},lag={y:0,p:0};
-let dip=1,dipTo=0,clock=0,sensor=false,q0=null,settle=0,since=0,frames=0,qr=null,busy=false;
+let dip=1,dipTo=0,clock=0,sensor=false,q0=null,settle=0,since=0,frames=0,qr=null,busy=false,works=false,aimT=0,warnT=0;
 const E1=new THREE.Euler(),qa=new THREE.Quaternion(),fwd=new V();
 /* スマホの向き: 構えて持ち方が止まった所を正面として、そこからの動きだけを使う */
-const onTilt=e=>{if(e.beta==null||mode!=='aim')return;if(!sensor){sensor=true;say('');label()}E1.set(e.beta*rad,e.gamma*rad,e.alpha*rad,'ZXY');
+const onTilt=e=>{if(e.beta==null||mode!=='aim')return;if(!sensor){sensor=works=true;say('');label()}E1.set(e.beta*rad,e.gamma*rad,e.alpha*rad,'ZXY');
  /* W3C: R=Z(alpha)X(beta)Y(gamma) */
  qa.setFromEuler(E1);const an=(screen.orientation?.angle??window.orientation??0)*rad;qa.multiply(new THREE.Quaternion().setFromAxisAngle(new V(0,0,1),-an));
  const now=performance.now();if(settle){if(!qr||frames<10||qr.angleTo(qa)>1.5*rad){qr=qa.clone();since=now}if(now-since>450||frames>10&&now>settle)settle=0}
@@ -281,15 +281,19 @@ let dir=-1;try{dir=localStorage.getItem('aimDir')==='1'?1:-1}catch{}
 const startTilt=async()=>{try{await window.DeviceOrientationEvent?.requestPermission?.()}catch{}
  if(mode!=='aim'&&!busy)return;
  addEventListener('deviceorientation',onTilt);
- setTimeout(()=>{if(!sensor&&mode==='aim'){say(matchMedia('(pointer:coarse)').matches?L('携帯の動きを読めないため、狙えません','Cannot read this phone\'s motion, so aiming is off'):L('スマートフォンで開くと、狙って撃てます','Open this on a phone to aim and fire'));label()}},1300)};
+ /* 描画が重い間は数えない。薬室が空なら、携帯の話より先にそれを伝える */
+ clearTimeout(aimT);const wait=n=>aimT=setTimeout(()=>{if(sensor||mode!=='aim')return;if(frames<30&&n<12)return wait(n+1);if(chambered())noMotion();else warnEmpty();label()},n?500:2000);wait(0)};
+const chambered=()=>round.visible||locked||empty();
+const noMotion=()=>say(matchMedia('(pointer:coarse)').matches?L('携帯の動きを読めないため、狙えません','Cannot read this phone\'s motion, so aiming is off'):L('スマートフォンで開くと、狙って撃てます','Open this on a phone to aim and fire'));
+const warnEmpty=()=>say(L('薬室が空。下ろして、後ろを最後まで引く','Chamber is empty. Lower it and pull the rear all the way back'));
 const recenter=wait=>{q0=qr=null;frames=0;settle=wait?performance.now()+3500:0;tilt.y=tilt.p=0};
 const show=a=>{$('range').classList.toggle('on',a);$('hold').classList.toggle('on',!a);document.body.classList.toggle('aim',a);size()};
 const raise=()=>{if(busy||mode==='aim'||!held)return;if(grab)letGo();busy=true;$('fade').classList.add('on');startTilt();say('');
- setTimeout(()=>{mode='aim';sensor=false;place();recenter(true);aim.y=aim.p=look.y=look.p=0;dip=1;dipTo=0;wrist.add(gun);gun.quaternion.copy(G0);gun.position.copy(eyeL).applyQuaternion(G0).negate().sub(GRIP);lamp.intensity=0;edgeM.opacity=.06;show(true);label();$('fade').classList.remove('on');busy=false;hit('tick',.12)},190)};
-const lower=()=>{if(busy||mode!=='aim')return;busy=true;$('fade').classList.add('on');removeEventListener('deviceorientation',onTilt);
+ setTimeout(()=>{mode='aim';sensor=works;say('');place();recenter(true);aim.y=aim.p=look.y=look.p=0;dip=1;dipTo=0;wrist.add(gun);gun.quaternion.copy(G0);gun.position.copy(eyeL).applyQuaternion(G0).negate().sub(GRIP);lamp.intensity=0;edgeM.opacity=.06;show(true);label();$('fade').classList.remove('on');busy=false;hit('tick',.12)},190)};
+const lower=()=>{if(busy||mode!=='aim')return;busy=true;clearTimeout(aimT);clearTimeout(warnT);$('fade').classList.add('on');removeEventListener('deviceorientation',onTilt);
  setTimeout(()=>{mode='hold';S.add(gun);flash.visible=false;boom.intensity=0;show(false);Object.assign(goal,HOLD);Object.assign(view,HOLD);still=0;seen=true;say('');$('fade').classList.remove('on');busy=false},190)};
 $('raise').onclick=()=>{audio();raise()};$('lower').onclick=()=>lower();$('center').onclick=()=>recenter();$('flip').onclick=()=>{dir=-dir;recenter();try{localStorage.setItem('aimDir',dir)}catch{}};
-const empty=()=>!round.visible&&mag===0,label=()=>{$('fire').textContent=empty()?L('弾倉を替える','Change mag'):locked?L('閉じる','Close'):L('撃つ','Fire');$('fire').classList.toggle('long',empty());$('fire').disabled=!sensor};
+const empty=()=>!round.visible&&mag===0,label=()=>{$('fire').textContent=empty()?L('弾倉を替える','Change mag'):locked?L('閉じる','Close'):L('撃つ','Fire');$('fire').classList.toggle('long',empty());$('fire').disabled=!sensor&&round.visible};
 /* 弾倉を抜いて、満タンの物を入れる。薬室に1発入っていれば +1 になる */
 const change=done=>{if(busy)return;busy=true;magTo=1;hit('mid',.7);buzz(8);setTimeout(()=>{setMag(cfg.mag);magTo=0},620);setTimeout(()=>{hit('mid',.8);hit('stop',.8,.03);buzz(14)},830);setTimeout(()=>{busy=false;done?.()},1000)};
 /* 構えたままなら、替えた勢いでスライドも閉じる */
@@ -301,9 +305,10 @@ let spent=false;
 const eject=()=>{const g=new THREE.Group();g.add(lathe([[0,.1],[4.6,0],[4.95,.3],[4.95,1.2],[4.1,1.6],[4.1,2.5],[4.9,3.3],[4.8,19],[4.3,19],[4.3,4]],brass));g.children[0].position.y=0;g.scale.setScalar(cfg.fat||1);
  g.position.copy(gun.localToWorld(port.clone()));g.quaternion.copy(gun.getWorldQuaternion(new THREE.Quaternion()));S2.add(g);
  cases.push({g,v:new V(1500+Math.random()*500,1500+Math.random()*500,350+Math.random()*350),w:new V(Math.random()*30-15,Math.random()*30-15,25),n:0,t:0});if(cases.length>16)S2.remove(cases.shift().g)};
-const fire=()=>{if(busy||mode!=='aim'||!sensor)return;if(empty())return swap();if(locked){locked=false;feed();pull=MAX-.01;vel=0;closing(MAX,1);buzz(14);label();return}if(pull>1)return;
- if(!round.visible){hit('play',.9,0,.86);buzz(6);say(L('薬室が空。下ろして、後ろを最後まで引く','Chamber is empty. Lower it and pull the rear all the way back'));setTimeout(()=>say(''),3500);return}
- say('');S2.updateMatrixWorld(true);
+const fire=()=>{if(busy||mode!=='aim')return;if(empty())return swap();if(locked){locked=false;feed();pull=MAX-.01;vel=0;closing(MAX,1);buzz(14);label();return}if(pull>1)return;
+ if(!round.visible){hit('play',.9,0,.86);buzz(6);warnEmpty();clearTimeout(warnT);warnT=setTimeout(()=>say(''),3500);return}
+ if(!sensor)return noMotion();
+ clearTimeout(warnT);say('');S2.updateMatrixWorld(true);
  /* 照門の上端から照星の先へ向かう線の先に当たる */
  A1.copy(gun.localToWorld(rearP.clone()));D1.copy(gun.localToWorld(frontP.clone())).sub(A1).normalize();
  round.visible=false;spent=true;pull=.01;vel=cal.slide;kick.v+=cal.up;kick.y+=(Math.random()-.5)*.012;kick.zv+=cal.back;
@@ -398,7 +403,7 @@ const step=dt=>{
 };
 let jolt=0;
 const frame=t=>{let dt=Math.min(.05,(t-last)/1000);const el=(t-last)/1000;last=t;if(ready)for(const n=Math.ceil(dt/.006)||1,h=dt/n;dt>1e-6;dt-=h)step(h);
- if(ready){still+=el;if(mode==='hold'&&!sw&&still>(held?3:.6)&&!grab&&!(held&&seen))say(held?L('後ろをつまんで、右へ引く','Pinch the rear and pull right'):L('触れて拾う','Touch to pick it up'))}
+ if(ready){still+=el;if(mode==='hold'&&!busy&&!sw&&still>(held?3:.6)&&!grab&&!(held&&seen))say(held?L('後ろをつまんで、右へ引く','Pinch the rear and pull right'):L('触れて拾う','Touch to pick it up'))}
  if(mode==='aim')R.render(S2,cam2);else R.render(S,cam);requestAnimationFrame(frame)};
 const size=()=>{const nav=document.querySelector('nav.on');VH=innerHeight-(innerWidth<760&&nav?nav.offsetHeight:0);cv.style.height=VH+'px';R.setSize(innerWidth,VH,false);cam.aspect=innerWidth/VH;cam.updateProjectionMatrix();cam2.aspect=cam.aspect;cam2.fov=cam.aspect<1?21.5:16.5;cam2.updateProjectionMatrix();
  lay()};
