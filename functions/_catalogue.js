@@ -5,6 +5,7 @@ import {ensureOnTheDesk} from './_on-the-desk.js';
 import {ensureMizukiri} from './_mizukiri.js';
 import {ensureGomokuGaeshi} from './_gomoku-gaeshi.js';
 import {ensureFictionalFirearms} from './_fictional-firearms.js';
+import {ensureInsectWing} from './_insect-wing.js';
 import {ensureRingoo} from './_ringoo.js';
 import {ensureTomorrowWasToday} from './_tomorrow-was-today.js';
 import {ensureZic} from './_zic.js';
@@ -56,7 +57,7 @@ export function ensureCatalogueExtras(data) {
 
 export function applyFixedClassifications(data) {
   data = ensureBSide(ensureTomorrowWasToday(ensureOmikuji(data)));
-  data = ensureRingoo(ensureFictionalFirearms(ensureGomokuGaeshi(ensureMizukiri(ensureOnTheDesk(ensureVirtualArena(ensureDubRacer(data)))))));
+  data = ensureInsectWing(ensureRingoo(ensureFictionalFirearms(ensureGomokuGaeshi(ensureMizukiri(ensureOnTheDesk(ensureVirtualArena(ensureDubRacer(data))))))));
   data = ensureSequenceMicroscope(data);
   data = ensureSanaVision(ensureSanaTime(ensureSanaSearch(ensureElevator(data))));
   data = ensurePhiCode(ensureAdmiralIndustries(ensureFeaturedMemory(ensureSanaRadio(ensureUnnecessaryBeing(ensureTotoNippo(data))))));

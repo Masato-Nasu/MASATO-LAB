@@ -1,0 +1,29 @@
+{
+  "id": "./",
+  "name": "INSECT WING",
+  "short_name": "INSECT WING",
+  "description": "虫の羽根の動きのシミュレーション。",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone"
+  ],
+  "background_color": "#e4e4e2",
+  "theme_color": "#e4e4e2",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
