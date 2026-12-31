@@ -294,7 +294,7 @@ const warnEmpty=()=>say(L('薬室が空。下ろして、後ろを最後まで�
 const recenter=wait=>{q0=qr=null;frames=0;settle=wait?performance.now()+3500:0;tilt.y=tilt.p=0};
 const show=a=>{$('range').classList.toggle('on',a);$('hold').classList.toggle('on',!a);document.body.classList.toggle('aim',a);size()};
 const raise=()=>{if(busy||mode==='aim'||!held)return;if(grab)letGo();busy=true;$('fade').classList.add('on');startTilt();say('');
- setTimeout(()=>{mode='aim';sensor=works;say('');place();recenter(true);aim.y=aim.p=look.y=look.p=0;dip=1;dipTo=0;wrist.add(gun);gun.quaternion.copy(G0);gun.position.copy(eyeL).applyQuaternion(G0).negate().sub(GRIP);lamp.intensity=0;edgeM.opacity=.06;show(true);label();$('fade').classList.remove('on');busy=false;hit('tick',.12)},190)};
+ setTimeout(()=>{mode='aim';sensor=works;say('');place();clearScore();recenter(true);aim.y=aim.p=look.y=look.p=0;dip=1;dipTo=0;wrist.add(gun);gun.quaternion.copy(G0);gun.position.copy(eyeL).applyQuaternion(G0).negate().sub(GRIP);lamp.intensity=0;edgeM.opacity=.06;show(true);label();$('fade').classList.remove('on');busy=false;hit('tick',.12)},190)};
 const lower=()=>{if(busy||mode!=='aim')return;busy=true;clearTimeout(aimT);clearTimeout(warnT);$('fade').classList.add('on');removeEventListener('deviceorientation',onTilt);
  setTimeout(()=>{mode='hold';S.add(gun);flash.visible=false;boom.intensity=0;show(false);Object.assign(goal,HOLD);Object.assign(view,HOLD);still=0;seen=true;say('');$('fade').classList.remove('on');busy=false},190)};
 $('raise').onclick=()=>{audio();raise()};$('lower').onclick=()=>lower();$('center').onclick=()=>recenter();$('flip').onclick=()=>{dir=-dir;recenter();try{localStorage.setItem('aimDir',dir)}catch{}};
@@ -302,9 +302,15 @@ const empty=()=>!round.visible&&mag===0,label=()=>{$('fire').textContent=empty()
 /* 弾倉を抜いて、満タンの物を入れる。薬室に1発入っていれば +1 になる */
 const change=done=>{if(busy)return;busy=true;magTo=1;hit('mid',.7);buzz(8);setTimeout(()=>{setMag(cfg.mag);magTo=0},620);setTimeout(()=>{hit('mid',.8);hit('stop',.8,.03);buzz(14)},830);setTimeout(()=>{busy=false;done?.()},1000)};
 /* 構えたままなら、替えた勢いでスライドも閉じる */
-const swap=()=>{dipTo=1;change(()=>{if(mode!=='aim')return;locked=false;feed();pull=MAX-.01;vel=0;closing(MAX,1);dipTo=0;label()})};
+const swap=()=>{dipTo=1;change(()=>{if(mode!=='aim')return;locked=false;clearScore();feed();pull=MAX-.01;vel=0;closing(MAX,1);dipTo=0;label()})};
 $('reload').onclick=()=>{audio();if(!grab&&mode==='hold'&&held)change()};
 const port=new V(-13,16,-55),A1=new V(),D1=new V();
+/* 点数。的に描いた輪(半径 38・92・172・縁 256、的の半径 190mm)で決める。弾の縁が線に触れていれば内側の点
+   合計は、構えるか弾倉を替えると0に戻る */
+const RING=[[38,10],[92,8],[172,6],[256,4]];let total=0,shots=0;
+const points=(d,r)=>RING.find(([q])=>d-(cfg.fat?5.7:4.5)<=q/256*r)?.[1]??4;
+const clearScore=()=>{total=shots=0;for(const m of plates[0].marks.splice(0)){m.removeFromParent();m.geometry.dispose();m.material.dispose()}$('score').classList.remove('on')};
+const score=n=>{total+=n;shots++;$('last').textContent=n;$('total').textContent=L('合計 '+total,'Total '+total);$('shots').textContent=L(shots+'発',shots+(shots>1?' shots':' shot'));$('score').classList.add('on')};
 const cycled=()=>{if(mode!=='aim'||!spent)return;spent=false;eject();if(mag>0){feed();closing(MAX,.45)}else{locked=true;hit('stop',.6);label()}};
 let spent=false;
 const eject=()=>{const g=new THREE.Group();g.add(lathe([[0,.1],[4.6,0],[4.95,.3],[4.95,1.2],[4.1,1.6],[4.1,2.5],[4.9,3.3],[4.8,19],[4.3,19],[4.3,4]],brass));g.children[0].position.y=0;g.scale.setScalar(cfg.fat||1);
@@ -321,9 +327,9 @@ const fire=()=>{if(busy||mode!=='aim')return;if(empty())return swap();if(locked)
  const m=gun.localToWorld(muzzle.clone());flash.position.copy(m);flash.material.rotation=Math.random()*6;flash.scale.setScalar(cal.flash+Math.random()*45);flash.visible=true;flashT0=.045;boom.position.copy(m);boom.intensity=900;
  for(let i=0;i<3;i++)puff(m,new V((Math.random()-.5)*200,180+Math.random()*160,-500*Math.random()),50,200,.8,0xcfc9c0,.22);
  let best=null;for(const p of plates){const t=(p.z+6-A1.z)/D1.z,h=A1.clone().addScaledVector(D1,t),c=p.m.getWorldPosition(new V());if(Math.hypot(h.x-c.x,h.y-c.y)<=p.r+3&&(!best||t<best.t))best={p,t,h,c}}
- if(best){const{p,h,c,t}=best;p.v+=cal.swing*(190/p.r)*(.6+.4*(c.y-h.y+p.r)/p.r);setTimeout(()=>{hit('plate',.45,0,cal.ring)},t/343+20);
-  const l=p.m.worldToLocal(h.clone());l.z=6.6;mark(p.m,p.marks,l,new V(0,0,1),cal.hole);puff(h,new V(0,60,120),50,220,.4,0xd8d4cc,.8)}
- else{let t=(WALL-A1.z)/D1.z,n=new V(0,0,1);if(D1.y<0&&-A1.y/D1.y<t){t=-A1.y/D1.y;n=new V(0,1,0)}for(const k of[-1,1])if(D1.x*k>0){const q=(k*3600-A1.x)/D1.x;if(q<t){t=q;n=new V(-k,0,0)}}
+ if(best){const{p,h,c,t}=best;p.v+=cal.swing*(190/p.r)*(.6+.4*(c.y-h.y+p.r)/p.r);setTimeout(()=>{hit('plate',.45,0,cal.ring);if(mode==='aim')score(pt)},t/343+20);
+  const l=p.m.worldToLocal(h.clone()),pt=points(Math.hypot(l.x,l.y),p.r);l.z=6.6;mark(p.m,p.marks,l,new V(0,0,1),cal.hole);puff(h,new V(0,60,120),50,220,.4,0xd8d4cc,.8)}
+ else{score(0);let t=(WALL-A1.z)/D1.z,n=new V(0,0,1);if(D1.y<0&&-A1.y/D1.y<t){t=-A1.y/D1.y;n=new V(0,1,0)}for(const k of[-1,1])if(D1.x*k>0){const q=(k*3600-A1.x)/D1.x;if(q<t){t=q;n=new V(-k,0,0)}}
   const h=A1.clone().addScaledVector(D1,t);if(h.y<3900){mark(S2,wallMarks,h.clone().addScaledVector(n,8),n,cal.hole*2.6);for(let i=0;i<3;i++)puff(h.clone().addScaledVector(n,40),n.clone().multiplyScalar(300).add(new V((Math.random()-.5)*300,200*Math.random(),0)),120,650,.9,0xb5aea4,.75);setTimeout(()=>hit('ground',.12),t/343+20)}}};
 let flashT0=0;
 $('fire').addEventListener('pointerdown',e=>{e.preventDefault();audio();fire()});$('fire').addEventListener('click',e=>{if(e.detail===0){audio();fire()}});
