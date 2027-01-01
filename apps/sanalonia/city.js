@@ -75,7 +75,7 @@ const b64=async u=>{const s=atob((await(await fetch(u)).json()).b64),a=new Uint8
 for(let i=0;i<4;i++){const a=PI/4+i*PI/2,[x,z]=pol(11.2,a);MOUTH.push({x,z,y:YP,a,plaza:1})}
 for(let j=0;j<SP;j++)for(const k of[4,10,16]){const a=j*DA,r=RP+k*P+D+.5,c=rings[k][(j+SP-1)%SP].slice(-1)[0];MOUTH.push({x:Math.sin(a)*r-Math.cos(a)*(SW+.62),z:Math.cos(a)*r+Math.sin(a)*(SW+.62),y:yk(k),a,c})}
 /* ── 描画の土台 ── */
-const cv=$('v'),ren=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
+const cv=$('v');let ren;try{ren=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'})}catch(e){$('lm').textContent='この端末では3Dを表示できません';$('bar0').hidden=true;throw e}
 let dpr=Math.min(devicePixelRatio||1,touch?1.75:2);if(TEST)dpr=self.__dpr||1;ren.setPixelRatio(dpr);ren.toneMapping=T.ACESFilmicToneMapping;
 ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.shadowMap.autoUpdate=false;
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.1,7000);
