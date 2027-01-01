@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#2a1f16"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>サナロニア | MASATO LAB</title>
+<meta name="description" content="SANA百科事典の世界にある石の街を、実物大で散歩する。看板も本も、読めるサナ語で書かれている。">
+<meta property="og:title" content="サナロニア"><meta property="og:description" content="SANA百科事典の世界にある石の街を、実物大で散歩する。看板も本も、読めるサナ語で書かれている。"><meta property="og:type" content="website"><meta property="og:url" content="https://masato-lab.com/apps/sanalonia/"><meta property="og:image" content="https://masato-lab.com/apps/sanalonia/card.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://masato-lab.com/apps/sanalonia/">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css?v=1"></head>
+<body>
+<canvas id="v" tabindex="0" aria-label="歩ける石の街の3D表示"></canvas>
+<div id="lens"><div id="fr"><b></b><b></b><b></b><b></b></div><div id="tags"></div><p id="find" hidden></p></div>
+<div id="top"><button id="bAuto" aria-pressed="false">おまかせ散歩</button><button id="bTime">夕</button></div>
+<button id="map" aria-label="上から見る"><canvas width="188" height="188"></canvas></button>
+<a id="home" href="/tools-other">MASATO LAB</a>
+<div id="say" class="off" role="status"></div>
+<div id="tip" class="off" role="status"></div>
+<div id="stick" class="hint" role="application" aria-label="歩くための丸。上で前へ、左右で曲がります"><svg viewBox="0 0 132 132" fill="#f5ead2"><path d="M66 7l11 15H55z"/><path d="M66 125l11-15H55z"/><path d="M7 66l15-11v22z"/><path d="M125 66l-15-11v22z"/></svg><i></i></div>
+<button id="lensB" aria-pressed="false"><svg width="38" height="30" viewBox="0 0 38 30" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 8h8l3-5h10l3 5h8v19H3z"/><circle cx="19" cy="17" r="6.5"/></svg>翻訳</button>
+<button id="go">門から歩く</button>
+<button id="ora" hidden>宣託を受け取る</button><button id="dor" hidden>中に入る</button>
+<div id="read"></div>
+<div id="load"><h1>サナロニア</h1><p id="lm">谷へ向かっています</p><div id="bar0"><i></i></div></div>
+<script type="module" src="./city.js?v=1"></script>
+</body></html>
