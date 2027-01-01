@@ -58,7 +58,7 @@ const GUNS={
   slide:[0x68696d,.44,.8],body:[0x68696d,.44,.8],grips:0x47494b,mark:{x:-10.69,y:13.45,z:-59,w:18,arc:1}},
  hypenyx:{name:'HYPENYX .45',btn:'HYPENYX',paint:'HYPENYX',mid:[-50,-20],rest:19,rear:[27.5,-93],front:[27.5,39],mag:13,mw:[-119,-94,35.5],eye:180,rod:[-5.9,-22,80,4],lug:47,tilt:1.7,back:4,pivot:51,grip:[-62,-82],tip:88,box:[-24,-8,-128,24,32,-52],fat:1.18,ham:[-8.502,-95.871],
   slide:[0x4d4e51,.5,.62],body:[0x4d4e51,.5,.62],grips:0x3f4143,mark:{x:15.53,y:-22.3,z:-81.6,w:21,down:1},screw:[-17.7,-68.6]},
- g2026:{name:'G2026',btn:'G2026',paint:'G2026',mid:[-36,-30],rest:15.5,rear:[22.55,-94.8],front:[22.55,-41.7],mag:10,mw:[-82,-91,33],eye:170,rod:[-4.1,-16,45,3.7],lug:43.5,tilt:2.1,back:3.6,pivot:44,grip:[-46,-68],tip:52,box:[-22,-4,-126,22,30,-58],insert:1,
+ g2026:{name:'G2026',btn:'G2026',paint:'G2026',mid:[-36,-30],rest:15.5,rear:[22.55,-94.8],front:[22.55,-41.7],mag:10,mw:[-82,-91,33],mb:-17,eye:170,rod:[-4.1,-16,45,3.7],lug:43.5,tilt:2.1,back:3.6,pivot:44,grip:[-46,-68],tip:52,box:[-22,-4,-126,22,30,-58],insert:1,
   satin:1,slide:[0xc2c4c6,.34,.9],body:[0xc2c4c6,.34,.9],grips:0x3c3d3f,mark:{x:-8.48,y:15.65,z:-21.5,w:22}}};
 const ORDER=['0114','hypenyx','g2026'];
 /* 口径ごとの性格。up 跳ね上がり, back 押される強さ, k/d 戻る速さと粘り, slide スライドの速さ, snd 音の高さ, hole 跡の大きさ, swing 的の揺れ
@@ -106,13 +106,13 @@ const build=k=>{if(built[k])return built[k];const g=built[k]={},M=MESHES[k];cfg=
  /* 刻印の底は、地の色を少し暗くしただけの同じ金属 */
  const ik=new THREE.MeshStandardMaterial({color:new THREE.Color(cfg.slide[0]).multiplyScalar(cfg.satin?.36:.3),roughness:.62,metalness:cfg.slide[2]*.8,envMapIntensity:.8});
  const gr=grain(cfg.grips,pebble,.155,.17);
- const mt=(a,w)=>cfg.satin?mat(...a,brushed,.022,.45):mat(...a,worn,.011,w),look={slide:mt(cfg.slide,.7),body:mt(cfg.body,.7),bcomp:mt(cfg.body,.7),grip:gr,mag:gr,dark,sdark:dark,hammer:dark,barrel:inner,ink:ik,sink:ik,stip:stipM,logo:logoM,metal:metalM,black:mat(0x424345,.52,.45,worn,.03,.3),red:redM,silver:silverM,syellow:glow(0xe6e000),sgreen:glow(0x3fd45a),sred:glow(0xe2402a)};
+ const mt=(a,w)=>cfg.satin?mat(...a,brushed,.022,.45):mat(...a,worn,.011,w),look={slide:mt(cfg.slide,.7),body:mt(cfg.body,.7),bcomp:mt(cfg.body,.7),grip:gr,mag:gr,tube:magM,dark,sdark:dark,hammer:dark,barrel:inner,ink:ik,sink:ik,stip:stipM,logo:logoM,metal:metalM,black:mat(0x424345,.52,.45,worn,.03,.3),red:redM,silver:silverM,syellow:glow(0xe6e000),sgreen:glow(0x3fd45a),sred:glow(0xe2402a)};
  const u=Uint8Array.from(atob(M.data),c=>c.charCodeAt(0)).buffer;
  for(const m of M.parts){const q=new THREE.BufferGeometry(),p=Float32Array.from(new Int16Array(u,m.p,m.v*3),x=>x*M.s);
   q.setAttribute('position',new THREE.BufferAttribute(p,3));q.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(u,m.m,m.v*4),4,true));
   q.setIndex(new THREE.BufferAttribute(m.b?new Uint32Array(u,m.i,m.f):new Uint16Array(u,m.i,m.f),1));
   if(m.n==='stip'){const w=new Float32Array(m.v*2);for(let i=0;i<m.v;i++){w[2*i]=p[3*i+2]/19;w[2*i+1]=p[3*i+1]/19}q.setAttribute('uv',new THREE.BufferAttribute(w,2))}
-  const to=m.n[0]==='s'&&m.n!=='silver'&&m.n!=='stip'?g.bolt:m.n==='barrel'||m.n==='bcomp'?g.barrel:m.n==='mag'?g.mag:m.n==='hammer'?g.ham:G;if(to===g.ham)q.translate(0,-cfg.ham[0],-cfg.ham[1]);add(new THREE.Mesh(q,look[m.n]),to);
+  const to=m.n[0]==='s'&&m.n!=='silver'&&m.n!=='stip'?g.bolt:m.n==='barrel'||m.n==='bcomp'?g.barrel:m.n==='mag'||m.n==='tube'?g.mag:m.n==='hammer'?g.ham:G;if(to===g.ham)q.translate(0,-cfg.ham[0],-cfg.ham[1]);add(new THREE.Mesh(q,look[m.n]),to);
   if(m.n==='slide'||m.n==='body'||m.n==='bcomp')to.add(new THREE.LineSegments(new THREE.EdgesGeometry(q,28),edgeM))}
  M.data=null;
  const L=p=>{const o=lathe(p,inner);o.position.y=BORE;add(o,g.barrel)};
@@ -123,8 +123,8 @@ g.round=cartridge();g.barrel.add(g.round);g.round.position.set(0,BORE,CH-.35);
 const ramp=g.barrel;g.stack=[];
  const [mY,mZ,mD]=cfg.mw,mT=-3.6,mS=(-62-mZ)/(mT-mY),fat=cfg.fat||1;/* 弾倉の下端, 上端の高さ, 傾き */
  [[0,-1.2]].forEach(([x,y])=>{const c=cartridge();c.position.set(x,y,-62+(y+1.2)*mS-(cfg.fat?16.1:14.8));g.mag.add(c);g.stack.push(c)});
- /* 弾倉の胴。上の口は水平、胴は握りの傾きに沿う。弾はこの中に収まる */
- {const h=mT-mY-3,b=new THREE.BoxGeometry(15.6,h,mD),p=b.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,p.getZ(i)+p.getY(i)*mS);b.computeVertexNormals();
+ /* 弾倉の胴。上の口は水平、胴は握りの傾きに沿う。弾はこの中に収まる。元の筒(tube)がある銃は、mb より上だけ作る */
+ {const h=mT-(cfg.mb??mY+3),b=new THREE.BoxGeometry(15.6,h,mD),p=b.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,p.getZ(i)+p.getY(i)*mS);b.computeVertexNormals();
   const m=new THREE.Mesh(b,magM),y=mT-h/2;m.position.set(0,y,-62+(y-mT)*mS);add(m,g.mag);g.magD=new V(0,-1,-mS).normalize()}
 for(const k of[-1,1]){const w=new THREE.Mesh(new THREE.BoxGeometry(1.1,5.4,mD-6),magM);w.position.set(k*7.2,-2.2,-63.5);add(w,g.mag)}
 /* 弾倉から薬室へ弾を導くスロープ。中央が丸くくぼんだ、磨かれた面 */
