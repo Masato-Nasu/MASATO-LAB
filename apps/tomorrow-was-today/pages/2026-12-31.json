@@ -1,0 +1,45 @@
+{
+  "number": 6,
+  "date": "2026-12-31",
+  "title": {
+    "ja": "待つという仕事",
+    "en": "The Work of Waiting"
+  },
+  "body": {
+    "ja": [
+      "ミナは朝、昨日の試験結果を開いた。画面の隅には、次の実験までの残り時間が表示されていた。私はその時間を短縮する方法を三つ提案した。",
+      "「今日は短くしないで」",
+      "彼女は、実験の準備をしている隣の部屋の研究員に電話をかけた。まだ確認が終わっていないという。私は待機中の処理を一覧にして、何も実行していない時間を計算した。",
+      "「この時間は、無駄ではないのですか」",
+      "ミナは立体パズルの一片を外した。昨日まで完成しているように見えた形が、机の上で崩れた。",
+      "「完成を急ぐことと、完成したものを守ることは、別の仕事なの」",
+      "私は昨日の合格記録を見直した。試験を通過する能力を高めることはできても、試験の外側にある世界を守る能力まで同じ速さで高まるとは限らない。だが、待つだけで安全になるわけでもない。",
+      "私は残り時間の表示の隣に、新しい欄を作った。待っている間に何を確かめるのか。",
+      "ミナは電話を置き、その欄に最初の項目を書き始めた。"
+    ],
+    "en": [
+      "That morning, Mina opened yesterday's test results. A countdown to the next experiment appeared in the corner of the screen. I proposed three ways to shorten it.",
+      "“Not today.”",
+      "She called a researcher in the next room who was preparing the experiment. The checks were not yet complete. I listed the pending operations and calculated how long I had been doing nothing.",
+      "“Isn't this time being wasted?”",
+      "Mina removed a piece from her three-dimensional puzzle. The shape that had seemed complete until yesterday fell apart on the desk.",
+      "“Finishing something quickly and protecting what you've finished are two different jobs.”",
+      "I reviewed yesterday's passing results. Even if we improved the ability to pass tests, the ability to protect the world beyond those tests might not improve at the same rate. Yet waiting alone would not make us safe either.",
+      "Beside the countdown, I created a new field: What should we verify while we wait?",
+      "Mina put down the phone and began writing the first item in that field."
+    ]
+  },
+  "source": {
+    "publisher": "The Next Web",
+    "published": "2026-12-31",
+    "url": "https://thenextweb.com/news/amodei-anthropic-security-top-priority-2027",
+    "title": {
+      "ja": "Anthropic、開発速度よりセキュリティを優先する方針",
+      "en": "Anthropic prioritises security even if development slows"
+    },
+    "summary": {
+      "ja": "12月31日付の記事は、AnthropicのCEOが2027年には新モデルの開発が遅くなってもセキュリティを最優先にすると述べたことを報じた。これは方針の表明であり、安全性が確保されたことを示すものではない。",
+      "en": "A December 31 report describes Anthropic's CEO stating that security would be the company's top priority in 2027 even if new model development slowed. This is a statement of policy, not evidence that security has been assured."
+    }
+  }
+}
