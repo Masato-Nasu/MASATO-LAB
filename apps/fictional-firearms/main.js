@@ -163,14 +163,29 @@ let held=false,lift=0,pull=0,want=0,vel=0,grab=null,manual=false,saved=null,stil
 const view={yaw:0,pitch:0,tilt:0,zoom:1},goal={yaw:0,pitch:0,tilt:0,zoom:1};
 let mag=0,locked=false,cocked=false,hamA=0,mode='hold';
 const setMag=n=>{mag=n;stack.forEach((c,i)=>c.visible=i<n)};
-let roll=()=>{round.visible=Math.random()<LOADED;seen=false;locked=cocked=false;setMag(cfg.mag)};
+let roll=()=>{round.visible=Math.random()<LOADED;seen=false;locked=cocked=feeding=rear=false;setMag(cfg.mag);sweep()};
 /* ハンマー。下がるスライドに押されて起き、COCK で止まる。撃つと落ちる
    PUSH: [スライドの下がり(mm), 押される角度(度)] は、部品の断面どうしが当たらない角度を計算したもの */
 const COCK=52,PUSH=[[0,0],[2,7],[4,16],[8,31],[13,46],[20,59],[28,66],[33,66]];
 const hammer=dt=>{let i=1;while(i<PUSH.length-1&&pull>PUSH[i][0])i++;const[a,b]=PUSH[i-1],[c,d]=PUSH[i],push=mix(b,d,clamp((pull-a)/(c-a),0,1));
  if(push>=COCK)cocked=true;hamA=Math.max(push,cocked?COCK:0,hamA-4200*dt);cur.ham.rotation.x=-hamA*rad};
 /* 弾倉の一番上の弾を薬室へ送る */
-const feed=()=>{if(!round.visible&&mag>0){setMag(mag-1);round.visible=true}};
+const feed=()=>{if(!round.visible&&mag>0){setMag(mag-1);round.visible=true;feeding=true}};
+/* 薬室の弾は、下がるスライドの爪に引かれて一緒に下がり、OUT まで来ると右へ飛び出す。
+   閉まる時は、弾倉の一番上の弾がスライドに押され、スロープを上がって薬室へ入る */
+const OUT=MAX-3;let feeding=false,rear=false;const loose=[];
+const carry=()=>{if(grab){if(pull>=OUT){rear=true;if(round.visible)toss()}else if(rear&&pull<OUT-4){rear=false;feed()}}
+ const ex=Math.max(0,pull-cfg.back),u=feeding?ease(clamp(ex/(OUT-cfg.back),0,1)):0;if(pull<=0)feeding=false;
+ round.position.set(0,BORE-10.7*u,CH-.35-ex);round.rotation.x=-.32*Math.sin(Math.PI*u)};
+/* 飛び出した弾。地面に落ちて、そこに残る */
+const toss=()=>{gun.updateMatrixWorld(true);const g=round.clone(),q=gun.getWorldQuaternion(new THREE.Quaternion()),w=v=>v.applyQuaternion(q);round.getWorldPosition(g.position);round.getWorldQuaternion(g.quaternion);round.visible=false;S.add(g);
+ loose.push({g,v:w(new V(-240-Math.random()*110,150+Math.random()*80,40+Math.random()*110)),w:w(new V(Math.random()*3-1.5,-13-Math.random()*5,Math.random()*4-2)),n:0,q:null});
+ if(loose.length>18)S.remove(loose.shift().g);hit('tick',.3,0,.9);buzz(14)};
+const LOW=()=>cfg.fat?6:5,fall=dt=>{for(const c of loose){if(c.n>3)continue;c.v.z-=3600*dt;c.g.position.addScaledVector(c.v,dt);
+ if(c.q)c.g.quaternion.slerp(c.q,1-Math.exp(-dt*22));else{const a=c.w.length();c.g.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(c.w.clone().divideScalar(a),a*dt))}
+ if(c.g.position.z<LOW()){c.g.position.z=LOW();c.v.z*=-.3;c.v.x*=.5;c.v.y*=.5;if(c.n<3)hit('case',.2/(c.n+1),0,.62+Math.random()*.08);
+  if(!c.q){const a=new V(0,0,1).applyQuaternion(c.g.quaternion),b=a.clone().setZ(0);if(b.length()<.05)b.set(1,0,0);c.q=new THREE.Quaternion().setFromUnitVectors(a,b.normalize()).multiply(c.g.quaternion)}c.n++}}};
+const sweep=all=>{for(let i=loose.length;i--;){const{g}=loose[i];if(all||Math.abs(g.position.x)<140&&Math.abs(g.position.y)<100){S.remove(g);loose.splice(i,1)}}};
 const HOLD={yaw:-24*rad,pitch:26*rad,tilt:0,zoom:1.06};
 const say=t=>{if(t)$('hint').textContent=t;$('hint').classList.toggle('on',!!t)};
 
@@ -211,7 +226,7 @@ const pick=()=>{held=true;manual=false;still=0;Object.assign(goal,HOLD);$('pick'
 const drop=()=>{if(busy)return;if(grab)letGo();held=false;still=0;Object.assign(goal,{yaw:0,pitch:0,tilt:0,zoom:1});$('pick').classList.add('on');$('hold').classList.remove('on');document.body.classList.remove('held');size();say('');setTimeout(()=>{hit('ground',.5);hit('tick',.12,.07,.7);roll()},420)};
 const take=()=>{saved={...goal};manual=false;heard=pull>MAX-1?'stop':'';buzz(8);say('')};
 /* 弾倉が空のまま最後まで引くと、離しても開いたまま止まる(ホールドオープン) */
-const letGo=()=>{grab=null;want=0;const full=pull>MAX-3;if(full&&!mag&&!round.visible){if(!locked)hit('stop',.5);locked=true}else{if(pull>3)closing(pull,.45+.55*pull/MAX);if(full)feed();locked=false}if(saved&&!manual)Object.assign(goal,saved);saved=null;still=0};
+const letGo=()=>{grab=null;want=0;const full=pull>MAX-3;if(full&&!mag&&!round.visible){if(!locked)hit('stop',.5);locked=true}else{if(pull>3)closing(pull,.45+.55*pull/MAX);if(full||rear)feed();locked=false}rear=false;if(saved&&!manual)Object.assign(goal,saved);saved=null;still=0};
 $('back').onclick=()=>{audio();drop()};
 
 /* ==== 射撃場(単位はmm) ==== */
@@ -258,7 +273,7 @@ const use=k=>{const g=build(k);gun.removeFromParent();id=k;cfg=GUNS[k];({gun,bol
  G0.setFromAxisAngle(new V(0,1,0),Math.PI).multiply(new THREE.Quaternion().setFromAxisAngle(new V(1,0,0),Math.atan2(d.y,d.z)));
  eyeL.copy(rearP).addScaledVector(d,-cfg.eye);GRIP.set(0,...cfg.grip).sub(eyeL).applyQuaternion(G0);wrist.position.copy(GRIP);
  muzzle.set(0,BORE,cfg.tip);const b=cfg.box;box.min.set(b[0],b[1],b[2]);box.max.set(b[3],b[4],b[5]);
- pull=0;vel=0;roll();onFont(()=>{if(id===k)paint.forEach(p=>p.draw())});$('model').textContent=cfg.name;
+ pull=0;vel=0;sweep(true);roll();onFont(()=>{if(id===k)paint.forEach(p=>p.draw())});$('model').textContent=cfg.name;
  for(const b of $('pick').children)b.setAttribute('aria-pressed',b.dataset.k===k);if(ready)size()};
 /* 型番は必ず1行で置く。縦画面は銃の上、横画面は銃の左 */
 let shX=0,shY=0;
@@ -296,35 +311,39 @@ const warnEmpty=()=>say(L('薬室が空。下ろして、後ろを最後まで�
 const recenter=wait=>{q0=qr=null;frames=0;settle=wait?performance.now()+3500:0;tilt.y=tilt.p=0};
 const show=a=>{$('range').classList.toggle('on',a);$('hold').classList.toggle('on',!a);document.body.classList.toggle('aim',a);size()};
 const raise=()=>{if(busy||mode==='aim'||!held)return;if(grab)letGo();busy=true;$('fade').classList.add('on');startTilt();say('');
- setTimeout(()=>{mode='aim';sensor=works;say('');place();clearScore();recenter(true);aim.y=aim.p=look.y=look.p=0;dip=1;dipTo=0;wrist.add(gun);gun.quaternion.copy(G0);gun.position.copy(eyeL).applyQuaternion(G0).negate().sub(GRIP);lamp.intensity=0;edgeM.opacity=.06;show(true);label();$('fade').classList.remove('on');busy=false;hit('tick',.12)},190)};
-const lower=()=>{if(busy||mode!=='aim'||blow)return;busy=true;clearTimeout(aimT);clearTimeout(warnT);$('fade').classList.add('on');removeEventListener('deviceorientation',onTilt);
+ setTimeout(()=>{mode='aim';cam2.fov=fov2;sensor=works;say('');place();clearScore();recenter(true);aim.y=aim.p=look.y=look.p=0;dip=1;dipTo=0;wrist.add(gun);gun.quaternion.copy(G0);gun.position.copy(eyeL).applyQuaternion(G0).negate().sub(GRIP);lamp.intensity=0;edgeM.opacity=.06;show(true);label();$('fade').classList.remove('on');busy=false;hit('tick',.12)},190)};
+const lower=()=>{if(busy||mode!=='aim'||blow)return;busy=true;clearTimeout(aimT);clearTimeout(doneT);clearTimeout(warnT);$('fade').classList.add('on');removeEventListener('deviceorientation',onTilt);
  setTimeout(()=>{mode='hold';S.add(gun);flash.visible=false;boom.intensity=0;show(false);Object.assign(goal,HOLD);Object.assign(view,HOLD);still=0;seen=true;say('');$('fade').classList.remove('on');busy=false},190)};
 $('raise').onclick=()=>{audio();raise()};$('lower').onclick=()=>lower();$('center').onclick=()=>recenter();$('flip').onclick=()=>{dir=-dir;recenter();try{localStorage.setItem('aimDir',dir)}catch{}};
-const empty=()=>!round.visible&&mag===0,label=()=>{$('fire').textContent=empty()?L('弾倉を替える','Change mag'):locked?L('閉じる','Close'):L('撃つ','Fire');$('fire').classList.toggle('long',empty());$('fire').disabled=!sensor&&round.visible};
+const empty=()=>!round.visible&&mag===0,label=()=>{$('fire').textContent=empty()?L('弾倉を替える','Change mag'):locked?L('閉じる','Close'):L('撃つ','Fire');$('fire').classList.toggle('long',empty());$('fire').disabled=!sensor&&round.visible||done===1||done===2};
 /* 弾倉を抜いて、満タンの物を入れる。薬室に1発入っていれば +1 になる */
 const change=done=>{if(busy)return;busy=true;magTo=1;hit('mid',.7);buzz(8);setTimeout(()=>{setMag(cfg.mag);magTo=0},620);setTimeout(()=>{hit('mid',.8);hit('stop',.8,.03);buzz(14)},830);setTimeout(()=>{busy=false;done?.()},1000)};
 /* 構えたままなら、替えた勢いでスライドも閉じる */
-const swap=()=>{dipTo=1;change(()=>{if(mode!=='aim')return;locked=false;clearScore();feed();pull=MAX-.01;vel=0;closing(MAX,1);dipTo=0;label()})};
+const swap=()=>{dipTo=1;done=0;change(()=>{if(mode!=='aim')return;locked=false;clearScore();feed();pull=MAX-.01;vel=0;closing(MAX,1);dipTo=0;label()})};
 $('reload').onclick=()=>{audio();if(!grab&&mode==='hold'&&held)change()};
 const port=new V(-13,16,-55),A1=new V(),D1=new V();
 /* 点数。的に描いた輪(半径 38・92・172・縁 256、的の半径 190mm)で決める。弾の縁が線に触れていれば内側の点
    合計は、構えるか弾倉を替えると0に戻る */
 const RING=[[38,10],[92,8],[172,6],[256,4]];let total=0,shots=0;
 const points=(d,r)=>RING.find(([q])=>d-(cfg.fat?5.7:4.5)<=q/256*r)?.[1]??4;
-const clearScore=()=>{total=shots=0;for(const m of plates[0].marks.splice(0)){m.removeFromParent();m.geometry.dispose();m.material.dispose()}$('score').classList.remove('on')};
-const score=n=>{total+=n;shots++;$('last').textContent=n;$('total').textContent=L('合計 '+total,'Total '+total);$('shots').textContent=L(shots+'発',shots+(shots>1?' shots':' shot'));$('score').classList.add('on')};
+/* 撃ち切ったら銃を下げ、的に寄って結果を見せる。次へ進むのは、もう一度押した時だけ
+   done: 1 最後の弾が届くのを待つ / 2 結果が出た直後で、連打を受け付けない / 3 押せば弾倉を替える */
+let done=0,doneT=0;
+const finish=()=>{doneT=setTimeout(()=>{if(mode!=='aim')return;done=2;dipTo=1;$('score').classList.add('done');$('last').textContent=total;$('total').textContent=L('平均 ','Average ')+(total/shots).toFixed(1);label();doneT=setTimeout(()=>{done=3;label()},900)},650)};
+const clearScore=()=>{clearTimeout(doneT);done=0;$('score').classList.remove('done');total=shots=0;for(const m of plates[0].marks.splice(0)){m.removeFromParent();m.geometry.dispose();m.material.dispose()}$('score').classList.remove('on')};
+const score=n=>{total+=n;shots++;$('last').textContent=n;$('total').textContent=L('合計 '+total,'Total '+total);$('shots').textContent=L(shots+'発',shots+(shots>1?' shots':' shot'));$('score').classList.add('on');if(done===1)finish()};
 const cycled=()=>{if(mode!=='aim'||!spent)return;spent=false;eject();if(mag>0){feed();hit('close',.5,Math.max(0,cal.dwell+Math.sqrt(2*MAX/cal.ret)-.047))}else{locked=true;hit('stop',.6);label()}};
 let spent=false,blow=false,rest=0;
 const eject=()=>{const g=new THREE.Group();g.add(lathe([[0,.1],[4.6,0],[4.95,.3],[4.95,1.2],[4.1,1.6],[4.1,2.5],[4.9,3.3],[4.8,19],[4.3,19],[4.3,4]],brass));g.children[0].position.y=0;g.scale.setScalar(cfg.fat||1);
  g.position.copy(gun.localToWorld(port.clone()));g.quaternion.copy(gun.getWorldQuaternion(new THREE.Quaternion()));S2.add(g);
  cases.push({g,v:new V(1500+Math.random()*500,1500+Math.random()*500,350+Math.random()*350),w:new V(Math.random()*30-15,Math.random()*30-15,25),n:0,t:0});if(cases.length>16)S2.remove(cases.shift().g)};
-const fire=()=>{if(busy||mode!=='aim')return;if(empty())return swap();if(locked){locked=false;feed();pull=MAX-.01;vel=0;closing(MAX,1);buzz(14);label();return}if(pull>1)return;
+const fire=()=>{if(busy||mode!=='aim')return;if(empty())return done===1||done===2?0:swap();if(locked){locked=false;feed();pull=MAX-.01;vel=0;closing(MAX,1);buzz(14);label();return}if(pull>1)return;
  if(!round.visible){cocked=false;hit('play',.9,0,.86);buzz(6);warnEmpty();clearTimeout(warnT);warnT=setTimeout(()=>say(''),3500);return}
  if(!sensor)return noMotion();
  clearTimeout(warnT);say('');S2.updateMatrixWorld(true);
  /* 照門の上端から照星の先へ向かう線の先に当たる */
  A1.copy(gun.localToWorld(rearP.clone()));D1.copy(gun.localToWorld(frontP.clone())).sub(A1).normalize();
- round.visible=false;spent=true;cocked=false;hamA=0;pull=.01;vel=cal.slide;blow=true;rest=0;kick.v+=cal.up;kick.y+=(Math.random()-.5)*.012;kick.zv+=cal.back;
+ round.visible=false;spent=true;if(!mag)done=1;cocked=false;hamA=0;pull=.01;vel=cal.slide;blow=true;rest=0;kick.v+=cal.up;kick.y+=(Math.random()-.5)*.012;kick.zv+=cal.back;
  hit('shot',cal.vol,0,cal.snd);buzz([28,12,14]);
  const m=gun.localToWorld(muzzle.clone());flash.position.copy(m);flash.material.rotation=Math.random()*6;flash.scale.setScalar(cal.flash+Math.random()*45);flash.visible=true;flashT0=.045;boom.position.copy(m);boom.intensity=900;
  for(let i=0;i<3;i++)puff(m,new V((Math.random()-.5)*200,180+Math.random()*160,-500*Math.random()),50,200,.8,0xcfc9c0,.22);
@@ -336,13 +355,14 @@ const fire=()=>{if(busy||mode!=='aim')return;if(empty())return swap();if(locked)
 let flashT0=0;
 $('fire').addEventListener('pointerdown',e=>{e.preventDefault();audio();fire()});$('fire').addEventListener('click',e=>{if(e.detail===0){audio();fire()}});
 const aimStep=dt=>{clock+=dt;frames++;
- const ty=tilt.y,tp=tilt.p,k=1-Math.exp(-dt*16),py=aim.y,pp=aim.p;aim.y+=(ty-aim.y)*k;aim.p+=(tp-aim.p)*k;
+ const end=done>1,ty=end?0:tilt.y,tp=end?0:tilt.p,k=1-Math.exp(-dt*16),py=aim.y,pp=aim.p;aim.y+=(ty-aim.y)*k;aim.p+=(tp-aim.p)*k;
  const f=1-Math.exp(-dt*9);look.y+=(aim.y-look.y)*f;look.p+=(aim.p-look.p)*f;
  /* 速く振ると照星が遅れ、止めると揃う */
  const g=1-Math.exp(-dt*12);lag.y+=(clamp(-(aim.y-py)/dt*.03,-.035,.035)-lag.y)*g;lag.p+=(clamp(-(aim.p-pp)/dt*.03,-.035,.035)-lag.p)*g;
  kick.v+=(-kick.p*cal.k-kick.v*cal.d)*dt;kick.p+=kick.v*dt;kick.y*=Math.exp(-dt*9);kick.zv+=(-kick.z*cal.k*1.5-kick.zv*cal.d*1.35)*dt;kick.z+=kick.zv*dt;dip+=(dipTo-dip)*(1-Math.exp(-dt*9));
  const sy=Math.sin(clock*1.13)*.0021+Math.sin(clock*2.7+1)*.0009,sp=Math.sin(clock*.93+2)*.0024+Math.sin(clock*2.1)*.0009;
  rig.rotation.set(aim.p+sp,aim.y+sy,0,'YXZ');wrist.rotation.set(lag.p+kick.p-dip*.55,lag.y+kick.y,kick.y*2+dip*.25,'YXZ');wrist.position.copy(GRIP);wrist.position.z+=kick.z;wrist.position.y-=dip*170;
+ {const p=plates[0],w=end?2*Math.atan(p.r*1.5/-p.z/Math.min(cam.aspect,1))/rad:fov2,n=cam2.fov+(w-cam2.fov)*(1-Math.exp(-dt*7));if(Math.abs(n-cam2.fov)>.0005){cam2.fov=n;cam2.updateProjectionMatrix()}}
  cam2.rotation.set(look.p+kick.p*.2,look.y,0,'YXZ');
  if(flashT0>0){flashT0-=dt;if(flashT0<=0)flash.visible=false}boom.intensity*=Math.exp(-dt*45);
  for(const p of plates){p.v+=(-p.a*14-p.v*.9)*dt;p.a+=p.v*dt;p.g.rotation.x=p.a}
@@ -355,7 +375,7 @@ const ray=new THREE.Raycaster(),box=new THREE.Box3();
 const cast=e=>ray.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/VH*2),cam);
 const onHandle=e=>{cast(e);return ray.ray.clone().applyMatrix4(gun.matrixWorld.clone().invert()).intersectsBox(box)};
 const scr2=v=>{const p=gun.localToWorld(v).project(cam);return[(p.x+1)/2*innerWidth,(1-p.y)/2*VH]};
-let VH=innerHeight;
+let VH=innerHeight,fov2=21.5;
 const P=new Map();let pd=0,sx=null;
 cv.addEventListener('pointerdown',e=>{if(!ready)return;audio();cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);if(mode==='aim')return;
  if(!held){if(!sw)sx=e.clientX;return}
@@ -396,7 +416,7 @@ const step=dt=>{
  else if(pull>0){vel+=(-15000-pull*520)*dt;pull+=vel*dt;
   if(pull>=MAX&&vel>0){pull=MAX;vel*=-.25;cycled()}
   if(pull<=0){pull=0;const h=Math.min(1,-vel/900);if(-vel>120){buzz([Math.round(8+22*h)]);jolt=h}vel=0}}
- bolt.position.z=-pull;if(cfg.ham)hammer(dt);
+ bolt.position.z=-pull;if(cfg.ham)hammer(dt);carry();fall(dt);
  magT+=(magTo-magT)*(1-Math.exp(-dt*(magTo?9:15)));if(cur)cur.mag.position.copy(cur.magD).multiplyScalar(magT*170);
  /* ショートリコイル: 最初の数mmは銃身も一緒に下がり、そこで後ろが沈んで止まる */
  {const b=Math.min(pull,cfg.back),t=-cfg.tilt*rad*ease(clamp((pull-1.2)/(cfg.back+1.2),0,1)),z=cfg.pivot,sn=Math.sin(t),cs=Math.cos(t);
@@ -423,7 +443,7 @@ let jolt=0;
 const frame=t=>{let dt=Math.min(.05,(t-last)/1000);const el=(t-last)/1000;last=t;if(ready)for(const n=Math.ceil(dt/.006)||1,h=dt/n;dt>1e-6;dt-=h)step(h);
  if(ready){still+=el;if(mode==='hold'&&!busy&&!sw&&still>(held?3:.6)&&!grab&&!(held&&seen))say(held?L('後ろをつまんで、右へ引く','Pinch the rear and pull right'):L('触れて拾う','Touch to pick it up'))}
  if(mode==='aim')R.render(S2,cam2);else R.render(S,cam);requestAnimationFrame(frame)};
-const size=()=>{const nav=document.querySelector('nav.on');VH=innerHeight-(innerWidth<760&&nav?nav.offsetHeight:0);cv.style.height=VH+'px';R.setSize(innerWidth,VH,false);cam.aspect=innerWidth/VH;cam.updateProjectionMatrix();cam2.aspect=cam.aspect;cam2.fov=cam.aspect<1?21.5:16.5;cam2.updateProjectionMatrix();
+const size=()=>{const nav=document.querySelector('nav.on');VH=innerHeight-(innerWidth<760&&nav?nav.offsetHeight:0);cv.style.height=VH+'px';R.setSize(innerWidth,VH,false);cam.aspect=innerWidth/VH;cam.updateProjectionMatrix();cam2.aspect=cam.aspect;cam2.fov=fov2=cam.aspect<1?21.5:16.5;cam2.updateProjectionMatrix();
  lay()};
 addEventListener('resize',size);size();
 const texReady=new Promise(f=>THREE.DefaultLoadingManager.onLoad=f);
